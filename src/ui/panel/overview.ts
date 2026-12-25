@@ -1,4 +1,4 @@
-import type { BedYear } from '../../domain/bedYear';
+import type { BedGroup } from '../../domain/bedGroup';
 import { yearOf } from '../../domain/calendar';
 import { familyOf, plantById } from '../../domain/catalog';
 import { missedTasks, type Situation } from '../../domain/catchUp';
@@ -10,7 +10,7 @@ import type { Planting } from '../../domain/types';
 import { button, h, swatch, withFocusKey } from '../dom';
 import { catchUpNote } from '../catchUpText';
 import { natureColor } from '../natureColors';
-import { FRESH_SOIL_IN_POTS, plantingLabel, springText } from '../wording';
+import { FRESH_SOIL_IN_POTS, placeText, plantingLabel, springText, whereText } from '../wording';
 import { agenda } from './agenda';
 import type { PanelActions, PanelState } from './panel';
 
@@ -29,29 +29,41 @@ interface Today {
 /** Was steht im Beet, und was ist in nächster Zeit zu tun? */
 export function seasonOverview(
   actions: PanelActions,
-  { garden, bedYear, today, isExample, canFillBed, needsBackup, question }: PanelState,
+  { garden, group, bedYear, today, isExample, canFillBed, needsBackup, question }: PanelState,
   { present, overdue, upcoming, nature }: Today,
 ): HTMLElement[] {
   const { plantings, year } = bedYear;
+  // Aufgaben gelten für alles im Bild, das Bepflanzen nur für den gewählten Topf.
+  const chosen = group.members.length > 1 ? `„${bedYear.bed.name}“` : undefined;
   // Was noch vom Vorjahr steht, ist kein Plan für dieses Jahr.
   const isUnplanned = plantings.every((planting) => yearOf(planting.from) < year);
   const isPlaceKnown = isLocal(bedYear.region);
   const place = regionSection(actions, bedYear.region, nature);
   return [
     ...(isExample ? [invitation(actions)] : []),
-    ...(canFillBed && isUnplanned ? [planOffer(actions)] : []),
+    ...(canFillBed && isUnplanned ? [planOffer(actions, chosen)] : []),
     // Der Ort ist die einzige Einstellung. Solange er fehlt, steht er oben, danach stört er nicht mehr.
     ...(isPlaceKnown ? [] : [place]),
     ...(overdue.length
-      ? [overdueSection(actions, overdue, { garden, today, region: bedYear.region }, year)]
+      ? [overdueSection(actions, overdue, { garden, today, region: bedYear.region }, group)]
       : []),
-    ...(plantings.length ? [upcomingSection(actions, upcoming, year)] : []),
+    ...(group.plantings.length ? [upcomingSection(actions, upcoming, group)] : []),
     ...(needsBackup ? [backupSection(actions)] : []),
     ...(question ? [questionSection(actions, question)] : []),
-    presentSection(actions, bedYear, present, 'Gerade im Beet'),
+    presentSection(actions, group, present, `Gerade ${whereText(group)}`),
     ...(isPlaceKnown ? [place] : []),
     ...(canFillBed && !isUnplanned
-      ? [h('div', {}, button('Freie Stellen füllen lassen', 'plain-button', actions.onFillBed))]
+      ? [
+          h(
+            'div',
+            {},
+            button(
+              chosen ? `${chosen} füllen lassen` : 'Freie Stellen füllen lassen',
+              'plain-button',
+              actions.onFillBed,
+            ),
+          ),
+        ]
       : []),
   ];
 }
@@ -59,14 +71,14 @@ export function seasonOverview(
 /** Erklärt die Bodenschichten und die Farben darin. */
 export function soilOverview(
   actions: PanelActions,
-  bedYear: BedYear,
+  { group, bedYear }: PanelState,
   present: readonly Planting[],
 ): HTMLElement[] {
   const { bed, soilLayers, year } = bedYear;
   if (bed.kind === 'pot') {
     return [
       h('section', {}, h('h2', {}, 'Im Topf ist die Erde jedes Jahr neu'), h('p', {}, FRESH_SOIL_IN_POTS)),
-      presentSection(actions, bedYear, present, 'Gerade im Topf'),
+      presentSection(actions, group, present, `Gerade ${whereText(group)}`),
     ];
   }
   if (soilLayers.length === 0) {
@@ -104,7 +116,7 @@ export function soilOverview(
           'Wähle eine Pflanze und sieh nach, ob ihr Platz frei ist.',
       ),
     ),
-    presentSection(actions, bedYear, present, 'Pflanze wählen'),
+    presentSection(actions, group, present, 'Pflanze wählen'),
     h(
       'section',
       {},
@@ -132,12 +144,16 @@ function invitation(actions: PanelActions): HTMLElement {
   );
 }
 
-function planOffer(actions: PanelActions): HTMLElement {
+function planOffer(actions: PanelActions, chosen: string | undefined): HTMLElement {
   return h(
     'section',
     { class: 'invitation' },
     h('h2', {}, 'Was isst du gern?'),
-    h('p', {}, 'Wähle deine Lieblinge, und Beetzeit plant damit das ganze Jahr.'),
+    h(
+      'p',
+      {},
+      `Wähle deine Lieblinge, und Beetzeit plant damit ${chosen ? `${chosen} für ` : ''}das ganze Jahr.`,
+    ),
     button('Plan vorschlagen lassen', 'primary-button', actions.onFillBed),
   );
 }
@@ -208,7 +224,7 @@ function overdueSection(
   actions: PanelActions,
   events: readonly SeasonEvent[],
   situation: Situation,
-  shownYear: number,
+  group: BedGroup,
 ): HTMLElement {
   return h(
     'section',
@@ -224,8 +240,9 @@ function overdueSection(
       missedTasks(events, situation).map((task) => ({
         ...task,
         note: catchUpNote(task.catchUp, situation.today),
+        place: placeText(task.plantings, group),
       })),
-      shownYear,
+      group.year,
     ),
   );
 }
@@ -233,22 +250,23 @@ function overdueSection(
 function upcomingSection(
   actions: PanelActions,
   events: readonly SeasonEvent[],
-  shownYear: number,
+  group: BedGroup,
 ): HTMLElement {
+  const tasks = tasksFrom(events).map((task) => ({ ...task, place: placeText(task.plantings, group) }));
   return h(
     'section',
     {},
     h('h2', {}, 'In den nächsten zwei Wochen'),
     events.length > 0 && h('p', { class: 'quiet' }, 'Tippe auf eine Aufgabe, dann siehst du, wie es geht.'),
     events.length > 0
-      ? agenda(actions, tasksFrom(events), shownYear)
-      : h('p', { class: 'quiet' }, 'Nichts zu tun. Das Beet arbeitet für dich.'),
+      ? agenda(actions, tasks, group.year)
+      : h('p', { class: 'quiet' }, 'Nichts zu tun. Deine Pflanzen arbeiten für dich.'),
   );
 }
 
 function presentSection(
   actions: PanelActions,
-  bedYear: BedYear,
+  group: BedGroup,
   present: readonly Planting[],
   title: string,
 ): HTMLElement {
@@ -260,29 +278,32 @@ function presentSection(
       h(
         'ul',
         { class: 'plant-list' },
-        ...present.map((planting) => h('li', {}, plantButton(actions, bedYear, planting))),
+        ...present.map((planting) => h('li', {}, plantButton(actions, group, planting))),
       ),
     present.length === 0 &&
       h(
         'p',
         {},
-        bedYear.plantings.length ? 'An diesem Tag nichts. ' : 'Noch nichts. ',
-        'Tippe im Beet auf eine freie Stelle, um etwas zu pflanzen.',
+        group.plantings.length ? 'An diesem Tag nichts. ' : 'Noch nichts. ',
+        `Tippe ${whereText(group)} auf eine freie Stelle, um etwas zu pflanzen.`,
       ),
   );
 }
 
-function plantButton(actions: PanelActions, bedYear: BedYear, planting: Planting): HTMLElement {
-  const { bed, allPlantings } = bedYear;
+function plantButton(actions: PanelActions, group: BedGroup, planting: Planting): HTMLElement {
+  const home = group.members.find(({ bed }) => bed.id === planting.bedId);
   const hasIssue =
-    soilIssues(bed, planting, allPlantings).length > 0 ||
-    depthProblem(bed, plantById(planting.plantId)) !== undefined;
+    home !== undefined &&
+    (soilIssues(home.bed, planting, home.allPlantings).length > 0 ||
+      depthProblem(home.bed, plantById(planting.plantId)) !== undefined);
+  const place = placeText([planting], group);
   const element = button('', 'plant-button', () => {
     actions.onSelect(planting.id);
   });
   element.append(
     swatch(familyOf(plantById(planting.plantId)).color),
-    plantingLabel(planting, bedYear.plantings),
+    plantingLabel(planting, home?.plantings ?? []),
+    ...(place ? [h('span', { class: 'quiet' }, place)] : []),
     ...(hasIssue ? [h('span', { class: 'tag tag-bad' }, 'Boden prüfen')] : []),
   );
   return element;

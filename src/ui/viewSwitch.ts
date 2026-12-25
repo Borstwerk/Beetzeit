@@ -11,7 +11,8 @@ const VIEWS: readonly { id: View; label: string }[] = [
 
 export interface ViewSwitch {
   readonly element: HTMLElement;
-  update(view: View, is3DAvailable: boolean): void;
+  /** `gardenLabel` nennt, was in 3D zu sehen ist: ein Beet, ein Topf oder mehrere. */
+  update(view: View, is3DAvailable: boolean, gardenLabel: string): void;
 }
 
 export function createViewSwitch(onChange: (view: View) => void): ViewSwitch {
@@ -27,8 +28,9 @@ export function createViewSwitch(onChange: (view: View) => void): ViewSwitch {
       { class: 'view-switch', attributes: { role: 'group', 'aria-label': 'Ansicht' } },
       ...buttons.map(({ element }) => element),
     ),
-    update(view, is3DAvailable) {
+    update(view, is3DAvailable, gardenLabel) {
       for (const { id, element } of buttons) {
+        if (id === 'garden') element.textContent = gardenLabel;
         element.setAttribute('aria-pressed', String(id === view));
         element.disabled = id !== 'plan' && !is3DAvailable;
       }

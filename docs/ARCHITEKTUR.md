@@ -48,6 +48,12 @@ Erde wird jedes Jahr erneuert, deshalb entfällt die Anbaupause (`soilIssues` in
 über den Rand und kommen mit 50 × 50 cm aus (`sideIn` in `garden.ts`). Und die Anleitungen sprechen von Loch und
 Gemüseerde statt vom Harken.
 
+**Töpfe stehen zusammen, Beete für sich.** `bedGroup.ts` sagt, was gemeinsam im Bild steht. Danach richten sich
+3D-Ansicht, Zeitleiste und Aufgaben, der Plan zeigt nur den gewählten Topf. In der Szene ist jedes Gefäß ein eigener
+`BedStand`, ein einzelnes Beet ist darum nur eine Gruppe mit einem Mitglied. `arrangement.ts` verteilt die Töpfe auf
+gleich lange Reihen, große nach hinten. Es zählt nur das Gefäß, nicht was darin wächst. So wandert kein Topf, wenn sich
+der Plan ändert.
+
 **Flache Erde ist eine Regel, kein Hinweis.** `soilDepth.ts` vergleicht die Tiefe des Beets mit `catalog/soilNeeds.ts`.
 Vorschläge und Planer fragen dort nach, bevor sie einen Platz suchen. Was schon eingetragen ist, bleibt aber stehen und
 bekommt nur einen Hinweis: Der Garten draußen ist, wie er ist. Fehlt die Angabe, reicht die Erde für alles.
@@ -115,5 +121,6 @@ der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZE
   ist der Rand rund 10 cm weiter außen als eingegeben.
 - Auch Töpfe rechnen in 25-cm-Feldern. Ein Topf von 30 bis 50 cm zählt als 50 × 50 cm. Bei kleinen Pflanzen nennt
   Beetzeit dadurch eher zu viele Stück für einen kleinen Topf.
-- Jeder Topf ist ein eigenes Beet mit eigener Ansicht. Mehrere Töpfe nebeneinander zeigt Beetzeit nicht.
+- Wo die Töpfe auf der Terrasse stehen, bestimmt Beetzeit. Selbst umstellen lassen sie sich nicht, und welcher Topf
+  welchem wirklich Licht nimmt, weiß Beetzeit deshalb nicht. Ratschläge zu Nachbarn gelten nur innerhalb eines Topfs.
 - Beete aus Pflanzsteinen lassen sich als Form aufmalen, aber nicht als solche auswählen.

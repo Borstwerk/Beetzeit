@@ -8,40 +8,43 @@ import {
   MeshBasicMaterial,
   NeutralToneMapping,
   PCFShadowMap,
-  Plane,
   Raycaster,
   Scene,
   Vector2,
-  Vector3,
   WebGLRenderer,
 } from 'three';
+import type { BedGroup } from '../domain/bedGroup';
+import { soilCells } from '../domain/bedShape';
 import type { BedYear } from '../domain/bedYear';
 import { dayOfYear } from '../domain/calendar';
 import { plantById } from '../domain/catalog';
 import { soilIssues } from '../domain/rotation';
 import type { Area, Bed, GardenDay, Planting } from '../domain/types';
-import { createBedModel } from './bedModel';
+import { arrange, type Arrangement } from './arrangement';
+import { BedStand } from './bedStand';
 import { CameraRig, type Shot } from './cameraRig';
 import { disposeTree } from './dispose';
-import { CELL, cellAt, groundRect, soilLevel } from './layout';
+import { CELL, distanceToCell, groundRect, soilLevel } from './layout';
 import { Meadow } from './meadow';
-import { PlantingModel } from './plants/plantingModel';
 import { seasonLook } from './seasonLook';
 import { DUCKED_HEIGHT, gardenShot, soilShot } from './shots';
 import { SoilMemory } from './soilMemory';
+import { DECK_HEIGHT, DECK_MARGIN, Terrace } from './terrace';
 
 export type SceneView = 'garden' | 'soil';
 
 /** Was unter dem Finger liegt: eine Pflanzung, ein freies Feld oder nichts davon. */
 export type ScenePick =
   | { readonly kind: 'planting'; readonly id: string }
-  | { readonly kind: 'cell'; readonly x: number; readonly y: number }
+  | { readonly kind: 'cell'; readonly bedId: string; readonly x: number; readonly y: number }
   | { readonly kind: 'nothing' };
 
 export interface GardenSceneOptions {
   readonly container: HTMLElement;
   readonly latitude: number;
-  readonly bedYear: BedYear;
+  readonly group: BedGroup;
+  /** Das gewählte Beet, eines aus der Gruppe. */
+  readonly current: BedYear;
   readonly day: GardenDay;
   readonly onPick: (pick: ScenePick) => void;
 }
@@ -51,15 +54,16 @@ const UNFOLD_MS = 1100;
 const SUPPORT_OVERHANG = 1.06;
 /** Weiter als so viele Pixel bewegt: Die Kamera wurde gedreht, nichts angetippt. */
 const CLICK_TOLERANCE = 6;
+/** So weit bleiben die Grasbüschel weg, in Metern. */
+const GRASS_MARGIN = 0.2;
 
-/** Das Beet in 3D. Zeichnet nur, wenn sich etwas ändert, und schont so den Akku. */
+/** Ein Beet oder alle Töpfe in 3D. Zeichnet nur, wenn sich etwas ändert, und schont so den Akku. */
 export class GardenScene {
   private readonly renderer: WebGLRenderer;
   private readonly scene = new Scene();
   private readonly sun = new DirectionalLight();
   private readonly sky = new HemisphereLight('#dcebf5', '#7a6a4c', 1.5);
   private readonly meadow = new Meadow();
-  private readonly plants = new Group();
   /** Alles, was mit dem Beet nach oben fährt. */
   private readonly raised = new Group();
   private readonly marker = createMarker();
@@ -67,11 +71,13 @@ export class GardenScene {
   private readonly resizeObserver: ResizeObserver;
   private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  private bedYear: BedYear;
+  private readonly stands = new Map<Bed, BedStand>();
+  private members: readonly BedYear[];
+  private current: BedYear;
   private day: GardenDay;
-  private bedModel: Group;
+  private arrangement: Arrangement;
+  private terrace: Terrace | undefined;
   private soilMemory: SoilMemory;
-  private plantModels = new Map<Planting, PlantingModel>();
 
   private frame = 0;
   private view: SceneView = 'garden';
@@ -81,7 +87,7 @@ export class GardenScene {
 
   /** Wirft einen Fehler, wenn der Browser kein WebGL kann. */
   constructor(private readonly options: GardenSceneOptions) {
-    const { container, bedYear, day } = options;
+    const { container, group, current, day } = options;
     this.renderer = new WebGLRenderer({ antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.toneMapping = NeutralToneMapping;
@@ -89,17 +95,16 @@ export class GardenScene {
     this.renderer.shadowMap.type = PCFShadowMap;
     container.append(this.renderer.domElement);
 
-    this.bedYear = bedYear;
+    this.members = group.members;
+    this.current = current;
     this.day = day;
-    this.bedModel = createBedModel(bedYear.bed);
-    this.soilMemory = new SoilMemory(bedYear.bed, bedYear.soilLayers);
+    this.arrangement = arrange(group.members.map(({ bed }) => bed));
+    this.soilMemory = new SoilMemory(current.bed, current.soilLayers);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
     this.sun.shadow.normalBias = 0.02;
-    this.raised.add(this.bedModel, this.plants, this.marker);
     this.scene.add(this.sky, this.sun, this.meadow.group, this.raised, this.soilMemory.group);
-    this.fitSurroundings(bedYear.bed);
-    this.updatePlantModels();
+    this.updateStands();
 
     this.rig = new CameraRig(this.renderer.domElement, this.shot(), this.requestRender);
     this.renderer.domElement.addEventListener('pointerdown', this.onPointerDown);
@@ -109,31 +114,26 @@ export class GardenScene {
     this.setDay(day);
   }
 
-  /** Zeigt ein anderes Beet, ein anderes Jahr oder einen geänderten Plan. Baut nur um, was sich ändert. */
-  setBedYear(next: BedYear): void {
-    const previous = this.bedYear;
+  /** Zeigt andere Beete, ein anderes Jahr oder einen geänderten Plan. Baut nur um, was sich ändert. */
+  setBeds(group: BedGroup, current: BedYear): void {
+    const previous = this.current;
     const previousShot = this.shot();
-    this.bedYear = next;
-    const isOtherBed = next.bed !== previous.bed;
-    if (isOtherBed) {
-      this.raised.remove(this.bedModel);
-      disposeTree(this.bedModel);
-      this.bedModel = createBedModel(next.bed);
-      this.raised.add(this.bedModel);
-      this.fitSurroundings(next.bed);
-    }
-    this.updatePlantModels(isOtherBed || next.region !== previous.region);
-    if (isOtherBed || !haveSameSoil(previous, next)) this.rebuildSoil();
+    const known = new Set(this.stands.keys());
+    this.members = group.members;
+    this.current = current;
+    this.updateStands();
+    if (current.bed !== previous.bed || !haveSameSoil(previous, current)) this.rebuildSoil();
 
     const shot = this.shot();
     const isSameShot = JSON.stringify(shot) === JSON.stringify(previousShot);
-    if (!isSameShot) this.rig.moveTo(shot, performance.now(), !isOtherBed && !this.reducedMotion.matches);
+    const isSamePlace = group.members.some(({ bed }) => known.has(bed));
+    if (!isSameShot) this.rig.moveTo(shot, performance.now(), isSamePlace && !this.reducedMotion.matches);
     this.requestRender();
   }
 
   setDay(day: GardenDay): void {
     this.day = day;
-    for (const model of this.plantModels.values()) model.update(day);
+    for (const stand of this.stands.values()) stand.setDay(day);
     this.applySeason(day);
     this.requestRender();
   }
@@ -152,16 +152,17 @@ export class GardenScene {
 
   /** Hebt eine Pflanzung hervor und zeigt, was der Boden an ihrer Stelle noch weiß. */
   select(planting: Planting | undefined): void {
-    const issues = planting ? soilIssues(this.bedYear.bed, planting, this.bedYear.allPlantings) : [];
+    const issues = planting ? soilIssues(this.current.bed, planting, this.current.allPlantings) : [];
     this.soilMemory.select(planting, issues);
     this.mark(planting?.area);
   }
 
-  /** Hellt eine Fläche im Beet auf. */
+  /** Hellt eine Fläche im gewählten Beet auf. */
   mark(area: Area | undefined): void {
     this.marker.visible = area !== undefined;
     if (area) {
-      const { bed } = this.bedYear;
+      const { bed } = this.current;
+      this.stands.get(bed)?.group.add(this.marker);
       const { centerX, centerZ, width, depth } = groundRect(bed, area);
       this.marker.position.set(centerX, soilLevel(bed) + 0.012, centerZ);
       this.marker.scale.set(width, 1, depth);
@@ -169,13 +170,53 @@ export class GardenScene {
     this.requestRender();
   }
 
-  private fitSurroundings(bed: Bed): void {
-    const width = bed.cols * CELL;
-    const depth = bed.rows * CELL;
-    this.meadow.surround(bed);
-    this.plants.position.y = soilLevel(bed);
+  /** Stellt auf, was dazukommt, räumt weg, was fehlt, und lässt alles andere stehen. */
+  private updateStands(): void {
+    const beds = this.members.map(({ bed }) => bed);
+    const isSameSet = beds.length === this.stands.size && beds.every((bed) => this.stands.has(bed));
+    for (const [bed, stand] of this.stands) {
+      if (beds.includes(bed)) continue;
+      this.marker.removeFromParent();
+      this.raised.remove(stand.group);
+      stand.dispose();
+      this.stands.delete(bed);
+    }
+    for (const member of this.members) {
+      const known = this.stands.get(member.bed);
+      if (known) {
+        known.setBedYear(member);
+        continue;
+      }
+      const stand = new BedStand(member, this.day);
+      this.stands.set(member.bed, stand);
+      this.raised.add(stand.group);
+    }
+    if (!isSameSet) this.arrangeStands(arrange(beds));
+    this.terrace?.highlight(this.current.bed.id);
+  }
 
+  private arrangeStands(arrangement: Arrangement): void {
+    this.arrangement = arrangement;
+    if (this.terrace) {
+      this.raised.remove(this.terrace.group);
+      this.terrace.dispose();
+    }
+    this.terrace = this.current.bed.kind === 'pot' ? new Terrace(arrangement) : undefined;
+    if (this.terrace) this.raised.add(this.terrace.group);
+    for (const place of arrangement.places) {
+      this.stands.get(place.bed)?.placeAt(place, this.terrace ? DECK_HEIGHT : 0);
+    }
+    this.fitSurroundings(arrangement);
+  }
+
+  private fitSurroundings({ places, width, depth }: Arrangement): void {
     const reach = Math.hypot(width, depth) / 2;
+    const isPaved = this.terrace !== undefined;
+    this.meadow.surround(reach, (x, z) =>
+      isPaved
+        ? isWithin(x, width) && isWithin(z, depth)
+        : places.some((place) => isNearSoil(place.bed, x - place.x, z - place.z)),
+    );
     const { camera } = this.sun.shadow;
     camera.left = -reach - 1.8;
     camera.right = reach + 1.8;
@@ -186,37 +227,23 @@ export class GardenScene {
     camera.updateProjectionMatrix();
   }
 
-  private updatePlantModels(rebuildAll = false): void {
-    const { bed, plantings, region } = this.bedYear;
-    const wanted = new Set(plantings);
-    for (const [planting, model] of this.plantModels) {
-      if (!rebuildAll && wanted.has(planting)) continue;
-      this.plants.remove(model.group);
-      model.dispose();
-      this.plantModels.delete(planting);
-    }
-    for (const planting of plantings) {
-      if (this.plantModels.has(planting)) continue;
-      const model = new PlantingModel(planting, bed, region);
-      model.update(this.day);
-      this.plantModels.set(planting, model);
-      this.plants.add(model.group);
-    }
-  }
-
   private rebuildSoil(): void {
     this.scene.remove(this.soilMemory.group);
     disposeTree(this.soilMemory.group);
-    this.soilMemory = new SoilMemory(this.bedYear.bed, this.bedYear.soilLayers);
+    this.soilMemory = new SoilMemory(this.current.bed, this.current.soilLayers);
     this.scene.add(this.soilMemory.group);
     this.unfold(this.unfolded);
   }
 
   private shot(): Shot {
-    const { bed, plantings } = this.bedYear;
-    const heights = plantings.map(({ plantId }) => plantById(plantId).growth.heightCm / 100);
-    const tallest = Math.max(0, ...heights) * SUPPORT_OVERHANG;
-    return this.view === 'garden' ? gardenShot(bed, tallest) : soilShot(bed, tallest, this.soilMemory.lift);
+    const { width, depth } = this.arrangement;
+    const subject = {
+      width,
+      depth,
+      soilLevel: Math.max(...this.members.map(({ bed }) => soilLevel(bed))),
+      plantHeight: Math.max(0, ...this.members.flatMap(({ plantings }) => plantings.map(usualHeight))),
+    };
+    return this.view === 'garden' ? gardenShot(subject) : soilShot(subject, this.soilMemory.lift);
   }
 
   private applySeason(day: GardenDay): void {
@@ -234,7 +261,7 @@ export class GardenScene {
   private unfold(amount: number): void {
     this.unfolded = amount;
     this.raised.position.y = amount * this.soilMemory.lift;
-    this.plants.scale.y = MathUtils.lerp(1, DUCKED_HEIGHT, amount);
+    for (const stand of this.stands.values()) stand.setPlantScale(MathUtils.lerp(1, DUCKED_HEIGHT, amount));
     this.soilMemory.setAmount(amount);
   }
 
@@ -276,7 +303,6 @@ export class GardenScene {
     if (moved <= CLICK_TOLERANCE) this.options.onPick(this.pickAt(event));
   };
 
-  /** Trifft die gedachte Kiste um jede sichtbare Pflanzung. So lassen sich auch kleine Pflanzen antippen. */
   private pickAt(event: PointerEvent): ScenePick {
     const bounds = this.renderer.domElement.getBoundingClientRect();
     const pointer = new Vector2(
@@ -285,33 +311,42 @@ export class GardenScene {
     );
     const raycaster = new Raycaster();
     raycaster.setFromCamera(pointer, this.rig.camera);
-    const [hit] = raycaster.intersectObjects(this.createHitBoxes(), false);
+    const [hit] = raycaster.intersectObjects(
+      [...this.stands.values()].flatMap((stand) => stand.createHitBoxes()),
+      false,
+    );
     if (hit) return { kind: 'planting', id: hit.object.name };
     return this.view === 'garden' ? this.cellUnder(raycaster) : { kind: 'nothing' };
   }
 
-  private cellUnder(raycaster: Raycaster): ScenePick {
-    const { bed } = this.bedYear;
-    const soil = new Plane(new Vector3(0, 1, 0), -soilLevel(bed));
-    const point = raycaster.ray.intersectPlane(soil, new Vector3());
-    const cell = point && cellAt(bed, point.x, point.z);
-    return cell ? { kind: 'cell', ...cell } : { kind: 'nothing' };
+  /** Das vorderste Feld, falls der Blick mehrere Töpfe streift. */
+  private cellUnder({ ray }: Raycaster): ScenePick {
+    const [nearest] = [...this.stands.values()]
+      .flatMap((stand) => {
+        const hit = stand.cellUnder(ray);
+        return hit ? [{ ...hit, bedId: stand.bed.id }] : [];
+      })
+      .sort((a, b) => a.distance - b.distance);
+    if (!nearest) return { kind: 'nothing' };
+    const { bedId, x, y } = nearest;
+    return { kind: 'cell', bedId, x, y };
   }
+}
 
-  private createHitBoxes(): Mesh[] {
-    const { bed } = this.bedYear;
-    return [...this.plantModels.values()]
-      .filter((model) => model.group.visible)
-      .map((model) => {
-        const { centerX, centerZ, width, depth } = groundRect(bed, model.planting.area);
-        const height = Math.max(0.06, model.height * 0.9 * this.plants.scale.y);
-        const box = new Mesh(new BoxGeometry(width, height, depth));
-        box.name = model.planting.id;
-        box.position.set(centerX, this.raised.position.y + soilLevel(bed) + height / 2, centerZ);
-        box.updateMatrixWorld();
-        return box;
-      });
-  }
+/** Höhe im ausgewachsenen Zustand, samt Stütze. */
+function usualHeight({ plantId }: Planting): number {
+  return (plantById(plantId).growth.heightCm / 100) * SUPPORT_OVERHANG;
+}
+
+/** Liegt die Stelle auf dem Holzboden, der über die Töpfe hinausreicht? */
+function isWithin(position: number, extent: number): boolean {
+  return Math.abs(position) < extent / 2 + DECK_MARGIN + GRASS_MARGIN;
+}
+
+function isNearSoil(bed: Bed, x: number, z: number): boolean {
+  return soilCells(bed).some(
+    (cell) => distanceToCell(cell, x / CELL + bed.cols / 2, z / CELL + bed.rows / 2) * CELL < GRASS_MARGIN,
+  );
 }
 
 function haveSameSoil(a: BedYear, b: BedYear): boolean {

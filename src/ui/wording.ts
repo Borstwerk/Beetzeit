@@ -1,5 +1,6 @@
 import { plantById } from '../domain/catalog';
 import { formatDayIn, formatMonths, yearOf } from '../domain/calendar';
+import type { BedGroup } from '../domain/bedGroup';
 import { recognizeShape, type BedShape } from '../domain/bedShape';
 import { CELL_CM, isOpenEnded, plantCount } from '../domain/garden';
 import { soilNeedOf } from '../domain/catalog/soilNeeds';
@@ -43,6 +44,26 @@ export const SHAPE_LABEL: Readonly<Record<BedShape, string>> = {
 
 export const FRESH_SOIL_IN_POTS =
   'Füll den Topf jedes Jahr mit frischer Erde. Dann braucht hier keine Pflanze eine Pause.';
+
+/** Name der 3D-Ansicht. */
+export function gardenLabel({ members }: BedGroup): string {
+  if (members.length > 1) return 'Töpfe';
+  return members[0]?.bed.kind === 'pot' ? 'Topf' : 'Beet';
+}
+
+export function whereText({ members }: BedGroup): string {
+  if (members.length > 1) return 'in deinen Töpfen';
+  return members[0]?.bed.kind === 'pot' ? 'im Topf' : 'im Beet';
+}
+
+/** In welchen Töpfen etwas zu tun ist. Steht nur ein Beet im Bild, ist das klar und bleibt leer. */
+export function placeText(plantings: readonly Planting[], { members }: BedGroup): string {
+  if (members.length < 2) return '';
+  return members
+    .filter(({ bed }) => plantings.some(({ bedId }) => bedId === bed.id))
+    .map(({ bed }) => bed.name)
+    .join(', ');
+}
 
 const TASK_TEXT: Readonly<Record<SeasonEventKind, (name: string) => string>> = {
   sow: (name) => `${name} säen`,

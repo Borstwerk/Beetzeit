@@ -113,6 +113,24 @@ describe('Garten bearbeiten', () => {
     expect(store.state.isMoving).toBe(false);
   });
 
+  it('versetzt auch in einen anderen Topf', () => {
+    const other = { ...BED, id: 'other', name: 'Kübel', kind: 'pot' as const, cols: 3, rows: 3 };
+    const planting = aPlanting();
+    open({ beds: [BED, other], plantings: [planting] });
+    store.update({ selectedId: planting.id, isMoving: true });
+    editor.moveSelectedTo({ x: 2, y: 2 }, other.id);
+    expect(store.state.garden.plantings).toMatchObject([
+      { bedId: other.id, area: { x: 1, y: 1, w: 2, h: 2 } },
+    ]);
+    expect(store.state).toMatchObject({ bedId: other.id, selectedId: planting.id, isMoving: false });
+  });
+
+  it('nummeriert gleich benannte Töpfe', () => {
+    for (let count = 0; count < 3; count++) editor.addBed({ ...DETAILS, name: 'Mein Topf' });
+    const names = store.state.garden.beds.map((bed) => bed.name);
+    expect(names.slice(-3)).toEqual(['Mein Topf', 'Mein Topf 2', 'Mein Topf 3']);
+  });
+
   it('macht beim ersten eigenen Beet dem Beispiel ein Ende, später nicht mehr', () => {
     open(EXAMPLE_GARDEN);
     editor.addBed(DETAILS);

@@ -11,16 +11,12 @@ import {
   Vector3,
   type BufferGeometry,
 } from 'three';
-import { soilCells } from '../domain/bedShape';
-import type { Bed } from '../domain/types';
-import { CELL, distanceToCell, noise } from './layout';
+import { noise } from './layout';
 import { GOLDEN_ANGLE, combine, leaf } from './plants/geometryKit';
 
 /** Radius um ein kleines Beet. Bei großen Beeten wächst die Wiese mit. */
 const RADIUS = 3.6;
 const TUFTS = 1000;
-/** So weit bleiben die Grasbüschel vom Beet weg, in Metern. */
-const MARGIN = 0.2;
 
 /** Runde Wiese, die zum Rand hin im Hintergrund verschwindet. */
 export class Meadow {
@@ -42,11 +38,11 @@ export class Meadow {
     this.group.add(this.disc, this.tufts);
   }
 
-  /** Legt die Wiese um ein Beet. Auch in Aussparungen wächst Gras. */
-  surround(bed: Bed): void {
-    const radius = Math.max(RADIUS, (Math.hypot(bed.cols, bed.rows) * CELL) / 2 + 2.4);
+  /** Legt die Wiese um alles, was bis `reach` Meter von der Mitte steht. Wo `isCovered` zutrifft, wächst kein Gras. */
+  surround(reach: number, isCovered: (x: number, z: number) => boolean): void {
+    const radius = Math.max(RADIUS, reach + 2.4);
     this.disc.scale.set(radius, 1, radius);
-    this.placeTufts(radius, bed);
+    this.placeTufts(radius, isCovered);
   }
 
   setColor(color: Color): void {
@@ -54,12 +50,7 @@ export class Meadow {
     this.grass.color.copy(color).multiplyScalar(1.18);
   }
 
-  private placeTufts(radius: number, bed: Bed): void {
-    const cells = soilCells(bed);
-    const isNearBed = (x: number, z: number): boolean =>
-      cells.some(
-        (cell) => distanceToCell(cell, x / CELL + bed.cols / 2, z / CELL + bed.rows / 2) * CELL < MARGIN,
-      );
+  private placeTufts(radius: number, isCovered: (x: number, z: number) => boolean): void {
     const up = new Vector3(0, 1, 0);
     for (let i = 0; i < TUFTS; i++) {
       const distance = radius * 0.88 * Math.sqrt((i + 0.5) / TUFTS);
@@ -68,7 +59,7 @@ export class Meadow {
         0,
         Math.sin(i * GOLDEN_ANGLE) * distance + noise(i + 0.3) * 0.1,
       );
-      const size = isNearBed(position.x, position.z)
+      const size = isCovered(position.x, position.z)
         ? 0
         : (0.6 + noise(i + 0.6) * 0.8) * (1.15 - distance / radius);
       const rotation = new Quaternion().setFromAxisAngle(up, noise(i + 0.9) * 6);

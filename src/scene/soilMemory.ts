@@ -1,19 +1,18 @@
 import {
   BoxGeometry,
-  CanvasTexture,
   Color,
   Group,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
-  PlaneGeometry,
-  SRGBColorSpace,
+  type CanvasTexture,
 } from 'three';
 import type { SoilLayer } from '../domain/bedYear';
 import { familyOf, plantById } from '../domain/catalog';
 import type { RotationIssue } from '../domain/rotation';
 import type { Area, Bed, Planting } from '../domain/types';
 import { bedSlab } from './bedSlab';
+import { SIGN_FONT, enamelSign, toTexture } from './enamelSign';
 import { CELL, groundRect, intersection } from './layout';
 
 const LAYER_THICKNESS = 0.07;
@@ -25,7 +24,6 @@ const MAX_TEXTURE_WIDTH = 2048;
  * wieder normal, wie bei Buchstaben auf der Fahrbahn.
  */
 const TEXT_STRETCH = 2;
-const FONT = '"Barlow Semi Condensed", sans-serif';
 const WARNING = '#e0412b';
 const CLEAR = '#2f9e5b';
 
@@ -146,7 +144,7 @@ export class SoilMemory {
     const slab = new Mesh(bedSlab(this.bed, LAYER_THICKNESS), [top, side]);
     slab.position.y = -LAYER_THICKNESS / 2;
 
-    const sign = yearSign(year);
+    const sign = enamelSign(String(year), 0.21);
     sign.position.set(-width / 2 - 0.27, 0.02, depth / 2 - 0.02);
     const group = new Group();
     group.add(slab, sign);
@@ -198,7 +196,7 @@ function drawPatch(context: CanvasRenderingContext2D, planting: Planting): void 
   context.save();
   context.translate(x + width / 2, y + height / 2);
   context.scale(1, TEXT_STRETCH);
-  context.font = `600 54px ${FONT}`;
+  context.font = `600 54px ${SIGN_FONT}`;
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   context.fillStyle = readableInk(familyOf(plant).color);
@@ -216,39 +214,4 @@ function readableInk(background: string): string {
   // Relative Helligkeit nach WCAG; die Farbwerte von three.js sind bereits linear.
   const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   return luminance > 0.19 ? '#1d1712' : '#ffffff';
-}
-
-/** Emailleschild mit der Jahreszahl, wie die Nummern an Kleingartenparzellen. */
-function yearSign(year: number): Mesh {
-  const canvas = document.createElement('canvas');
-  canvas.width = 320;
-  canvas.height = 160;
-  const context = canvas.getContext('2d');
-  if (context) {
-    context.fillStyle = '#0f4a38';
-    context.beginPath();
-    context.roundRect(0, 0, 320, 160, 26);
-    context.fill();
-    context.strokeStyle = '#ffffff';
-    context.lineWidth = 7;
-    context.beginPath();
-    context.roundRect(13, 13, 294, 134, 17);
-    context.stroke();
-    context.fillStyle = '#ffffff';
-    context.font = `600 112px ${FONT}`;
-    context.textAlign = 'center';
-    context.textBaseline = 'middle';
-    context.fillText(String(year), 160, 88);
-  }
-  return new Mesh(
-    new PlaneGeometry(0.42, 0.21),
-    new MeshBasicMaterial({ map: toTexture(canvas), transparent: true, toneMapped: false }),
-  );
-}
-
-function toTexture(canvas: HTMLCanvasElement): CanvasTexture {
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 8;
-  return texture;
 }

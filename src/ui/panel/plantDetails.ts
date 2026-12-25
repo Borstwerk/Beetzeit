@@ -27,7 +27,7 @@ import { sourceLink } from '../sources';
 /** Alles zu einer Pflanzung: Stand, Bearbeiten, Boden und Nachbarn. */
 export function plantDetails(
   actions: PanelActions,
-  { garden, bedYear, today, isMoving, canShowSoil }: PanelState,
+  { garden, group, bedYear, today, isMoving, canShowSoil }: PanelState,
   planting: Planting,
   phase: string,
 ): HTMLElement[] {
@@ -44,7 +44,7 @@ export function plantDetails(
     h('p', { class: 'quiet' }, `Im Beet: ${periodText(planting, bedYear.year)}`),
     plant.tip && h('p', { class: 'quiet' }, plant.tip),
   );
-  if (isMoving) return [header, movingSection(actions)];
+  if (isMoving) return [header, movingSection(actions, group.members.length > 1)];
   const situation = { garden, today, region: bedYear.region };
   const tasks = tasksFrom(bedYear.events.filter((event) => event.planting.id === planting.id)).map((task) => {
     const catchUp = catchUpFor(task, situation);
@@ -62,7 +62,7 @@ export function plantDetails(
   ];
 }
 
-function movingSection(actions: PanelActions): HTMLElement {
+function movingSection(actions: PanelActions, hasOtherPots: boolean): HTMLElement {
   return h(
     'section',
     {},
@@ -70,6 +70,7 @@ function movingSection(actions: PanelActions): HTMLElement {
       'p',
       { class: 'note note-good' },
       'Tippe im Plan auf das Feld, an dem die linke obere Ecke liegen soll.',
+      hasOtherPots && ' In einen anderen Topf? Geh oben auf „Töpfe“ und tippe dort auf freie Erde.',
     ),
     withFocusKey(
       button('Doch nicht versetzen', 'plain-button spaced', () => {

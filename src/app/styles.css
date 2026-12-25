@@ -579,6 +579,12 @@ button:disabled {
   color: var(--ink-soft);
 }
 
+.agenda-place {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
 .agenda-note {
   grid-area: 2 / 1 / auto / span 2;
   font-size: 0.9rem;

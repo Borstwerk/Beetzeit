@@ -113,20 +113,23 @@ export class GardenEditor {
     this.announce(`${plantById(plantings[0].plantId).name} entfernt.`, { undo: true });
   }
 
-  /** Setzt die gewählte Pflanzung mit ihrer Nordwestecke auf ein Feld, notfalls etwas zum Rand gerückt. */
-  moveSelectedTo({ x, y }: Pick<Area, 'x' | 'y'>): void {
+  /**
+   * Setzt die gewählte Pflanzung mit ihrer Nordwestecke auf ein Feld, notfalls etwas zum Rand gerückt.
+   * Das Feld darf auch in einem anderen Topf liegen.
+   */
+  moveSelectedTo({ x, y }: Pick<Area, 'x' | 'y'>, bedId = currentBed(this.store.state).id): void {
     const { garden, selectedId } = this.store.state;
     const planting = garden.plantings.find((candidate) => candidate.id === selectedId);
-    if (!planting) return;
-    const bed = currentBed(this.store.state);
+    const bed = garden.beds.find(({ id }) => id === bedId);
+    if (!planting || !bed) return;
     const { w, h } = planting.area;
     const area = { w, h, x: Math.min(x, bed.cols - w), y: Math.min(y, bed.rows - h) };
-    if (this.changePlanting({ ...planting, area })) this.store.update({ isMoving: false });
+    if (this.changePlanting({ ...planting, bedId, area })) this.store.update({ bedId, isMoving: false });
   }
 
   addBed(details: Omit<Bed, 'id'>): void {
     const { garden, day } = this.store.state;
-    const bed = { ...details, id: createId() };
+    const bed = { ...details, name: unusedName(details.name, garden.beds), id: createId() };
     // Das unveränderte Beispiel macht dem ersten eigenen Beet Platz.
     const isExample = garden === EXAMPLE_GARDEN;
     this.commit(addBed(isExample ? EMPTY_GARDEN : garden, bed), {
@@ -220,6 +223,14 @@ export class GardenEditor {
 }
 
 export const NOTHING_PICKED = { selectedId: undefined, area: undefined, isMoving: false } as const;
+
+/** Hängt eine Nummer an, damit sich gleich benannte Töpfe unterscheiden lassen. */
+function unusedName(name: string, beds: readonly Bed[]): string {
+  const isTaken = (candidate: string): boolean => beds.some((bed) => bed.name === candidate);
+  let candidate = name;
+  for (let number = 2; isTaken(candidate); number++) candidate = `${name} ${number}`;
+  return candidate;
+}
 
 function inExampleYear(day: number): number {
   return gardenDay(EXAMPLE_YEAR, dayOfYear(day));

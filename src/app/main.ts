@@ -2,7 +2,8 @@ import '@fontsource/barlow/latin-400.css';
 import '@fontsource/barlow/latin-600.css';
 import '@fontsource/barlow-semi-condensed/latin-600.css';
 import './styles.css';
-import { bedYear, type BedYear } from '../domain/bedYear';
+import { bedGroup, type BedGroup } from '../domain/bedGroup';
+import type { BedYear } from '../domain/bedYear';
 import { catchUpFor } from '../domain/catchUp';
 import { DAYS_PER_YEAR, formatDay, gardenDay, yearOf } from '../domain/calendar';
 import { natureSeasonAt } from '../domain/region';
@@ -19,6 +20,7 @@ import { createPlanView } from '../ui/planView';
 import { createTimeline } from '../ui/timeline';
 import { createToast } from '../ui/toast';
 import { createViewSwitch } from '../ui/viewSwitch';
+import { gardenLabel } from '../ui/wording';
 import { connectBackupReminder, loadUnsecuredChanges, needsBackup } from './backupReminder';
 import { today } from './clock';
 import { EXAMPLE_GARDEN } from './exampleGarden';
@@ -29,7 +31,7 @@ import { Playback } from './playback';
 import { createRegionChoice, loadRegion } from './regionChoice';
 import { createReporting, loadReports, questionFor } from './reporting';
 import { connectSaving, loadGarden } from './saving';
-import { startScene } from './sceneHost';
+import { startScene, type ShownBeds } from './sceneHost';
 import { Store, currentBed, type AppState } from './state';
 import { openingDay } from './openingDay';
 
@@ -70,8 +72,11 @@ const playback = new Playback(
   },
 );
 
-function select(selectedId: string | undefined): void {
-  store.update({ ...NOTHING_PICKED, selectedId });
+/** Wählt eine Pflanzung samt dem Beet oder Topf, in dem sie steht. */
+function select(selectedId: string | undefined, change: Partial<AppState> = {}): void {
+  const { garden, bedId } = store.state;
+  const planting = garden.plantings.find(({ id }) => id === selectedId);
+  store.update({ ...NOTHING_PICKED, selectedId, bedId: planting?.bedId ?? bedId, ...change });
 }
 
 /** Erklärt eine Aufgabe. Danach geht es auf Wunsch zur Stelle im Beet, oder Verpasstes wird umgeplant. */
@@ -88,16 +93,16 @@ async function showGuide(task: Task): Promise<void> {
   const answer = await openGuideDialog(task, currentBed(store.state).kind, missed);
   if (answer === 'restart') editor.restart(task);
   if (answer === 'remove') editor.removePlantings(task.plantings);
-  if (answer === 'show') store.update({ ...NOTHING_PICKED, selectedId: task.plantings[0].id, day: task.day });
+  if (answer === 'show') select(task.plantings[0].id, { day: task.day });
 }
 
 /** Eine freie Stelle wurde gewählt: Pflanze suchen oder die gewählte Pflanzung dorthin setzen. */
-function pickArea(area: Area): void {
+function pickArea(area: Area, bedId = currentBed(store.state).id): void {
   if (store.state.isMoving) {
-    editor.moveSelectedTo(area);
+    editor.moveSelectedTo(area, bedId);
     return;
   }
-  store.update({ ...NOTHING_PICKED, area, isPlaying: false, day: Math.round(store.state.day) });
+  store.update({ ...NOTHING_PICKED, bedId, area, isPlaying: false, day: Math.round(store.state.day) });
 }
 
 /** Wechselt den Tag. Eine gewählte Stelle bleibt es nur, solange sie frei ist. */
@@ -137,7 +142,9 @@ const masthead = createMasthead({
 const timeline = createTimeline({ onScrub: goToDay, onTogglePlay: togglePlay });
 const reporting = createReporting(store, editor, toast.show);
 const panel = createPanel({
-  onSelect: select,
+  onSelect: (plantingId) => {
+    select(plantingId);
+  },
   onShowGuide: (task) => void showGuide(task),
   onSetDone: (task, done) => {
     editor.setDone(task, done);
@@ -168,7 +175,14 @@ const panel = createPanel({
     store.update({ isMoving, isPlaying: false, ...(isMoving ? { view: 'plan' } : {}) });
   },
 });
-const planView = createPlanView({ onSelect: select, onPickArea: pickArea });
+const planView = createPlanView({
+  onSelect: (plantingId) => {
+    select(plantingId);
+  },
+  onPickArea: (area) => {
+    pickArea(area);
+  },
+});
 const viewSwitch = createViewSwitch((view) => {
   store.update({ view });
 });
@@ -188,36 +202,40 @@ const stage = h(
 
 document.querySelector('#app')?.append(masthead.element, stage, timeline.element, panel.element);
 
-/** Beet und Jahr aus dem Zustand. Bleibt dasselbe Objekt, solange sich daran nichts ändert. */
-function createBedYearView(): (state: AppState) => BedYear {
-  let shown: (Pick<AppState, 'garden' | 'region' | 'reports'> & { view: BedYear }) | undefined;
+/** Beete und Jahr aus dem Zustand. Die Gruppe bleibt dasselbe Objekt, solange sich daran nichts ändert. */
+function createBedsView(): (state: AppState) => ShownBeds {
+  let shown: (Pick<AppState, 'garden' | 'region' | 'reports'> & { group: BedGroup }) | undefined;
   return (state) => {
     const bed = currentBed(state);
     const { garden, region, reports } = state;
     const year = yearOf(state.day);
+    const findCurrent = (group: BedGroup): BedYear | undefined =>
+      group.members.find((member) => member.bed === bed);
     const isSame =
       shown?.garden === garden &&
-      shown.view.bed === bed &&
-      shown.view.year === year &&
+      shown.group.year === year &&
       shown.region === region &&
-      shown.reports === reports;
+      shown.reports === reports &&
+      findCurrent(shown.group) !== undefined;
     if (!shown || !isSame) {
-      const view = bedYear(garden, bed, year, regionInYear(region, reports, year));
-      shown = { garden, region, reports, view };
+      const group = bedGroup(garden, bed, year, regionInYear(region, reports, year));
+      shown = { garden, region, reports, group };
     }
-    return shown.view;
+    const current = findCurrent(shown.group);
+    if (!current) throw new Error('Das gewählte Beet steht immer mit im Bild.');
+    return { group: shown.group, current };
   };
 }
-const viewBedYear = createBedYearView();
+const viewBeds = createBedsView();
 
 function render(state: AppState): void {
-  const current = viewBedYear(state);
+  const { group, current } = viewBeds(state);
   const { day, view, selectedId, area, isMoving, isPlaying, is3DAvailable } = state;
   plateDay.textContent = formatDay(day);
   plateSeason.textContent = natureSeasonAt(current.region, day).season.name;
   canvasHost.setAttribute(
     'aria-label',
-    `${current.bed.name} in 3D. Die Ansicht „Plan“ lässt sich auch mit der Tastatur bedienen.`,
+    `${group.members.map(({ bed }) => bed.name).join(', ')} in 3D. Die Ansicht „Plan“ lässt sich auch mit der Tastatur bedienen.`,
   );
   stage.dataset.view = view;
   masthead.update({
@@ -228,10 +246,11 @@ function render(state: AppState): void {
     canRedo: state.redoable.length > 0,
     notice: [is3DAvailable ? '' : NO_3D_NOTICE, state.storageProblem].filter(Boolean).join(' '),
   });
-  timeline.update({ bedYear: current, day, isPlaying, selectedId });
+  timeline.update({ group, day, isPlaying, selectedId });
   planView.update({ bedYear: current, day, selectedId, area, isMoving });
   panel.update({
     garden: state.garden,
+    group,
     bedYear: current,
     day,
     today: today(),
@@ -245,7 +264,7 @@ function render(state: AppState): void {
     question: questionFor(state, current.year),
     canFillBed: state.garden !== EXAMPLE_GARDEN && canPlanYear(current.year),
   });
-  viewSwitch.update(view, is3DAvailable);
+  viewSwitch.update(view, is3DAvailable, gardenLabel(group));
 }
 
 store.subscribe((state, previous) => {
@@ -260,10 +279,12 @@ render(store.state);
 void startScene({
   store,
   container: canvasHost,
-  viewBedYear,
-  onSelect: select,
-  onPickCell: ({ x, y }) => {
-    pickArea({ x, y, w: 1, h: 1 });
+  viewBeds,
+  onSelect: (plantingId) => {
+    select(plantingId);
+  },
+  onPickCell: ({ x, y }, bedId) => {
+    pickArea({ x, y, w: 1, h: 1 }, bedId);
   },
 });
 

@@ -17,6 +17,8 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
   Nachbarn.
 - **Töpfe und flache Erde.** Auch Balkonkasten, Eimer und Kübel lassen sich bepflanzen. Du gibst an, wie tief die Erde
   ist, und Beetzeit schlägt nur vor, was darin wächst: im 15-cm-Kasten Salat und Radieschen, aber keine Tomate.
+- **Der ganze Balkon in einem Bild.** Mehrere Töpfe stehen zusammen auf einer Terrasse, jeder mit seinem Namen. Tippe
+  einen an, um ihn zu bepflanzen. Die Aufgabenliste gilt für alle zusammen und nennt den Topf dazu.
 - **Fertiger Plan.** Tippe an, was du gern isst. Beetzeit sucht für alles Platz und Zeit, sät Schnelles in Sätzen nach
   und füllt auf Wunsch die Lücken. Was nicht hineinpasst, wird mit Grund genannt.
 - **Anleitung zu jeder Aufgabe.** Tippe auf „Kopfsalat auspflanzen“, und du liest, was du brauchst und wie es geht,
@@ -37,6 +39,8 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
   und was Richtwert bleibt, steht in [docs/PFLANZENDATEN.md](docs/PFLANZENDATEN.md).
 
 ![Ein rundes Hochbeet mit Weg bis zur Mitte](docs/bilder/form.jpg)
+
+![Fünf Töpfe auf einer Terrasse, jeder mit Namensschild](docs/bilder/toepfe.jpg)
 
 ![Balkonkasten mit Salat und Schnittlauch](docs/bilder/topf.jpg)
 

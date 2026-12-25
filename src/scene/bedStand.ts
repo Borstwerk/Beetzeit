@@ -1,0 +1,106 @@
+import { BoxGeometry, Group, Mesh, Plane, Vector3, type Ray } from 'three';
+import type { BedYear } from '../domain/bedYear';
+import type { GardenDay, Planting } from '../domain/types';
+import type { Place } from './arrangement';
+import { createBedModel } from './bedModel';
+import { disposeTree } from './dispose';
+import { cellAt, groundRect, soilLevel } from './layout';
+import { PlantingModel } from './plants/plantingModel';
+
+export interface CellHit {
+  readonly x: number;
+  readonly y: number;
+  readonly distance: number;
+}
+
+/** Ein Beet oder Topf an seinem Platz, mit allem, was darin wächst. */
+export class BedStand {
+  readonly group = new Group();
+  private readonly model: Group;
+  private readonly plants = new Group();
+  private readonly plantModels = new Map<Planting, PlantingModel>();
+
+  constructor(
+    private bedYear: BedYear,
+    private day: GardenDay,
+  ) {
+    const { bed } = bedYear;
+    this.model = createBedModel(bed);
+    this.plants.position.y = soilLevel(bed);
+    this.group.add(this.model, this.plants);
+    this.updatePlantModels(false);
+  }
+
+  get bed(): BedYear['bed'] {
+    return this.bedYear.bed;
+  }
+
+  /** Übernimmt einen geänderten Plan für dasselbe Beet. Baut nur um, was sich ändert. */
+  setBedYear(next: BedYear): void {
+    const isOtherRegion = next.region !== this.bedYear.region;
+    this.bedYear = next;
+    this.updatePlantModels(isOtherRegion);
+  }
+
+  setDay(day: GardenDay): void {
+    this.day = day;
+    for (const model of this.plantModels.values()) model.update(day);
+  }
+
+  placeAt({ x, z }: Place, height: number): void {
+    this.group.position.set(x, height, z);
+  }
+
+  /** Drückt die Pflanzen auf einen Teil ihrer Höhe zusammen. */
+  setPlantScale(scale: number): void {
+    this.plants.scale.y = scale;
+  }
+
+  /** Gedachte Kiste um jede sichtbare Pflanzung. So lassen sich auch kleine Pflanzen antippen. */
+  createHitBoxes(): Mesh[] {
+    const origin = this.group.getWorldPosition(new Vector3());
+    return [...this.plantModels.values()]
+      .filter((model) => model.group.visible)
+      .map((model) => {
+        const { centerX, centerZ, width, depth } = groundRect(this.bed, model.planting.area);
+        const height = Math.max(0.06, model.height * 0.9 * this.plants.scale.y);
+        const box = new Mesh(new BoxGeometry(width, height, depth));
+        box.name = model.planting.id;
+        box.position.set(centerX, soilLevel(this.bed) + height / 2, centerZ).add(origin);
+        box.updateMatrixWorld();
+        return box;
+      });
+  }
+
+  /** Feld, auf das ein Blick trifft – oder `undefined`, wenn er die Erde verfehlt. */
+  cellUnder(ray: Ray): CellHit | undefined {
+    const origin = this.group.getWorldPosition(new Vector3());
+    const soil = new Plane(new Vector3(0, 1, 0), -soilLevel(this.bed) - origin.y);
+    const point = ray.intersectPlane(soil, new Vector3());
+    const cell = point && cellAt(this.bed, point.x - origin.x, point.z - origin.z);
+    return cell ? { ...cell, distance: point.distanceTo(ray.origin) } : undefined;
+  }
+
+  dispose(): void {
+    for (const model of this.plantModels.values()) model.dispose();
+    disposeTree(this.model);
+  }
+
+  private updatePlantModels(rebuildAll: boolean): void {
+    const { bed, plantings, region } = this.bedYear;
+    const wanted = new Set(plantings);
+    for (const [planting, model] of this.plantModels) {
+      if (!rebuildAll && wanted.has(planting)) continue;
+      this.plants.remove(model.group);
+      model.dispose();
+      this.plantModels.delete(planting);
+    }
+    for (const planting of plantings) {
+      if (this.plantModels.has(planting)) continue;
+      const model = new PlantingModel(planting, bed, region);
+      model.update(this.day);
+      this.plantModels.set(planting, model);
+      this.plants.add(model.group);
+    }
+  }
+}

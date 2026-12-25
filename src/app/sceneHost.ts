@@ -1,18 +1,25 @@
+import type { BedGroup } from '../domain/bedGroup';
 import type { BedYear } from '../domain/bedYear';
 import type { Area } from '../domain/types';
 import type { AppState, Store } from './state';
 
+/** Was die Ansichten zeigen: alles im Bild und das gewählte Beet darin. */
+export interface ShownBeds {
+  readonly group: BedGroup;
+  readonly current: BedYear;
+}
+
 interface SceneHostOptions {
   readonly store: Store;
   readonly container: HTMLElement;
-  readonly viewBedYear: (state: AppState) => BedYear;
+  readonly viewBeds: (state: AppState) => ShownBeds;
   readonly onSelect: (plantingId: string | undefined) => void;
-  readonly onPickCell: (cell: Pick<Area, 'x' | 'y'>) => void;
+  readonly onPickCell: (cell: Pick<Area, 'x' | 'y'>, bedId: string) => void;
 }
 
 /** Lädt die 3D-Ansicht nach. Gelingt das nicht, bleibt der Plan als vollwertige Ansicht. */
 export async function startScene(options: SceneHostOptions): Promise<void> {
-  const { store, container, viewBedYear, onSelect, onPickCell } = options;
+  const { store, container, viewBeds, onSelect, onPickCell } = options;
   try {
     const [{ GardenScene }] = await Promise.all([
       import('../scene/gardenScene'),
@@ -23,28 +30,28 @@ export async function startScene(options: SceneHostOptions): Promise<void> {
       container,
       // Mitte Deutschlands. Bestimmt den Sonnenstand.
       latitude: 51,
-      bedYear: viewBedYear(store.state),
+      ...viewBeds(store.state),
       day: store.state.day,
       onPick: (pick) => {
-        if (pick.kind === 'cell') onPickCell(pick);
+        if (pick.kind === 'cell') onPickCell(pick, pick.bedId);
         else onSelect(pick.kind === 'planting' ? pick.id : undefined);
       },
     });
 
-    let shown: Pick<AppState, 'selectedId' | 'area'> & { bedYear?: BedYear } = {
+    let shown: Pick<AppState, 'selectedId' | 'area'> & Partial<ShownBeds> = {
       selectedId: undefined,
       area: undefined,
     };
     const sync = (state: AppState): void => {
-      const bedYear = viewBedYear(state);
+      const { group, current } = viewBeds(state);
       const { selectedId, area } = state;
-      const isRedrawn = bedYear !== shown.bedYear;
-      if (isRedrawn) scene.setBedYear(bedYear);
+      const isRedrawn = group !== shown.group || current !== shown.current;
+      if (isRedrawn) scene.setBeds(group, current);
       if (isRedrawn || selectedId !== shown.selectedId || area !== shown.area) {
-        scene.select(bedYear.plantings.find((planting) => planting.id === selectedId));
+        scene.select(current.plantings.find((planting) => planting.id === selectedId));
         if (area) scene.mark(area);
       }
-      shown = { bedYear, selectedId, area };
+      shown = { group, current, selectedId, area };
     };
     sync(store.state);
     if (store.state.view === 'soil') scene.setView('soil');

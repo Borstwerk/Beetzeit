@@ -1,4 +1,4 @@
-import type { BedYear } from '../domain/bedYear';
+import type { BedGroup } from '../domain/bedGroup';
 import { DAYS_PER_YEAR, MONTH_NAMES, dayOf, formatDay, gardenDay } from '../domain/calendar';
 import { familyOf, plantById } from '../domain/catalog';
 import { NATURE_SEASONS, natureSeasonAt, type Region } from '../domain/region';
@@ -14,7 +14,7 @@ export interface TimelineOptions {
 }
 
 export interface TimelineState {
-  readonly bedYear: BedYear;
+  readonly group: BedGroup;
   readonly day: GardenDay;
   readonly isPlaying: boolean;
   readonly selectedId: string | undefined;
@@ -44,27 +44,27 @@ export function createTimeline({ onScrub, onTogglePlay }: TimelineOptions): Time
     h('div', { class: 'timeline-body' }, createMonths(), natureBand, track, slider),
   );
 
-  let shown: BedYear | undefined;
+  let shown: BedGroup | undefined;
   let bars = new Map<Planting, HTMLElement>();
 
   return {
     element,
-    update({ bedYear, day, isPlaying, selectedId }) {
-      if (bedYear !== shown) {
-        shown = bedYear;
-        slider.min = String(gardenDay(bedYear.year, 1));
-        slider.max = String(gardenDay(bedYear.year, DAYS_PER_YEAR));
-        bars = createBars(bedYear);
-        natureBand.style.background = natureGradient(bedYear);
+    update({ group, day, isPlaying, selectedId }) {
+      if (group !== shown) {
+        shown = group;
+        slider.min = String(gardenDay(group.year, 1));
+        slider.max = String(gardenDay(group.year, DAYS_PER_YEAR));
+        bars = createBars(group);
+        natureBand.style.background = natureGradient(group);
         track.replaceChildren(...bars.values());
         track.style.setProperty('--lanes', String(laneCount(bars)));
       }
       const today = Math.round(day);
       slider.value = String(today);
-      const happening = tasksFrom(eventsBetween(bedYear.events, today, today)).map(taskText);
+      const happening = tasksFrom(eventsBetween(group.events, today, today)).map(taskText);
       slider.setAttribute(
         'aria-valuetext',
-        [formatDay(today), natureSeasonAt(bedYear.region, today).season.name, ...happening].join(', '),
+        [formatDay(today), natureSeasonAt(group.region, today).season.name, ...happening].join(', '),
       );
       playButton.dataset.playing = String(isPlaying);
       playButton.setAttribute('aria-label', isPlaying ? 'Anhalten' : 'Gartenjahr abspielen');
@@ -99,7 +99,7 @@ function natureGradient({ region, year }: { readonly region: Region; readonly ye
   return `linear-gradient(to right, ${stops.join(', ')})`;
 }
 
-function createBars({ plantings, year }: BedYear): Map<Planting, HTMLElement> {
+function createBars({ plantings, year }: BedGroup): Map<Planting, HTMLElement> {
   const lanes = assignLanes(plantings);
   return new Map(
     plantings.map((planting) => {

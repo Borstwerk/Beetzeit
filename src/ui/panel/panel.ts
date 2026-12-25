@@ -1,3 +1,4 @@
+import type { BedGroup } from '../../domain/bedGroup';
 import type { BedYear } from '../../domain/bedYear';
 import { overdueEvents } from '../../domain/progress';
 import { natureSeasonAt, type NatureSeason } from '../../domain/region';
@@ -36,6 +37,9 @@ export interface PanelActions {
 
 export interface PanelState {
   readonly garden: Garden;
+  /** Alles, was zusammen im Bild steht. Danach richten sich die Aufgaben. */
+  readonly group: BedGroup;
+  /** Das gewählte Beet daraus. */
   readonly bedYear: BedYear;
   /** Der gezeigte Tag. */
   readonly day: GardenDay;
@@ -73,10 +77,10 @@ export function createPanel(actions: PanelActions): Panel {
   });
   const picker = createPlantPicker(actions);
   let shownKey = '';
-  let shownBedYear: BedYear | undefined;
+  let shown: Pick<PanelState, 'group' | 'bedYear'> | undefined;
 
   const describe = (state: PanelState): Content => {
-    const { bedYear, area, isMoving, canShowSoil } = state;
+    const { group, bedYear, area, isMoving, canShowSoil } = state;
     const day = Math.round(state.day);
     const selected = bedYear.plantings.find((planting) => planting.id === state.selectedId);
     if (selected) {
@@ -93,15 +97,15 @@ export function createPanel(actions: PanelActions): Panel {
           picker.render({ garden: state.garden, bed: bedYear.bed, area, day, region: bedYear.region }),
       };
     }
-    const present = bedYear.plantings.filter((p) => standsOn(p, day));
+    const present = group.plantings.filter((p) => standsOn(p, day));
     const presentKey = present.map((planting) => planting.id).join();
     if (state.isSoilView) {
-      return { key: `soil|${presentKey}`, render: () => soilOverview(actions, bedYear, present) };
+      return { key: `soil|${presentKey}`, render: () => soilOverview(actions, state, present) };
     }
-    const upcoming = eventsBetween(bedYear.events, day, day + LOOK_AHEAD_DAYS);
-    const { allPlantings, region } = bedYear;
+    const upcoming = eventsBetween(group.events, day, day + LOOK_AHEAD_DAYS);
+    const { allPlantings, region } = group;
     const overdue = overdueEvents(allPlantings, Math.min(day, state.today), state.today, region);
-    const nature = natureSeasonAt(bedYear.region, day);
+    const nature = natureSeasonAt(region, day);
     const taskKey = [...overdue, ...upcoming].map((event) => `${event.day}${event.planting.id}`).join();
     return {
       key: [
@@ -125,10 +129,11 @@ export function createPanel(actions: PanelActions): Panel {
     update(state) {
       const content = describe(state);
       // Beim Abspielen ändert sich der Tag laufend, der Inhalt aber selten.
-      if (content.key === shownKey && state.bedYear === shownBedYear) return;
+      const isSameGarden = state.group === shown?.group && state.bedYear === shown.bedYear;
+      if (content.key === shownKey && isSameGarden) return;
       const isSameTopic = topicOf(content.key) === topicOf(shownKey);
       shownKey = content.key;
-      shownBedYear = state.bedYear;
+      shown = state;
       const focused = element.contains(document.activeElement) ? document.activeElement : null;
       element.replaceChildren(...content.render());
       if (!isSameTopic) element.scrollTop = 0;
