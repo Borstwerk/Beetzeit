@@ -11,6 +11,6 @@ export function factsSection(plant: Plant): HTMLElement {
     h('h2', {}, 'Anbau'),
     ...calendarText(plant.calendar).map((line) => h('p', {}, line)),
     h('p', {}, spacingText(plant.spacing)),
-    ...sourceList(plant.sources, 'Richtwerte, noch an keiner Fachquelle geprüft.'),
+    ...sourceList(plant.sources, 'Ungefähre Werte, noch an keiner Fachquelle geprüft.'),
   );
 }

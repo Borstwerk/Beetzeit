@@ -23,7 +23,7 @@ export const OTHERS: readonly Plant[] = [
       harvestDays: 60,
       foliage: '#4f9340',
     },
-    tip: 'Nachkultur für den Herbst; nicht frisch düngen (Nitrat).',
+    tip: 'Wächst im Herbst, wenn das Beet wieder leer ist. Gib vorher keinen frischen Dünger.',
     sources: ['lwg-termine', 'lwg-2102', 'meine-ernte'],
   },
   {
@@ -49,7 +49,7 @@ export const OTHERS: readonly Plant[] = [
       harvestDays: 20,
       foliage: '#3f8a3a',
     },
-    tip: 'Nicht frisch düngen (Nitrat).',
+    tip: 'Gib vor dem Säen keinen frischen Dünger.',
     sources: ['lwg-termine', 'lwg-2102', 'meine-ernte'],
   },
   {
@@ -150,7 +150,7 @@ export const OTHERS: readonly Plant[] = [
       foliage: '#6bab4f',
       accent: '#ee6a24',
     },
-    tip: 'Fangpflanze: zieht Blattläuse auf sich und lenkt sie von Gemüse ab. Essbare Blüten.',
+    tip: 'Zieht Blattläuse auf sich und lenkt sie so vom Gemüse ab. Die Blüten kannst du essen.',
     sources: ['bzl-1559'],
   },
   {
@@ -175,12 +175,12 @@ export const OTHERS: readonly Plant[] = [
       foliage: '#6d9b6e',
       accent: '#4f7fd6',
     },
-    tip: 'Bienen- und Hummelweide, fördert die Bestäubung von Gurke und Zucchini. Sät sich selbst aus.',
+    tip: 'Lockt Bienen und Hummeln an. Davon haben auch Gurken und Zucchini etwas. Sät sich selbst aus.',
     sources: ['lwg-2166'],
   },
   {
     id: 'phacelia',
-    name: 'Phacelia (Gründüngung)',
+    name: 'Phacelia (für den Boden)',
     latin: 'Phacelia tanacetifolia',
     family: 'wasserblatt',
     category: 'companion',
@@ -200,7 +200,7 @@ export const OTHERS: readonly Plant[] = [
       foliage: '#6f9f5c',
       accent: '#8d7bd0',
     },
-    tip: 'Gründüngung für das Ruhejahr: lockert den Boden, schützt ihn über Winter und ist mit keinem Gemüse verwandt.',
+    tip: 'Gönnt dem Boden eine Pause: Sie lockert ihn, schützt ihn über den Winter und ist mit keinem Gemüse verwandt.',
     sources: ['nig-gruenduengung'],
   },
   {
@@ -251,7 +251,7 @@ export const OTHERS: readonly Plant[] = [
       accent: '#d92436',
     },
     perennial: true,
-    tip: 'Im Sommer gepflanzt trägt sie im Jahr darauf voll.',
+    tip: 'Im Sommer gepflanzt trägt sie im nächsten Jahr reichlich.',
     sources: ['lwg-3182'],
   },
   {
@@ -310,7 +310,7 @@ export const OTHERS: readonly Plant[] = [
   },
   {
     id: 'buchweizen',
-    name: 'Buchweizen (Gründüngung)',
+    name: 'Buchweizen (für den Boden)',
     latin: 'Fagopyrum esculentum',
     family: 'knoeterich',
     category: 'companion',
@@ -330,7 +330,7 @@ export const OTHERS: readonly Plant[] = [
       foliage: '#74ab52',
       accent: '#f6e6e6',
     },
-    tip: 'Mit keinem üblichen Gemüse verwandt.',
+    tip: 'Schützt den Boden und ist mit keinem üblichen Gemüse verwandt.',
     sources: ['nig-gruenduengung'],
   },
   {

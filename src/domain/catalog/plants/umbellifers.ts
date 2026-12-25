@@ -24,7 +24,7 @@ export const UMBELLIFERS: readonly Plant[] = [
       foliage: '#5aa043',
       accent: '#ef7d22',
     },
-    tip: 'Keine frische organische Düngung direkt vor der Saat.',
+    tip: 'Gib vor dem Säen keinen frischen Mist oder anderen frischen Dünger ins Beet.',
     sources: ['lwg-termine', 'lwg-gemuese', 'sachsen-fruehsaat', 'meine-ernte'],
   },
   {
@@ -253,7 +253,7 @@ export const UMBELLIFERS: readonly Plant[] = [
       harvestDays: 25,
       foliage: '#6db04f',
     },
-    tip: 'Verträgt Halbschatten.',
+    tip: 'Wächst auch dort, wo nur den halben Tag die Sonne scheint.',
     sources: ['lwg-2166', 'bzl-1559'],
   },
   {

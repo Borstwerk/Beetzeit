@@ -24,7 +24,7 @@ export const MINTS: readonly Plant[] = [
       harvestDays: 75,
       foliage: '#56a83f',
     },
-    tip: 'Wärmebedürftig.',
+    tip: 'Braucht viel Wärme.',
     sources: ['lwg-2166', 'bzl-1559', 'sachsen-kraeuter'],
   },
   {
@@ -129,7 +129,7 @@ export const MINTS: readonly Plant[] = [
       accent: '#9db0e0',
     },
     perennial: true,
-    tip: 'In kalten Lagen im Topf überwintern.',
+    tip: 'In kalten Gegenden pflanzt du ihn besser in einen Topf und holst ihn im Winter herein.',
     sources: ['lwg-2166', 'bzl-1559'],
   },
   {
@@ -208,7 +208,7 @@ export const MINTS: readonly Plant[] = [
       accent: '#c3a6d6',
     },
     perennial: true,
-    tip: 'Wuchert. Am besten mit Topf einsetzen.',
+    tip: 'Breitet sich stark aus. Am besten mit Topf einsetzen.',
     sources: ['lwg-2166', 'bzl-1559'],
   },
   {
@@ -260,7 +260,7 @@ export const MINTS: readonly Plant[] = [
       accent: '#8069c4',
     },
     perennial: true,
-    tip: 'Mag mageren, trockenen Boden.',
+    tip: 'Mag trockenen Boden und braucht keinen Dünger.',
     sources: ['sachsen-kraeuter'],
   },
 ];

@@ -211,7 +211,7 @@ function drawPatch(context: CanvasRenderingContext2D, planting: Planting): void 
   context.restore();
 }
 
-/** „Phacelia (Gründüngung)“ → „Phacelia“ */
+/** „Phacelia (für den Boden)“ → „Phacelia“ */
 function shortName(name: string): string {
   return name.replace(/ \(.*\)$/, '');
 }

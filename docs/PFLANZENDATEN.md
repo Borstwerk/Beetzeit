@@ -22,7 +22,7 @@ Ganz ohne Quelle sind Tagetes, Kamille, Gartenmelde und Wurzelpetersilie. Die Se
 Anbaupausen und Nachbarschaften haben eigene Quellen:
 
 - Anbaupausen der acht großen Gemüsefamilien: Merkblatt „Fruchtfolgen im Gemüsebau“, Südtiroler Bauernbund. Die
-  übrigen sind Richtwerte und im Text so gekennzeichnet.
+  übrigen sind Richtwerte und stehen in der App mit „etwa“.
 - Nachbarschaften: je Eintrag belegt, Erfahrung oder umstritten, immer mit Quelle. `relationsLike` überträgt sie auf nah
   verwandte Pflanzen, zum Beispiel von Weißkohl auf Rotkohl. Das ist eine Annahme, keine eigene Quelle.
 

@@ -89,9 +89,9 @@ export function countedText(count: number, one: string, many: string): string {
 /** Anbauzeiten als Zeilen wie „Säen: März bis April“. */
 export function calendarText({ indoors, sow, sowAgain, plantOut, harvest }: PlantCalendar): string[] {
   const rows = [
-    ['Vorziehen', [indoors]],
-    ['Säen', [sow, sowAgain]],
-    ['Pflanzen', [plantOut]],
+    ['Auf der Fensterbank ziehen', [indoors]],
+    ['Ins Beet säen', [sow, sowAgain]],
+    ['Ins Beet pflanzen', [plantOut]],
     ['Ernten', [harvest]],
   ] as const;
   return rows.flatMap(([label, ranges]) => {

@@ -74,7 +74,7 @@ export const COMPOSITES: readonly Plant[] = [
       foliage: '#4a8a3c',
       accent: '#f29a1f',
     },
-    tip: 'Kann Wurzelgallen-Nematoden im Boden mindern – nachgewiesen vor allem bei dichtem Anbau als Vorkultur, als Einzelpflanze kaum.',
+    tip: 'Dicht gepflanzt kann sie winzige Würmer im Boden verringern, die an Wurzeln fressen. Eine einzelne Pflanze bewirkt kaum etwas.',
     sources: [],
   },
   {
@@ -99,7 +99,7 @@ export const COMPOSITES: readonly Plant[] = [
       foliage: '#5c9a48',
       accent: '#f5a623',
     },
-    tip: 'Blüht lange und lockt Nützlinge wie Schwebfliegen an, deren Larven Blattläuse fressen.',
+    tip: 'Blüht lange und lockt Schwebfliegen an. Deren Larven fressen Blattläuse.',
     sources: ['sachsen-schnittblumen'],
   },
   {

@@ -71,7 +71,7 @@ function scheduleWithin(
   const window = startWindow(months, year, region);
   const preferred = gardenDay(year, localPlantingDay(region, dayOf(MIDDLE_OF_MONTH, months[0]), months[0]));
   if (plant.perennial && Number.isFinite(gap.to)) {
-    return { reason: 'Eine Dauerkultur braucht einen Platz, der frei bleibt.' };
+    return { reason: 'Diese Pflanze bleibt jahrelang stehen. Der Platz ist aber nur für kurze Zeit frei.' };
   }
   const latestStart = Math.min(window.to, latestStartBefore(plant, year, months, gap.to));
   const earliestStart = Math.max(window.from, gap.from);

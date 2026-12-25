@@ -139,7 +139,7 @@ function soilProblem(spot: Spot, all: readonly Planting[]): string | undefined {
       family.breakYears > 0 &&
       overlaps(other.area, spot.area),
   );
-  return sameYear && `Frei ist nur Platz, an dem in diesem Jahr schon ${family.name} stehen.`;
+  return sameYear && `Frei ist nur Platz, an dem in diesem Jahr schon etwas aus der ${family.name} steht.`;
 }
 
 function rate(spot: Spot, bed: Bed, all: readonly Planting[]): Candidate {

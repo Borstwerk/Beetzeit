@@ -52,7 +52,7 @@ export const CUCURBITS: readonly Plant[] = [
       foliage: '#5a9a45',
       accent: '#3d7a35',
     },
-    tip: 'Rankhilfe spart Platz.',
+    tip: 'Braucht wenig Platz, wenn sie an einem Gitter hochklettern kann.',
     sources: ['lwg-termine', 'meine-ernte'],
   },
   {
@@ -79,7 +79,7 @@ export const CUCURBITS: readonly Plant[] = [
       foliage: '#4f8a43',
       accent: '#e0792b',
     },
-    tip: 'Rankt weit; im Hochbeet am Rand pflanzen und über die Kante wachsen lassen.',
+    tip: 'Wächst meterweit. Pflanze ihn an den Rand, dann kann er über die Kante hinauswachsen.',
     sources: ['bzl-1559', 'meine-ernte'],
   },
   {
@@ -162,7 +162,7 @@ export const CUCURBITS: readonly Plant[] = [
       foliage: '#5f9a4c',
       accent: '#d9c98a',
     },
-    tip: 'In kühlen Lagen besser unter Glas.',
+    tip: 'Braucht viel Wärme. In kühlen Gegenden wächst sie besser im Gewächshaus.',
     sources: ['sachsen-gemuese'],
   },
 ];

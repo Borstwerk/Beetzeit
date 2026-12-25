@@ -43,7 +43,7 @@ function familyBreakIssue(planting: Planting, earlier: Planting): RotationIssue 
     freeFrom,
     source: family.source,
     text:
-      `${year} stand hier ${previous.name} (${family.name}). ` +
+      `${year} stand hier ${previous.name}, ebenfalls aus der ${family.name}. ` +
       `Empfohlene Pause: ${family.breakText}, frei ab ${freeFrom}.`,
   };
 }
@@ -58,6 +58,6 @@ function cabbageIssue(planting: Planting, earlier: Planting): RotationIssue | un
     earlier,
     year,
     source: 'sbb-fruchtfolge',
-    text: `Im Vorjahr stand hier ${plantById(earlier.plantId).name}, ebenfalls ein Kreuzblütler: Gefahr von Kohlhernie.`,
+    text: `Im Vorjahr stand hier ${plantById(earlier.plantId).name}. Das ist mit Kohl verwandt und kann eine Wurzelkrankheit im Boden fördern.`,
   };
 }

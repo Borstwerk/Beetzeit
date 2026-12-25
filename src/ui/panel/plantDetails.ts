@@ -156,7 +156,11 @@ function soilSection(
       h(
         'div',
         { class: 'note note-good' },
-        h('p', {}, `Nach allem, was eingetragen ist, brauchen ${family.name} an dieser Stelle keine Pause.`),
+        h(
+          'p',
+          {},
+          `Nach allem, was eingetragen ist, braucht die ${family.name} an dieser Stelle keine Pause.`,
+        ),
       ),
     canShowSoil && button('Unter die Erde schauen', 'primary-button', actions.onShowSoil),
   );

@@ -153,7 +153,7 @@ export const BRASSICAS: readonly Plant[] = [
       foliage: '#5fa348',
       accent: '#d62a55',
     },
-    tip: 'Ideale Lückenfüller und Vorkultur.',
+    tip: 'Schnell fertig und ideal, um Lücken zu füllen.',
     sources: ['lwg-termine', 'sachsen-fruehsaat', 'meine-ernte'],
   },
   {
@@ -182,7 +182,7 @@ export const BRASSICAS: readonly Plant[] = [
   },
   {
     id: 'gelbsenf',
-    name: 'Gelbsenf (Gründüngung)',
+    name: 'Gelbsenf (für den Boden)',
     latin: 'Sinapis alba',
     family: 'kreuzbluetler',
     category: 'companion',
@@ -202,7 +202,7 @@ export const BRASSICAS: readonly Plant[] = [
       foliage: '#74a848',
       accent: '#f2d32c',
     },
-    tip: 'Schnelle Gründüngung – aber ein Kreuzblütler: nicht in Beete, in denen Kohl folgt (Kohlhernie).',
+    tip: 'Wächst schnell und schützt den Boden. Er ist mit Kohl verwandt: Säe ihn nicht, wo danach Kohl wachsen soll. Sonst kann der Kohl an den Wurzeln krank werden.',
     sources: ['nig-gruenduengung'],
   },
   {
@@ -366,7 +366,7 @@ export const BRASSICAS: readonly Plant[] = [
       foliage: '#8abf5f',
       accent: '#dcebb0',
     },
-    tip: 'Nicht vor Juli säen, sonst schießt er.',
+    tip: 'Nicht vor Juli säen, sonst blüht er, bevor er einen Kopf bildet.',
     sources: ['lwg-termine', 'bzl-1559'],
   },
   {
@@ -518,7 +518,7 @@ export const BRASSICAS: readonly Plant[] = [
       harvestDays: 7,
       foliage: '#6fb548',
     },
-    tip: 'Nach zwei Wochen schnittreif.',
+    tip: 'Schon nach zwei Wochen kannst du sie schneiden.',
     sources: ['lwg-2166', 'bzl-1559'],
   },
 ];

@@ -17,7 +17,7 @@ export function findRelation(plantId: string, otherId: string): Relation | undef
   if (plant.family !== other.family || family.breakYears === 0) return undefined;
   return {
     kind: 'sameFamily',
-    reason: `Beide ${family.name}: teilen Schädlinge und Krankheiten.`,
+    reason: `Beide gehören zur ${family.name} und bekommen dieselben Schädlinge und Krankheiten.`,
     evidence: 'proven',
     source: 'sbb-fruchtfolge',
   };

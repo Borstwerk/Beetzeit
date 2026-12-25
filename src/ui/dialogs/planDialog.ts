@@ -39,7 +39,7 @@ const CATEGORY_TITLE: Readonly<Record<PlantCategory, string>> = {
   vegetable: 'Gemüse',
   fruit: 'Obst',
   herb: 'Kräuter',
-  companion: 'Blumen und Gründüngung',
+  companion: 'Blumen und Pflanzen für den Boden',
 };
 
 /** Fragt nach Lieblingspflanzen und zeigt den Plan dazu. Ergebnis ist der Plan, der angelegt werden soll. */
@@ -117,7 +117,7 @@ function wishStep(
     search,
     h('div', { class: 'chip-groups' }, ...groups),
     status,
-    h('label', { class: 'check' }, gaps, 'Lücken mit Salat, Spinat und Gründüngung füllen'),
+    h('label', { class: 'check' }, gaps, 'Lücken mit Salat, Spinat und Pflanzen für den Boden füllen'),
     h('div', { class: 'dialog-actions' }, button('Abbrechen', 'plain-button', onCancel), submit),
   );
   form.addEventListener('submit', (event) => {
@@ -185,7 +185,7 @@ function plantLine(plantings: readonly Planting[]): HTMLElement {
   const days = [...new Set(plantings.map(({ from }) => formatDay(from)))];
   const when =
     days.length > 3
-      ? `in ${days.length} Sätzen ab ${days[0] ?? ''} ins Beet`
+      ? `${days.length}-mal nacheinander ab ${days[0] ?? ''} ins Beet`
       : `am ${listText(days)} ins Beet`;
   return h(
     'li',

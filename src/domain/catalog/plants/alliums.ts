@@ -24,7 +24,7 @@ export const ALLIUMS: readonly Plant[] = [
       foliage: '#6fa35a',
       accent: '#c98b3c',
     },
-    tip: 'Keine frische organische Düngung direkt vor dem Stecken.',
+    tip: 'Gib vor dem Stecken keinen frischen Mist oder anderen frischen Dünger ins Beet.',
     sources: ['lwg-termine', 'bzl-1559', 'sachsen-fruehsaat', 'meine-ernte'],
   },
   {
@@ -50,7 +50,7 @@ export const ALLIUMS: readonly Plant[] = [
       foliage: '#7aa865',
       accent: '#ece6da',
     },
-    tip: 'Herbstpflanzung bringt größere Knollen.',
+    tip: 'Im Herbst gesteckt werden die Knollen größer.',
     sources: ['bzl-1559'],
   },
   {
@@ -181,7 +181,7 @@ export const ALLIUMS: readonly Plant[] = [
       accent: '#eef0dc',
     },
     perennial: true,
-    tip: 'Treibt schon im zeitigen Frühjahr.',
+    tip: 'Wird schon im zeitigen Frühjahr grün.',
     sources: ['rlp-hausgarten'],
   },
 ];

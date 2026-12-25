@@ -146,5 +146,5 @@ export const SOURCES: Readonly<Record<string, Source>> = {
     title: '„Rhabarber im August“, Öko-Test',
     url: 'https://www.oekotest.de/gesundheit-medikamente/rhabarber-im-august-darf-man-ihn-noch-essen_601640_1.html',
   },
-  praxis: { title: 'Erfahrungswerte aus verbreiteten Mischkulturtabellen, Wirkung nicht nachgewiesen' },
+  praxis: { title: 'Erfahrungswerte aus verbreiteten Gartentabellen, Wirkung nicht nachgewiesen' },
 };

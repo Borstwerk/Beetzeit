@@ -25,7 +25,7 @@ export const NIGHTSHADES: readonly Plant[] = [
       foliage: '#4f8a3c',
       accent: '#d8392b',
     },
-    tip: 'Erst nach den Eisheiligen auspflanzen; Regenschutz mindert Kraut- und Braunfäule.',
+    tip: 'Verträgt keinen Frost, deshalb erst ab Mitte Mai pflanzen. Unter einem Dach bleiben die Blätter trocken, dann wird sie seltener krank.',
     sources: ['lwg-termine', 'bzl-1559', 'meine-ernte'],
   },
   {
@@ -104,7 +104,7 @@ export const NIGHTSHADES: readonly Plant[] = [
       accent: '#e0452f',
     },
     relationsLike: 'tomate',
-    tip: 'Erst nach den Eisheiligen auspflanzen. Trägt früher und länger als große Sorten.',
+    tip: 'Verträgt keinen Frost, deshalb erst ab Mitte Mai pflanzen. Trägt früher und länger als große Tomaten.',
     sources: ['lwg-termine', 'bzl-1559', 'meine-ernte'],
   },
   {

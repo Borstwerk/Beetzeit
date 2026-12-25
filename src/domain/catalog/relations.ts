@@ -8,14 +8,14 @@ const CABBAGES = ['weisskohl', 'brokkoli', 'blumenkohl', 'gruenkohl', 'kohlrabi'
 const BEANS = ['buschbohne', 'stangenbohne'];
 const ALLIUMS = ['zwiebel', 'knoblauch', 'lauch', 'schnittlauch'];
 
-const COMPATIBLE = 'Verträgliche Nachbarn.';
+const COMPATIBLE = 'Vertragen sich gut.';
 const OFTEN_GOOD = 'Häufig als gute Nachbarschaft genannt.';
 const OFTEN_BAD = 'Häufig als ungünstig genannt.';
 const APHID_TRAP = 'Kapuzinerkresse lenkt Blattläuse auf sich.';
-const ATTRACTS_HELPERS = 'Ringelblume lockt Nützlinge an.';
-const ATTRACTS_POLLINATORS = 'Borretsch lockt Bestäuber an.';
-const AGAINST_NEMATODES = 'Tagetes kann Bodennematoden mindern.';
-const SHADED_SOIL = 'Klassische Kombination: Kürbisblätter beschatten den Boden unter dem Mais.';
+const ATTRACTS_HELPERS = 'Ringelblume lockt Insekten an, die Blattläuse fressen.';
+const ATTRACTS_POLLINATORS = 'Borretsch lockt Bienen und Hummeln an, die auch das Gemüse bestäuben.';
+const AGAINST_NEMATODES = 'Tagetes kann winzige Würmer im Boden verringern, die an Wurzeln fressen.';
+const SHADED_SOIL = 'Klassisches Paar: Die großen Blätter geben dem Boden unter dem Mais Schatten.';
 
 /** Ein Eintrag für jede Kombination aus beiden Listen. */
 function pairs(
@@ -37,7 +37,7 @@ export const RELATIONS: readonly CatalogRelation[] = [
     'bad',
     ['tomate'],
     ['kartoffel'],
-    'Beide Nachtschattengewächse: Kraut- und Braunfäule springt von der Kartoffel auf die Tomate über.',
+    'Beide bekommen dieselbe Krankheit, und sie springt von der Kartoffel auf die Tomate über.',
     'proven',
     'sbb-fruchtfolge',
   ),
@@ -45,8 +45,8 @@ export const RELATIONS: readonly CatalogRelation[] = [
     'disputed',
     ['zwiebel'],
     ['moehre'],
-    'Oft empfohlen gegen Möhren- und Zwiebelfliege. Die Bayerische Gartenakademie rät ab: Nährstoff- und ' +
-      'Wasserbedarf passen nicht zusammen, die Fliegenabwehr wirkt nur selten.',
+    'Oft empfohlen, weil sie Schädlinge voneinander fernhalten sollen. Die Bayerische Gartenakademie rät ab: ' +
+      'Beide brauchen unterschiedlich viel Wasser und Dünger, und gegen die Schädlinge hilft es nur selten.',
     'proven',
     'lwg-2104',
   ),
@@ -61,25 +61,55 @@ export const RELATIONS: readonly CatalogRelation[] = [
 
   // Erfahrungswerte: günstig
   ...pairs('good', ['tomate'], ['basilikum'], 'Klassisches Paar mit ähnlichen Ansprüchen an Wärme.'),
-  ...pairs('good', ['tomate'], ['petersilie'], 'Verträgliche Nachbarn mit unterschiedlicher Wuchshöhe.'),
+  ...pairs(
+    'good',
+    ['tomate'],
+    ['petersilie'],
+    'Vertragen sich gut: Die Tomate wächst hoch, die Petersilie bleibt niedrig.',
+  ),
   ...pairs('good', ['tomate', 'kartoffel'], ['tagetes'], AGAINST_NEMATODES),
   ...pairs('good', ['tomate', ...CABBAGES], ['ringelblume'], ATTRACTS_HELPERS),
-  ...pairs('good', ['tomate'], ['knoblauch'], 'Häufig empfohlen, Wirkung gegen Pilze nicht nachgewiesen.'),
+  ...pairs(
+    'good',
+    ['tomate'],
+    ['knoblauch'],
+    'Häufig empfohlen. Dass es gegen Pilzkrankheiten hilft, ist nicht nachgewiesen.',
+  ),
   ...pairs('good', ['tomate'], ['kopfsalat'], 'Salat nutzt den Platz, solange die Tomaten klein sind.'),
   ...pairs('good', ['tomate'], CABBAGES, OFTEN_GOOD),
   ...pairs('good', ['moehre'], ['lauch'], 'Häufig empfohlen, die Wirkung ist umstritten.'),
   ...pairs('good', ['moehre'], ['erbse'], COMPATIBLE),
-  ...pairs('good', ['moehre'], ['kopfsalat'], 'Verträgliche Nachbarn mit unterschiedlicher Wurzeltiefe.'),
-  ...pairs('good', ['moehre'], ['radieschen'], 'Radieschen keimen schnell und markieren die Möhrenreihen.'),
+  ...pairs(
+    'good',
+    ['moehre'],
+    ['kopfsalat'],
+    'Vertragen sich gut: Ihre Wurzeln reichen unterschiedlich tief.',
+  ),
+  ...pairs(
+    'good',
+    ['moehre'],
+    ['radieschen'],
+    'Radieschen gehen schnell auf. So siehst du früh, wo die Möhren stehen.',
+  ),
   ...pairs('good', ['moehre'], ['dill'], OFTEN_GOOD),
-  ...pairs('good', BEANS, ['bohnenkraut'], 'Bohnenkraut soll die Schwarze Bohnenlaus fernhalten.'),
+  ...pairs('good', BEANS, ['bohnenkraut'], 'Bohnenkraut soll Blattläuse von den Bohnen fernhalten.'),
   ...pairs('good', BEANS, ['gurke', 'kopfsalat'], COMPATIBLE),
   ...pairs('good', BEANS, ['kartoffel'], OFTEN_GOOD),
-  ...pairs('good', ['stangenbohne'], ['mais'], 'Mais dient als Rankhilfe, die Bohne bindet Stickstoff.'),
+  ...pairs(
+    'good',
+    ['stangenbohne'],
+    ['mais'],
+    'Die Bohne klettert am Mais hoch, und ihre Wurzeln düngen den Boden.',
+  ),
   ...pairs('good', ['zucchini', 'kuerbis'], ['mais'], SHADED_SOIL),
   ...pairs('good', ['gurke'], ['dill'], 'Klassisches Paar.'),
   ...pairs('good', ['gurke', 'zucchini'], ['borretsch'], ATTRACTS_POLLINATORS),
-  ...pairs('good', CABBAGES, ['sellerie'], 'Sellerie soll Kohlweißlinge stören.'),
+  ...pairs(
+    'good',
+    CABBAGES,
+    ['sellerie'],
+    'Sellerie soll die Schmetterlinge stören, deren Raupen Kohl fressen.',
+  ),
   ...pairs(
     'good',
     ['kopfsalat'],
@@ -96,9 +126,14 @@ export const RELATIONS: readonly CatalogRelation[] = [
     'bad',
     [...BEANS, 'erbse'],
     ALLIUMS,
-    'Lauchgewächse sollen das Wachstum von Hülsenfrüchten hemmen.',
+    'Zwiebeln, Knoblauch und Lauch sollen Bohnen und Erbsen beim Wachsen stören.',
   ),
-  ...pairs('bad', ['gurke', 'kuerbis'], ['kartoffel'], 'Häufig als ungünstig genannt: Konkurrenz.'),
+  ...pairs(
+    'bad',
+    ['gurke', 'kuerbis'],
+    ['kartoffel'],
+    'Häufig als ungünstig genannt: Sie machen sich Konkurrenz.',
+  ),
   ...pairs('bad', CABBAGES, ['zwiebel'], OFTEN_BAD),
   ...pairs('bad', ['kopfsalat'], ['petersilie', 'sellerie'], OFTEN_BAD),
 ];

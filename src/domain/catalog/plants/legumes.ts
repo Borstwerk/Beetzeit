@@ -24,7 +24,7 @@ export const LEGUMES: readonly Plant[] = [
       foliage: '#549a42',
       accent: '#7fbf4f',
     },
-    tip: 'Erst nach den Eisheiligen säen; bindet Stickstoff.',
+    tip: 'Verträgt keinen Frost, deshalb erst ab Mitte Mai säen. Ihre Wurzeln düngen den Boden.',
     sources: ['lwg-termine', 'lwg-2102', 'bzl-1559', 'meine-ernte'],
   },
   {
@@ -50,7 +50,7 @@ export const LEGUMES: readonly Plant[] = [
       foliage: '#4f963f',
       accent: '#7cb84c',
     },
-    tip: 'Hoch – an die Nordseite setzen, damit sie nichts beschattet.',
+    tip: 'Wird hoch. An der Nordseite nimmt sie den anderen kein Licht.',
     sources: ['lwg-termine', 'lwg-gemuese', 'bzl-1559', 'meine-ernte'],
   },
   {
@@ -76,7 +76,7 @@ export const LEGUMES: readonly Plant[] = [
       foliage: '#74ab5c',
       accent: '#8fcf5c',
     },
-    tip: 'Laut Quelle 5–6 Jahre Anbaupause zu Erbsen.',
+    tip: 'Säe an derselben Stelle erst nach 5 bis 6 Jahren wieder Erbsen.',
     sources: ['lwg-termine', 'bzl-1559', 'meine-ernte'],
   },
   {
@@ -160,7 +160,7 @@ export const LEGUMES: readonly Plant[] = [
   },
   {
     id: 'inkarnatklee',
-    name: 'Inkarnatklee (Gründüngung)',
+    name: 'Inkarnatklee (für den Boden)',
     latin: 'Trifolium incarnatum',
     family: 'schmetterling',
     category: 'companion',
@@ -180,7 +180,7 @@ export const LEGUMES: readonly Plant[] = [
       foliage: '#5f9f4c',
       accent: '#c22b45',
     },
-    tip: 'Bindet Stickstoff im Boden.',
+    tip: 'Schützt den Boden, und seine Wurzeln düngen ihn.',
     sources: ['dreschflegel'],
   },
 ];

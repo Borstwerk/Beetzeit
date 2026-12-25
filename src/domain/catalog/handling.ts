@@ -210,7 +210,7 @@ const SOFT_HERB_READY = [
 
 const SHRUB_HERB: Handling = {
   start: seedling('level'),
-  startHint: 'Der Boden darf mager und eher trocken sein. Dünger braucht die Pflanze nicht.',
+  startHint: 'Der Boden darf eher trocken sein. Dünger braucht die Pflanze nicht.',
   ready: [
     'Schneide junge, weiche Triebspitzen ab, wann immer du sie brauchst.',
     'Schneide nicht bis ins harte, braune Holz. Dort treibt die Pflanze oft nicht wieder aus.',
