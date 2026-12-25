@@ -85,5 +85,66 @@ export const SOURCES: Readonly<Record<string, Source>> = {
     title: '„Aussaat- und Pflanzkalender“, meine ernte, 2013',
     url: 'https://www.meine-ernte.de/fileadmin/fieldupload/Aussaat-_und_Pflanzkalender.pdf',
   },
+  'sachsen-salate': {
+    title: '„Gartensalate“, Sächsische Gartenakademie',
+    url: 'https://publikationen.sachsen.de/bdb/artikel/11316/documents/16812',
+  },
+  'lfl-lauch': {
+    title: 'Merkblatt „Lauch“, Bayerische Landesanstalt für Landwirtschaft',
+    url: 'https://lfl.bayern.de/mam/cms07/publikationen/daten/merkblaetter/p_20112.pdf',
+  },
+  'bio-austria': {
+    title: '„Eigenschaften der wichtigsten Gründüngungspflanzen“, Bio Austria',
+    url: 'https://cdn.bio-austria.at/app/uploads/Gru%CC%88ndu%CC%88ngunspflanzen.pdf',
+  },
+  'vz-schadstoffe': {
+    title: '„Natürliche Schadstoffe in Lebensmitteln“, Verbraucherzentrale',
+    url: 'https://www.verbraucherzentrale.de/wissen/lebensmittel/kennzeichnung-und-inhaltsstoffe/natuerliche-schadstoffe-in-lebensmitteln-worauf-sollten-sie-achten-53263',
+  },
+  'bfr-bohnen': {
+    title: '„Bohnen nur gegart genießen“, Bundesinstitut für Risikobewertung, 2021',
+    url: 'https://www.bfr.bund.de/presseinformation/bohnen-nur-gegart-geniessen/',
+  },
+  'lgl-zucchini': {
+    title:
+      '„Vergiftungsfälle durch bittere Zucchini“, Bayerisches Landesamt für Gesundheit und Lebensmittelsicherheit',
+    url: 'https://www.lgl.bayern.de/lebensmittel/warengruppen/wc_25_frischgemuese/et_zucchini_vergiftungsfaelle.htm',
+  },
+  'gartenjournal-kalender': {
+    title: '„Aussaat- und Erntekalender“, Gartenjournal',
+    url: 'https://www.gartenjournal.net/saee-und-erntekalender',
+  },
+  'gartenjournal-ernte': {
+    title: '„Gemüse ernten“, Gartenjournal',
+    url: 'https://www.gartenjournal.net/gemuese-ernten',
+  },
+  'gartenjournal-pflanztiefe': {
+    title: '„Keimlinge einpflanzen“, Gartenjournal',
+    url: 'https://www.gartenjournal.net/keimlinge-einpflanzen',
+  },
+  'gartenjournal-kuerbis': {
+    title: '„Kürbis ernten“, Gartenjournal',
+    url: 'https://www.gartenjournal.net/kuerbis-ernten',
+  },
+  'gartenjournal-knoblauch': {
+    title: '„Knoblauch setzen“, Gartenjournal',
+    url: 'https://www.gartenjournal.net/knoblauch-setzen',
+  },
+  'samenhaus-kraeuter': {
+    title: '„Kräuter für Garten und Balkon“, Samenhaus',
+    url: 'https://www.samenhaus.de/gartenblog/?p=15599',
+  },
+  'toom-kartoffeln': {
+    title: '„Kartoffeln anpflanzen“, toom',
+    url: 'https://toom.de/selbermachen/garten-freizeit/pflanzen/gemuese-anbauen/kartoffeln-anpflanzen/',
+  },
+  'oekotest-physalis': {
+    title: '„Physalis anbauen und ernten“, Öko-Test',
+    url: 'https://www.oekotest.de/freizeit-technik/Physalis-anbauen-und-ernten-Die-exotische-Frucht-gedeiht-auch-im-Kuebel_13162_1.html',
+  },
+  'oekotest-rhabarber': {
+    title: '„Rhabarber im August“, Öko-Test',
+    url: 'https://www.oekotest.de/gesundheit-medikamente/rhabarber-im-august-darf-man-ihn-noch-essen_601640_1.html',
+  },
   praxis: { title: 'Erfahrungswerte aus verbreiteten Mischkulturtabellen, Wirkung nicht nachgewiesen' },
 };

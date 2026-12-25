@@ -6,9 +6,10 @@ import { rotationIssues } from '../../domain/rotation';
 import type { Garden, Planting } from '../../domain/types';
 import { button, h, withFocusKey } from '../dom';
 import { EVIDENCE_LABEL, RELATION_LABEL, countText, periodText, plantingLabel, sizeText } from '../wording';
+import { agenda } from './agenda';
 import type { PanelActions, PanelState } from './panel';
 import { factsSection } from './plantFacts';
-import { sourceLink } from './sourceLink';
+import { sourceLink } from '../sources';
 
 /** Alles zu einer Pflanzung: Stand, Bearbeiten, Boden und Nachbarn. */
 export function plantDetails(
@@ -31,8 +32,12 @@ export function plantDetails(
     plant.tip && h('p', { class: 'quiet' }, plant.tip),
   );
   if (isMoving) return [header, movingSection(actions)];
+  const tasks = bedYear.events.filter((event) => event.planting.id === planting.id);
   return [
     header,
+    ...(tasks.length > 0
+      ? [h('section', {}, h('h2', {}, 'So geht’s'), agenda(tasks, actions.onShowGuide))]
+      : []),
     soilSection(actions, planting, bedYear.allPlantings, canShowSoil),
     neighbourSection(neighboursOf(planting, bedYear.allPlantings)),
     editSection(actions, garden, planting),

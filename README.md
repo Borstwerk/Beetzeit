@@ -14,6 +14,8 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
   passende Pflanzen mit fertigem Zeitraum vorgeschlagen, gute Nachbarn zuerst.
 - **Fertiger Plan.** Tippe an, was du gern isst. Beetzeit sucht für alles Platz und Zeit, sät Schnelles in Sätzen nach
   und füllt auf Wunsch die Lücken. Was nicht hineinpasst, wird mit Grund genannt.
+- **Anleitung zu jeder Aufgabe.** Tippe auf „Kopfsalat auspflanzen“, und du liest, was du brauchst und wie es geht,
+  Schritt für Schritt und ohne Fachwörter. Stückzahl und Abstand stammen aus deinem Beet.
 - **Das Gartenjahr als Film.** Zieh den Regler durch das Jahr oder drück auf Abspielen. Pflanzen keimen,
   wachsen, reifen und machen Platz für die nächsten. Licht und Schatten folgen dem Sonnenstand.
 - **Die Naturuhr.** An der Küste kommt der Frühling später als am Rhein. Einmal den Ort wählen, vom Dorf bis zur
@@ -28,6 +30,8 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
   und was Richtwert bleibt, steht in [docs/PFLANZENDATEN.md](docs/PFLANZENDATEN.md).
 
 ![Die Naturuhr: wo der Frühling früh und wo er spät kommt](docs/bilder/naturuhr.jpg)
+
+![Anleitung: Stangenbohnen ernten](docs/bilder/anleitung.jpg)
 
 ![Das Bodengedächtnis](docs/bilder/boden.jpg)
 

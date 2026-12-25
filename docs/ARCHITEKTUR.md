@@ -64,6 +64,10 @@ Region ohne Abweichung, deshalb braucht es nirgends einen Sonderfall.
 drei Zeitpunkte im Frühling stellt Beetzeit eine freiwillige Frage wie „Blühen die Apfelbäume schon weiß und rosa?“. Ein
 Ja stellt die Naturuhr für dieses Jahr nach (`seasonReports.ts`) und rückt Geplantes mit (`followNature.ts`).
 
+**Anleitungen entstehen aus Bausteinen.** `catalog/handling.ts` hält je Pflanze fest, womit sie anfängt, wie tief sie in
+die Erde kommt und woran man die Reife erkennt. `guide.ts` macht daraus mit Fläche und Datum der eigenen Pflanzung die
+Schritte. So stehen die üblichen Handgriffe nur einmal im Code.
+
 **Ort und Antworten liegen getrennt vom Garten.** Wer seine Sicherungsdatei weitergibt, verrät damit nicht, wo er wohnt.
 
 **Der Katalog wird gegen seine Quellen getestet.** Die Werte aus den Merkblättern liegen als Tabelle bei den Tests. Weicht

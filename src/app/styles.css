@@ -505,10 +505,29 @@ button:disabled {
 }
 
 .agenda li {
-  display: grid;
-  grid-template-columns: 7.2em 1fr;
-  padding: 7px 0;
   border-top: 1px solid var(--line);
+}
+
+.agenda-task {
+  display: grid;
+  grid-template-columns: 7.2em 1fr auto;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.agenda-task::after {
+  content: '›';
+  padding: 0 6px;
+  color: var(--ink-soft);
+}
+
+.agenda-task:hover {
+  background: var(--surface-tint);
 }
 
 .agenda-day {
@@ -838,6 +857,28 @@ button:disabled {
 
 .dialog-actions .danger:first-child {
   margin-right: auto;
+}
+
+.timing:focus {
+  outline: none;
+}
+
+.needs,
+.steps {
+  margin-top: 6px;
+  padding-left: 1.3em;
+}
+
+.needs {
+  list-style: disc;
+}
+
+.steps {
+  list-style: decimal;
+}
+
+.steps li + li {
+  margin-top: 8px;
 }
 
 .bed-list li {

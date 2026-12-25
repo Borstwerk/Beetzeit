@@ -8,7 +8,9 @@ import { natureSeasonAt } from '../domain/region';
 import { regionInYear } from '../domain/seasonReports';
 import { occupantsOf } from '../domain/garden';
 import { gapAround } from '../domain/schedule';
+import type { Task } from '../domain/season';
 import type { Area, GardenDay } from '../domain/types';
+import { openGuideDialog } from '../ui/dialogs/guideDialog';
 import { h } from '../ui/dom';
 import { createMasthead } from '../ui/masthead';
 import { createPanel } from '../ui/panel/panel';
@@ -68,6 +70,13 @@ function select(selectedId: string | undefined): void {
   store.update({ ...NOTHING_PICKED, selectedId });
 }
 
+/** Erklärt eine Aufgabe und zeigt auf Wunsch die Stelle im Beet, an dem Tag, an dem sie dran ist. */
+async function showGuide(task: Task): Promise<void> {
+  store.update({ isPlaying: false });
+  if (!(await openGuideDialog(task))) return;
+  store.update({ ...NOTHING_PICKED, selectedId: task.plantings[0].id, day: task.day });
+}
+
 /** Eine freie Stelle wurde gewählt: Pflanze suchen oder die gewählte Pflanzung dorthin setzen. */
 function pickArea(area: Area): void {
   if (store.state.isMoving) {
@@ -115,6 +124,7 @@ const timeline = createTimeline({ onScrub: goToDay, onTogglePlay: togglePlay });
 const reporting = createReporting(store, editor, toast.show);
 const panel = createPanel({
   onSelect: select,
+  onShowGuide: (task) => void showGuide(task),
   onShowSoil: () => {
     store.update({ view: 'soil' });
   },

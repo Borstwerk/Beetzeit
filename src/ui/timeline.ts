@@ -2,11 +2,11 @@ import type { BedYear } from '../domain/bedYear';
 import { DAYS_PER_YEAR, MONTH_NAMES, dayOf, formatDay, gardenDay } from '../domain/calendar';
 import { familyOf, plantById } from '../domain/catalog';
 import { NATURE_SEASONS, natureSeasonAt, type Region } from '../domain/region';
-import { eventsBetween } from '../domain/season';
+import { eventsBetween, tasksFrom } from '../domain/season';
 import type { GardenDay, Planting } from '../domain/types';
 import { button, h } from './dom';
 import { natureColor } from './natureColors';
-import { eventText } from './wording';
+import { taskText } from './wording';
 
 export interface TimelineOptions {
   readonly onScrub: (day: GardenDay) => void;
@@ -61,7 +61,7 @@ export function createTimeline({ onScrub, onTogglePlay }: TimelineOptions): Time
       }
       const today = Math.round(day);
       slider.value = String(today);
-      const happening = eventsBetween(bedYear.events, today, today).map(eventText);
+      const happening = tasksFrom(eventsBetween(bedYear.events, today, today)).map(taskText);
       slider.setAttribute(
         'aria-valuetext',
         [formatDay(today), natureSeasonAt(bedYear.region, today).season.name, ...happening].join(', '),

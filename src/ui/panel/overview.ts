@@ -1,5 +1,5 @@
 import type { BedYear } from '../../domain/bedYear';
-import { formatDay, yearOf } from '../../domain/calendar';
+import { yearOf } from '../../domain/calendar';
 import { familyOf, plantById } from '../../domain/catalog';
 import { isLocal, type CurrentSeason, type NatureSeason, type Region } from '../../domain/region';
 import { rotationIssues } from '../../domain/rotation';
@@ -7,7 +7,8 @@ import type { SeasonEvent } from '../../domain/season';
 import type { Planting } from '../../domain/types';
 import { button, h, swatch, withFocusKey } from '../dom';
 import { natureColor } from '../natureColors';
-import { eventText, plantingLabel, springText } from '../wording';
+import { plantingLabel, springText } from '../wording';
+import { agenda } from './agenda';
 import type { PanelActions, PanelState } from './panel';
 
 const NO_PLACE_YET =
@@ -36,7 +37,7 @@ export function seasonOverview(
     ...(canFillBed && isUnplanned ? [planOffer(actions)] : []),
     // Der Ort ist die einzige Einstellung. Solange er fehlt, steht er oben, danach stört er nicht mehr.
     ...(isPlaceKnown ? [] : [place]),
-    ...(plantings.length ? [upcomingSection(upcoming)] : []),
+    ...(plantings.length ? [upcomingSection(actions, upcoming)] : []),
     ...(question ? [questionSection(actions, question)] : []),
     presentSection(actions, bedYear, present, 'Gerade im Beet'),
     ...(isPlaceKnown ? [place] : []),
@@ -169,20 +170,14 @@ function questionSection(actions: PanelActions, season: NatureSeason): HTMLEleme
   );
 }
 
-function upcomingSection(events: readonly SeasonEvent[]): HTMLElement {
-  const lines = new Map(events.map((event) => [`${event.day}${eventText(event)}`, event]));
+function upcomingSection(actions: PanelActions, events: readonly SeasonEvent[]): HTMLElement {
   return h(
     'section',
     {},
     h('h2', {}, 'In den nächsten zwei Wochen'),
-    lines.size
-      ? h(
-          'ul',
-          { class: 'agenda' },
-          ...[...lines.values()].map((event) =>
-            h('li', {}, h('span', { class: 'agenda-day' }, formatDay(event.day)), eventText(event)),
-          ),
-        )
+    events.length > 0 && h('p', { class: 'quiet' }, 'Tippe auf eine Aufgabe, dann siehst du, wie es geht.'),
+    events.length > 0
+      ? agenda(events, actions.onShowGuide)
       : h('p', { class: 'quiet' }, 'Nichts zu tun. Das Beet arbeitet für dich.'),
   );
 }

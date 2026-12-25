@@ -1,6 +1,6 @@
 import type { BedYear } from '../../domain/bedYear';
 import { natureSeasonAt, type NatureSeason } from '../../domain/region';
-import { eventsBetween, standsOn } from '../../domain/season';
+import { eventsBetween, standsOn, type Task } from '../../domain/season';
 import type { Area, Garden, GardenDay, Planting } from '../../domain/types';
 import { h } from '../dom';
 import { phaseText } from '../wording';
@@ -12,6 +12,8 @@ const LOOK_AHEAD_DAYS = 14;
 
 export interface PanelActions {
   readonly onSelect: (plantingId: string | undefined) => void;
+  /** Erklären, wie eine Aufgabe geht. */
+  readonly onShowGuide: (task: Task) => void;
   readonly onShowSoil: () => void;
   readonly onNewBed: () => void;
   readonly onFillBed: () => void;

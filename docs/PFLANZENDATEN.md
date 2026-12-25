@@ -26,6 +26,19 @@ Anbaupausen und Nachbarschaften haben eigene Quellen:
 - Nachbarschaften: je Eintrag belegt, Erfahrung oder umstritten, immer mit Quelle. `relationsLike` überträgt sie auf nah
   verwandte Pflanzen, zum Beispiel von Weißkohl auf Rotkohl. Das ist eine Annahme, keine eigene Quelle.
 
+## Wie gut die Anleitungen belegt sind
+
+Die Anleitungen haben eigene Quellen in `src/domain/catalog/handling.ts`. Sie sind schwächer belegt als die Termine:
+
+- **Saattiefen** kommen nur vereinzelt aus Merkblättern der Gartenakademien. Die meisten folgen dem Kalender von
+  Gartenjournal, die der Gründüngung einer Tabelle von Bio Austria.
+- **Reife und Ernte** stützen sich auf Merkblätter, Broschüren und Ratgeber, ergänzt um übliche Gartenpraxis.
+- **Warnungen** vor rohen Bohnen, grünen Kartoffeln, bitteren Zucchini und Rhabarberblättern haben jeweils eine Quelle.
+- **Ohne Quelle** sind 15 der 95 Pflanzen, zum Beispiel Weißkohl, Aubergine und Süßkartoffel. Auch die Handgriffe zum
+  Abräumen sind Erfahrungswerte. Das Fenster sagt es jeweils dazu.
+
+Eine Quelle unter einer Anleitung heißt nicht, dass sie jeden einzelnen Satz stützt.
+
 ## Wie geprüft wird
 
 `tests/referenceValues.ts` enthält die Werte aus den Quellen. `tests/referenceValues.test.ts` vergleicht den Katalog damit:

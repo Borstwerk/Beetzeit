@@ -1,0 +1,185 @@
+import { plantById } from './catalog';
+import { handlingOf, type PlantingDepth, type Start } from './catalog/handling';
+import { dayOfYear, lastDayOf, monthName } from './calendar';
+import { CELL_CM, plantCount } from './garden';
+import type { Task } from './season';
+import type { Plant, Planting, Spacing } from './types';
+
+/** Eine Aufgabe, Schritt für Schritt erklärt für Leute ohne Vorwissen. */
+export interface Guide {
+  readonly needs: readonly string[];
+  readonly steps: readonly string[];
+  readonly caution?: string;
+  /** Leer: Erfahrungswerte ohne Beleg. */
+  readonly sources: readonly string[];
+}
+
+const LAST_FROST_DAY = lastDayOf(5);
+/** Was erst ab Mai ins Beet darf, verträgt meist keinen Frost. */
+const FROST_SENSITIVE_FROM = 5;
+
+const WATER = 'eine Gießkanne, am besten mit Brause';
+const PREPARE_SOIL = 'Zieh das Unkraut heraus, lockere die Erde und harke sie glatt.';
+const KEEP_MOIST =
+  'Gieß vorsichtig, damit die Samen nicht wegschwimmen. Halte die Erde feucht, bis etwas Grünes zu sehen ist.';
+const WATERING: Readonly<Record<Start['kind'], string>> = {
+  seed: KEEP_MOIST,
+  seedling: 'Gieß kräftig und in den ersten zwei Wochen immer wieder, sobald die Erde oben trocken ist.',
+  piece: 'Gieß einmal kräftig. Danach reicht es, wenn die Erde nicht ganz austrocknet.',
+};
+const FROST_WARNING =
+  'Schau auf den Wetterbericht. Ist in den nächsten Nächten Frost angesagt, warte noch ein paar Tage.';
+
+const DEPTH_STEP: Readonly<Record<PlantingDepth, string>> = {
+  level: 'Setz sie so tief ein, wie sie vorher im Topf stand, und drück die Erde ringsum fest.',
+  deep: 'Setz sie so tief ein, dass die untersten Blätter knapp über der Erde sind, und drück die Erde ringsum fest.',
+  high: 'Setz sie nicht zu tief ein: Der Erdballen darf oben ein wenig herausschauen. Drück die Erde ringsum fest.',
+  trench:
+    'Setz sie in eine 15 bis 20 cm tiefe Rille und bedeck nur die Wurzeln mit Erde. Schieb später nach und nach Erde an die Stangen, dann werden sie lang und weiß.',
+};
+
+export function guideFor({ kind, plantings }: Pick<Task, 'kind' | 'plantings'>): Guide {
+  const plant = plantById(plantings[0].plantId);
+  switch (kind) {
+    case 'sow':
+    case 'plantOut':
+      return startGuide(plant, plantings);
+    case 'harvest':
+    case 'bloom': {
+      const { ready, caution, sources } = handlingOf(plant.id);
+      return { needs: [], steps: ready, ...(caution ? { caution } : {}), sources };
+    }
+    case 'clear':
+      return clearGuide(plant);
+  }
+}
+
+function startGuide(plant: Plant, plantings: Task['plantings']): Guide {
+  const { start, support, startHint, later, sources } = handlingOf(plant.id);
+  const count = plantings.reduce((sum, { area }) => sum + plantCount(plant, area), 0);
+  const distance = distanceCm(plant.spacing);
+  const steps = [
+    mustWaitForWarmth(plant, plantings[0]) && FROST_WARNING,
+    PREPARE_SOIL,
+    support?.step,
+    ...placingSteps(start, count, distance),
+    startHint,
+    WATERING[start.kind],
+    later,
+    // Zu dicht stehen nur Pflanzen, die in Reihen gesät sind.
+    start.kind === 'seed' && start.method === 'rows' && thinningStep(distance),
+  ];
+  return {
+    needs: [...startNeeds(start, count, plant), ...(support ? [support.need] : []), WATER],
+    steps: steps.filter((step) => typeof step === 'string'),
+    sources,
+  };
+}
+
+function startNeeds(start: Start, count: number, { calendar }: Plant): string[] {
+  switch (start.kind) {
+    case 'seed':
+      return [
+        start.method === 'scatter' ? 'eine Tüte Samen' : `Samen für ${countOf(count, 'Pflanze', 'Pflanzen')}`,
+      ];
+    case 'piece':
+      return [countOf(count, start.one, start.many), 'eine kleine Schaufel'];
+    case 'seedling': {
+      const { indoors } = calendar;
+      const origin = indoors
+        ? `gekauft oder ab ${monthName(indoors[0])} selbst auf der Fensterbank gezogen`
+        : 'aus der Gärtnerei';
+      return [`${countOf(count, 'junge Pflanze', 'junge Pflanzen')}, ${origin}`, 'eine kleine Schaufel'];
+    }
+  }
+}
+
+function placingSteps(start: Start, count: number, distance: number): string[] {
+  // Eine einzelne Pflanze braucht keinen Abstand zu ihresgleichen, wohl aber Platz ringsum.
+  const placing =
+    count === 1
+      ? 'Grab in der Mitte der Stelle ein Loch, etwas größer als der Erdballen.'
+      : `Grab für jede Pflanze ein Loch, etwas größer als der Erdballen. Von Pflanze zu Pflanze sind es etwa ${distance} cm.`;
+  switch (start.kind) {
+    case 'seedling':
+      return [
+        'Stell den Topf kurz ins Wasser, bis die Erde darin nass ist, und nimm die Pflanze dann vorsichtig heraus.',
+        ...(start.depth === 'trench'
+          ? [`${DEPTH_STEP.trench} Von Pflanze zu Pflanze sind es etwa ${distance} cm.`]
+          : [placing, DEPTH_STEP[start.depth]]),
+      ];
+    case 'piece':
+      return [count === 1 ? start.step : `${start.step} Der Abstand beträgt etwa ${distance} cm.`];
+    case 'seed':
+      return sowingSteps(start, distance);
+  }
+}
+
+type SeedStart = Extract<Start, { kind: 'seed' }>;
+
+function sowingSteps({ depthCm, method }: SeedStart, distance: number): string[] {
+  const depth = depthText(depthCm);
+  const isOnSurface = depthCm[1] === 0;
+  switch (method) {
+    case 'single':
+      return [`Drück etwa alle ${distance} cm einen Samen ${depth} tief in die Erde und mach das Loch zu.`];
+    case 'scatter':
+      return isOnSurface
+        ? [
+            'Streu die Samen gleichmäßig aus und drück sie nur an. Sie brauchen Licht, also keine Erde darüber.',
+          ]
+        : ['Streu die Samen gleichmäßig aus.', `Harke sie ${depth} tief ein und drück die Erde leicht an.`];
+    case 'rows':
+      return isOnSurface
+        ? [
+            'Streu die Samen dünn in Reihen aus und drück sie nur an. Sie brauchen Licht, also keine Erde darüber.',
+          ]
+        : [
+            `Zieh mit einem Stock Rillen, ${depth} tief. Von Rille zu Rille sind es etwa ${distance} cm.`,
+            'Streu die Samen dünn hinein, schieb Erde darüber und drück sie leicht an.',
+          ];
+  }
+}
+
+function thinningStep(distance: number): string {
+  return `Stehen die kleinen Pflanzen dicht an dicht, zieh die schwächsten heraus, bis etwa alle ${distance} cm eine steht. So haben die übrigen genug Platz.`;
+}
+
+function clearGuide(plant: Plant): Guide {
+  const usual = plant.perennial
+    ? 'Grab die Pflanze mit allen Wurzeln aus.'
+    : 'Hol herein, was noch gut ist, und zieh die Pflanzen dann samt Wurzeln heraus.';
+  return {
+    needs: ['eine kleine Schaufel oder Grabgabel'],
+    steps: [
+      handlingOf(plant.id).clear ?? usual,
+      'Gesunde Reste kommen auf den Kompost, kranke oder schimmlige in den Restmüll.',
+      'Lockere die Erde ein wenig. Dann ist der Platz frei für das Nächste.',
+    ],
+    sources: [],
+  };
+}
+
+/** Im Mai kann es nachts noch einmal frieren, danach kaum mehr. */
+function mustWaitForWarmth({ calendar }: Plant, { from }: Planting): boolean {
+  const [firstMonth] = calendar.plantOut ?? calendar.sow ?? [1];
+  return firstMonth >= FROST_SENSITIVE_FROM && dayOfYear(from) <= LAST_FROST_DAY;
+}
+
+/** Abstand von Pflanze zu Pflanze, wenn sie sich ihren Platz im Raster gleichmäßig teilen. */
+function distanceCm(spacing: Spacing): number {
+  return 'side' in spacing ? spacing.side * CELL_CM : Math.round(CELL_CM / Math.sqrt(spacing.perCell));
+}
+
+function depthText([min, max]: readonly [number, number]): string {
+  if (min === max) return `etwa ${number(min)} cm`;
+  return min === 0 ? `höchstens ${number(max)} cm` : `${number(min)} bis ${number(max)} cm`;
+}
+
+function number(value: number): string {
+  return value.toLocaleString('de-DE');
+}
+
+function countOf(count: number, one: string, many: string): string {
+  return `${count} ${count === 1 ? one : many}`;
+}

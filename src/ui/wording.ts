@@ -3,7 +3,7 @@ import { formatDayIn, formatMonths, yearOf } from '../domain/calendar';
 import { CELL_CM, isOpenEnded, plantCount } from '../domain/garden';
 import { firstHarvestDay, growthAt } from '../domain/growth';
 import { springShift, type Region } from '../domain/region';
-import type { SeasonEvent, SeasonEventKind } from '../domain/season';
+import type { SeasonEventKind, Task } from '../domain/season';
 import type {
   Area,
   Evidence,
@@ -27,7 +27,7 @@ export const RELATION_LABEL: Readonly<Record<RelationKind, string>> = {
   sameFamily: 'Gleiche Familie',
 };
 
-const EVENT_TEXT: Readonly<Record<SeasonEventKind, (name: string) => string>> = {
+const TASK_TEXT: Readonly<Record<SeasonEventKind, (name: string) => string>> = {
   sow: (name) => `${name} säen`,
   plantOut: (name) => `${name} auspflanzen`,
   harvest: (name) => `${name} ernten`,
@@ -35,8 +35,8 @@ const EVENT_TEXT: Readonly<Record<SeasonEventKind, (name: string) => string>> = 
   clear: (name) => `${name} abräumen`,
 };
 
-export function eventText(event: SeasonEvent): string {
-  return EVENT_TEXT[event.kind](plantById(event.planting.plantId).name);
+export function taskText({ kind, plantings }: Task): string {
+  return TASK_TEXT[kind](plantById(plantings[0].plantId).name);
 }
 
 /** Was macht die Pflanze an diesem Tag? */

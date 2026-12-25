@@ -12,6 +12,13 @@ export interface SeasonEvent {
   readonly planting: Planting;
 }
 
+/** Was an einem Tag mit einer Pflanzenart zu tun ist, auch wenn sie an mehreren Stellen im Beet steht. */
+export interface Task {
+  readonly day: GardenDay;
+  readonly kind: SeasonEventKind;
+  readonly plantings: readonly [Planting, ...Planting[]];
+}
+
 /** Steht die Pflanzung irgendwann in diesem Jahr im Beet? */
 export function standsIn(planting: Planting, year: number): boolean {
   return planting.from <= gardenDay(year, DAYS_PER_YEAR) && planting.to >= gardenDay(year, 1);
@@ -32,6 +39,17 @@ export function seasonEvents(plantings: readonly Planting[], year: number, regio
 
 export function eventsBetween(events: readonly SeasonEvent[], from: GardenDay, to: GardenDay): SeasonEvent[] {
   return events.filter((event) => event.day >= from && event.day <= to);
+}
+
+/** Fasst zusammen, was am selben Tag auf dieselbe Weise zu tun ist. Die Reihenfolge bleibt. */
+export function tasksFrom(events: readonly SeasonEvent[]): Task[] {
+  const tasks = new Map<string, Task>();
+  for (const { day, kind, planting } of events) {
+    const key = [day, kind, planting.plantId].join('|');
+    const known = tasks.get(key);
+    tasks.set(key, { day, kind, plantings: known ? [...known.plantings, planting] : [planting] });
+  }
+  return [...tasks.values()];
 }
 
 function eventsOf(planting: Planting, year: number, region: Region): SeasonEvent[] {
