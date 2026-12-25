@@ -1,14 +1,17 @@
 import type { BedYear } from '../../domain/bedYear';
 import { formatDay, yearOf } from '../../domain/calendar';
 import { familyOf, plantById } from '../../domain/catalog';
-import { GERMANY, type CurrentSeason, type Region } from '../../domain/region';
+import { isLocal, type CurrentSeason, type NatureSeason, type Region } from '../../domain/region';
 import { rotationIssues } from '../../domain/rotation';
 import type { SeasonEvent } from '../../domain/season';
 import type { Planting } from '../../domain/types';
 import { button, h, swatch, withFocusKey } from '../dom';
 import { natureColor } from '../natureColors';
-import { eventText, plantingLabel, seasonStartText } from '../wording';
+import { eventText, plantingLabel, springText } from '../wording';
 import type { PanelActions, PanelState } from './panel';
+
+const NO_PLACE_YET =
+  'Sag Beetzeit, wo dein Garten liegt. Dann passen die Termine zu deiner Gegend. Mehr musst du nicht einstellen.';
 
 /** Was sich mit dem gezeigten Tag ändert. */
 interface Today {
@@ -20,18 +23,23 @@ interface Today {
 /** Was steht im Beet, und was ist in nächster Zeit zu tun? */
 export function seasonOverview(
   actions: PanelActions,
-  { bedYear, isExample, canFillBed }: PanelState,
+  { bedYear, isExample, canFillBed, question }: PanelState,
   { present, upcoming, nature }: Today,
 ): HTMLElement[] {
   const { plantings, year } = bedYear;
   // Was noch vom Vorjahr steht, ist kein Plan für dieses Jahr.
   const isUnplanned = plantings.every((planting) => yearOf(planting.from) < year);
+  const isPlaceKnown = isLocal(bedYear.region);
+  const place = regionSection(actions, bedYear.region, nature);
   return [
     ...(isExample ? [invitation(actions)] : []),
     ...(canFillBed && isUnplanned ? [planOffer(actions)] : []),
-    natureSection(actions, bedYear.region, nature),
+    // Der Ort ist die einzige Einstellung. Solange er fehlt, steht er oben, danach stört er nicht mehr.
+    ...(isPlaceKnown ? [] : [place]),
     ...(plantings.length ? [upcomingSection(upcoming)] : []),
+    ...(question ? [questionSection(actions, question)] : []),
     presentSection(actions, bedYear, present, 'Gerade im Beet'),
+    ...(isPlaceKnown ? [place] : []),
     ...(canFillBed && !isUnplanned
       ? [h('div', {}, button('Freie Stellen füllen lassen', 'plain-button', actions.onFillBed))]
       : []),
@@ -118,31 +126,46 @@ function planOffer(actions: PanelActions): HTMLElement {
   );
 }
 
-/** Die Naturuhr: Welche Jahreszeit ist draußen, und woran erkennt man sie? */
-function natureSection(actions: PanelActions, region: Region, nature: CurrentSeason): HTMLElement {
-  const { season, start } = nature;
-  const isLocal = region !== GERMANY;
+/** Die Gegend steckt schon in den Terminen. Hier steht nur, was sie ausmacht. */
+function regionSection(actions: PanelActions, region: Region, { season }: CurrentSeason): HTMLElement {
+  const { usual } = region;
   return h(
     'section',
     {},
-    h('h2', {}, 'Naturuhr'),
+    h('h2', {}, 'Deine Gegend'),
     h('p', { class: 'nature-season' }, swatch(natureColor(season)), h('strong', {}, season.name)),
+    h('p', {}, isLocal(region) ? localText(usual ?? region) : NO_PLACE_YET),
+    usual && h('p', {}, 'Dieses Jahr rechnet Beetzeit mit dem, was du draußen gesehen hast.'),
+    h(
+      'div',
+      { class: 'button-row' },
+      withFocusKey(
+        button(isLocal(region) ? 'Ort ändern' : 'Ort wählen', 'plain-button', actions.onChooseRegion),
+        'region',
+      ),
+      usual && button('Doch nicht gesehen', 'plain-button', actions.onForgetSeason),
+    ),
+  );
+}
+
+function localText(region: Region): string {
+  return `${springText(region)} Neue Termine berücksichtigen das schon, du musst nichts weiter tun.`;
+}
+
+/** Freiwillig und ohne Fachwissen: Wer nichts sieht oder nicht hinschaut, lässt die Frage einfach stehen. */
+function questionSection(actions: PanelActions, season: NatureSeason): HTMLElement {
+  return h(
+    'section',
+    { class: 'invitation' },
+    h('h2', {}, season.question ?? ''),
     h(
       'p',
       {},
-      `Beginnt, wenn ${season.sign}: `,
-      isLocal
-        ? `rund um ${region.name} ${seasonStartText(nature)}.`
-        : `im deutschen Durchschnitt ab ${formatDay(start)}. Mit deinem Ort passen die Termine besser.`,
+      'Wenn ja, passt Beetzeit deine nächsten Termine an dieses Jahr an. Wenn nicht, lass die Frage einfach stehen.',
     ),
-    h(
-      'div',
-      {},
-      withFocusKey(
-        button(isLocal ? 'Ort ändern' : 'Ort wählen', 'plain-button', actions.onChooseRegion),
-        'region',
-      ),
-    ),
+    button('Ja, seit dieser Woche', 'plain-button', () => {
+      actions.onConfirmSeason(season);
+    }),
   );
 }
 

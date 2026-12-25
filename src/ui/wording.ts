@@ -1,8 +1,8 @@
 import { plantById } from '../domain/catalog';
-import { formatDay, formatDayIn, formatMonths, yearOf } from '../domain/calendar';
+import { formatDayIn, formatMonths, yearOf } from '../domain/calendar';
 import { CELL_CM, isOpenEnded, plantCount } from '../domain/garden';
 import { firstHarvestDay, growthAt } from '../domain/growth';
-import type { CurrentSeason, Region } from '../domain/region';
+import { springShift, type Region } from '../domain/region';
 import type { SeasonEvent, SeasonEventKind } from '../domain/season';
 import type {
   Area,
@@ -74,11 +74,16 @@ export function countText(planting: Planting): string {
   return count === 1 ? '1 Pflanze' : `${count} Pflanzen`;
 }
 
-/** Beginn einer Jahreszeit wie „im Mittel ab 14. April, 8 Tage früher als im deutschen Durchschnitt“. */
-export function seasonStartText({ start, shift }: CurrentSeason): string {
-  const days = Math.abs(shift) === 1 ? '1 Tag' : `${Math.abs(shift)} Tage`;
+/** Wie „Rund um Lahr kommt der Frühling meist 8 Tage früher als im deutschen Durchschnitt.“ */
+export function springText(region: Region): string {
+  const shift = springShift(region);
+  const days = countedText(Math.abs(shift), 'Tag', 'Tage');
   const comparison = shift === 0 ? 'wie' : `${days} ${shift < 0 ? 'früher als' : 'später als'}`;
-  return `im Mittel ab ${formatDay(start)}, ${comparison} im deutschen Durchschnitt`;
+  return `Rund um ${region.name} kommt der Frühling meist ${comparison} im deutschen Durchschnitt.`;
+}
+
+export function countedText(count: number, one: string, many: string): string {
+  return `${count} ${count === 1 ? one : many}`;
 }
 
 /** Anbauzeiten als Zeilen wie „Säen: März bis April“. */

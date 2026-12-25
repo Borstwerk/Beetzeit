@@ -1,5 +1,5 @@
 import type { BedYear } from '../../domain/bedYear';
-import { natureSeasonAt } from '../../domain/region';
+import { natureSeasonAt, type NatureSeason } from '../../domain/region';
 import { eventsBetween, standsOn } from '../../domain/season';
 import type { Area, Garden, GardenDay, Planting } from '../../domain/types';
 import { h } from '../dom';
@@ -16,6 +16,9 @@ export interface PanelActions {
   readonly onNewBed: () => void;
   readonly onFillBed: () => void;
   readonly onChooseRegion: () => void;
+  /** Der Nutzer hat gesehen, wonach die Frage zu dieser Jahreszeit fragt. */
+  readonly onConfirmSeason: (season: NatureSeason) => void;
+  readonly onForgetSeason: () => void;
   readonly onPlant: (planting: Planting) => void;
   readonly onCancelPick: () => void;
   /** Gibt zurück, ob die Änderung möglich war. */
@@ -35,6 +38,8 @@ export interface PanelState {
   readonly canShowSoil: boolean;
   readonly isExample: boolean;
   readonly canFillBed: boolean;
+  /** Jahreszeit, nach der gerade gefragt werden kann. */
+  readonly question: NatureSeason | undefined;
 }
 
 export interface Panel {
@@ -85,7 +90,15 @@ export function createPanel(actions: PanelActions): Panel {
     const nature = natureSeasonAt(bedYear.region, day);
     const upcomingKey = upcoming.map((event) => `${event.day}${event.planting.id}`).join();
     return {
-      key: ['season', state.isExample, state.canFillBed, nature.start, presentKey, upcomingKey].join('|'),
+      key: [
+        'season',
+        state.isExample,
+        state.canFillBed,
+        nature.start,
+        state.question?.name,
+        presentKey,
+        upcomingKey,
+      ].join('|'),
       render: () => seasonOverview(actions, state, { present, upcoming, nature }),
     };
   };

@@ -60,7 +60,11 @@ Hasel, Forsythie oder Apfel blühen. Mehr dazu in [NATURUHR.md](NATURUHR.md). De
 Deutschland, `region.ts` verschiebt sie um die Tage, die ein Ort vor- oder nachgeht. „Deutschland“ ist dabei selbst eine
 Region ohne Abweichung, deshalb braucht es nirgends einen Sonderfall.
 
-**Der Ort liegt getrennt vom Garten.** Wer seine Sicherungsdatei weitergibt, verrät damit nicht, wo er wohnt.
+**Vorwissen ist nie Voraussetzung.** Wer keine Pflanzen kennt, stellt nur den Ort ein und bekommt normale Daten. Rund um
+drei Zeitpunkte im Frühling stellt Beetzeit eine freiwillige Frage wie „Blühen die Apfelbäume schon weiß und rosa?“. Ein
+Ja stellt die Naturuhr für dieses Jahr nach (`seasonReports.ts`) und rückt Geplantes mit (`followNature.ts`).
+
+**Ort und Antworten liegen getrennt vom Garten.** Wer seine Sicherungsdatei weitergibt, verrät damit nicht, wo er wohnt.
 
 **Der Katalog wird gegen seine Quellen getestet.** Die Werte aus den Merkblättern liegen als Tabelle bei den Tests. Weicht
 der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZENDATEN.md).
@@ -69,7 +73,8 @@ der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZE
 
 - Kein Abgleich zwischen Geräten, nur die Sicherungsdatei.
 - Terminvorschläge kennen das langjährige Mittel der Region, aber nicht das Wetter dieses Jahres. Der Wetterdienst
-  erlaubt Browsern keinen direkten Abruf, dafür bräuchte es einen Server oder einen täglichen Lauf.
+  erlaubt Browsern keinen direkten Abruf, dafür bräuchte es einen Server oder einen täglichen Lauf. Nur wer die
+  freiwillige Frage beantwortet, bekommt Termine für das laufende Jahr.
 - Der fertige Plan ist ein guter Vorschlag, nicht der bestmögliche. Er setzt Pflanze für Pflanze und stellt danach nichts
   mehr um. Die Mengen richten sich nach dem Platz, nicht nach dem Bedarf eines Haushalts.
 - Sonnenstand und Schatten gelten für 10 Uhr vormittags. Häuser und Bäume werden nicht berücksichtigt.

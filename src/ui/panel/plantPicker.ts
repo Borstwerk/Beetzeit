@@ -1,6 +1,6 @@
 import { yearOf } from '../../domain/calendar';
 import { familyOf } from '../../domain/catalog';
-import { GERMANY } from '../../domain/region';
+import { isLocal } from '../../domain/region';
 import {
   suggestPlants,
   type PickedPlace,
@@ -34,7 +34,7 @@ export function createPlantPicker(actions: PanelActions): PlantPicker {
   return {
     render(place) {
       const { area, day, region } = place;
-      const timing = region === GERMANY ? '' : ` · Termine für ${region.name}`;
+      const timing = isLocal(region) ? ` · Termine für ${region.name}` : '';
       const suggestions = suggestPlants(place);
       const results = h('div', { class: 'picker-results' });
       const showResults = (): void => {

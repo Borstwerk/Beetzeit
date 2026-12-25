@@ -11,6 +11,7 @@ import {
   localPlantingDay,
   natureSeasonAt,
   readRegion,
+  springShift,
   writeRegion,
   type Region,
 } from '../src/domain/region';
@@ -39,6 +40,7 @@ describe('Ortsliste des Wetterdienstes', () => {
 
   it('gehört zu den Durchschnittswerten im Programm', () => {
     expect(data.average).toEqual(GERMANY.starts);
+    expect(data.carryOver).toEqual(NATURE_SEASONS.map(({ carryOver }) => carryOver));
   });
 
   it('zeigt den Frühling am Rhein früher als im Bayerischen Wald', () => {
@@ -56,12 +58,9 @@ describe('Naturuhr', () => {
     expect(yearOf(natureSeasonAt(GERMANY, on(1, 1)).start)).toBe(2026);
   });
 
-  it('nennt die Abweichung vom deutschen Durchschnitt', () => {
-    expect(natureSeasonAt(aRegion(-8), on(14, 4))).toEqual({
-      season: NATURE_SEASONS[2],
-      start: on(14, 4),
-      shift: -8,
-    });
+  it('geht in milden Gegenden vor', () => {
+    expect(natureSeasonAt(aRegion(-8), on(14, 4))).toEqual({ season: NATURE_SEASONS[2], start: on(14, 4) });
+    expect(springShift(aRegion(-8))).toBe(-8);
   });
 });
 

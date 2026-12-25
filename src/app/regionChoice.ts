@@ -1,6 +1,7 @@
 import { GERMANY, readRegion, writeRegion, type Region } from '../domain/region';
 import { readTowns } from '../domain/towns';
 import { openRegionDialog } from '../ui/dialogs/regionDialog';
+import { readSetting, writeSetting } from './browserStorage';
 import type { Announce } from './gardenEditor';
 import type { Store } from './state';
 
@@ -8,11 +9,7 @@ import type { Store } from './state';
 const KEY = 'beetzeit.region';
 
 export function loadRegion(): Region {
-  try {
-    return readRegion(window.localStorage.getItem(KEY) ?? '') ?? GERMANY;
-  } catch {
-    return GERMANY;
-  }
+  return readRegion(readSetting(KEY)) ?? GERMANY;
 }
 
 /** Lässt den Ort für die Naturuhr wählen. Die Ortslisten werden erst dann geladen. */
@@ -26,11 +23,11 @@ export function createRegionChoice(store: Store, announce: Announce): () => void
     const region = await openRegionDialog({ places, towns, years, region: store.state.region });
     if (!region) return;
     store.update({ region });
-    saveRegion(region);
+    writeSetting(KEY, region === GERMANY ? undefined : writeRegion(region));
     announce(
       region === GERMANY
-        ? 'Die Naturuhr zeigt wieder den deutschen Durchschnitt.'
-        : `Naturuhr auf ${region.name} gestellt. Neue Vorschläge richten sich danach, eingetragene Termine bleiben.`,
+        ? 'Neue Termine richten sich wieder nach dem deutschen Durchschnitt.'
+        : `Neue Termine passen jetzt zur Gegend um ${region.name}. Eingetragene bleiben.`,
     );
   };
   return () => {
@@ -39,14 +36,4 @@ export function createRegionChoice(store: Store, announce: Announce): () => void
       announce('Die Ortsliste ließ sich nicht laden. Prüfe die Verbindung und versuch es noch einmal.');
     });
   };
-}
-
-function saveRegion(region: Region): void {
-  try {
-    if (region === GERMANY) window.localStorage.removeItem(KEY);
-    else window.localStorage.setItem(KEY, writeRegion(region));
-  } catch (error) {
-    // Ohne Speicher gilt der Ort bis zum Schließen der Seite. Dass nichts gespeichert wird, steht schon im Kopf.
-    console.error('Speichern nicht möglich', error);
-  }
 }

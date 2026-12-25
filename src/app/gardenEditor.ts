@@ -63,6 +63,11 @@ export class GardenEditor {
     return true;
   }
 
+  /** Ändert mehrere Zeiträume in einem Schritt. Dass sie ins Beet passen, hat der Aufrufer geprüft. */
+  changePlantings(plantings: readonly Planting[]): void {
+    this.commit(plantings.reduce(replacePlanting, this.store.state.garden));
+  }
+
   removePlanting(planting: Planting): void {
     this.commit(removePlanting(this.store.state.garden, planting.id), { selectedId: undefined });
     this.announce(`${plantById(planting.plantId).name} entfernt.`, { undo: true });

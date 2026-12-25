@@ -1,5 +1,6 @@
 import { gardenDay, yearOf } from '../domain/calendar';
 import { planBed } from '../domain/planner';
+import { regionInYear } from '../domain/seasonReports';
 import { openPlanDialog, type PlanWishes } from '../ui/dialogs/planDialog';
 import type { GardenEditor } from './gardenEditor';
 import { currentBed, type Store } from './state';
@@ -12,9 +13,10 @@ export function createPlanning(store: Store, editor: GardenEditor): () => void {
   let wishes = NO_WISHES;
 
   const open = async (): Promise<void> => {
-    const { garden, day, region } = store.state;
+    const { garden, day, reports } = store.state;
     const bed = currentBed(store.state);
     const year = yearOf(day);
+    const region = regionInYear(store.state.region, reports, year);
     // Im laufenden Jahr lässt sich nichts mehr für gestern planen.
     const from = Math.max(gardenDay(year, 1), today());
     const plan = await openPlanDialog({

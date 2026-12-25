@@ -56,5 +56,25 @@ Im Spätherbst und Winter hilft die Region nicht. Dort gilt überall der Durchsc
 - **Ab Juli** bleiben die Termine gleich, denn dann zählt das Ende der Saison.
 - **Dauerkulturen** wie Erdbeeren reifen entsprechend früher oder später.
 
-Dass die Pflanztermine um dieselben Tage verschoben werden wie die Zeigerpflanzen, ist eine vereinfachende Annahme. Bereits
-eingetragene Termine ändert die Naturuhr nie.
+Dass die Pflanztermine um dieselben Tage verschoben werden wie die Zeigerpflanzen, ist eine vereinfachende Annahme. Wer
+seinen Ort ändert, behält alle eingetragenen Termine.
+
+## Frühe und späte Jahre
+
+Rund um die Blüte von Forsythie, Apfel und Holunder fragt Beetzeit, ob man sie schon sieht. Die Antwort ist freiwillig.
+Nach einem Ja rückt, was noch nicht im Beet ist, höchstens so weit, wie der Platz reicht. Die Grenzen von oben gelten
+weiter.
+
+Ein früher Frühling bleibt nicht gleich früh. Wie viel von einer Verfrühung bei der nächsten Jahreszeit ankommt, zeigen
+die Meldungen des Wetterdienstes von 2016 bis 2025, jeweils am selben Ort im selben Jahr:
+
+| Von             | Zu                | Anteil | Fehler ohne Antwort | Fehler mit Antwort |
+| --------------- | ----------------- | -----: | ------------------: | -----------------: |
+| Hasel blüht     | Forsythie blüht   |   13 % |           10,5 Tage |          10,3 Tage |
+| Forsythie blüht | Apfel blüht       |   37 % |            8,7 Tage |           7,8 Tage |
+| Apfel blüht     | Holunder blüht    |   55 % |            9,4 Tage |           8,1 Tage |
+| Holunder blüht  | Sommerlinde blüht |   42 % |            9,4 Tage |           8,5 Tage |
+
+Die Haselblüte sagt also fast nichts über den weiteren Frühling, deshalb fragt Beetzeit nicht danach. Auch sonst ist der
+Gewinn für die Vorhersage klein. Die Fehler sind größer als in der Tabelle oben, weil sie für ein einzelnes Jahr gelten
+und nicht für das Mittel.

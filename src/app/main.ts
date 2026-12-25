@@ -5,6 +5,7 @@ import './styles.css';
 import { bedYear, type BedYear } from '../domain/bedYear';
 import { DAYS_PER_YEAR, formatDay, gardenDay, yearOf } from '../domain/calendar';
 import { natureSeasonAt } from '../domain/region';
+import { regionInYear } from '../domain/seasonReports';
 import { occupantsOf } from '../domain/garden';
 import { gapAround } from '../domain/schedule';
 import type { Area, GardenDay } from '../domain/types';
@@ -21,6 +22,7 @@ import { createGardenMenu } from './gardenMenu';
 import { canPlanYear, createPlanning } from './planning';
 import { Playback } from './playback';
 import { createRegionChoice, loadRegion } from './regionChoice';
+import { createReporting, loadReports, questionFor } from './reporting';
 import { connectSaving, loadGarden } from './saving';
 import { startScene } from './sceneHost';
 import { Store, currentBed, type AppState } from './state';
@@ -35,6 +37,7 @@ const store = new Store({
   undoable: [],
   redoable: [],
   region: loadRegion(),
+  reports: loadReports(),
   bedId: garden.beds[0]?.id ?? '',
   day: openingDay(garden),
   view: 'garden',
@@ -109,6 +112,7 @@ const masthead = createMasthead({
   onOpenGarden: menu.open,
 });
 const timeline = createTimeline({ onScrub: goToDay, onTogglePlay: togglePlay });
+const reporting = createReporting(store, editor, toast.show);
 const panel = createPanel({
   onSelect: select,
   onShowSoil: () => {
@@ -117,6 +121,8 @@ const panel = createPanel({
   onNewBed: menu.createBed,
   onFillBed: createPlanning(store, editor),
   onChooseRegion: createRegionChoice(store, toast.show),
+  onConfirmSeason: reporting.confirm,
+  onForgetSeason: reporting.forgetLast,
   onPlant: (planting) => {
     editor.plant(planting);
   },
@@ -153,17 +159,21 @@ document.querySelector('#app')?.append(masthead.element, stage, timeline.element
 
 /** Beet und Jahr aus dem Zustand. Bleibt dasselbe Objekt, solange sich daran nichts ändert. */
 function createBedYearView(): (state: AppState) => BedYear {
-  let shown: { garden: AppState['garden']; view: BedYear } | undefined;
+  let shown: (Pick<AppState, 'garden' | 'region' | 'reports'> & { view: BedYear }) | undefined;
   return (state) => {
     const bed = currentBed(state);
-    const { garden, region } = state;
+    const { garden, region, reports } = state;
     const year = yearOf(state.day);
     const isSame =
       shown?.garden === garden &&
       shown.view.bed === bed &&
       shown.view.year === year &&
-      shown.view.region === region;
-    if (!shown || !isSame) shown = { garden, view: bedYear(garden, bed, year, region) };
+      shown.region === region &&
+      shown.reports === reports;
+    if (!shown || !isSame) {
+      const view = bedYear(garden, bed, year, regionInYear(region, reports, year));
+      shown = { garden, region, reports, view };
+    }
     return shown.view;
   };
 }
@@ -173,7 +183,7 @@ function render(state: AppState): void {
   const current = viewBedYear(state);
   const { day, view, selectedId, area, isMoving, isPlaying, is3DAvailable } = state;
   plateDay.textContent = formatDay(day);
-  plateSeason.textContent = natureSeasonAt(state.region, day).season.name;
+  plateSeason.textContent = natureSeasonAt(current.region, day).season.name;
   canvasHost.setAttribute(
     'aria-label',
     `${current.bed.name} in 3D. Die Ansicht „Plan“ lässt sich auch mit der Tastatur bedienen.`,
@@ -199,6 +209,7 @@ function render(state: AppState): void {
     isSoilView: view === 'soil',
     canShowSoil: is3DAvailable && view !== 'soil' && current.soilLayers.length > 0,
     isExample: state.garden === EXAMPLE_GARDEN,
+    question: questionFor(state, current.year),
     canFillBed: state.garden !== EXAMPLE_GARDEN && canPlanYear(current.year),
   });
   viewSwitch.update(view, is3DAvailable);

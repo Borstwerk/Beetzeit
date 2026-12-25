@@ -1,9 +1,8 @@
-import { gardenDay } from '../../domain/calendar';
 import { nearestPlaces, type Place } from '../../domain/places';
-import { APPLE_BLOSSOM, GERMANY, natureSeasonAt, type Region } from '../../domain/region';
+import { GERMANY, type Region } from '../../domain/region';
 import { createTownSearch, type Town } from '../../domain/towns';
 import { button, h } from '../dom';
-import { seasonStartText } from '../wording';
+import { springText } from '../wording';
 import { openDialog } from './dialog';
 import { createRegionMap } from './regionMap';
 
@@ -36,7 +35,7 @@ export function openRegionDialog({
   years,
   region,
 }: RegionDialogOptions): Promise<Region | undefined> {
-  return openDialog<Region>('Naturuhr stellen', (close) => {
+  return openDialog<Region>('Wo liegt dein Garten?', (close) => {
     const searchTowns = createTownSearch(towns);
     const placesByName = new Map(places.map((place) => [place.name, place]));
     let chosen = places.find(
@@ -98,11 +97,7 @@ export function openRegionDialog({
     const form = h(
       'form',
       { class: 'region-form' },
-      h(
-        'p',
-        {},
-        'Wo gärtnerst du? Such deinen Ort. Oder tippe auf die Karte und nimm den Beobachtungsort in ähnlicher Höhe.',
-      ),
+      h('p', {}, 'Such deinen Ort oder tippe auf die Karte. Dann passen die Termine zu deiner Gegend.'),
       h('div', { class: 'region-choice' }, search, results, moreHint, summary),
       h('div', { class: 'region-overview' }, map.element, mapLegend()),
       sourceNote(years),
@@ -150,19 +145,15 @@ function optionItem(option: Option, isChecked: boolean, onChoose: (option: Optio
 }
 
 function summaryText({ title, place }: Option): string {
-  // Das Jahr ist gleichgültig, es geht um das langjährige Mittel.
-  const blossom = gardenDay(0, place.starts[APPLE_BLOSSOM] ?? 0);
-  const start = seasonStartText(natureSeasonAt(place, blossom));
-  return title === place.name
-    ? `Der Apfel blüht hier ${start}.`
-    : `Beobachtet wird in ${place.name}. Der Apfel blüht dort ${start}.`;
+  const text = springText(place);
+  return title === place.name ? text : `${text} Das ist die nächste Gegend mit Beobachtungen.`;
 }
 
 function mapLegend(): HTMLElement {
   return h(
     'p',
     { class: 'map-legend' },
-    'Apfelblüte früh',
+    'Frühling früh',
     h('span', { class: 'map-scale', attributes: { 'aria-hidden': 'true' } }),
     'spät',
   );

@@ -20,6 +20,7 @@ describe('Garten bearbeiten', () => {
       undoable: [],
       redoable: [],
       region: GERMANY,
+      reports: [],
       bedId: garden.beds[0]?.id ?? '',
       day: on(15, 6),
       view: 'garden',

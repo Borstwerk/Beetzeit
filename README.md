@@ -16,9 +16,9 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
   und füllt auf Wunsch die Lücken. Was nicht hineinpasst, wird mit Grund genannt.
 - **Das Gartenjahr als Film.** Zieh den Regler durch das Jahr oder drück auf Abspielen. Pflanzen keimen,
   wachsen, reifen und machen Platz für die nächsten. Licht und Schatten folgen dem Sonnenstand.
-- **Die Naturuhr.** Wann blüht bei dir der Apfel? Such deinen Ort, vom Dorf bis zur Großstadt, und die
-  Vorschläge richten sich nach der Natur in deiner Gegend. Grundlage sind Beobachtungen des Deutschen Wetterdienstes
-  an rund 1.100 Orten.
+- **Die Naturuhr.** An der Küste kommt der Frühling später als am Rhein. Einmal den Ort wählen, vom Dorf bis zur
+  Großstadt, dann passen die Termine zur Gegend. Vorwissen braucht es keines. Grundlage sind Beobachtungen des Deutschen
+  Wetterdienstes an rund 1.100 Orten.
 - **Das Bodengedächtnis.** Das Beet hebt sich an, darunter liegen die Vorjahre als Erdschichten. So wird sichtbar,
   warum Tomaten nicht dorthin sollten, wo vor zwei Jahren Kartoffeln standen.
 - **Ehrliche Hinweise.** Bei Nachbarschaften steht dabei, ob sie belegt, Erfahrung oder umstritten sind, mit Quelle.
@@ -27,7 +27,7 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
 - **95 Pflanzen im Katalog.** 91 sind mit Fachquellen abgeglichen, etwa der Bayerischen Gartenakademie. Was belegt ist
   und was Richtwert bleibt, steht in [docs/PFLANZENDATEN.md](docs/PFLANZENDATEN.md).
 
-![Die Naturuhr: wo der Apfel früh und wo er spät blüht](docs/bilder/naturuhr.jpg)
+![Die Naturuhr: wo der Frühling früh und wo er spät kommt](docs/bilder/naturuhr.jpg)
 
 ![Das Bodengedächtnis](docs/bilder/boden.jpg)
 

@@ -1,6 +1,7 @@
 {
 "years":[2016,2025],
 "average":[33,80,112,143,166,213,230,261,295,314],
+"carryOver":[0,0.13,0.37,0.55,0.42,0.3,0.19,0.26,0.21,0.68],
 "places":[
 {"name":"Aachen-Orsbach","state":"Nordrhein-Westfalen","height":231,"lat":50.8,"lon":6.02,"starts":[24,73,107,137,164,208,225,258,295,314]},
 {"name":"Aachen-Vaalserquartier","state":"Nordrhein-Westfalen","height":230,"lat":50.77,"lon":6.03,"starts":[24,73,107,137,164,208,225,258,295,314]},

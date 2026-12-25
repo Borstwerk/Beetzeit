@@ -56,16 +56,18 @@ async function main() {
       stations,
     ),
   );
+  const startsAt = ({ height, lat, lon }) =>
+    seasons.map((season) => Math.round(season.average + season.shiftAt({ height, lat, lon })));
   const observedIds = new Set(seasons.flatMap(({ observed }) => observed.map(({ station }) => station.id)));
   const places = [...observedIds]
     .map((id) => stations.get(id))
-    .map(({ name, state, height, lat, lon }) => ({
-      name,
-      state,
-      height,
-      lat: Number(lat.toFixed(2)),
-      lon: Number(lon.toFixed(2)),
-      starts: seasons.map((season) => Math.round(season.average + season.shiftAt({ height, lat, lon }))),
+    .map((station) => ({
+      name: station.name,
+      state: station.state,
+      height: station.height,
+      lat: Number(station.lat.toFixed(2)),
+      lon: Number(station.lon.toFixed(2)),
+      starts: startsAt(station),
     }))
     .sort((a, b) => a.name.localeCompare(b.name, 'de') || a.state.localeCompare(b.state, 'de'));
 
@@ -76,10 +78,12 @@ async function main() {
       `${index + 1}. Tag ${average.toFixed(0)}, ${observed.length} Orte, ${errors}, verwendet: ${use}`,
     );
   }
-  await writePlaces(
-    seasons.map(({ average }) => Math.round(average)),
+  const usualStarts = new Map([...observedIds].map((id) => [id, startsAt(stations.get(id))]));
+  await writePlaces({
+    average: seasons.map(({ average }) => Math.round(average)),
+    carryOver: measureCarryOver(reports, usualStarts),
     places,
-  );
+  });
   console.log(`${places.length} Orte geschrieben.`);
 }
 
@@ -125,6 +129,38 @@ function describeSeason(reports, stations) {
     isRegional,
     shiftAt: (place) => (isRegional ? estimate(place, observed) - meanShift : 0),
   };
+}
+
+/**
+ * Kommt eine Jahreszeit früher als sonst, kommt es die nächste auch, aber nicht um ebenso viele Tage. Gemessen wird,
+ * welcher Anteil im Mittel bleibt: 0 heißt, sie sagt nichts über die nächste, 1 heißt, alles rückt gleich weit.
+ */
+function measureCarryOver(reports, usualStarts) {
+  const deviations = SIGNS.map(
+    ({ file, phase }, index) =>
+      new Map(
+        reports
+          .get(file)
+          .filter((report) => report.phase === phase && usualStarts.has(report.stationId))
+          .map(({ stationId, year, day }) => [
+            `${stationId}|${year}`,
+            day - usualStarts.get(stationId)[index],
+          ])
+          .filter(([, days]) => Math.abs(days) <= MAX_DEVIATION_DAYS),
+      ),
+  );
+  return deviations.map((current, index) => {
+    const previous = deviations[index - 1];
+    if (!previous) return 0;
+    const pairs = [...current].filter(([key]) => previous.has(key)).map(([key, y]) => [previous.get(key), y]);
+    const share = mean(pairs.map(([x, y]) => x * y)) / mean(pairs.map(([x]) => x ** 2));
+    const errorBefore = rootMeanSquare(pairs.map(([, y]) => y));
+    const errorAfter = rootMeanSquare(pairs.map(([x, y]) => y - share * x));
+    console.log(
+      `${index + 1}. übernimmt ${share.toFixed(2)}, Fehler ohne Meldung ${errorBefore.toFixed(1)}, mit ${errorAfter.toFixed(1)} Tage`,
+    );
+    return Number(share.toFixed(2));
+  });
 }
 
 /** Mittel der Nachbarorte: Nahe und lange beobachtete zählen mehr, Höhenunterschiede werden ausgeglichen. */
@@ -202,9 +238,11 @@ async function request(url) {
 }
 
 /** Ein Ort je Zeile, damit Änderungen im Vergleich lesbar bleiben. */
-async function writePlaces(average, places) {
+async function writePlaces({ average, carryOver, places }) {
   const lines = places.map((place) => JSON.stringify(place)).join(',\n');
-  const head = `"years":${JSON.stringify([FIRST_YEAR, LAST_YEAR])},\n"average":${JSON.stringify(average)}`;
+  const head = Object.entries({ years: [FIRST_YEAR, LAST_YEAR], average, carryOver })
+    .map(([key, values]) => `"${key}":${JSON.stringify(values)}`)
+    .join(',\n');
   await writeFile(OUTPUT, `{\n${head},\n"places":[\n${lines}\n]\n}\n`);
 }
 
