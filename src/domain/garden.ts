@@ -100,10 +100,10 @@ export function sideOf(plant: Plant): number {
   return 'side' in plant.spacing ? plant.spacing.side : 1;
 }
 
-export function plantCount(plant: Plant, area: Area): number {
-  return 'side' in plant.spacing
-    ? Math.floor(area.w / plant.spacing.side) * Math.floor(area.h / plant.spacing.side)
-    : area.w * area.h * plant.spacing.perCell;
+/** Mindestens eine: Ältere Gärten können Flächen enthalten, die nach heutigem Abstand zu klein sind. */
+export function plantCount({ spacing }: Plant, area: Area): number {
+  if ('perCell' in spacing) return area.w * area.h * spacing.perCell;
+  return Math.max(1, Math.floor(area.w / spacing.side) * Math.floor(area.h / spacing.side));
 }
 
 export function isOpenEnded(day: GardenDay): boolean {

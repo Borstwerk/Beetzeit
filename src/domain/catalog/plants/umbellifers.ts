@@ -9,7 +9,7 @@ export const UMBELLIFERS: readonly Plant[] = [
     category: 'vegetable',
     demand: 'medium',
     spacing: {
-      perCell: 12,
+      perCell: 9,
     },
     calendar: {
       sow: [3, 6],
@@ -25,7 +25,7 @@ export const UMBELLIFERS: readonly Plant[] = [
       accent: '#ef7d22',
     },
     tip: 'Keine frische organische Düngung direkt vor der Saat.',
-    dataStatus: 'reviewed',
+    sources: ['lwg-termine', 'lwg-gemuese', 'sachsen-fruehsaat', 'meine-ernte'],
   },
   {
     id: 'sellerie',
@@ -38,7 +38,7 @@ export const UMBELLIFERS: readonly Plant[] = [
       side: 2,
     },
     calendar: {
-      indoors: [2, 3],
+      indoors: [3, 4],
       plantOut: [5, 6],
       harvest: [9, 10],
     },
@@ -51,7 +51,7 @@ export const UMBELLIFERS: readonly Plant[] = [
       foliage: '#4e9443',
       accent: '#e6dcc0',
     },
-    dataStatus: 'reviewed',
+    sources: ['lwg-termine', 'bzl-1559', 'meine-ernte'],
   },
   {
     id: 'fenchel',
@@ -66,18 +66,18 @@ export const UMBELLIFERS: readonly Plant[] = [
     calendar: {
       indoors: [4, 6],
       plantOut: [5, 7],
-      harvest: [7, 10],
+      harvest: [8, 10],
     },
     growth: {
       form: 'feathery',
       heightCm: 65,
       spreadCm: 24,
-      daysToHarvest: 75,
+      daysToHarvest: 80,
       harvestDays: 18,
       foliage: '#7fb562',
       accent: '#e8efd6',
     },
-    dataStatus: 'reviewed',
+    sources: ['lwg-termine', 'bzl-1559', 'meine-ernte'],
   },
   {
     id: 'petersilie',
@@ -101,7 +101,7 @@ export const UMBELLIFERS: readonly Plant[] = [
       harvestDays: 110,
       foliage: '#3f8f3c',
     },
-    dataStatus: 'reviewed',
+    sources: ['lwg-2166', 'bzl-1559', 'meine-ernte'],
   },
   {
     id: 'dill',
@@ -126,7 +126,7 @@ export const UMBELLIFERS: readonly Plant[] = [
       foliage: '#79ab52',
       accent: '#d9c83a',
     },
-    dataStatus: 'reviewed',
+    sources: ['lwg-2166', 'sachsen-kraeuter', 'meine-ernte'],
   },
   {
     id: 'pastinake',
@@ -136,7 +136,7 @@ export const UMBELLIFERS: readonly Plant[] = [
     category: 'vegetable',
     demand: 'medium',
     spacing: {
-      perCell: 6,
+      perCell: 2,
     },
     calendar: {
       sow: [3, 5],
@@ -146,13 +146,13 @@ export const UMBELLIFERS: readonly Plant[] = [
       form: 'feathery',
       heightCm: 50,
       spreadCm: 12,
-      daysToHarvest: 150,
+      daysToHarvest: 170,
       harvestDays: 60,
       foliage: '#5b9a45',
       accent: '#efe3c0',
     },
     tip: 'Kann über Winter im Boden bleiben.',
-    dataStatus: 'draft',
+    sources: ['lwg-termine', 'rlp-hausgarten', 'meine-ernte'],
   },
   {
     id: 'wurzelpetersilie',
@@ -172,12 +172,12 @@ export const UMBELLIFERS: readonly Plant[] = [
       form: 'feathery',
       heightCm: 35,
       spreadCm: 9,
-      daysToHarvest: 160,
+      daysToHarvest: 175,
       harvestDays: 30,
       foliage: '#43913f',
       accent: '#f0e8d2',
     },
-    dataStatus: 'draft',
+    sources: [],
   },
   {
     id: 'stangensellerie',
@@ -190,7 +190,7 @@ export const UMBELLIFERS: readonly Plant[] = [
       perCell: 1,
     },
     calendar: {
-      indoors: [2, 3],
+      indoors: [3, 4],
       plantOut: [5, 6],
       harvest: [8, 10],
     },
@@ -198,13 +198,13 @@ export const UMBELLIFERS: readonly Plant[] = [
       form: 'feathery',
       heightCm: 55,
       spreadCm: 25,
-      daysToHarvest: 95,
+      daysToHarvest: 80,
       harvestDays: 25,
       foliage: '#6cae4e',
       accent: '#cfe3a4',
     },
     tip: 'Braucht viel Wasser.',
-    dataStatus: 'draft',
+    sources: ['rlp-hausgarten', 'bzl-1559', 'sachsen-gemuese'],
   },
   {
     id: 'koriander',
@@ -217,7 +217,7 @@ export const UMBELLIFERS: readonly Plant[] = [
       perCell: 4,
     },
     calendar: {
-      sow: [4, 7],
+      sow: [4, 5],
       harvest: [5, 9],
     },
     growth: {
@@ -229,7 +229,7 @@ export const UMBELLIFERS: readonly Plant[] = [
       foliage: '#56a045',
       accent: '#f0e9f2',
     },
-    dataStatus: 'draft',
+    sources: ['bzl-1559'],
   },
   {
     id: 'kerbel',
@@ -242,19 +242,19 @@ export const UMBELLIFERS: readonly Plant[] = [
       perCell: 9,
     },
     calendar: {
-      sow: [3, 8],
-      harvest: [4, 10],
+      sow: [4, 7],
+      harvest: [6, 10],
     },
     growth: {
       form: 'feathery',
       heightCm: 28,
       spreadCm: 9,
-      daysToHarvest: 42,
+      daysToHarvest: 50,
       harvestDays: 25,
       foliage: '#6db04f',
     },
     tip: 'Verträgt Halbschatten.',
-    dataStatus: 'draft',
+    sources: ['lwg-2166', 'bzl-1559'],
   },
   {
     id: 'liebstoeckel',
@@ -267,12 +267,12 @@ export const UMBELLIFERS: readonly Plant[] = [
       side: 2,
     },
     calendar: {
-      sow: [3, 4],
-      harvest: [4, 10],
+      plantOut: [3, 4],
+      harvest: [5, 10],
     },
     growth: {
       form: 'feathery',
-      heightCm: 130,
+      heightCm: 120,
       spreadCm: 55,
       daysToHarvest: 60,
       harvestDays: 18,
@@ -280,6 +280,6 @@ export const UMBELLIFERS: readonly Plant[] = [
     },
     perennial: true,
     tip: 'Eine Pflanze reicht für die ganze Familie.',
-    dataStatus: 'draft',
+    sources: ['lwg-2166', 'bzl-1559', 'sachsen-kraeuter'],
   },
 ];

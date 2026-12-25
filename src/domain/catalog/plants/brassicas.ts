@@ -13,19 +13,19 @@ export const BRASSICAS: readonly Plant[] = [
     },
     calendar: {
       indoors: [3, 4],
-      plantOut: [5, 6],
-      harvest: [8, 11],
+      plantOut: [4, 6],
+      harvest: [7, 11],
     },
     growth: {
       form: 'head',
       heightCm: 45,
       spreadCm: 50,
-      daysToHarvest: 85,
+      daysToHarvest: 95,
       harvestDays: 18,
       foliage: '#7fa98a',
       accent: '#c9dcae',
     },
-    dataStatus: 'reviewed',
+    sources: ['lwg-termine', 'bzl-1559', 'meine-ernte'],
   },
   {
     id: 'brokkoli',
@@ -46,12 +46,12 @@ export const BRASSICAS: readonly Plant[] = [
       form: 'stalk',
       heightCm: 60,
       spreadCm: 50,
-      daysToHarvest: 70,
+      daysToHarvest: 80,
       harvestDays: 18,
       foliage: '#6b9a86',
       accent: '#3f7a4d',
     },
-    dataStatus: 'reviewed',
+    sources: ['lwg-termine', 'bzl-1559', 'meine-ernte'],
   },
   {
     id: 'blumenkohl',
@@ -65,7 +65,7 @@ export const BRASSICAS: readonly Plant[] = [
     },
     calendar: {
       indoors: [3, 4],
-      plantOut: [5, 6],
+      plantOut: [4, 7],
       harvest: [7, 10],
     },
     growth: {
@@ -77,7 +77,7 @@ export const BRASSICAS: readonly Plant[] = [
       foliage: '#79a487',
       accent: '#f3ecd4',
     },
-    dataStatus: 'reviewed',
+    sources: ['lwg-termine', 'bzl-1559', 'meine-ernte'],
   },
   {
     id: 'gruenkohl',
@@ -98,11 +98,11 @@ export const BRASSICAS: readonly Plant[] = [
       form: 'stalk',
       heightCm: 75,
       spreadCm: 50,
-      daysToHarvest: 100,
+      daysToHarvest: 125,
       harvestDays: 90,
       foliage: '#4d7f62',
     },
-    dataStatus: 'reviewed',
+    sources: ['lwg-termine', 'lwg-2102', 'meine-ernte'],
   },
   {
     id: 'kohlrabi',
@@ -115,20 +115,20 @@ export const BRASSICAS: readonly Plant[] = [
       perCell: 1,
     },
     calendar: {
-      indoors: [2, 7],
+      indoors: [3, 7],
       plantOut: [4, 8],
-      harvest: [5, 10],
+      harvest: [6, 9],
     },
     growth: {
       form: 'rosette',
       heightCm: 35,
       spreadCm: 24,
-      daysToHarvest: 55,
+      daysToHarvest: 50,
       harvestDays: 18,
       foliage: '#6fa07a',
       accent: '#b6d49a',
     },
-    dataStatus: 'reviewed',
+    sources: ['lwg-termine', 'bzl-1559', 'meine-ernte'],
   },
   {
     id: 'radieschen',
@@ -154,7 +154,7 @@ export const BRASSICAS: readonly Plant[] = [
       accent: '#d62a55',
     },
     tip: 'Ideale Lückenfüller und Vorkultur.',
-    dataStatus: 'reviewed',
+    sources: ['lwg-termine', 'sachsen-fruehsaat', 'meine-ernte'],
   },
   {
     id: 'rucola',
@@ -167,8 +167,8 @@ export const BRASSICAS: readonly Plant[] = [
       perCell: 9,
     },
     calendar: {
-      sow: [3, 9],
-      harvest: [4, 10],
+      sow: [4, 9],
+      harvest: [5, 10],
     },
     growth: {
       form: 'rosette',
@@ -178,7 +178,7 @@ export const BRASSICAS: readonly Plant[] = [
       harvestDays: 25,
       foliage: '#56993f',
     },
-    dataStatus: 'reviewed',
+    sources: ['lwg-2166', 'bzl-1559', 'meine-ernte'],
   },
   {
     id: 'gelbsenf',
@@ -203,7 +203,7 @@ export const BRASSICAS: readonly Plant[] = [
       accent: '#f2d32c',
     },
     tip: 'Schnelle Gründüngung – aber ein Kreuzblütler: nicht in Beete, in denen Kohl folgt (Kohlhernie).',
-    dataStatus: 'reviewed',
+    sources: ['nig-gruenduengung'],
   },
   {
     id: 'rotkohl',
@@ -217,8 +217,8 @@ export const BRASSICAS: readonly Plant[] = [
     },
     calendar: {
       indoors: [3, 4],
-      plantOut: [5, 6],
-      harvest: [9, 11],
+      plantOut: [4, 6],
+      harvest: [7, 11],
     },
     growth: {
       form: 'head',
@@ -230,7 +230,7 @@ export const BRASSICAS: readonly Plant[] = [
       accent: '#7a3f78',
     },
     relationsLike: 'weisskohl',
-    dataStatus: 'draft',
+    sources: ['lwg-termine', 'bzl-1559', 'meine-ernte'],
   },
   {
     id: 'spitzkohl',
@@ -243,7 +243,7 @@ export const BRASSICAS: readonly Plant[] = [
       side: 2,
     },
     calendar: {
-      indoors: [2, 6],
+      indoors: [3, 6],
       plantOut: [4, 7],
       harvest: [6, 10],
     },
@@ -258,7 +258,7 @@ export const BRASSICAS: readonly Plant[] = [
     },
     relationsLike: 'weisskohl',
     tip: 'Zarter und schneller fertig als Weißkohl.',
-    dataStatus: 'draft',
+    sources: ['bzl-1559'],
   },
   {
     id: 'wirsing',
@@ -273,7 +273,7 @@ export const BRASSICAS: readonly Plant[] = [
     calendar: {
       indoors: [3, 5],
       plantOut: [5, 7],
-      harvest: [8, 12],
+      harvest: [8, 11],
     },
     growth: {
       form: 'head',
@@ -286,7 +286,7 @@ export const BRASSICAS: readonly Plant[] = [
     },
     relationsLike: 'weisskohl',
     tip: 'Späte Sorten vertragen Frost.',
-    dataStatus: 'draft',
+    sources: ['lwg-termine', 'bzl-1559', 'meine-ernte'],
   },
   {
     id: 'rosenkohl',
@@ -307,14 +307,14 @@ export const BRASSICAS: readonly Plant[] = [
       form: 'stalk',
       heightCm: 85,
       spreadCm: 50,
-      daysToHarvest: 135,
+      daysToHarvest: 145,
       harvestDays: 60,
       foliage: '#6b9a80',
       accent: '#8fbf69',
     },
     relationsLike: 'weisskohl',
     tip: 'Schmeckt nach dem ersten Frost milder.',
-    dataStatus: 'draft',
+    sources: ['lwg-termine', 'bzl-1559'],
   },
   {
     id: 'palmkohl',
@@ -340,7 +340,7 @@ export const BRASSICAS: readonly Plant[] = [
       foliage: '#3f6b5c',
     },
     relationsLike: 'gruenkohl',
-    dataStatus: 'draft',
+    sources: ['rlp-palmkohl'],
   },
   {
     id: 'chinakohl',
@@ -367,7 +367,7 @@ export const BRASSICAS: readonly Plant[] = [
       accent: '#dcebb0',
     },
     tip: 'Nicht vor Juli säen, sonst schießt er.',
-    dataStatus: 'draft',
+    sources: ['lwg-termine', 'bzl-1559'],
   },
   {
     id: 'pak_choi',
@@ -380,19 +380,19 @@ export const BRASSICAS: readonly Plant[] = [
       perCell: 1,
     },
     calendar: {
-      sow: [7, 8],
-      harvest: [8, 10],
+      sow: [7, 7],
+      harvest: [9, 10],
     },
     growth: {
       form: 'rosette',
       heightCm: 32,
       spreadCm: 24,
-      daysToHarvest: 48,
+      daysToHarvest: 56,
       harvestDays: 18,
       foliage: '#4f9a45',
       accent: '#eef4e4',
     },
-    dataStatus: 'draft',
+    sources: ['lwg-2102', 'sachsen-gemuese'],
   },
   {
     id: 'asiasalat',
@@ -405,8 +405,8 @@ export const BRASSICAS: readonly Plant[] = [
       perCell: 9,
     },
     calendar: {
-      sow: [3, 9],
-      harvest: [4, 11],
+      sow: [4, 9],
+      harvest: [5, 11],
     },
     growth: {
       form: 'rosette',
@@ -417,7 +417,7 @@ export const BRASSICAS: readonly Plant[] = [
       foliage: '#5c8f3f',
     },
     tip: 'Wächst auch im Herbst noch gut.',
-    dataStatus: 'draft',
+    sources: ['sachsen-gemuese'],
   },
   {
     id: 'rettich',
@@ -427,7 +427,7 @@ export const BRASSICAS: readonly Plant[] = [
     category: 'vegetable',
     demand: 'medium',
     spacing: {
-      perCell: 4,
+      perCell: 2,
     },
     calendar: {
       sow: [3, 8],
@@ -443,7 +443,7 @@ export const BRASSICAS: readonly Plant[] = [
       accent: '#f3efe6',
     },
     tip: 'Braucht gleichmäßig feuchten Boden.',
-    dataStatus: 'draft',
+    sources: ['lwg-termine', 'meine-ernte'],
   },
   {
     id: 'mairuebe',
@@ -456,8 +456,9 @@ export const BRASSICAS: readonly Plant[] = [
       perCell: 4,
     },
     calendar: {
-      sow: [3, 8],
-      harvest: [5, 10],
+      sow: [4, 4],
+      sowAgain: [7, 8],
+      harvest: [6, 10],
     },
     growth: {
       form: 'rosette',
@@ -468,7 +469,7 @@ export const BRASSICAS: readonly Plant[] = [
       foliage: '#64a34f',
       accent: '#e8d3e6',
     },
-    dataStatus: 'draft',
+    sources: ['rlp-hausgarten'],
   },
   {
     id: 'steckruebe',
@@ -481,8 +482,8 @@ export const BRASSICAS: readonly Plant[] = [
       side: 2,
     },
     calendar: {
-      sow: [5, 6],
-      harvest: [9, 11],
+      sow: [6, 6],
+      harvest: [10, 11],
     },
     growth: {
       form: 'rosette',
@@ -493,7 +494,7 @@ export const BRASSICAS: readonly Plant[] = [
       foliage: '#6d9d7a',
       accent: '#d8b06a',
     },
-    dataStatus: 'draft',
+    sources: ['lwg-steckruebe', 'bzl-1559'],
   },
   {
     id: 'gartenkresse',
@@ -506,7 +507,7 @@ export const BRASSICAS: readonly Plant[] = [
       perCell: 16,
     },
     calendar: {
-      sow: [3, 9],
+      sow: [4, 9],
       harvest: [4, 10],
     },
     growth: {
@@ -518,6 +519,6 @@ export const BRASSICAS: readonly Plant[] = [
       foliage: '#6fb548',
     },
     tip: 'Nach zwei Wochen schnittreif.',
-    dataStatus: 'draft',
+    sources: ['lwg-2166', 'bzl-1559'],
   },
 ];

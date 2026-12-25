@@ -9,7 +9,7 @@ export const LEGUMES: readonly Plant[] = [
     category: 'vegetable',
     demand: 'low',
     spacing: {
-      perCell: 6,
+      perCell: 4,
     },
     calendar: {
       sow: [5, 7],
@@ -25,7 +25,7 @@ export const LEGUMES: readonly Plant[] = [
       accent: '#7fbf4f',
     },
     tip: 'Erst nach den Eisheiligen säen; bindet Stickstoff.',
-    dataStatus: 'reviewed',
+    sources: ['lwg-termine', 'lwg-2102', 'bzl-1559', 'meine-ernte'],
   },
   {
     id: 'stangenbohne',
@@ -51,7 +51,7 @@ export const LEGUMES: readonly Plant[] = [
       accent: '#7cb84c',
     },
     tip: 'Hoch – an die Nordseite setzen, damit sie nichts beschattet.',
-    dataStatus: 'reviewed',
+    sources: ['lwg-termine', 'lwg-gemuese', 'bzl-1559', 'meine-ernte'],
   },
   {
     id: 'erbse',
@@ -61,7 +61,7 @@ export const LEGUMES: readonly Plant[] = [
     category: 'vegetable',
     demand: 'low',
     spacing: {
-      perCell: 8,
+      perCell: 4,
     },
     calendar: {
       sow: [3, 5],
@@ -71,13 +71,13 @@ export const LEGUMES: readonly Plant[] = [
       form: 'climber',
       heightCm: 90,
       spreadCm: 9,
-      daysToHarvest: 68,
+      daysToHarvest: 80,
       harvestDays: 18,
       foliage: '#74ab5c',
       accent: '#8fcf5c',
     },
     tip: 'Laut Quelle 5–6 Jahre Anbaupause zu Erbsen.',
-    dataStatus: 'reviewed',
+    sources: ['lwg-termine', 'bzl-1559', 'meine-ernte'],
   },
   {
     id: 'dicke_bohne',
@@ -90,7 +90,7 @@ export const LEGUMES: readonly Plant[] = [
       perCell: 4,
     },
     calendar: {
-      sow: [2, 4],
+      sow: [3, 4],
       harvest: [6, 7],
     },
     growth: {
@@ -103,7 +103,7 @@ export const LEGUMES: readonly Plant[] = [
       accent: '#8fc65b',
     },
     tip: 'Verträgt leichten Frost.',
-    dataStatus: 'draft',
+    sources: ['bzl-1559', 'sachsen-fruehsaat'],
   },
   {
     id: 'feuerbohne',
@@ -130,7 +130,7 @@ export const LEGUMES: readonly Plant[] = [
     },
     relationsLike: 'stangenbohne',
     tip: 'Rote Blüten, beliebt bei Hummeln. Bohnen nie roh essen.',
-    dataStatus: 'draft',
+    sources: ['bzl-1559'],
   },
   {
     id: 'zuckererbse',
@@ -140,7 +140,7 @@ export const LEGUMES: readonly Plant[] = [
     category: 'vegetable',
     demand: 'low',
     spacing: {
-      perCell: 8,
+      perCell: 4,
     },
     calendar: {
       sow: [3, 5],
@@ -150,13 +150,13 @@ export const LEGUMES: readonly Plant[] = [
       form: 'climber',
       heightCm: 110,
       spreadCm: 9,
-      daysToHarvest: 65,
+      daysToHarvest: 80,
       harvestDays: 18,
       foliage: '#7ab163',
       accent: '#98d863',
     },
     relationsLike: 'erbse',
-    dataStatus: 'draft',
+    sources: ['lwg-termine', 'rlp-hausgarten', 'bzl-1559', 'meine-ernte'],
   },
   {
     id: 'inkarnatklee',
@@ -181,6 +181,6 @@ export const LEGUMES: readonly Plant[] = [
       accent: '#c22b45',
     },
     tip: 'Bindet Stickstoff im Boden.',
-    dataStatus: 'draft',
+    sources: ['dreschflegel'],
   },
 ];

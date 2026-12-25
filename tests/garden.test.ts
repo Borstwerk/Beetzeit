@@ -55,7 +55,8 @@ describe('Pflanzung vergrößern', () => {
 
   it('zählt die Pflanzen auf der Fläche', () => {
     expect(plantCount(plantById('tomate'), { x: 0, y: 0, w: 4, h: 2 })).toBe(2);
-    expect(plantCount(plantById('moehre'), { x: 0, y: 0, w: 2, h: 1 })).toBe(24);
+    expect(plantCount(plantById('moehre'), { x: 0, y: 0, w: 2, h: 1 })).toBe(18);
+    expect(plantCount(plantById('kartoffel'), { x: 0, y: 0, w: 1, h: 1 })).toBe(1);
   });
 });
 

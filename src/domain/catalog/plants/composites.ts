@@ -12,9 +12,9 @@ export const COMPOSITES: readonly Plant[] = [
       perCell: 1,
     },
     calendar: {
-      indoors: [2, 7],
+      indoors: [3, 7],
       plantOut: [4, 8],
-      harvest: [5, 10],
+      harvest: [5, 9],
     },
     growth: {
       form: 'head',
@@ -25,7 +25,7 @@ export const COMPOSITES: readonly Plant[] = [
       foliage: '#8fc45a',
       accent: '#b5dc7c',
     },
-    dataStatus: 'reviewed',
+    sources: ['lwg-termine', 'bzl-1559', 'meine-ernte'],
   },
   {
     id: 'pfluecksalat',
@@ -35,21 +35,21 @@ export const COMPOSITES: readonly Plant[] = [
     category: 'vegetable',
     demand: 'medium',
     spacing: {
-      perCell: 4,
+      perCell: 1,
     },
     calendar: {
-      sow: [3, 8],
+      sow: [3, 7],
       harvest: [5, 10],
     },
     growth: {
       form: 'rosette',
       heightCm: 24,
-      spreadCm: 14,
-      daysToHarvest: 45,
+      spreadCm: 24,
+      daysToHarvest: 50,
       harvestDays: 35,
       foliage: '#8cc152',
     },
-    dataStatus: 'reviewed',
+    sources: ['lwg-gemuese', 'bzl-1559'],
   },
   {
     id: 'tagetes',
@@ -75,7 +75,7 @@ export const COMPOSITES: readonly Plant[] = [
       accent: '#f29a1f',
     },
     tip: 'Kann Wurzelgallen-Nematoden im Boden mindern – nachgewiesen vor allem bei dichtem Anbau als Vorkultur, als Einzelpflanze kaum.',
-    dataStatus: 'reviewed',
+    sources: [],
   },
   {
     id: 'ringelblume',
@@ -100,7 +100,7 @@ export const COMPOSITES: readonly Plant[] = [
       accent: '#f5a623',
     },
     tip: 'Blüht lange und lockt Nützlinge wie Schwebfliegen an, deren Larven Blattläuse fressen.',
-    dataStatus: 'reviewed',
+    sources: ['sachsen-schnittblumen'],
   },
   {
     id: 'eisbergsalat',
@@ -127,7 +127,7 @@ export const COMPOSITES: readonly Plant[] = [
       accent: '#c6e59a',
     },
     relationsLike: 'kopfsalat',
-    dataStatus: 'draft',
+    sources: ['lwg-termine', 'bzl-1559'],
   },
   {
     id: 'romanasalat',
@@ -140,9 +140,9 @@ export const COMPOSITES: readonly Plant[] = [
       perCell: 1,
     },
     calendar: {
-      indoors: [2, 7],
+      indoors: [3, 7],
       plantOut: [4, 8],
-      harvest: [5, 10],
+      harvest: [6, 10],
     },
     growth: {
       form: 'head',
@@ -154,7 +154,7 @@ export const COMPOSITES: readonly Plant[] = [
       accent: '#a5d36e',
     },
     relationsLike: 'kopfsalat',
-    dataStatus: 'draft',
+    sources: ['bzl-1559', 'sachsen-gemuese'],
   },
   {
     id: 'endivie',
@@ -179,7 +179,7 @@ export const COMPOSITES: readonly Plant[] = [
       harvestDays: 30,
       foliage: '#84bd55',
     },
-    dataStatus: 'draft',
+    sources: ['lwg-termine', 'lwg-2102', 'meine-ernte'],
   },
   {
     id: 'radicchio',
@@ -192,20 +192,19 @@ export const COMPOSITES: readonly Plant[] = [
       perCell: 1,
     },
     calendar: {
-      indoors: [5, 6],
-      plantOut: [6, 7],
+      sow: [6, 7],
       harvest: [9, 11],
     },
     growth: {
       form: 'head',
       heightCm: 22,
       spreadCm: 25,
-      daysToHarvest: 80,
+      daysToHarvest: 90,
       harvestDays: 18,
       foliage: '#7d4a55',
       accent: '#93304c',
     },
-    dataStatus: 'draft',
+    sources: ['lwg-2102', 'rlp-hausgarten', 'bzl-1559'],
   },
   {
     id: 'zuckerhut',
@@ -232,7 +231,7 @@ export const COMPOSITES: readonly Plant[] = [
       accent: '#bfdc8a',
     },
     tip: 'Hält sich lange im kühlen Keller.',
-    dataStatus: 'draft',
+    sources: ['lwg-termine', 'bzl-1559'],
   },
   {
     id: 'schwarzwurzel',
@@ -242,11 +241,11 @@ export const COMPOSITES: readonly Plant[] = [
     category: 'vegetable',
     demand: 'medium',
     spacing: {
-      perCell: 9,
+      perCell: 4,
     },
     calendar: {
       sow: [3, 4],
-      harvest: [10, 3],
+      harvest: [10, 12],
     },
     growth: {
       form: 'grassy',
@@ -257,7 +256,7 @@ export const COMPOSITES: readonly Plant[] = [
       foliage: '#5f9a52',
       accent: '#4a3a30',
     },
-    dataStatus: 'draft',
+    sources: ['lwg-termine', 'rlp-hausgarten'],
   },
   {
     id: 'sonnenblume',
@@ -282,7 +281,7 @@ export const COMPOSITES: readonly Plant[] = [
       accent: '#f6b81a',
     },
     tip: 'Futter für Bienen, im Herbst für Vögel.',
-    dataStatus: 'draft',
+    sources: ['nig-gruenduengung'],
   },
   {
     id: 'topinambur',
@@ -302,13 +301,13 @@ export const COMPOSITES: readonly Plant[] = [
       form: 'tallFlower',
       heightCm: 230,
       spreadCm: 40,
-      daysToHarvest: 170,
+      daysToHarvest: 200,
       harvestDays: 90,
       foliage: '#5a9445',
       accent: '#f4c22b',
     },
     tip: 'Breitet sich stark aus. Am besten im eigenen Beet.',
-    dataStatus: 'draft',
+    sources: ['bzl-1559'],
   },
   {
     id: 'kamille',
@@ -328,11 +327,11 @@ export const COMPOSITES: readonly Plant[] = [
       form: 'flower',
       heightCm: 40,
       spreadCm: 14,
-      daysToHarvest: 65,
+      daysToHarvest: 80,
       harvestDays: 35,
       foliage: '#6ba553',
       accent: '#fbfaf2',
     },
-    dataStatus: 'draft',
+    sources: [],
   },
 ];

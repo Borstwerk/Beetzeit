@@ -40,6 +40,8 @@ export type Spacing = { readonly perCell: number } | { readonly side: number };
 export interface PlantCalendar {
   readonly indoors?: MonthRange;
   readonly sow?: MonthRange;
+  /** Zweites Zeitfenster für die Aussaat, etwa Spinat im Herbst. */
+  readonly sowAgain?: MonthRange;
   readonly plantOut?: MonthRange;
   readonly harvest?: MonthRange;
 }
@@ -69,8 +71,8 @@ export interface Plant {
   /** Übernimmt die Nachbarschaften einer nah verwandten Pflanze, z. B. Rotkohl die von Weißkohl. */
   readonly relationsLike?: string;
   readonly tip?: string;
-  /** `draft`: Richtwerte sind noch nicht gegen eine Fachquelle geprüft. */
-  readonly dataStatus: 'reviewed' | 'draft';
+  /** Quellen für Monate, Abstände, Höhe und Kulturdauer. Leer: Richtwerte ohne Beleg. */
+  readonly sources: readonly string[];
 }
 
 export interface PlantFamily {

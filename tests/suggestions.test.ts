@@ -5,7 +5,7 @@ import { plantingProblem } from '../src/domain/garden';
 import { gapAround, schedulePlant } from '../src/domain/schedule';
 import { suggestPlants } from '../src/domain/suggestions';
 import type { Garden, GardenDay } from '../src/domain/types';
-import { BED, aGarden, aPlanting, on, summerOf } from './builders';
+import { BED, aGarden, aPlanting, on, startMonths, summerOf } from './builders';
 
 const FIELD = { x: 3, y: 1, w: 1, h: 1 };
 
@@ -35,6 +35,13 @@ describe('Zeitraum finden', () => {
     });
   });
 
+  it('nimmt die zweite Saatzeit, wenn die erste vorbei ist', () => {
+    const always = { from: -Infinity, to: Infinity };
+    const spinach = plantById('spinat');
+    expect(schedulePlant(spinach, on(1, 4), always)).toMatchObject({ period: { from: on(15, 3) } });
+    expect(schedulePlant(spinach, on(1, 7), always)).toMatchObject({ period: { from: on(15, 8) } });
+  });
+
   it('beginnt am betrachteten Tag, wenn die Pflanze sonst längst abgeräumt wäre', () => {
     const always = { from: -Infinity, to: Infinity };
     expect(schedulePlant(plantById('radieschen'), on(20, 6), always)).toMatchObject({
@@ -51,9 +58,7 @@ describe('Pflanzvorschläge', () => {
       if (!planting) throw new Error('Kein Platz gefunden');
       expect(plantingProblem(aGarden(), planting)).toBeUndefined();
 
-      const [from, to] = plant.calendar.plantOut ?? plant.calendar.sow ?? [1, 12];
-      const { month } = toDate(planting.from);
-      expect(from <= to ? month >= from && month <= to : month >= from || month <= to).toBe(true);
+      expect(startMonths(plant)).toContain(toDate(planting.from).month);
       expect(planting.to - planting.from).toBeGreaterThanOrEqual(plant.growth.daysToHarvest);
       const { x, y, w, h } = planting.area;
       expect(FIELD.x >= x && FIELD.x < x + w && FIELD.y >= y && FIELD.y < y + h).toBe(true);

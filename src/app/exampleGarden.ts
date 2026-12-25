@@ -32,8 +32,8 @@ const PLANTINGS: readonly Planting[] = [
   planting(2027, 'pfluecksalat', [4, 0, 2, 2], '25.3.', '14.5.'),
   planting(2027, 'rucola', [6, 0, 2, 2], '1.4.', '15.5.'),
   // Sommer
-  planting(2027, 'tomate', [0, 0, 2, 2], '17.5.', '10.10.'),
-  planting(2027, 'tomate', [2, 0, 2, 2], '17.5.', '10.10.'),
+  planting(2027, 'tomate', [0, 0, 2, 2], '17.5.', '25.9.'),
+  planting(2027, 'tomate', [2, 0, 2, 2], '17.5.', '25.9.'),
   planting(2027, 'stangenbohne', [4, 0, 2, 1], '18.5.', '30.9.'),
   planting(2027, 'basilikum', [4, 1, 2, 1], '22.5.', '20.9.'),
   planting(2027, 'paprika', [6, 0, 2, 2], '20.5.', '12.10.'),
@@ -48,7 +48,7 @@ const PLANTINGS: readonly Planting[] = [
   planting(2027, 'buschbohne', [0, 2, 4, 1], '20.6.', '22.9.'),
   planting(2027, 'brokkoli', [3, 3, 2, 2], '5.7.', '31.10.'),
   planting(2027, 'feldsalat', [4, 2, 4, 1], '28.8.', '30.11.'),
-  planting(2027, 'winterportulak', [0, 0, 8, 2], '14.10.', '30.11.'),
+  planting(2027, 'winterportulak', [0, 0, 4, 2], '26.9.', '30.11.'),
 
   // Vorjahre
   planting(2026, 'zucchini', [0, 0, 4, 4], '18.5.', '10.10.'),
@@ -57,8 +57,8 @@ const PLANTINGS: readonly Planting[] = [
   planting(2026, 'basilikum', [0, 4, 5, 1], '20.5.', '20.9.'),
 
   planting(2025, 'sonnenblume', [0, 0, 2, 2], '25.4.', '30.9.'),
-  planting(2025, 'kartoffel', [2, 0, 3, 2], '15.4.', '30.8.'),
-  planting(2025, 'suesskartoffel', [5, 0, 3, 2], '20.5.', '10.10.'),
+  planting(2025, 'kartoffel', [2, 0, 4, 2], '15.4.', '30.8.'),
+  planting(2025, 'suesskartoffel', [6, 0, 2, 2], '20.5.', '10.10.'),
   planting(2025, 'kohlrabi', [0, 2, 8, 1], '20.4.', '30.6.'),
   planting(2025, 'erbse', [0, 3, 5, 2], '1.4.', '10.7.'),
   planting(2025, 'erdbeere', [5, 3, 3, 2], '20.7.'),

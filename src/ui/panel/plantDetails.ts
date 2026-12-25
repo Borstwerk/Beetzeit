@@ -1,5 +1,5 @@
 import { fromIsoDate, OPEN_END, toIsoDate } from '../../domain/calendar';
-import { familyOf, plantById, sourceById } from '../../domain/catalog';
+import { familyOf, plantById } from '../../domain/catalog';
 import { isOpenEnded, resizedPlanting } from '../../domain/garden';
 import { neighboursOf, type Neighbour } from '../../domain/neighbours';
 import { rotationIssues } from '../../domain/rotation';
@@ -7,6 +7,8 @@ import type { Garden, Planting } from '../../domain/types';
 import { button, h, withFocusKey } from '../dom';
 import { EVIDENCE_LABEL, RELATION_LABEL, countText, periodText, plantingLabel, sizeText } from '../wording';
 import type { PanelActions, PanelState } from './panel';
+import { factsSection } from './plantFacts';
+import { sourceLink } from './sourceLink';
 
 /** Alles zu einer Pflanzung: Stand, Bearbeiten, Boden und Nachbarn. */
 export function plantDetails(
@@ -34,6 +36,7 @@ export function plantDetails(
     soilSection(actions, planting, bedYear.allPlantings, canShowSoil),
     neighbourSection(neighboursOf(planting, bedYear.allPlantings)),
     editSection(actions, garden, planting),
+    factsSection(plant),
   ];
 }
 
@@ -179,13 +182,5 @@ function neighbourSection(neighbours: readonly Neighbour[]): HTMLElement {
 }
 
 function sourceLine(sourceId: string, evidence = 'belegt'): HTMLElement {
-  const source = sourceById(sourceId);
-  return h(
-    'p',
-    { class: 'source' },
-    h('span', { class: 'tag' }, evidence),
-    source.url
-      ? h('a', { attributes: { href: source.url, target: '_blank', rel: 'noopener' } }, source.title)
-      : source.title,
-  );
+  return h('p', { class: 'source' }, h('span', { class: 'tag' }, evidence), sourceLink(sourceId));
 }

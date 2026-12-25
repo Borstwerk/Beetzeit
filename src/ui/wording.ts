@@ -1,9 +1,17 @@
 import { plantById } from '../domain/catalog';
-import { formatDayIn, yearOf } from '../domain/calendar';
+import { formatDayIn, formatMonths, yearOf } from '../domain/calendar';
 import { CELL_CM, isOpenEnded, plantCount } from '../domain/garden';
 import { firstHarvestDay, growthAt } from '../domain/growth';
 import type { SeasonEvent, SeasonEventKind } from '../domain/season';
-import type { Area, Evidence, GardenDay, Planting, RelationKind } from '../domain/types';
+import type {
+  Area,
+  Evidence,
+  GardenDay,
+  PlantCalendar,
+  Planting,
+  RelationKind,
+  Spacing,
+} from '../domain/types';
 
 export const EVIDENCE_LABEL: Readonly<Record<Evidence, string>> = {
   proven: 'belegt',
@@ -61,6 +69,26 @@ export function periodText(planting: Planting, year: number): string {
 export function countText(planting: Planting): string {
   const count = plantCount(plantById(planting.plantId), planting.area);
   return count === 1 ? '1 Pflanze' : `${count} Pflanzen`;
+}
+
+/** Anbauzeiten als Zeilen wie „Säen: März bis April“. */
+export function calendarText({ indoors, sow, sowAgain, plantOut, harvest }: PlantCalendar): string[] {
+  const rows = [
+    ['Vorziehen', [indoors]],
+    ['Säen', [sow, sowAgain]],
+    ['Pflanzen', [plantOut]],
+    ['Ernten', [harvest]],
+  ] as const;
+  return rows.flatMap(([label, ranges]) => {
+    const spans = ranges.filter((range) => range !== undefined).map(formatMonths);
+    return spans.length > 0 ? [`${label}: ${spans.join(' und ')}`] : [];
+  });
+}
+
+export function spacingText(spacing: Spacing): string {
+  if ('side' in spacing) return `Platz: 1 Pflanze auf ${sizeText({ w: spacing.side, h: spacing.side })}`;
+  const plants = spacing.perCell === 1 ? '1 Pflanze' : `${spacing.perCell} Pflanzen`;
+  return `Platz: ${plants} auf ${sizeText({ w: 1, h: 1 })}`;
 }
 
 /** Fläche als „50 × 25 cm“. */

@@ -5,6 +5,7 @@ import { toDate } from '../src/domain/calendar';
 import { plantById } from '../src/domain/catalog';
 import { plantingProblem } from '../src/domain/garden';
 import { rotationIssues } from '../src/domain/rotation';
+import { startMonths } from './builders';
 
 describe('Beispielgarten', () => {
   const { beds, plantings } = EXAMPLE_GARDEN;
@@ -17,11 +18,7 @@ describe('Beispielgarten', () => {
 
   it('sät und pflanzt nur in passenden Monaten', () => {
     for (const planting of plantings) {
-      const { calendar } = plantById(planting.plantId);
-      const [from, to] = calendar.plantOut ?? calendar.sow ?? [1, 12];
-      const { month } = toDate(planting.from);
-      const inSeason = from <= to ? month >= from && month <= to : month >= from || month <= to;
-      expect(inSeason, `${planting.id} beginnt im Monat ${month}`).toBe(true);
+      expect(startMonths(plantById(planting.plantId)), planting.id).toContain(toDate(planting.from).month);
     }
   });
 

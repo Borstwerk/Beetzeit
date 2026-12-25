@@ -9,10 +9,10 @@ export const MINTS: readonly Plant[] = [
     category: 'herb',
     demand: 'medium',
     spacing: {
-      perCell: 4,
+      perCell: 2,
     },
     calendar: {
-      indoors: [3, 5],
+      indoors: [3, 4],
       plantOut: [5, 6],
       harvest: [6, 9],
     },
@@ -25,7 +25,7 @@ export const MINTS: readonly Plant[] = [
       foliage: '#56a83f',
     },
     tip: 'Wärmebedürftig.',
-    dataStatus: 'reviewed',
+    sources: ['lwg-2166', 'bzl-1559', 'sachsen-kraeuter'],
   },
   {
     id: 'thymian',
@@ -39,8 +39,8 @@ export const MINTS: readonly Plant[] = [
     },
     calendar: {
       indoors: [3, 4],
-      plantOut: [5, 6],
-      harvest: [5, 10],
+      plantOut: [4, 5],
+      harvest: [5, 9],
     },
     growth: {
       form: 'herb',
@@ -52,7 +52,7 @@ export const MINTS: readonly Plant[] = [
       accent: '#c9a0d6',
     },
     perennial: true,
-    dataStatus: 'reviewed',
+    sources: ['lwg-2166', 'bzl-1559'],
   },
   {
     id: 'bohnenkraut',
@@ -77,7 +77,7 @@ export const MINTS: readonly Plant[] = [
       foliage: '#6f9e58',
       accent: '#e6dcee',
     },
-    dataStatus: 'reviewed',
+    sources: ['lwg-2166', 'sachsen-kraeuter'],
   },
   {
     id: 'salbei',
@@ -90,7 +90,7 @@ export const MINTS: readonly Plant[] = [
       side: 2,
     },
     calendar: {
-      plantOut: [4, 6],
+      plantOut: [5, 6],
       harvest: [5, 10],
     },
     growth: {
@@ -103,7 +103,7 @@ export const MINTS: readonly Plant[] = [
       accent: '#8f7cc8',
     },
     perennial: true,
-    dataStatus: 'draft',
+    sources: ['lwg-2166', 'bzl-1559'],
   },
   {
     id: 'rosmarin',
@@ -130,7 +130,7 @@ export const MINTS: readonly Plant[] = [
     },
     perennial: true,
     tip: 'In kalten Lagen im Topf überwintern.',
-    dataStatus: 'draft',
+    sources: ['lwg-2166', 'bzl-1559'],
   },
   {
     id: 'oregano',
@@ -143,8 +143,8 @@ export const MINTS: readonly Plant[] = [
       perCell: 1,
     },
     calendar: {
-      plantOut: [4, 6],
-      harvest: [6, 9],
+      plantOut: [5, 6],
+      harvest: [6, 8],
     },
     growth: {
       form: 'herb',
@@ -156,7 +156,7 @@ export const MINTS: readonly Plant[] = [
       accent: '#cf9ac4',
     },
     perennial: true,
-    dataStatus: 'draft',
+    sources: ['lwg-2166', 'bzl-1559'],
   },
   {
     id: 'majoran',
@@ -169,20 +169,20 @@ export const MINTS: readonly Plant[] = [
       perCell: 4,
     },
     calendar: {
-      indoors: [3, 4],
+      indoors: [3, 3],
       plantOut: [5, 6],
       harvest: [7, 9],
     },
     growth: {
       form: 'herb',
-      heightCm: 28,
+      heightCm: 35,
       spreadCm: 13,
       daysToHarvest: 60,
       harvestDays: 60,
       foliage: '#89a878',
       accent: '#f0ecf0',
     },
-    dataStatus: 'draft',
+    sources: ['lwg-2166', 'sachsen-kraeuter'],
   },
   {
     id: 'minze',
@@ -196,7 +196,7 @@ export const MINTS: readonly Plant[] = [
     },
     calendar: {
       plantOut: [4, 5],
-      harvest: [5, 10],
+      harvest: [6, 10],
     },
     growth: {
       form: 'herb',
@@ -209,7 +209,7 @@ export const MINTS: readonly Plant[] = [
     },
     perennial: true,
     tip: 'Wuchert. Am besten mit Topf einsetzen.',
-    dataStatus: 'draft',
+    sources: ['lwg-2166', 'bzl-1559'],
   },
   {
     id: 'zitronenmelisse',
@@ -222,8 +222,8 @@ export const MINTS: readonly Plant[] = [
       side: 2,
     },
     calendar: {
-      plantOut: [4, 6],
-      harvest: [5, 10],
+      plantOut: [5, 6],
+      harvest: [6, 10],
     },
     growth: {
       form: 'herb',
@@ -234,7 +234,7 @@ export const MINTS: readonly Plant[] = [
       foliage: '#7fbf4f',
     },
     perennial: true,
-    dataStatus: 'draft',
+    sources: ['lwg-2166', 'bzl-1559'],
   },
   {
     id: 'lavendel',
@@ -244,16 +244,16 @@ export const MINTS: readonly Plant[] = [
     category: 'companion',
     demand: 'low',
     spacing: {
-      side: 2,
+      perCell: 1,
     },
     calendar: {
-      plantOut: [4, 6],
+      plantOut: [5, 6],
       harvest: [7, 8],
     },
     growth: {
       form: 'herb',
       heightCm: 50,
-      spreadCm: 45,
+      spreadCm: 28,
       daysToHarvest: 70,
       harvestDays: 18,
       foliage: '#8fa08e',
@@ -261,6 +261,6 @@ export const MINTS: readonly Plant[] = [
     },
     perennial: true,
     tip: 'Mag mageren, trockenen Boden.',
-    dataStatus: 'draft',
+    sources: ['sachsen-kraeuter'],
   },
 ];

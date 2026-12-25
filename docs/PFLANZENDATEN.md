@@ -1,19 +1,48 @@
 # Pflanzendaten
 
-Der Katalog umfasst 95 Pflanzen aus 18 Familien. Nicht alle Angaben sind gleich gut gesichert.
+Der Katalog umfasst 95 Pflanzen aus 18 Familien. 91 davon sind mit Fachquellen abgeglichen, vor allem mit Merkblättern
+der Bayerischen und der Sächsischen Gartenakademie, der Gartenakademie Rheinland-Pfalz und des Bundesinformationszentrums
+Landwirtschaft. Die Quellen stehen bei jeder Pflanze in der Seitenleiste.
 
-| Angabe                                                 | Stand                                                                 |
-| ------------------------------------------------------ | --------------------------------------------------------------------- |
-| Anbaupausen der acht großen Gemüsefamilien             | Quelle: Merkblatt „Fruchtfolgen im Gemüsebau“, Südtiroler Bauernbund  |
-| Übrige Anbaupausen                                     | Richtwerte aus der Praxis, im Text als solche gekennzeichnet          |
-| Nachbarschaften                                        | Je Eintrag belegt, Erfahrung oder umstritten, immer mit Quelle        |
-| 41 Pflanzen aus dem Pflanzplaner                       | Monate und Abstände übernommen (`dataStatus: 'reviewed'`)             |
-| 54 neue Pflanzen                                       | **Entwurf**, noch gegen Fachquellen zu prüfen (`dataStatus: 'draft'`) |
-| Höhe, Breite, Kultur- und Erntedauer aller 95 Pflanzen | **Entwurf**, Richtwerte für Darstellung und Terminvorschläge          |
+## Was belegt ist
 
-`relationsLike` überträgt Nachbarschaften auf nah verwandte Pflanzen, zum Beispiel von Weißkohl auf Rotkohl. Das ist
-eine Annahme, keine eigene Quelle.
+Nicht jede Quelle nennt jeden Wert. So viele der 95 Pflanzen haben für eine Angabe mindestens einen Beleg:
 
-## Vor der Veröffentlichung
+| Angabe                    |    Belegt | Sonst                                                   |
+| ------------------------- | --------: | ------------------------------------------------------- |
+| Saat- oder Pflanzmonate   |        89 | Richtwert                                               |
+| Erntemonate               | 68 von 86 | Richtwert; Blumen und Gründüngung haben keine Erntezeit |
+| Platz je Pflanze          |        61 | Richtwert                                               |
+| Tage bis zur ersten Ernte |        42 | Richtwert, passend zu den Erntemonaten                  |
+| Höhe                      |        21 | Richtwert für die Darstellung                           |
+| Breite, Dauer der Ernte   |         0 | Richtwerte für Darstellung und Terminvorschläge         |
 
-Alle Angaben mit Stand „Entwurf“ gegen Fachquellen prüfen, etwa die Bayerische Gartenakademie.
+Ganz ohne Quelle sind Tagetes, Kamille, Gartenmelde und Wurzelpetersilie. Die Seitenleiste sagt das auch.
+
+Anbaupausen und Nachbarschaften haben eigene Quellen:
+
+- Anbaupausen der acht großen Gemüsefamilien: Merkblatt „Fruchtfolgen im Gemüsebau“, Südtiroler Bauernbund. Die
+  übrigen sind Richtwerte und im Text so gekennzeichnet.
+- Nachbarschaften: je Eintrag belegt, Erfahrung oder umstritten, immer mit Quelle. `relationsLike` überträgt sie auf nah
+  verwandte Pflanzen, zum Beispiel von Weißkohl auf Rotkohl. Das ist eine Annahme, keine eigene Quelle.
+
+## Wie geprüft wird
+
+`tests/referenceValues.ts` enthält die Werte aus den Quellen. `tests/referenceValues.test.ts` vergleicht den Katalog damit:
+
+- **Monate** müssen in dem liegen, was mindestens eine Quelle nennt.
+- **Platz je Pflanze** darf höchstens um den Faktor 2 abweichen. Das 25-cm-Raster lässt keine genaueren Werte zu.
+- **Tage bis zur Ernte** dürfen um 20 Prozent abweichen, die Höhe um 5 cm.
+- Ausnahmen stehen mit Begründung im Test. Derzeit gibt es eine: den Abstand beim Radicchio.
+
+Wer einen Wert ändert, ändert ihn also zusammen mit seinem Beleg.
+
+## Wo sich Quellen widersprechen
+
+- **Dill:** Die Sächsische Gartenakademie sät ab April, die Bayerische nicht vor Mitte Mai. Der Katalog folgt April.
+- **Rote Bete:** Aus den Terminen der Bayerischen Gartenakademie ergeben sich rund 80 Tage bis zur Ernte, „meine ernte“
+  nennt 130. Der Katalog rechnet mit 85.
+- **Radicchio:** 15 × 10 cm in Rheinland-Pfalz passen eher zu Schnittradicchio. Der Katalog rechnet mit 25 × 25 cm.
+
+Viele Kulturdauern stammen allein aus dem Kalender von „meine ernte“. Das ist kein amtliches Merkblatt. Alle Zeiten
+sind Mittelwerte: In rauen Lagen verschieben sie sich um Wochen.

@@ -47,6 +47,9 @@ von oben. Er lässt sich auch mit der Tastatur bedienen.
 **Die Regeln stimmen mit dem Pflanzplaner überein.** Sie stammen aus einem Python-Projekt, das im Familienbetrieb
 läuft. `tests/parity.test.ts` vergleicht alle Nachbarschaften von dessen 41 Pflanzen und 108 Fruchtfolgefälle.
 
+**Der Katalog wird gegen seine Quellen getestet.** Die Werte aus den Merkblättern liegen als Tabelle bei den Tests. Weicht
+der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZENDATEN.md).
+
 ## Bekannte Grenzen
 
 - Kein Abgleich zwischen Geräten, nur die Sicherungsdatei.

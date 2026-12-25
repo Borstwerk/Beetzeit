@@ -820,6 +820,14 @@ button:disabled {
   color: inherit;
 }
 
+.source-list {
+  padding-left: 18px;
+}
+
+.source-list li + li {
+  margin-top: 4px;
+}
+
 .tag {
   display: inline-block;
   margin-right: 6px;

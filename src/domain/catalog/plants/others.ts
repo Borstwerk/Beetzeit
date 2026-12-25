@@ -24,7 +24,7 @@ export const OTHERS: readonly Plant[] = [
       foliage: '#4f9340',
     },
     tip: 'Nachkultur für den Herbst; nicht frisch düngen (Nitrat).',
-    dataStatus: 'reviewed',
+    sources: ['lwg-termine', 'lwg-2102', 'meine-ernte'],
   },
   {
     id: 'spinat',
@@ -34,10 +34,11 @@ export const OTHERS: readonly Plant[] = [
     category: 'vegetable',
     demand: 'low',
     spacing: {
-      perCell: 9,
+      perCell: 6,
     },
     calendar: {
-      sow: [3, 9],
+      sow: [3, 4],
+      sowAgain: [8, 9],
       harvest: [4, 11],
     },
     growth: {
@@ -49,7 +50,7 @@ export const OTHERS: readonly Plant[] = [
       foliage: '#3f8a3a',
     },
     tip: 'Nicht frisch düngen (Nitrat).',
-    dataStatus: 'reviewed',
+    sources: ['lwg-termine', 'lwg-2102', 'meine-ernte'],
   },
   {
     id: 'mangold',
@@ -74,7 +75,7 @@ export const OTHERS: readonly Plant[] = [
       foliage: '#3f8c3e',
       accent: '#d9365b',
     },
-    dataStatus: 'reviewed',
+    sources: ['lwg-termine', 'rlp-hausgarten', 'meine-ernte'],
   },
   {
     id: 'rote_bete',
@@ -84,7 +85,7 @@ export const OTHERS: readonly Plant[] = [
     category: 'vegetable',
     demand: 'medium',
     spacing: {
-      perCell: 6,
+      perCell: 4,
     },
     calendar: {
       sow: [4, 6],
@@ -99,7 +100,7 @@ export const OTHERS: readonly Plant[] = [
       foliage: '#5d7f3f',
       accent: '#8e2148',
     },
-    dataStatus: 'reviewed',
+    sources: ['lwg-termine', 'bzl-1559', 'meine-ernte'],
   },
   {
     id: 'mais',
@@ -109,11 +110,11 @@ export const OTHERS: readonly Plant[] = [
     category: 'vegetable',
     demand: 'high',
     spacing: {
-      perCell: 1,
+      side: 2,
     },
     calendar: {
-      indoors: [4, 5],
-      plantOut: [5, 6],
+      indoors: [4, 4],
+      plantOut: [5, 5],
       harvest: [8, 9],
     },
     growth: {
@@ -125,7 +126,7 @@ export const OTHERS: readonly Plant[] = [
       foliage: '#62a044',
       accent: '#f0c53a',
     },
-    dataStatus: 'reviewed',
+    sources: ['lwg-termine', 'rlp-hausgarten', 'bzl-1559', 'sachsen-gemuese', 'meine-ernte'],
   },
   {
     id: 'kapuzinerkresse',
@@ -150,7 +151,7 @@ export const OTHERS: readonly Plant[] = [
       accent: '#ee6a24',
     },
     tip: 'Fangpflanze: zieht Blattläuse auf sich und lenkt sie von Gemüse ab. Essbare Blüten.',
-    dataStatus: 'reviewed',
+    sources: ['bzl-1559'],
   },
   {
     id: 'borretsch',
@@ -167,7 +168,7 @@ export const OTHERS: readonly Plant[] = [
     },
     growth: {
       form: 'flower',
-      heightCm: 65,
+      heightCm: 50,
       spreadCm: 45,
       daysToHarvest: 55,
       harvestDays: 60,
@@ -175,7 +176,7 @@ export const OTHERS: readonly Plant[] = [
       accent: '#4f7fd6',
     },
     tip: 'Bienen- und Hummelweide, fördert die Bestäubung von Gurke und Zucchini. Sät sich selbst aus.',
-    dataStatus: 'reviewed',
+    sources: ['lwg-2166'],
   },
   {
     id: 'phacelia',
@@ -200,7 +201,7 @@ export const OTHERS: readonly Plant[] = [
       accent: '#8d7bd0',
     },
     tip: 'Gründüngung für das Ruhejahr: lockert den Boden, schützt ihn über Winter und ist mit keinem Gemüse verwandt.',
-    dataStatus: 'reviewed',
+    sources: ['nig-gruenduengung'],
   },
   {
     id: 'gartenmelde',
@@ -220,11 +221,11 @@ export const OTHERS: readonly Plant[] = [
       form: 'rosette',
       heightCm: 60,
       spreadCm: 14,
-      daysToHarvest: 45,
+      daysToHarvest: 50,
       harvestDays: 30,
       foliage: '#8f4058',
     },
-    dataStatus: 'draft',
+    sources: [],
   },
   {
     id: 'erdbeere',
@@ -251,7 +252,7 @@ export const OTHERS: readonly Plant[] = [
     },
     perennial: true,
     tip: 'Im Sommer gepflanzt trägt sie im Jahr darauf voll.',
-    dataStatus: 'draft',
+    sources: ['lwg-3182'],
   },
   {
     id: 'suesskartoffel',
@@ -278,7 +279,7 @@ export const OTHERS: readonly Plant[] = [
       accent: '#b7567a',
     },
     tip: 'Die Blätter sind essbar.',
-    dataStatus: 'draft',
+    sources: ['lwg-2179'],
   },
   {
     id: 'rhabarber',
@@ -305,7 +306,7 @@ export const OTHERS: readonly Plant[] = [
     },
     perennial: true,
     tip: 'Ab dem zweiten Jahr ernten, bis Ende Juni.',
-    dataStatus: 'draft',
+    sources: ['lwg-2176'],
   },
   {
     id: 'buchweizen',
@@ -330,7 +331,7 @@ export const OTHERS: readonly Plant[] = [
       accent: '#f6e6e6',
     },
     tip: 'Mit keinem üblichen Gemüse verwandt.',
-    dataStatus: 'draft',
+    sources: ['nig-gruenduengung'],
   },
   {
     id: 'winterportulak',
@@ -343,7 +344,7 @@ export const OTHERS: readonly Plant[] = [
       perCell: 16,
     },
     calendar: {
-      sow: [9, 3],
+      sow: [9, 9],
       harvest: [11, 4],
     },
     growth: {
@@ -355,6 +356,6 @@ export const OTHERS: readonly Plant[] = [
       foliage: '#62a94a',
     },
     tip: 'Wächst, wenn sonst nichts wächst.',
-    dataStatus: 'draft',
+    sources: ['bzl-1559', 'sachsen-gemuese'],
   },
 ];

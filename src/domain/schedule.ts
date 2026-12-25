@@ -25,14 +25,27 @@ export function gapAround(day: GardenDay, occupants: readonly Planting[]): Perio
 }
 
 /**
- * Bester Zeitraum für eine Pflanze im Jahr von `day`: ab Mitte des ersten Pflanzmonats, bei Bedarf früher
- * oder später, aber immer innerhalb der Lücke und lang genug bis zur Ernte.
+ * Bester Zeitraum für eine Pflanze im Jahr von `day`. Gibt es zwei Saatzeiten, zählt die erste, bei der die
+ * Pflanze am betrachteten Tag noch nicht abgeräumt ist, sonst die erste mögliche.
  */
 export function schedulePlant(plant: Plant, day: GardenDay, gap: Period): Schedule {
-  const year = yearOf(day);
-  const months = plant.calendar.plantOut ?? plant.calendar.sow;
-  if (!months) return { reason: 'Für diese Pflanze fehlt die Pflanzzeit.' };
+  const { sow, sowAgain, plantOut } = plant.calendar;
+  const starts = plantOut ? [plantOut] : [sow, sowAgain].filter((months) => months !== undefined);
+  const schedules = starts.map((months) => scheduleWithin(plant, day, gap, months));
+  const possible = schedules.filter((schedule) => 'period' in schedule);
+  return (
+    possible.find(({ period }) => period.to >= day) ??
+    possible[0] ??
+    schedules[0] ?? { reason: 'Für diese Pflanze fehlt die Pflanzzeit.' }
+  );
+}
 
+/**
+ * Ab Mitte des ersten Monats, bei Bedarf früher oder später, aber immer innerhalb der Lücke und lang genug
+ * bis zur Ernte.
+ */
+function scheduleWithin(plant: Plant, day: GardenDay, gap: Period, months: MonthRange): Schedule {
+  const year = yearOf(day);
   const window = startWindow(months, year);
   const preferred = gardenDay(year, dayOf(MIDDLE_OF_MONTH, months[0]));
   if (plant.perennial && Number.isFinite(gap.to)) {

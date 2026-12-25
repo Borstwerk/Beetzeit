@@ -9,23 +9,23 @@ export const ALLIUMS: readonly Plant[] = [
     category: 'vegetable',
     demand: 'medium',
     spacing: {
-      perCell: 9,
+      perCell: 6,
     },
     calendar: {
       plantOut: [3, 4],
-      harvest: [7, 8],
+      harvest: [8, 9],
     },
     growth: {
       form: 'grassy',
       heightCm: 45,
       spreadCm: 8,
-      daysToHarvest: 120,
+      daysToHarvest: 140,
       harvestDays: 18,
       foliage: '#6fa35a',
       accent: '#c98b3c',
     },
     tip: 'Keine frische organische Düngung direkt vor dem Stecken.',
-    dataStatus: 'reviewed',
+    sources: ['lwg-termine', 'bzl-1559', 'sachsen-fruehsaat', 'meine-ernte'],
   },
   {
     id: 'knoblauch',
@@ -35,7 +35,7 @@ export const ALLIUMS: readonly Plant[] = [
     category: 'vegetable',
     demand: 'low',
     spacing: {
-      perCell: 9,
+      perCell: 4,
     },
     calendar: {
       plantOut: [9, 10],
@@ -45,13 +45,13 @@ export const ALLIUMS: readonly Plant[] = [
       form: 'grassy',
       heightCm: 55,
       spreadCm: 8,
-      daysToHarvest: 250,
+      daysToHarvest: 270,
       harvestDays: 25,
       foliage: '#7aa865',
       accent: '#ece6da',
     },
     tip: 'Herbstpflanzung bringt größere Knollen.',
-    dataStatus: 'reviewed',
+    sources: ['bzl-1559'],
   },
   {
     id: 'lauch',
@@ -61,12 +61,12 @@ export const ALLIUMS: readonly Plant[] = [
     category: 'vegetable',
     demand: 'high',
     spacing: {
-      perCell: 4,
+      perCell: 2,
     },
     calendar: {
-      indoors: [2, 4],
+      indoors: [3, 4],
       plantOut: [5, 7],
-      harvest: [8, 3],
+      harvest: [9, 2],
     },
     growth: {
       form: 'grassy',
@@ -77,7 +77,7 @@ export const ALLIUMS: readonly Plant[] = [
       foliage: '#5f9478',
       accent: '#eef2e2',
     },
-    dataStatus: 'reviewed',
+    sources: ['lwg-termine', 'bzl-1559', 'meine-ernte'],
   },
   {
     id: 'schnittlauch',
@@ -90,7 +90,7 @@ export const ALLIUMS: readonly Plant[] = [
       perCell: 4,
     },
     calendar: {
-      sow: [3, 5],
+      sow: [4, 4],
       harvest: [4, 10],
     },
     growth: {
@@ -103,7 +103,7 @@ export const ALLIUMS: readonly Plant[] = [
       accent: '#b98bd0',
     },
     perennial: true,
-    dataStatus: 'reviewed',
+    sources: ['lwg-2166'],
   },
   {
     id: 'schalotte',
@@ -113,10 +113,10 @@ export const ALLIUMS: readonly Plant[] = [
     category: 'vegetable',
     demand: 'medium',
     spacing: {
-      perCell: 9,
+      perCell: 2,
     },
     calendar: {
-      plantOut: [3, 4],
+      plantOut: [3, 3],
       harvest: [7, 8],
     },
     growth: {
@@ -129,7 +129,7 @@ export const ALLIUMS: readonly Plant[] = [
       accent: '#b5683f',
     },
     relationsLike: 'zwiebel',
-    dataStatus: 'draft',
+    sources: ['lwg-termine', 'rlp-hausgarten', 'sachsen-gemuese'],
   },
   {
     id: 'fruehlingszwiebel',
@@ -142,20 +142,20 @@ export const ALLIUMS: readonly Plant[] = [
       perCell: 16,
     },
     calendar: {
-      sow: [3, 7],
-      harvest: [5, 10],
+      sow: [3, 6],
+      harvest: [6, 10],
     },
     growth: {
       form: 'grassy',
       heightCm: 35,
       spreadCm: 5,
-      daysToHarvest: 65,
+      daysToHarvest: 80,
       harvestDays: 30,
       foliage: '#5f9f55',
       accent: '#f2f4ea',
     },
     relationsLike: 'zwiebel',
-    dataStatus: 'draft',
+    sources: ['lwg-termine', 'bzl-1559'],
   },
   {
     id: 'winterheckenzwiebel',
@@ -168,8 +168,8 @@ export const ALLIUMS: readonly Plant[] = [
       perCell: 1,
     },
     calendar: {
-      sow: [3, 7],
-      harvest: [3, 11],
+      plantOut: [9, 9],
+      harvest: [3, 10],
     },
     growth: {
       form: 'grassy',
@@ -182,6 +182,6 @@ export const ALLIUMS: readonly Plant[] = [
     },
     perennial: true,
     tip: 'Treibt schon im zeitigen Frühjahr.',
-    dataStatus: 'draft',
+    sources: ['rlp-hausgarten'],
   },
 ];

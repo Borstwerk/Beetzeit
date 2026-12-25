@@ -4,8 +4,7 @@
 
 Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verlässt das Gerät nicht.
 
-> **Stand: in Entwicklung.** Eigene Beete lassen sich anlegen, bepflanzen und speichern. Ein Teil der Pflanzendaten
-> ist noch nicht gegen Fachquellen geprüft.
+> **Stand: in Entwicklung.** Eigene Beete lassen sich anlegen, bepflanzen und speichern.
 
 ![Das Beet im August](docs/bilder/beet.jpg)
 
@@ -20,8 +19,8 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
 - **Ehrliche Hinweise.** Bei Nachbarschaften steht dabei, ob sie belegt, Erfahrung oder umstritten sind, mit Quelle.
 - **Dein Garten bleibt deiner.** Gespeichert wird im Browser, dazu gibt es eine Sicherungsdatei. Jede Änderung lässt
   sich rückgängig machen.
-- **95 Pflanzen im Katalog.** Woher die Angaben stammen und was noch geprüft werden muss, steht in
-  [docs/PFLANZENDATEN.md](docs/PFLANZENDATEN.md).
+- **95 Pflanzen im Katalog.** 91 sind mit Fachquellen abgeglichen, etwa der Bayerischen Gartenakademie. Was belegt ist
+  und was Richtwert bleibt, steht in [docs/PFLANZENDATEN.md](docs/PFLANZENDATEN.md).
 
 ![Das Bodengedächtnis](docs/bilder/boden.jpg)
 
