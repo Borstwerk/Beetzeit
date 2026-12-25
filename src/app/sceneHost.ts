@@ -24,7 +24,7 @@ export async function startScene(options: SceneHostOptions): Promise<void> {
     const [{ GardenScene }] = await Promise.all([
       import('../scene/gardenScene'),
       // Die Bodenschichten werden mit dieser Schrift bemalt.
-      document.fonts.load('600 54px "Barlow Semi Condensed"'),
+      document.fonts.load('700 54px Gabarito'),
     ]);
     const scene = new GardenScene({
       container,

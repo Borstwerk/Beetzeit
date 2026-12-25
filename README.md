@@ -96,5 +96,5 @@ sie werden aus Wuchsform, Höhe und Breite berechnet. Mehr in [docs/ARCHITEKTUR.
 [MIT](LICENSE). Die Ortsdaten der Naturuhr sind aus Beobachtungen des
 [Deutschen Wetterdienstes](https://opendata.dwd.de/climate_environment/CDC/) berechnet, die Ortsnamen
 stammen von [GeoNames](https://www.geonames.org/). Beides steht unter
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de). Die Schrift Barlow steht unter der SIL Open Font
-License, three.js unter MIT.
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de). Die Schriften Figtree und Gabarito stehen unter der
+SIL Open Font License, three.js unter MIT.

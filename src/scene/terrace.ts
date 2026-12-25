@@ -3,10 +3,10 @@ import { bedOutline } from '../domain/bedOutline';
 import type { Bed } from '../domain/types';
 import type { Arrangement } from './arrangement';
 import { disposeTree } from './dispose';
-import { GREEN_SIGN, YELLOW_SIGN, enamelSign } from './enamelSign';
+import { GREEN_SIGN, YELLOW_SIGN, createSign } from './sign';
 import { CELL, noise, soilLevel } from './layout';
 
-/** So hoch liegen die Dielen über der Wiese. */
+/** So hoch liegen die Dielen über dem Rasen. */
 export const DECK_HEIGHT = 0.04;
 /** So weit reicht das Holz über die Töpfe hinaus. */
 export const DECK_MARGIN = 0.34;
@@ -35,7 +35,7 @@ export class Terrace {
     if (places.length < 2) return;
     for (const { bed, x, z } of places) {
       const colors = bed.id === bedId ? YELLOW_SIGN : GREEN_SIGN;
-      const sign = enamelSign(bed.name, SIGN_HEIGHT, colors, bed.cols * CELL + SIGN_OVERHANG);
+      const sign = createSign(bed.name, SIGN_HEIGHT, colors, bed.cols * CELL + SIGN_OVERHANG);
       // Oben am Rand, damit die vordere Reihe es nicht verdeckt.
       const y = DECK_HEIGHT + Math.max(soilLevel(bed) - SIGN_HEIGHT / 2, SIGN_HEIGHT / 2);
       sign.position.set(x, y, z + frontOf(bed) + RIM_THICKNESS);

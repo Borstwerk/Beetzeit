@@ -4,7 +4,7 @@ import type { Area, Bed, BedKind, Spacing } from '../domain/types';
 
 /** Umrechnung vom Beetraster in Meter. Osten ist +x, Süden ist +z. */
 export const CELL = 0.25;
-/** Höhe der Erdoberfläche über der Wiese. Flache Hochbeete und Töpfe sind entsprechend niedriger. */
+/** Höhe der Erdoberfläche über dem Rasen. Flache Hochbeete und Töpfe sind entsprechend niedriger. */
 const SOIL_LEVELS: Readonly<Record<BedKind, number>> = { raised: 0.38, ground: 0.05, pot: 0.5 };
 
 export interface GroundRect {

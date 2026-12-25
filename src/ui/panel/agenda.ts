@@ -28,13 +28,13 @@ export function agenda(
         onShowGuide(task);
       });
       row.append(
-        h('span', { class: 'agenda-day' }, formatDayIn(task.day, shownYear)),
         h(
           'span',
           { class: 'agenda-text' },
           taskText(task),
           ...(place ? [h('span', { class: 'agenda-place' }, place)] : []),
         ),
+        h('span', { class: 'agenda-day' }, formatDayIn(task.day, shownYear)),
         ...(note
           ? [h('span', { class: `agenda-note${note.isTooLate ? ' is-too-late' : ''}` }, note.text)]
           : []),

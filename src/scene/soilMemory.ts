@@ -12,7 +12,7 @@ import { familyOf, plantById, shortName } from '../domain/catalog';
 import type { RotationIssue } from '../domain/rotation';
 import type { Area, Bed, Planting } from '../domain/types';
 import { bedSlab } from './bedSlab';
-import { SIGN_FONT, enamelSign, toTexture } from './enamelSign';
+import { SIGN_FONT, createSign, toTexture } from './sign';
 import { CELL, groundRect, intersection } from './layout';
 
 const LAYER_THICKNESS = 0.07;
@@ -144,7 +144,7 @@ export class SoilMemory {
     const slab = new Mesh(bedSlab(this.bed, LAYER_THICKNESS), [top, side]);
     slab.position.y = -LAYER_THICKNESS / 2;
 
-    const sign = enamelSign(String(year), 0.21);
+    const sign = createSign(String(year), 0.21);
     sign.position.set(-width / 2 - 0.27, 0.02, depth / 2 - 0.02);
     const group = new Group();
     group.add(slab, sign);
@@ -196,7 +196,7 @@ function drawPatch(context: CanvasRenderingContext2D, planting: Planting): void 
   context.save();
   context.translate(x + width / 2, y + height / 2);
   context.scale(1, TEXT_STRETCH);
-  context.font = `600 54px ${SIGN_FONT}`;
+  context.font = `700 54px ${SIGN_FONT}`;
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   context.fillStyle = readableInk(familyOf(plant).color);

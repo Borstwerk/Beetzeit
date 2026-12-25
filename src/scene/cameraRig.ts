@@ -1,19 +1,15 @@
-import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
+import { MathUtils, PerspectiveCamera, type Vector3 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { FIELD_OF_VIEW, frame, type Shot } from './framing';
 
-/** Bildausschnitt: was zu sehen sein soll und von wo. */
-export interface Shot {
-  readonly target: Vector3;
+/** Größe der Zeichenfläche und was Bedienfelder an den Rändern davon verdecken, in Pixeln. */
+export interface Viewport {
   readonly width: number;
   readonly height: number;
-  /** Blickhöhe über der Waagerechten in Grad. */
-  readonly elevation: number;
-  /** Drehung aus der Südansicht in Grad. */
-  readonly turn: number;
+  readonly covered: Readonly<Record<'left' | 'right' | 'top' | 'bottom', number>>;
 }
 
 const TRANSITION_MS = 1100;
-const FIELD_OF_VIEW = 30;
 
 /** Kamera mit freier Drehung durch die Nutzerin und sanften Fahrten zwischen zwei Ausschnitten. */
 export class CameraRig {
@@ -36,9 +32,11 @@ export class CameraRig {
     this.jumpToShot();
   }
 
-  resize(aspect: number): void {
-    this.camera.aspect = aspect;
-    this.camera.updateProjectionMatrix();
+  /** Der Ausschnitt füllt die freie Fläche, das Bild läuft hinter den Bedienfeldern weiter. */
+  resize({ width, height, covered }: Viewport): void {
+    const freeWidth = Math.max(1, width - covered.left - covered.right);
+    const freeHeight = Math.max(1, height - covered.top - covered.bottom);
+    this.camera.setViewOffset(freeWidth, freeHeight, -covered.left, -covered.top, width, height);
     this.jumpToShot();
   }
 
@@ -62,8 +60,9 @@ export class CameraRig {
     const { from, fromTarget, startedAt } = this.transition;
     const progress = Math.min(1, (now - startedAt) / TRANSITION_MS);
     const eased = MathUtils.smootherstep(progress, 0, 1);
-    this.camera.position.lerpVectors(from, this.shotPosition(), eased);
-    this.controls.target.lerpVectors(fromTarget, this.shot.target, eased);
+    const { position, target } = frame(this.shot, this.camera.aspect);
+    this.camera.position.lerpVectors(from, position, eased);
+    this.controls.target.lerpVectors(fromTarget, target, eased);
     this.controls.update();
     if (progress < 1) return true;
     this.transition = undefined;
@@ -78,20 +77,12 @@ export class CameraRig {
   private jumpToShot(): void {
     this.transition = undefined;
     this.controls.enabled = true;
-    this.camera.position.copy(this.shotPosition());
-    this.controls.target.copy(this.shot.target);
-    const distance = this.camera.position.distanceTo(this.shot.target);
+    const { position, target } = frame(this.shot, this.camera.aspect);
+    this.camera.position.copy(position);
+    this.controls.target.copy(target);
+    const distance = position.distanceTo(target);
     this.controls.minDistance = distance * 0.35;
     this.controls.maxDistance = distance * 1.5;
     this.controls.update();
-  }
-
-  /** Abstand so wählen, dass der Ausschnitt in jedes Seitenverhältnis passt. */
-  private shotPosition(): Vector3 {
-    const { target, width, height, elevation, turn } = this.shot;
-    const halfAngle = Math.tan(MathUtils.degToRad(FIELD_OF_VIEW / 2));
-    const distance = Math.max(height / 2 / halfAngle, width / 2 / (halfAngle * this.camera.aspect));
-    const polar = MathUtils.degToRad(90 - elevation);
-    return new Vector3().setFromSphericalCoords(distance, polar, MathUtils.degToRad(turn)).add(target);
   }
 }

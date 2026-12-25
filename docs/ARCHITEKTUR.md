@@ -16,7 +16,7 @@ app     verbindet alles, hält den Zustand
 | Ordner       | Inhalt                                                                                   |
 | ------------ | ---------------------------------------------------------------------------------------- |
 | `src/domain` | Katalog, Nachbarschaft, Fruchtfolge, Wachstum, Gartenjahr, Sonnenstand, Naturuhr, Planer |
-| `src/scene`  | Beet, Wiese, Kamera, Bodenschichten und die berechneten Pflanzenmodelle                  |
+| `src/scene`  | Beet, Gartenstück, Kamera, Bodenschichten und die berechneten Pflanzenmodelle            |
 | `src/ui`     | Bausteine der Oberfläche. Texte landen nie als HTML im Dokument                          |
 | `src/app`    | Zustand, Wiedergabe, Beispielgarten, Start                                               |
 | `src/data`   | Berechnete Ortsdaten, erst beim Wählen eines Orts ausgelesen                             |
@@ -76,6 +76,11 @@ bekommt nur einen Hinweis: Der Garten draußen ist, wie er ist. Fehlt die Angabe
 **Die fertige App ist eine einzige Datei.** Sie soll sich ohne Installation und ohne Server per Doppelklick öffnen
 lassen. Browser verweigern einer Seite von der Festplatte aber, Programmteile nachzuladen. `tools/singleFile.ts` packt
 deshalb Programm, Schriften und Ortsdaten in `Beetzeit.html`, gut 2 MB groß.
+
+**Die Bedienung liegt über dem Bild.** Auf großen Bildschirmen füllt die Szene das ganze Fenster, Regler und
+Seitenleiste schweben als Karten darüber. Wie viel sie verdecken, steht nur im Stylesheet, als Innenabstand von
+`.canvas-host`. `CameraRig` bekommt daraus die freie Fläche, `framing.ts` rückt den Garten hinein. Den Farbton der Jahreszeit setzt
+`main.ts` als `--season`, alle Hintergründe leiten sich davon ab.
 
 **Pflanzen entstehen im Code.** 14 Wuchsformen decken den ganzen Katalog ab. Eine neue Pflanze braucht nur Daten, kein
 Modell. Das spart Ladezeit und Lizenzfragen.

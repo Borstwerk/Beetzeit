@@ -1,25 +1,35 @@
-/* Beetzeit: Emailleschild und Gartenerde. Der Himmel der Szene wechselt mit der Jahreszeit. */
+/* Beetzeit: Ein Stück Garten steht frei im Raum, die Bedienung liegt als helle Karten darüber. */
+
+/* Mit bekanntem Typ blendet der Hintergrund weich in die nächste Jahreszeit über. */
+@property --season {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #7fb858;
+}
 
 :root {
-  --enamel: #0f4a38;
-  --enamel-light: #1b6a50;
-  --ink: #16241e;
-  --ink-soft: #52625a;
+  --leaf: #1d5a3f;
+  --leaf-light: #26724f;
+  --ink: #17231d;
+  --ink-soft: #57665e;
   --surface: #ffffff;
-  --surface-tint: #eef3ef;
-  --line: #d3ddd6;
+  --surface-tint: #f0f4f1;
+  --line: #e0e6e2;
+  --field-line: #8fa197;
   --good: #1f7a45;
   --good-tint: #e5f3e9;
   --bad: #b32c18;
   --bad-tint: #fcebe7;
   --sun: #f4b62c;
-  --sky-top: #8fc0de;
-  --sky-bottom: #e2efe9;
-  --condensed: 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
+  --backdrop: color-mix(in oklab, var(--season) 34%, #fff);
+  --shadow: 0 16px 48px rgb(20 50 40 / 0.16);
+  --display: Gabarito, 'Segoe UI', sans-serif;
   color-scheme: light;
-  font-family: Barlow, 'Segoe UI', sans-serif;
+  font-family: Figtree, 'Segoe UI', sans-serif;
   color: var(--ink);
   background: var(--surface);
+  scrollbar-color: color-mix(in srgb, var(--ink) 25%, transparent) transparent;
+  transition: --season 0.8s;
 }
 
 *,
@@ -43,6 +53,13 @@ ul {
   list-style: none;
 }
 
+.panel,
+.dialog,
+.chip-groups,
+.print-preview {
+  scrollbar-width: thin;
+}
+
 button,
 input,
 select {
@@ -60,7 +77,7 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 3px solid var(--sun);
+  outline: 3px solid var(--leaf);
   outline-offset: 2px;
 }
 
@@ -81,13 +98,21 @@ button:disabled {
 }
 
 @media (min-width: 900px) {
+  :root {
+    --gap: 20px;
+    --sidebar: 372px;
+    --timeline: 134px;
+  }
+
   #app {
     height: 100svh;
+    padding: var(--gap);
+    column-gap: var(--gap);
     grid-template:
-      'stage masthead' auto
-      'stage panel' minmax(0, 1fr)
-      'timeline panel' auto
-      / minmax(0, 1fr) 350px;
+      '. masthead' auto
+      '. panel' minmax(0, 1fr)
+      'timeline panel' var(--timeline)
+      / minmax(0, 1fr) var(--sidebar);
   }
 }
 
@@ -98,7 +123,8 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 8px 12px;
-  padding: 10px 16px;
+  padding: 12px 16px;
+  background: var(--surface);
 }
 
 .masthead-tools,
@@ -112,16 +138,17 @@ button:disabled {
   flex: 1 1 150px;
   min-width: 0;
   height: 40px;
-  padding: 0 8px;
-  border: 1px solid var(--line);
+  padding: 0;
+  border: 0;
   border-radius: 8px;
   background: var(--surface);
   font-weight: 600;
+  cursor: pointer;
 }
 
 .year {
   min-width: 2.6em;
-  font: 600 1.2rem/1 var(--condensed);
+  font: 700 1.2rem/1 var(--display);
   text-align: center;
 }
 
@@ -129,10 +156,10 @@ button:disabled {
   width: 40px;
   height: 40px;
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  font-size: 1.2rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-size: 1.3rem;
   line-height: 1;
 }
 
@@ -149,8 +176,8 @@ button:disabled {
 }
 
 .masthead h1 {
-  font: 600 1.75rem/1.1 var(--condensed);
-  color: var(--enamel);
+  font: 700 1.7rem/1.1 var(--display);
+  letter-spacing: -0.02em;
 }
 
 .quiet {
@@ -163,16 +190,24 @@ button:disabled {
   grid-area: stage;
   position: relative;
   overflow: hidden;
+  background: var(--backdrop);
 }
 
+/* Was die Bedienfelder verdecken, steht als Innenabstand da. Die Szene rückt den Garten in die freie Fläche. */
 .canvas-host {
   position: absolute;
   inset: 0;
-  background: linear-gradient(var(--sky-top), var(--sky-bottom) 72%);
+  padding: 72px 8px 62px;
+  background: radial-gradient(
+    circle at 36% 46%,
+    color-mix(in oklab, var(--season) 22%, #fff),
+    color-mix(in oklab, var(--season) 50%, #fff) 95%
+  );
 }
 
 .canvas-host canvas {
-  display: block;
+  position: absolute;
+  inset: 0;
   cursor: grab;
 }
 
@@ -183,18 +218,9 @@ button:disabled {
 .date-plate {
   position: absolute;
   top: 16px;
-  left: 16px;
-  min-width: 8.2em;
-  padding: 9px 18px 10px;
-  border-radius: 10px;
-  background: var(--enamel);
-  box-shadow:
-    inset 0 0 0 3px var(--enamel),
-    inset 0 0 0 5px #fff,
-    0 3px 10px rgb(15 40 30 / 0.28);
-  color: #fff;
-  font: 600 clamp(1.35rem, 1rem + 1.6vw, 2rem) / 1.2 var(--condensed);
-  text-align: center;
+  left: 18px;
+  font: 700 clamp(2.1rem, 1rem + 3.6vw, 4.2rem) / 1 var(--display);
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
@@ -204,8 +230,22 @@ button:disabled {
 }
 
 .plate-season {
-  font-size: 0.6em;
-  opacity: 0.9;
+  margin-top: 8px;
+  font:
+    600 1.1rem/1.2 Figtree,
+    sans-serif;
+  letter-spacing: 0;
+}
+
+.plate-season::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin: 0 10px 0 3px;
+  border-radius: 50%;
+  background: var(--season);
+  box-shadow: 0 0 0 3px var(--surface);
 }
 
 .view-switch {
@@ -214,29 +254,60 @@ button:disabled {
   left: 50%;
   translate: -50%;
   display: flex;
-  padding: 3px;
-  border-radius: 10px;
-  background: rgb(255 255 255 / 0.92);
+  padding: 4px;
+  border-radius: 99px;
+  background: var(--surface);
+  box-shadow: 0 6px 20px rgb(20 50 40 / 0.14);
 }
 
 @media (min-width: 900px) {
+  /* Liegt hinter allen Bedienfeldern und füllt das ganze Fenster. */
+  .stage {
+    position: fixed;
+    inset: 0;
+    --beside: calc(var(--sidebar) + 2 * var(--gap));
+    --below: calc(var(--timeline) + 2 * var(--gap));
+    --middle: calc((100% - var(--beside)) / 2);
+  }
+
+  .canvas-host {
+    padding: 56px var(--beside) calc(var(--below) + 50px) var(--gap);
+  }
+
+  .date-plate {
+    top: 36px;
+    left: 40px;
+  }
+
   .view-switch {
-    inset: 16px 16px auto auto;
+    bottom: var(--below);
+    left: var(--middle);
+  }
+}
+
+/* Erst hier passen Datum und Umschalter nebeneinander. */
+@media (min-width: 1100px) {
+  .canvas-host {
+    padding-bottom: var(--below);
+  }
+
+  .view-switch {
+    inset: 34px calc(var(--beside) + 4px) auto auto;
     translate: none;
   }
 }
 
 .view-button {
   min-height: 40px;
-  padding: 0 14px;
+  padding: 0 18px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 99px;
   background: none;
   font-weight: 600;
 }
 
 .view-button[aria-pressed='true'] {
-  background: var(--enamel);
+  background: var(--leaf);
   color: #fff;
 }
 
@@ -258,9 +329,21 @@ button:disabled {
   inset: 0;
   display: none;
   place-items: center;
-  padding: 108px 16px 72px;
+  padding: 108px 16px 76px;
   container-type: size;
-  background: var(--surface-tint);
+  background: var(--backdrop);
+}
+
+@media (min-width: 900px) {
+  .plan {
+    padding: 140px var(--beside) calc(var(--below) + 60px) 40px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .plan {
+    padding-bottom: var(--below);
+  }
 }
 
 .stage[data-view='plan'] .plan {
@@ -336,13 +419,15 @@ button:disabled {
   border-top: 5px solid var(--family);
   border-radius: 5px;
   background: #fff;
-  font: 600 clamp(0.7rem, 0.55rem + 0.6vw, 1rem) / 1.1 var(--condensed);
+  font:
+    600 clamp(0.6rem, 2cqw, 0.95rem) / 1.1 Figtree,
+    sans-serif;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
 
 .plan-tile[aria-pressed='true'] {
-  background: var(--enamel);
+  background: var(--leaf);
   color: #fff;
 }
 
@@ -356,9 +441,25 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 16px 12px;
+  padding: 12px 16px 10px;
   border-block: 1px solid var(--line);
   background: var(--surface);
+}
+
+/* Quer gehaltene Handys sind zu niedrig, um den Regler stehen zu lassen. */
+@media (max-height: 500px) {
+  .timeline {
+    position: static;
+  }
+}
+
+@media (min-width: 900px) {
+  .timeline {
+    padding: 0 22px 0 18px;
+    border: 0;
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+  }
 }
 
 .play-button {
@@ -369,11 +470,11 @@ button:disabled {
   height: 52px;
   border: 0;
   border-radius: 50%;
-  background: var(--enamel);
+  background: var(--leaf);
 }
 
 .play-button:hover {
-  background: var(--enamel-light);
+  background: var(--leaf-light);
 }
 
 .play-button::before {
@@ -404,7 +505,9 @@ button:disabled {
 
 .timeline-months {
   height: 20px;
-  font: 600 0.82rem/1 var(--condensed);
+  font-weight: 600;
+  font-size: 0.82rem;
+  line-height: 1;
   color: var(--ink-soft);
 }
 
@@ -417,22 +520,22 @@ button:disabled {
 }
 
 .nature-band {
-  height: 5px;
-  margin-bottom: 5px;
-  border-radius: 3px;
+  height: 12px;
+  margin-bottom: 8px;
+  border-radius: 99px;
 }
 
 .timeline-track {
   /* Feste Höhe, damit Beet und Plan beim Pflanzen nicht springen. */
-  --lane-height: min(6px, 66px / var(--lanes));
-  height: 70px;
+  --lane-height: min(5px, 48px / var(--lanes));
+  height: 50px;
   margin-bottom: 18px;
 }
 
 .timeline-bar {
   position: absolute;
   top: calc(var(--lane) * var(--lane-height));
-  height: calc(var(--lane-height) - 1.5px);
+  height: max(2px, var(--lane-height) - 1.5px);
   border-radius: 2px;
   opacity: 0.38;
 }
@@ -466,8 +569,8 @@ button:disabled {
   width: 24px;
   height: 100%;
   background:
-    radial-gradient(circle at 50% calc(100% - 9px), var(--enamel) 8px, transparent 8.5px),
-    linear-gradient(var(--enamel), var(--enamel)) center / 3px 100% no-repeat;
+    radial-gradient(circle at 50% calc(100% - 9px), var(--leaf) 8px, transparent 8.5px),
+    linear-gradient(var(--leaf), var(--leaf)) center / 3px 100% no-repeat;
 }
 
 .timeline-slider::-moz-range-thumb {
@@ -476,8 +579,8 @@ button:disabled {
   border: 0;
   border-radius: 0;
   background:
-    radial-gradient(circle at 50% calc(100% - 9px), var(--enamel) 8px, transparent 8.5px),
-    linear-gradient(var(--enamel), var(--enamel)) center / 3px 100% no-repeat;
+    radial-gradient(circle at 50% calc(100% - 9px), var(--leaf) 8px, transparent 8.5px),
+    linear-gradient(var(--leaf), var(--leaf)) center / 3px 100% no-repeat;
 }
 
 /* ---------- Seitenleiste ---------- */
@@ -486,19 +589,25 @@ button:disabled {
   grid-area: panel;
   display: grid;
   align-content: start;
-  gap: 26px;
-  padding: 12px 20px 28px;
+  gap: 32px;
+  padding: 18px 20px 28px;
+  background: var(--surface);
   line-height: 1.5;
 }
 
+/* Kopf und Seitenleiste bilden zusammen eine Karte. */
 @media (min-width: 900px) {
-  .panel,
-  .masthead {
-    border-left: 1px solid var(--line);
+  .panel {
+    z-index: 1;
+    border-radius: 0 0 24px 24px;
+    box-shadow: var(--shadow);
   }
 
   .masthead {
-    padding: 16px 20px 10px;
+    /* Verdeckt den Schatten der Seitenleiste. */
+    z-index: 2;
+    padding: 18px 20px 10px;
+    border-radius: 24px 24px 0 0;
   }
 
   .month-rest {
@@ -512,7 +621,8 @@ button:disabled {
 
 .panel h2 {
   margin-bottom: 8px;
-  font: 600 1.2rem/1.2 var(--condensed);
+  font: 700 1.3rem/1.2 var(--display);
+  letter-spacing: -0.01em;
 }
 
 .plant-header h2 {
@@ -526,6 +636,10 @@ button:disabled {
   font-style: italic;
 }
 
+.agenda {
+  margin-top: 10px;
+}
+
 .agenda li {
   display: flex;
   border-top: 1px solid var(--line);
@@ -535,14 +649,31 @@ button:disabled {
   display: flex;
   flex: none;
   align-items: center;
-  width: 36px;
+  width: 40px;
   cursor: pointer;
 }
 
 .agenda-check input {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--enamel);
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  border: 2px solid var(--field-line);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.agenda-check input:checked {
+  border-color: var(--leaf);
+  background: var(--leaf)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 10.5 3.4 3.4L15 7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* Mit erzwungenen Farben fehlt das Häkchen, dann übernimmt der Browser. */
+@media (forced-colors: active) {
+  .agenda-check input {
+    appearance: auto;
+  }
 }
 
 .agenda-check:has(:checked) + .agenda-task {
@@ -555,12 +686,12 @@ button:disabled {
 
 .agenda-task {
   display: grid;
-  grid-template-columns: 7.2em 1fr auto;
+  grid-template-columns: 1fr auto;
   column-gap: 8px;
   align-items: center;
   width: 100%;
   min-height: 44px;
-  padding: 7px 0;
+  padding: 10px 0;
   border: 0;
   background: none;
   text-align: left;
@@ -568,8 +699,14 @@ button:disabled {
 
 .agenda-task::after {
   content: '›';
+  grid-area: 1 / 2 / span 3;
   padding: 0 6px;
+  font-size: 1.3rem;
   color: var(--ink-soft);
+}
+
+.agenda-text {
+  font-weight: 600;
 }
 
 .agenda-task:hover {
@@ -577,19 +714,20 @@ button:disabled {
 }
 
 .agenda-day {
+  font-size: 0.9rem;
   color: var(--ink-soft);
 }
 
 .agenda-place {
   display: block;
+  font-weight: 400;
   font-size: 0.9rem;
   color: var(--ink-soft);
 }
 
 .agenda-note {
-  grid-area: 2 / 1 / auto / span 2;
   font-size: 0.9rem;
-  color: var(--enamel);
+  color: var(--leaf);
 }
 
 .agenda-note.is-too-late {
@@ -608,29 +746,33 @@ button:disabled {
   align-items: center;
   gap: 8px;
   min-height: 40px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
+  padding: 0 16px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--surface-tint);
+}
+
+.plain-button {
+  font-weight: 600;
 }
 
 .plant-button:hover,
 .plain-button:hover:enabled {
-  background: var(--surface-tint);
+  background: color-mix(in srgb, var(--leaf) 14%, var(--surface));
 }
 
 .primary-button {
   min-height: 46px;
-  padding: 0 16px;
+  padding: 0 20px;
   border: 0;
-  border-radius: 8px;
-  background: var(--enamel);
+  border-radius: 99px;
+  background: var(--leaf);
   color: #fff;
   font-weight: 600;
 }
 
 .primary-button:hover {
-  background: var(--enamel-light);
+  background: var(--leaf-light);
 }
 
 .danger {
@@ -654,9 +796,17 @@ button:disabled {
 }
 
 .invitation {
-  padding: 14px 16px 16px;
-  border-radius: 10px;
-  background: var(--good-tint);
+  padding: 16px 18px 18px;
+  border-radius: 18px;
+  background: color-mix(in oklab, var(--season) 18%, var(--surface));
+}
+
+.invitation .plain-button {
+  background: var(--surface);
+}
+
+.invitation > .plain-button {
+  margin-top: 10px;
 }
 
 /* ---------- Formulare ---------- */
@@ -675,8 +825,8 @@ button:disabled {
   width: 100%;
   height: 44px;
   padding: 0 10px;
-  border: 1px solid #8fa197;
-  border-radius: 8px;
+  border: 1px solid var(--field-line);
+  border-radius: 12px;
   background: var(--surface);
   font-weight: 400;
 }
@@ -706,7 +856,7 @@ button:disabled {
   display: flex;
   justify-content: space-between;
   padding: 6px 0;
-  font: 600 1.05rem/1.3 var(--condensed);
+  font: 700 1.05rem/1.3 var(--display);
   cursor: pointer;
 }
 
@@ -775,7 +925,7 @@ button:disabled {
 
 .chip-group legend {
   margin-bottom: 6px;
-  font: 600 1.05rem/1.3 var(--condensed);
+  font: 700 1.05rem/1.3 var(--display);
 }
 
 .chip {
@@ -784,14 +934,14 @@ button:disabled {
   align-items: center;
   gap: 8px;
   min-height: 40px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  padding: 0 14px;
+  border-radius: 99px;
+  background: var(--surface-tint);
   cursor: pointer;
 }
 
 .chip:hover {
-  background: var(--surface-tint);
+  background: color-mix(in srgb, var(--leaf) 14%, var(--surface));
 }
 
 .chip input {
@@ -802,13 +952,12 @@ button:disabled {
 }
 
 .chip:has(:checked) {
-  border-color: var(--enamel);
-  background: var(--enamel);
+  background: var(--leaf);
   color: #fff;
 }
 
 .chip:has(:focus-visible) {
-  outline: 3px solid var(--sun);
+  outline: 3px solid var(--leaf);
   outline-offset: 2px;
 }
 
@@ -823,7 +972,7 @@ button:disabled {
   flex: none;
   width: 20px;
   height: 20px;
-  accent-color: var(--enamel);
+  accent-color: var(--leaf);
 }
 
 .plan-list li {
@@ -846,9 +995,10 @@ button:disabled {
 .dialog {
   width: min(520px, 100vw - 24px);
   max-height: calc(100svh - 24px);
-  padding: 22px;
+  padding: 26px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 24px;
+  box-shadow: var(--shadow);
   color: var(--ink);
   line-height: 1.5;
 }
@@ -859,15 +1009,16 @@ button:disabled {
 }
 
 .dialog::backdrop {
-  background: rgb(10 30 22 / 0.55);
+  background: rgb(14 32 24 / 0.5);
 }
 
 .dialog h2 {
-  font: 600 1.6rem/1.2 var(--condensed);
+  font: 700 1.7rem/1.15 var(--display);
+  letter-spacing: -0.02em;
 }
 
 .dialog h3 {
-  font: 600 1.15rem/1.3 var(--condensed);
+  font: 700 1.15rem/1.3 var(--display);
 }
 
 .form {
@@ -899,7 +1050,7 @@ button:disabled {
 .choices input {
   width: 20px;
   height: 20px;
-  accent-color: var(--enamel);
+  accent-color: var(--leaf);
 }
 
 .shape-editor {
@@ -941,14 +1092,14 @@ button:disabled {
   gap: 8px;
   padding: 10px 2px 6px;
   border: 2px solid var(--line);
-  border-radius: 8px;
+  border-radius: 14px;
   background: var(--surface);
   font-size: 0.84rem;
   line-height: 1.2;
 }
 
 .shape-button[aria-pressed='true'] {
-  border-color: var(--enamel);
+  border-color: var(--leaf);
   background: var(--good-tint);
 }
 
@@ -1054,14 +1205,16 @@ button:disabled {
   max-width: calc(100% - 24px);
   padding: 12px 16px;
   translate: -50%;
-  border-radius: 10px;
+  border-radius: 18px;
   background: var(--ink);
   color: #fff;
 }
 
 @media (min-width: 900px) {
   .toast {
-    bottom: 16px;
+    bottom: var(--below);
+    left: var(--middle);
+    max-width: calc(100% - var(--beside) - 2 * var(--gap));
   }
 }
 
@@ -1094,8 +1247,8 @@ button:disabled {
 }
 
 .note {
-  padding: 10px 12px;
-  border-radius: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
 }
 
 .note + .note {
@@ -1206,7 +1359,7 @@ button:disabled {
 }
 
 .region-map text {
-  font: 600 30px var(--condensed);
+  font: 700 30px var(--display);
   fill: var(--ink);
   stroke: #fff;
   stroke-width: 7;
@@ -1245,7 +1398,7 @@ button:disabled {
   flex: none;
   width: 20px;
   height: 20px;
-  accent-color: var(--enamel);
+  accent-color: var(--leaf);
 }
 
 /* ---------- Nächstes Jahr ---------- */
@@ -1278,8 +1431,8 @@ button:disabled {
 .field textarea {
   width: 100%;
   padding: 8px 10px;
-  border: 1px solid #8fa197;
-  border-radius: 8px;
+  border: 1px solid var(--field-line);
+  border-radius: 12px;
   color: inherit;
   background: var(--surface);
   font: inherit;
@@ -1395,13 +1548,13 @@ button:disabled {
 
 .print-sheet h3 {
   margin-bottom: 2px;
-  font: 600 1.5rem/1.2 var(--condensed);
+  font: 700 1.5rem/1.2 var(--display);
 }
 
 .print-sheet h4 {
   margin-bottom: 2px;
   break-after: avoid;
-  font: 600 1.15rem/1.3 var(--condensed);
+  font: 700 1.15rem/1.3 var(--display);
 }
 
 .print-hint {
@@ -1423,15 +1576,15 @@ button:disabled {
 }
 
 .print-pictures figcaption {
-  font: 600 1.05rem/1.4 var(--condensed);
+  font: 700 1.05rem/1.4 var(--display);
 }
 
 .print-picture {
   display: block;
   max-width: 100%;
   height: auto;
-  font-family: var(--condensed);
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 700;
 }
 
 .print-soil {

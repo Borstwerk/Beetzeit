@@ -17,7 +17,7 @@ const ON_PAPER: PictureStyle = { isNumbered: true, width: 178 };
 const LARGEST_HEIGHT = 80;
 const LARGEST_CELL = 22;
 const FONT = 3.4;
-const LETTER_WIDTH = 0.54;
+const LETTER_WIDTH = 0.56;
 /** Platz für den gezeichneten Rand, in Millimetern. */
 const EDGE = 1;
 

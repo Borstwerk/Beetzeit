@@ -14,8 +14,8 @@ const OUTPUT = 'dist/Beetzeit.zip';
 const LICENSES = [
   ['Beetzeit', 'LICENSE'],
   ['three.js', 'node_modules/three/LICENSE'],
-  ['Schrift Barlow', 'node_modules/@fontsource/barlow/LICENSE'],
-  ['Schrift Barlow Semi Condensed', 'node_modules/@fontsource/barlow-semi-condensed/LICENSE'],
+  ['Schrift Figtree', 'node_modules/@fontsource/figtree/LICENSE'],
+  ['Schrift Gabarito', 'node_modules/@fontsource/gabarito/LICENSE'],
 ];
 
 async function main() {

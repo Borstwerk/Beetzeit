@@ -1,6 +1,6 @@
-import '@fontsource/barlow/latin-400.css';
-import '@fontsource/barlow/latin-600.css';
-import '@fontsource/barlow-semi-condensed/latin-600.css';
+import '@fontsource/figtree/latin-400.css';
+import '@fontsource/figtree/latin-600.css';
+import '@fontsource/gabarito/latin-700.css';
 import './styles.css';
 import { bedGroup, type BedGroup } from '../domain/bedGroup';
 import type { BedYear } from '../domain/bedYear';
@@ -16,6 +16,7 @@ import type { Area, GardenDay } from '../domain/types';
 import { openGuideDialog } from '../ui/dialogs/guideDialog';
 import { h } from '../ui/dom';
 import { createMasthead } from '../ui/masthead';
+import { natureColor } from '../ui/natureColors';
 import { createPanel } from '../ui/panel/panel';
 import { createPlanView } from '../ui/planView';
 import { createTimeline } from '../ui/timeline';
@@ -245,7 +246,9 @@ function render(state: AppState): void {
   const { group, current } = viewBeds(state);
   const { day, view, selectedId, area, isMoving, isPlaying, is3DAvailable } = state;
   plateDay.textContent = formatDay(day);
-  plateSeason.textContent = natureSeasonAt(current.region, day).season.name;
+  const { season } = natureSeasonAt(current.region, day);
+  plateSeason.textContent = season.name;
+  document.documentElement.style.setProperty('--season', natureColor(season));
   canvasHost.setAttribute(
     'aria-label',
     `${group.members.map(({ bed }) => bed.name).join(', ')} in 3D. Die Ansicht „Plan“ lässt sich auch mit der Tastatur bedienen.`,

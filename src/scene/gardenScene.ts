@@ -22,10 +22,11 @@ import { soilIssues } from '../domain/rotation';
 import type { Area, Bed, GardenDay, Planting } from '../domain/types';
 import { arrange, type Arrangement } from './arrangement';
 import { BedStand } from './bedStand';
-import { CameraRig, type Shot } from './cameraRig';
+import { CameraRig, type Viewport } from './cameraRig';
 import { disposeTree } from './dispose';
+import type { Shot } from './framing';
+import { GardenPlot, plotSize } from './gardenPlot';
 import { CELL, distanceToCell, groundRect, soilLevel } from './layout';
-import { Meadow } from './meadow';
 import { seasonLook } from './seasonLook';
 import { DUCKED_HEIGHT, gardenShot, soilShot } from './shots';
 import { SoilMemory } from './soilMemory';
@@ -63,7 +64,7 @@ export class GardenScene {
   private readonly scene = new Scene();
   private readonly sun = new DirectionalLight();
   private readonly sky = new HemisphereLight('#dcebf5', '#7a6a4c', 1.5);
-  private readonly meadow = new Meadow();
+  private readonly plot = new GardenPlot();
   /** Alles, was mit dem Beet nach oben fährt. */
   private readonly raised = new Group();
   private readonly marker = createMarker();
@@ -103,7 +104,7 @@ export class GardenScene {
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
     this.sun.shadow.normalBias = 0.02;
-    this.scene.add(this.sky, this.sun, this.meadow.group, this.raised, this.soilMemory.group);
+    this.scene.add(this.sky, this.sun, this.plot.group, this.raised, this.soilMemory.group);
     this.updateStands();
 
     this.rig = new CameraRig(this.renderer.domElement, this.shot(), this.requestRender);
@@ -209,10 +210,11 @@ export class GardenScene {
     this.fitSurroundings(arrangement);
   }
 
-  private fitSurroundings({ places, width, depth }: Arrangement): void {
+  private fitSurroundings(arrangement: Arrangement): void {
+    const { places, width, depth } = arrangement;
     const reach = Math.hypot(width, depth) / 2;
     const isPaved = this.terrace !== undefined;
-    this.meadow.surround(reach, (x, z) =>
+    this.plot.fit(plotSize(arrangement), (x, z) =>
       isPaved
         ? isWithin(x, width) && isWithin(z, depth)
         : places.some((place) => isNearSoil(place.bed, x - place.x, z - place.z)),
@@ -236,10 +238,8 @@ export class GardenScene {
   }
 
   private shot(): Shot {
-    const { width, depth } = this.arrangement;
     const subject = {
-      width,
-      depth,
+      beds: this.arrangement,
       soilLevel: Math.max(...this.members.map(({ bed }) => soilLevel(bed))),
       plantHeight: Math.max(0, ...this.members.flatMap(({ plantings }) => plantings.map(usualHeight))),
     };
@@ -252,10 +252,7 @@ export class GardenScene {
     this.sun.intensity = look.sunIntensity;
     this.sky.intensity = look.skyIntensity;
     this.sun.position.copy(look.sunDirection).multiplyScalar(9);
-    this.meadow.setColor(look.meadow);
-    const { style } = this.options.container;
-    style.setProperty('--sky-top', `#${look.skyTop.getHexString()}`);
-    style.setProperty('--sky-bottom', `#${look.skyBottom.getHexString()}`);
+    this.plot.setColor(look.lawn);
   }
 
   private unfold(amount: number): void {
@@ -290,7 +287,11 @@ export class GardenScene {
     const { clientWidth, clientHeight } = this.options.container;
     if (clientWidth === 0 || clientHeight === 0) return;
     this.renderer.setSize(clientWidth, clientHeight);
-    this.rig.resize(clientWidth / clientHeight);
+    this.rig.resize({
+      width: clientWidth,
+      height: clientHeight,
+      covered: coveredEdges(this.options.container),
+    });
     this.requestRender();
   };
 
@@ -331,6 +332,17 @@ export class GardenScene {
     const { bedId, x, y } = nearest;
     return { kind: 'cell', bedId, x, y };
   }
+}
+
+/** Wie viel die Bedienfelder verdecken, steht im CSS als Innenabstand der Bühne. */
+function coveredEdges(container: HTMLElement): Viewport['covered'] {
+  const style = getComputedStyle(container);
+  return {
+    left: Number.parseFloat(style.paddingLeft),
+    right: Number.parseFloat(style.paddingRight),
+    top: Number.parseFloat(style.paddingTop),
+    bottom: Number.parseFloat(style.paddingBottom),
+  };
 }
 
 /** Höhe im ausgewachsenen Zustand, samt Stütze. */
