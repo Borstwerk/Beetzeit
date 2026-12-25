@@ -17,6 +17,7 @@ import { createViewSwitch } from '../ui/viewSwitch';
 import { EXAMPLE_GARDEN } from './exampleGarden';
 import { GardenEditor, NOTHING_PICKED } from './gardenEditor';
 import { createGardenMenu } from './gardenMenu';
+import { canPlanYear, createPlanning } from './planning';
 import { Playback } from './playback';
 import { connectSaving, loadGarden } from './saving';
 import { startScene } from './sceneHost';
@@ -111,6 +112,7 @@ const panel = createPanel({
     store.update({ view: 'soil' });
   },
   onNewBed: menu.createBed,
+  onFillBed: createPlanning(store, editor),
   onPlant: (planting) => {
     editor.plant(planting);
   },
@@ -186,6 +188,7 @@ function render(state: AppState): void {
     isSoilView: view === 'soil',
     canShowSoil: is3DAvailable && view !== 'soil' && current.soilLayers.length > 0,
     isExample: state.garden === EXAMPLE_GARDEN,
+    canFillBed: state.garden !== EXAMPLE_GARDEN && canPlanYear(current.year),
   });
   viewSwitch.update(view, is3DAvailable);
 }

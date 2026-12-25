@@ -25,6 +25,21 @@ export function gapAround(day: GardenDay, occupants: readonly Planting[]): Perio
 }
 
 /**
+ * Alle Lücken, die in `range` beginnen. Die letzte bleibt nach hinten offen, denn eine Ernte darf bis ins
+ * nächste Jahr reichen.
+ */
+export function freeGaps(occupants: readonly Planting[], range: Period): Period[] {
+  const gaps: Period[] = [];
+  let { from } = range;
+  for (const occupant of [...occupants].sort((a, b) => a.from - b.from)) {
+    if (occupant.from > from && from <= range.to) gaps.push({ from, to: occupant.from - 1 });
+    from = Math.max(from, occupant.to + 1);
+  }
+  if (from <= range.to) gaps.push({ from, to: Infinity });
+  return gaps;
+}
+
+/**
  * Bester Zeitraum für eine Pflanze im Jahr von `day`. Gibt es zwei Saatzeiten, zählt die erste, bei der die
  * Pflanze am betrachteten Tag noch nicht abgeräumt ist, sonst die erste mögliche.
  */

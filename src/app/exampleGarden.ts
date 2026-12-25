@@ -29,7 +29,7 @@ const PLANTINGS: readonly Planting[] = [
   // Vorkulturen: nutzen den Platz, bis es warm genug für Tomaten ist
   planting(2027, 'radieschen', [0, 0, 4, 1], '20.3.', '8.5.'),
   planting(2027, 'spinat', [0, 1, 4, 1], '15.3.', '12.5.'),
-  planting(2027, 'pfluecksalat', [4, 0, 2, 2], '25.3.', '14.5.'),
+  planting(2027, 'pfluecksalat', [4, 0, 2, 2], '15.3.', '14.5.'),
   planting(2027, 'rucola', [6, 0, 2, 2], '1.4.', '15.5.'),
   // Sommer
   planting(2027, 'tomate', [0, 0, 2, 2], '17.5.', '25.9.'),

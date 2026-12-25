@@ -15,6 +15,7 @@ export interface PanelActions {
   readonly onSelect: (plantingId: string | undefined) => void;
   readonly onShowSoil: () => void;
   readonly onNewBed: () => void;
+  readonly onFillBed: () => void;
   readonly onPlant: (planting: Planting) => void;
   readonly onCancelPick: () => void;
   /** Gibt zurück, ob die Änderung möglich war. */
@@ -33,6 +34,7 @@ export interface PanelState {
   readonly isSoilView: boolean;
   readonly canShowSoil: boolean;
   readonly isExample: boolean;
+  readonly canFillBed: boolean;
 }
 
 export interface Panel {
@@ -81,8 +83,8 @@ export function createPanel(actions: PanelActions): Panel {
     const upcoming = eventsBetween(bedYear.events, day, day + LOOK_AHEAD_DAYS);
     const upcomingKey = upcoming.map((event) => `${event.day}${event.planting.id}`).join();
     return {
-      key: ['season', state.isExample, presentKey, upcomingKey].join('|'),
-      render: () => seasonOverview(actions, bedYear, present, upcoming, state.isExample),
+      key: ['season', state.isExample, state.canFillBed, presentKey, upcomingKey].join('|'),
+      render: () => seasonOverview(actions, state, present, upcoming),
     };
   };
 

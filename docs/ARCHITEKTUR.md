@@ -13,13 +13,13 @@ app     verbindet alles, hält den Zustand
 `domain` kennt weder Browser noch 3D, `ui` und `scene` kennen einander nicht. ESLint prüft das bei jedem Lauf
 ([eslint.config.js](../eslint.config.js)).
 
-| Ordner       | Inhalt                                                                      |
-| ------------ | --------------------------------------------------------------------------- |
-| `src/domain` | Katalog, Nachbarschaft, Fruchtfolge, Wachstum, Gartenjahr, Sonnenstand      |
-| `src/scene`  | Beet, Wiese, Kamera, Bodenschichten und die berechneten Pflanzenmodelle     |
-| `src/ui`     | Bausteine der Oberfläche. Texte landen nie als HTML im Dokument             |
-| `src/app`    | Zustand, Wiedergabe, Beispielgarten, Start                                  |
-| `tests`      | Regeln, Katalog, Wachstum, Beispielgarten und Abgleich mit dem Pflanzplaner |
+| Ordner       | Inhalt                                                                         |
+| ------------ | ------------------------------------------------------------------------------ |
+| `src/domain` | Katalog, Nachbarschaft, Fruchtfolge, Wachstum, Gartenjahr, Sonnenstand, Planer |
+| `src/scene`  | Beet, Wiese, Kamera, Bodenschichten und die berechneten Pflanzenmodelle        |
+| `src/ui`     | Bausteine der Oberfläche. Texte landen nie als HTML im Dokument                |
+| `src/app`    | Zustand, Wiedergabe, Beispielgarten, Start                                     |
+| `tests`      | Regeln, Katalog, Wachstum, Beispielgarten und Abgleich mit dem Pflanzplaner    |
 
 ## Entscheidungen
 
@@ -47,6 +47,11 @@ von oben. Er lässt sich auch mit der Tastatur bedienen.
 **Die Regeln stimmen mit dem Pflanzplaner überein.** Sie stammen aus einem Python-Projekt, das im Familienbetrieb
 läuft. `tests/parity.test.ts` vergleicht alle Nachbarschaften von dessen 41 Pflanzen und 108 Fruchtfolgefälle.
 
+**Der fertige Plan entsteht nach Regeln, ohne KI.** `planner.ts` nimmt sich die Wünsche reihum vor, `placement.ts` sucht
+für jeden die beste freie Stelle. Fruchtfolge und freier Platz sind Pflicht. Nachbarn, Licht und lange Ernte geben
+Punkte. Gleiche Wünsche ergeben immer den gleichen Plan. Die Tests prüfen die Regeln an vielen Beeten statt an einem
+festen Ergebnis.
+
 **Der Katalog wird gegen seine Quellen getestet.** Die Werte aus den Merkblättern liegen als Tabelle bei den Tests. Weicht
 der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZENDATEN.md).
 
@@ -54,6 +59,8 @@ der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZE
 
 - Kein Abgleich zwischen Geräten, nur die Sicherungsdatei.
 - Terminvorschläge kennen den Kalender, aber weder Wetter noch Region.
+- Der fertige Plan ist ein guter Vorschlag, nicht der bestmögliche. Er setzt Pflanze für Pflanze und stellt danach nichts
+  mehr um. Die Mengen richten sich nach dem Platz, nicht nach dem Bedarf eines Haushalts.
 - Sonnenstand und Schatten gelten für 10 Uhr vormittags. Häuser und Bäume werden nicht berücksichtigt.
 - Wachstum folgt Richtwerten, nicht dem Wetter.
 - Beete aus Pflanzsteinen, wie sie der Pflanzplaner kennt, fehlen noch.

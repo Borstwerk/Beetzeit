@@ -1,25 +1,31 @@
 import type { BedYear } from '../../domain/bedYear';
-import { formatDay } from '../../domain/calendar';
+import { formatDay, yearOf } from '../../domain/calendar';
 import { familyOf, plantById } from '../../domain/catalog';
 import { rotationIssues } from '../../domain/rotation';
 import type { SeasonEvent } from '../../domain/season';
 import type { Planting } from '../../domain/types';
 import { button, h, swatch } from '../dom';
 import { eventText, plantingLabel } from '../wording';
-import type { PanelActions } from './panel';
+import type { PanelActions, PanelState } from './panel';
 
 /** Was steht im Beet, und was ist in nächster Zeit zu tun? */
 export function seasonOverview(
   actions: PanelActions,
-  bedYear: BedYear,
+  { bedYear, isExample, canFillBed }: PanelState,
   present: readonly Planting[],
   upcoming: readonly SeasonEvent[],
-  isExample: boolean,
 ): HTMLElement[] {
+  const { plantings, year } = bedYear;
+  // Was noch vom Vorjahr steht, ist kein Plan für dieses Jahr.
+  const isUnplanned = plantings.every((planting) => yearOf(planting.from) < year);
   return [
     ...(isExample ? [invitation(actions)] : []),
-    ...(bedYear.plantings.length ? [upcomingSection(upcoming)] : []),
+    ...(canFillBed && isUnplanned ? [planOffer(actions)] : []),
+    ...(plantings.length ? [upcomingSection(upcoming)] : []),
     presentSection(actions, bedYear, present, 'Gerade im Beet'),
+    ...(canFillBed && !isUnplanned
+      ? [h('div', {}, button('Freie Stellen füllen lassen', 'plain-button', actions.onFillBed))]
+      : []),
   ];
 }
 
@@ -84,8 +90,22 @@ function invitation(actions: PanelActions): HTMLElement {
     'section',
     { class: 'invitation' },
     h('h2', {}, 'Das ist ein Beispiel'),
-    h('p', {}, 'Probier es aus, oder leg gleich dein eigenes Beet an. Ohne Konto, kostenlos.'),
+    h(
+      'p',
+      {},
+      'Probier es aus, oder leg gleich dein eigenes Beet an. Beetzeit füllt es auf Wunsch fürs ganze Jahr. Ohne Konto, kostenlos.',
+    ),
     button('Eigenes Beet anlegen', 'primary-button', actions.onNewBed),
+  );
+}
+
+function planOffer(actions: PanelActions): HTMLElement {
+  return h(
+    'section',
+    { class: 'invitation' },
+    h('h2', {}, 'Was isst du gern?'),
+    h('p', {}, 'Wähle deine Lieblinge, und Beetzeit füllt das Beet fürs ganze Jahr.'),
+    button('Plan vorschlagen lassen', 'primary-button', actions.onFillBed),
   );
 }
 

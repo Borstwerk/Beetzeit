@@ -1,0 +1,199 @@
+import { overlaps } from './area';
+import { gardenDay, lastDayOf, yearOf } from './calendar';
+import { familyOf, plantById } from './catalog';
+import { fitsInBed, occupantsOf, sideOf } from './garden';
+import { growTogether, neighboursOf } from './neighbours';
+import { rotationIssues } from './rotation';
+import { freeGaps, schedulePlant } from './schedule';
+import type { Area, Bed, Garden, GardenDay, Plant, Planting } from './types';
+
+export interface SpotRequest {
+  readonly garden: Garden;
+  readonly bed: Bed;
+  readonly plant: Plant;
+  /** Gesucht wird ab diesem Tag bis zum Ende seines Jahres. */
+  readonly from: GardenDay;
+  readonly minCells: number;
+  readonly maxCells: number;
+  /** Für Kulturen in Sätzen: lieber der frühe als der schönere Platz. */
+  readonly prefersEarly: boolean;
+  readonly acceptsBadNeighbours: boolean;
+}
+
+export type Spot = Omit<Planting, 'id'>;
+
+interface Candidate {
+  readonly spot: Spot;
+  readonly score: number;
+  readonly hasBadNeighbour: boolean;
+}
+
+const WEIGHT = {
+  goodNeighbour: 2,
+  badNeighbour: -6,
+  sameFamily: -2,
+  sunlight: 2,
+  snug: 2,
+  reusedSoil: 1,
+  /** Je Monat, den es früher losgeht. */
+  early: 2,
+  /** Wenn die Ernte ganz wegfiele. Halbe Erntezeit zählt halb. */
+  shortHarvest: -8,
+} as const;
+/** Ab dieser Höhe wirft eine Pflanze spürbar Schatten auf ihre Nachbarn. */
+const TALL_CM = 100;
+const DRAFT_ID = 'entwurf';
+const DAYS_PER_MONTH = 30;
+const TOO_LATE = 'Dafür ist es in diesem Jahr zu spät.';
+const CROWDED = 'Neben den anderen Pflanzen ist nicht genug Platz oder Zeit.';
+const LAST_DAY = lastDayOf(12);
+
+/** Sucht den besten freien Platz samt Zeitraum, lieber groß als klein – oder nennt den Grund, warum es keinen gibt. */
+export function findSpot(request: SpotRequest): Spot | { readonly reason: string } {
+  const { bed, plant, minCells, maxCells, acceptsBadNeighbours } = request;
+  const sizes = patchShapes(bed, sideOf(plant), minCells, maxCells);
+  if (sizes.length === 0) return { reason: 'Das Beet ist dafür zu klein.' };
+
+  let fallback: Candidate | undefined;
+  let reason = CROWDED;
+  for (const shapes of sizes) {
+    const { candidates, obstacle } = candidatesFor(request, shapes);
+    reason = obstacle ?? reason;
+    const friendly = bestOf(candidates.filter(({ hasBadNeighbour }) => !hasBadNeighbour));
+    if (friendly) return friendly.spot;
+    fallback ??= bestOf(candidates);
+  }
+  if (!fallback) return { reason };
+  return acceptsBadNeighbours
+    ? fallback.spot
+    : { reason: 'Frei ist nur noch Platz neben ungünstigen Nachbarn.' };
+}
+
+type Shape = Pick<Area, 'w' | 'h'>;
+
+/** Rechtecke aus ganzen Pflanzen, nach Größe gebündelt, die größten zuerst. */
+function patchShapes(bed: Bed, side: number, minCells: number, maxCells: number): Shape[][] {
+  const bySize = new Map<number, Shape[]>();
+  // Eine große Pflanze braucht ihren Platz, auch wenn er über den Anteil hinausgeht.
+  const largest = Math.max(maxCells, side * side);
+  for (let w = side; w <= bed.cols; w += side) {
+    for (let h = side; h <= bed.rows; h += side) {
+      const cells = w * h;
+      if (cells >= minCells && cells <= largest) bySize.set(cells, [...(bySize.get(cells) ?? []), { w, h }]);
+    }
+  }
+  return [...bySize.entries()].sort(([a], [b]) => b - a).map(([, shapes]) => shapes);
+}
+
+/** Alle erlaubten Plätze für diese Rechtecke. `obstacle` nennt, woran es sonst gescheitert ist. */
+function candidatesFor(
+  { garden, bed, plant, from, prefersEarly }: SpotRequest,
+  shapes: readonly Shape[],
+): { candidates: Candidate[]; obstacle: string | undefined } {
+  const until = gardenDay(yearOf(from), LAST_DAY);
+  const candidates: Candidate[] = [];
+  let soilObstacle: string | undefined;
+  let timeObstacle: string | undefined;
+  for (const area of shapes.flatMap((shape) => positions(bed, shape))) {
+    for (const gap of freeGaps(occupantsOf(garden, bed.id, area), { from, to: until })) {
+      const schedule = schedulePlant(plant, gap.from, gap);
+      if ('reason' in schedule) {
+        // Ist die Fläche das ganze Jahr frei, liegt es an der Jahreszeit und nicht an den anderen Pflanzen.
+        if (gap.from === from && gap.to === Infinity) timeObstacle = TOO_LATE;
+        continue;
+      }
+      const spot = { bedId: bed.id, plantId: plant.id, area, ...schedule.period };
+      const tiredSoil = soilProblem(spot, garden.plantings);
+      if (tiredSoil) soilObstacle ??= tiredSoil;
+      else {
+        const { hasBadNeighbour, score } = rate(spot, bed, garden.plantings);
+        const early = prefersEarly ? (WEIGHT.early * (from - spot.from)) / DAYS_PER_MONTH : 0;
+        candidates.push({ spot, hasBadNeighbour, score: score + early });
+      }
+    }
+  }
+  return { candidates, obstacle: soilObstacle ?? timeObstacle };
+}
+
+function positions(bed: Bed, { w, h }: Shape): Area[] {
+  return Array.from({ length: bed.cols * bed.rows }, (_, i) => ({
+    x: i % bed.cols,
+    y: Math.floor(i / bed.cols),
+    w,
+    h,
+  })).filter((area) => fitsInBed(bed, area));
+}
+
+/** Fruchtfolge der Vorjahre, dazu im selben Jahr: keine Familie zweimal nacheinander auf derselben Stelle. */
+function soilProblem(spot: Spot, all: readonly Planting[]): string | undefined {
+  const [issue] = rotationIssues({ id: DRAFT_ID, ...spot }, all);
+  if (issue) return issue.text;
+  const family = familyOf(plantById(spot.plantId));
+  const sameYear = all.find(
+    (other) =>
+      other.bedId === spot.bedId &&
+      yearOf(other.from) === yearOf(spot.from) &&
+      familyOf(plantById(other.plantId)) === family &&
+      family.breakYears > 0 &&
+      overlaps(other.area, spot.area),
+  );
+  return sameYear && `Frei ist nur Platz, an dem in diesem Jahr schon ${family.name} stehen.`;
+}
+
+function rate(spot: Spot, bed: Bed, all: readonly Planting[]): Candidate {
+  const neighbours = new Map(
+    neighboursOf({ id: DRAFT_ID, ...spot }, all).map(({ planting, relation }) => [
+      planting.plantId,
+      relation.kind,
+    ]),
+  );
+  const kinds = [...neighbours.values()];
+  const count = (kind: (typeof kinds)[number]): number => kinds.filter((other) => other === kind).length;
+  const inBed = all.filter((other) => other.bedId === spot.bedId);
+  const score =
+    WEIGHT.goodNeighbour * count('good') +
+    WEIGHT.badNeighbour * count('bad') +
+    WEIGHT.sameFamily * count('sameFamily') +
+    WEIGHT.sunlight * sunlight(spot, bed) +
+    WEIGHT.snug * snugness(spot, bed, inBed) +
+    WEIGHT.shortHarvest * missedHarvest(spot) +
+    (sharesSoilThisYear(spot, inBed) ? WEIGHT.reusedSoil : 0);
+  return { spot, score, hasBadNeighbour: count('bad') > 0 };
+}
+
+/** Hohes gehört nach Norden, Niedriges nach Süden. 1 ist ideal, 0 der ungünstigste Rand. */
+function sunlight({ plantId, area }: Spot, bed: Bed): number {
+  const south = (area.y + area.h / 2) / bed.rows;
+  return plantById(plantId).growth.heightCm >= TALL_CM ? 1 - south : south;
+}
+
+/** Anteil der üblichen Erntezeit, der verloren geht, weil danach schon etwas anderes geplant ist. */
+function missedHarvest({ plantId, from, to }: Spot): number {
+  const { growth, perennial } = plantById(plantId);
+  if (perennial) return 0;
+  return Math.max(0, 1 - (to - from - growth.daysToHarvest) / growth.harvestDays);
+}
+
+/** Anteil des Umrisses, der an den Beetrand oder an andere Pflanzen stößt. So bleiben keine Einzelfelder übrig. */
+function snugness(spot: Spot, bed: Bed, others: readonly Planting[]): number {
+  const { x, y, w, h } = spot.area;
+  const occupied = others.filter((other) => growTogether(spot, other)).map((other) => other.area);
+  const isTaken = (cell: Area): boolean =>
+    !fitsInBed(bed, cell) || occupied.some((area) => overlaps(area, cell));
+  const cell = (cx: number, cy: number): Area => ({ x: cx, y: cy, w: 1, h: 1 });
+  const outline = [
+    ...Array.from({ length: w }, (_, i) => [cell(x + i, y - 1), cell(x + i, y + h)]).flat(),
+    ...Array.from({ length: h }, (_, i) => [cell(x - 1, y + i), cell(x + w, y + i)]).flat(),
+  ];
+  return outline.filter(isTaken).length / outline.length;
+}
+
+function sharesSoilThisYear(spot: Spot, others: readonly Planting[]): boolean {
+  return others.some((other) => yearOf(other.from) === yearOf(spot.from) && overlaps(other.area, spot.area));
+}
+
+function bestOf(candidates: readonly Candidate[]): Candidate | undefined {
+  let best: Candidate | undefined;
+  for (const candidate of candidates) if (!best || candidate.score > best.score) best = candidate;
+  return best;
+}

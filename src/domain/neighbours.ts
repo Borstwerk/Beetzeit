@@ -20,6 +20,6 @@ export function neighboursOf(planting: Planting, all: readonly Planting[]): Neig
   });
 }
 
-export function growTogether(a: Planting, b: Planting): boolean {
+export function growTogether(a: Pick<Planting, 'from' | 'to'>, b: Pick<Planting, 'from' | 'to'>): boolean {
   return a.from <= b.to && b.from <= a.to;
 }

@@ -1,0 +1,39 @@
+import { gardenDay, yearOf } from '../domain/calendar';
+import { planBed } from '../domain/planner';
+import { openPlanDialog, type PlanWishes } from '../ui/dialogs/planDialog';
+import type { GardenEditor } from './gardenEditor';
+import { currentBed, type Store } from './state';
+import { today } from './today';
+
+const NO_WISHES: PlanWishes = { plantIds: [], fillGaps: true };
+
+/** Lässt Lieblingspflanzen wählen und füllt damit das gezeigte Beet im gezeigten Jahr. */
+export function createPlanning(store: Store, editor: GardenEditor): () => void {
+  let wishes = NO_WISHES;
+
+  const open = async (): Promise<void> => {
+    const { garden, day } = store.state;
+    const bed = currentBed(store.state);
+    const year = yearOf(day);
+    // Im laufenden Jahr lässt sich nichts mehr für gestern planen.
+    const from = Math.max(gardenDay(year, 1), today());
+    const plan = await openPlanDialog({
+      bedName: bed.name,
+      year,
+      wishes,
+      makePlan: ({ plantIds, fillGaps }) => planBed({ garden, bed, from, wishes: plantIds, fillGaps }),
+      onWish: (chosen) => {
+        wishes = chosen;
+      },
+    });
+    if (!plan) return;
+    editor.applyPlan([...plan.wanted, ...plan.fillers]);
+    wishes = NO_WISHES;
+  };
+  return () => void open();
+}
+
+/** Vergangene Jahre lassen sich nachtragen, aber nicht mehr planen. */
+export function canPlanYear(year: number): boolean {
+  return year >= yearOf(today());
+}

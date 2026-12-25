@@ -4,7 +4,7 @@
 
 Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verlässt das Gerät nicht.
 
-> **Stand: in Entwicklung.** Eigene Beete lassen sich anlegen, bepflanzen und speichern.
+> **Stand: in Entwicklung.** Eigene Beete lassen sich anlegen, von Hand oder automatisch bepflanzen und speichern.
 
 ![Das Beet im August](docs/bilder/beet.jpg)
 
@@ -12,6 +12,8 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
 
 - **Eigene Beete.** Hochbeet oder Beet am Boden, bis 6 × 3 Meter. Tippe auf eine freie Stelle, und du bekommst
   passende Pflanzen mit fertigem Zeitraum vorgeschlagen, gute Nachbarn zuerst.
+- **Fertiger Plan.** Tippe an, was du gern isst. Beetzeit sucht für alles Platz und Zeit, sät Schnelles in Sätzen nach
+  und füllt auf Wunsch die Lücken. Was nicht hineinpasst, wird mit Grund genannt.
 - **Das Gartenjahr als Film.** Zieh den Regler durch das Jahr oder drück auf Abspielen. Pflanzen keimen,
   wachsen, reifen und machen Platz für die nächsten. Licht und Schatten folgen dem Sonnenstand.
 - **Das Bodengedächtnis.** Das Beet hebt sich an, darunter liegen die Vorjahre als Erdschichten. So wird sichtbar,

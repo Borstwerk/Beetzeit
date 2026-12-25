@@ -52,6 +52,13 @@ describe('Garten bearbeiten', () => {
     expect(store.state.day).toBe(on(20, 8));
   });
 
+  it('übernimmt einen Plan in einem Schritt', () => {
+    editor.applyPlan([aPlanting(), aPlanting({ plantId: 'mangold', area: { x: 4, y: 0, w: 1, h: 1 } })]);
+    expect(store.state.garden.plantings).toHaveLength(2);
+    editor.undo();
+    expect(store.state.garden.plantings).toEqual([]);
+  });
+
   it('lehnt Unmögliches ab und sagt warum', () => {
     editor.plant(aPlanting());
     const { garden } = store.state;
