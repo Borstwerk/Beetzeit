@@ -5,6 +5,7 @@ import { PLANTS, plantById } from '../src/domain/catalog';
 import { plantingProblem } from '../src/domain/garden';
 import { neighboursOf } from '../src/domain/neighbours';
 import { planBed, type Plan, type PlanRequest } from '../src/domain/planner';
+import { GERMANY } from '../src/domain/region';
 import { rotationIssues } from '../src/domain/rotation';
 import type { Garden, Planting } from '../src/domain/types';
 import { BED, aGarden, aPlanting, on, startMonths, summerOf } from './builders';
@@ -13,7 +14,15 @@ const NEW_YEAR = on(1, 1);
 const WHOLE_BED = { x: 0, y: 0, w: BED.cols, h: BED.rows };
 
 function plan(wishes: readonly string[], overrides: Partial<PlanRequest> = {}): Plan {
-  return planBed({ garden: aGarden(), bed: BED, from: NEW_YEAR, wishes, fillGaps: false, ...overrides });
+  return planBed({
+    garden: aGarden(),
+    bed: BED,
+    region: GERMANY,
+    from: NEW_YEAR,
+    wishes,
+    fillGaps: false,
+    ...overrides,
+  });
 }
 
 function plantIds(plantings: readonly Planting[]): Set<string> {

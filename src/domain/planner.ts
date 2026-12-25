@@ -1,11 +1,13 @@
 import { plantById } from './catalog';
 import { sideOf } from './garden';
 import { findSpot } from './placement';
+import type { Region } from './region';
 import type { Bed, Garden, GardenDay, Plant, Planting } from './types';
 
 export interface PlanRequest {
   readonly garden: Garden;
   readonly bed: Bed;
+  readonly region: Region;
   /** Geplant wird ab diesem Tag bis zum Ende seines Jahres. */
   readonly from: GardenDay;
   readonly wishes: readonly string[];
@@ -58,10 +60,13 @@ const BATCH_MAX_DAYS_TO_HARVEST = 65;
 const BATCH_MAX_HARVEST_DAYS = 35;
 
 /** Belegt die freien Flächen eines Beets für ein Jahr. Was schon eingetragen ist, bleibt stehen. */
-export function planBed({ garden, bed, from, wishes, fillGaps }: PlanRequest): Plan {
-  const wanted = fillInTurn(garden, bed, from, wishedCrops(bed, wishes.map(plantById)));
+export function planBed(request: PlanRequest): Plan {
+  const { garden, bed, wishes, fillGaps } = request;
+  const wanted = fillInTurn(request, wishedCrops(bed, wishes.map(plantById)));
   const withWishes = { ...garden, plantings: [...garden.plantings, ...wanted.plantings] };
-  const fillers = fillGaps ? fillInTurn(withWishes, bed, from, fillerCrops(bed, wishes)).plantings : [];
+  const fillers = fillGaps
+    ? fillInTurn({ ...request, garden: withWishes }, fillerCrops(bed, wishes)).plantings
+    : [];
   return { wanted: wanted.plantings, fillers, leftOut: wanted.leftOut };
 }
 
@@ -123,9 +128,7 @@ function growsInBatches({ category, growth }: Plant): boolean {
 
 /** Reihum bekommt immer die Pflanze mit der bisher kleinsten Fläche den nächsten Platz, bis nichts mehr passt. */
 function fillInTurn(
-  garden: Garden,
-  bed: Bed,
-  from: GardenDay,
+  { garden, bed, region, from }: Omit<PlanRequest, 'wishes' | 'fillGaps'>,
   crops: readonly Crop[],
 ): { readonly plantings: readonly Planting[]; readonly leftOut: readonly LeftOut[] } {
   const plantings: Planting[] = [];
@@ -138,6 +141,7 @@ function fillInTurn(
     const spot = findSpot({
       garden: { ...garden, plantings: [...garden.plantings, ...plantings] },
       bed,
+      region,
       plant,
       from: turn.notBefore,
       minCells: smallestPatch(turn.crop, isFirst),

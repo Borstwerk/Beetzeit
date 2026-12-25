@@ -1,7 +1,12 @@
 import { yearOf } from '../../domain/calendar';
 import { familyOf } from '../../domain/catalog';
-import { suggestPlants, type Suggestion, type SuggestionRating } from '../../domain/suggestions';
-import type { Area, Bed, Garden, GardenDay } from '../../domain/types';
+import { GERMANY } from '../../domain/region';
+import {
+  suggestPlants,
+  type PickedPlace,
+  type Suggestion,
+  type SuggestionRating,
+} from '../../domain/suggestions';
 import { button, h, swatch } from '../dom';
 import { countText, periodText, sizeText } from '../wording';
 import type { PanelActions } from './panel';
@@ -18,7 +23,7 @@ const NOTHING_FITS =
   'Zieh den Regler auf einen anderen Tag oder wähle eine andere Stelle.';
 
 export interface PlantPicker {
-  render(garden: Garden, bed: Bed, area: Area, day: GardenDay): HTMLElement[];
+  render(place: PickedPlace): HTMLElement[];
 }
 
 /** Liste aller Pflanzen für eine freie Stelle, nach Eignung sortiert und durchsuchbar. */
@@ -27,8 +32,10 @@ export function createPlantPicker(actions: PanelActions): PlantPicker {
   let query = '';
 
   return {
-    render(garden, bed, area, day) {
-      const suggestions = suggestPlants(garden, bed, area, day);
+    render(place) {
+      const { area, day, region } = place;
+      const timing = region === GERMANY ? '' : ` · Termine für ${region.name}`;
+      const suggestions = suggestPlants(place);
       const results = h('div', { class: 'picker-results' });
       const showResults = (): void => {
         results.replaceChildren(...resultGroups(actions, suggestions, query, yearOf(day)));
@@ -49,7 +56,7 @@ export function createPlantPicker(actions: PanelActions): PlantPicker {
           { class: 'plant-header' },
           button('Abbrechen', 'plain-button', actions.onCancelPick),
           h('h2', {}, 'Was soll hier wachsen?'),
-          h('p', { class: 'quiet' }, `Gewählte Stelle: ${sizeText(area)}`),
+          h('p', { class: 'quiet' }, `Gewählte Stelle: ${sizeText(area)}${timing}`),
         ),
         h('div', {}, search, results),
       ];

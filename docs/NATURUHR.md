@@ -1,0 +1,49 @@
+# Naturuhr
+
+Gärtner richten sich seit jeher nach der Natur: Blüht die Forsythie, ist der Boden so weit. Die Phänologie teilt das Jahr
+danach in zehn Jahreszeiten. Jede beginnt mit einer Zeigerpflanze, von der Haselblüte im Vorfrühling bis zum
+Laubfall der Eiche im Winter.
+
+## Woher die Termine kommen
+
+Der [Deutsche Wetterdienst](https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/)
+veröffentlicht die Meldungen ehrenamtlicher Beobachter unter
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de). `npm run naturuhr` lädt sie und berechnet daraus
+[`src/data/places.json`](../src/data/places.json). Verwendet werden die Jahre 2016 bis 2025.
+
+1. Zweifelhafte und falsche Meldungen fallen weg, so wie der Wetterdienst sie kennzeichnet.
+2. Von jeder Meldung wird das Jahresmittel abgezogen. Sonst wirkte ein Ort früh, nur weil er in warmen Jahren gemeldet
+   hat.
+3. Jeder Ort bekommt das gewichtete Mittel seiner Umgebung. Nahe Orte zählen mehr, Höhenunterschiede werden
+   ausgeglichen. So bestimmt kein einzelner Apfelbaum den Termin.
+
+## Wie genau das ist
+
+Zur Probe wird jeder Ort aus seinen Nachbarn geschätzt, als gäbe es dort keine Beobachtungen. Die Tabelle zeigt den
+typischen Fehler in Tagen (Wurzel der mittleren quadratischen Abweichung).
+
+| Jahreszeit   | Zeichen                     | Beginn im Mittel | Fehler mit Durchschnitt | Fehler mit Region |
+| ------------ | --------------------------- | ---------------- | ----------------------: | ----------------: |
+| Vorfrühling  | Hasel blüht                 | 2. Februar       |                    11,5 |               8,7 |
+| Erstfrühling | Forsythie blüht             | 21. März         |                     7,0 |               4,3 |
+| Vollfrühling | Apfel blüht                 | 22. April        |                     6,4 |               4,4 |
+| Frühsommer   | Holunder blüht              | 23. Mai          |                     7,4 |               5,1 |
+| Hochsommer   | Sommerlinde blüht           | 15. Juni         |                     7,0 |               5,7 |
+| Spätsommer   | Erste Äpfel reif            | 1. August        |                    10,9 |              10,1 |
+| Frühherbst   | Erste Holunderbeeren reif   | 18. August       |                     9,3 |               7,7 |
+| Vollherbst   | Erste Eicheln reif          | 18. September    |                     9,2 |               8,4 |
+| Spätherbst   | Stieleiche färbt sich       | 22. Oktober      |                     8,9 |               8,9 |
+| Winter       | Stieleiche verliert Blätter | 10. November     |                     9,6 |               9,7 |
+
+Im Spätherbst und Winter hilft die Region nicht. Dort gilt überall der Durchschnitt.
+
+## Was sich dadurch verschiebt
+
+- **Säen und Pflanzen bis Ende Juni** rückt so weit vor oder zurück wie die Natur vor Ort.
+- **Frostempfindliches** wie Tomaten rückt nur nach hinten. Eine frühe Apfelblüte schützt nicht vor Spätfrost.
+- **Vor März** rückt nichts vor. Die Haselblüte sagt wenig darüber, ob der Boden schon trocken und warm genug ist.
+- **Ab Juli** bleiben die Termine gleich, denn dann zählt das Ende der Saison.
+- **Dauerkulturen** wie Erdbeeren reifen entsprechend früher oder später.
+
+Dass die Pflanztermine um dieselben Tage verschoben werden wie die Zeigerpflanzen, ist eine vereinfachende Annahme. Bereits
+eingetragene Termine ändert die Naturuhr nie.

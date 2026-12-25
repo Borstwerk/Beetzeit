@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EXAMPLE_GARDEN } from '../src/app/exampleGarden';
 import { GardenEditor, NOTHING_PICKED } from '../src/app/gardenEditor';
 import { Store } from '../src/app/state';
+import { GERMANY } from '../src/domain/region';
 import type { Garden } from '../src/domain/types';
 import { BED, aGarden, aPlanting, on } from './builders';
 
@@ -18,6 +19,7 @@ describe('Garten bearbeiten', () => {
       garden,
       undoable: [],
       redoable: [],
+      region: GERMANY,
       bedId: garden.beds[0]?.id ?? '',
       day: on(15, 6),
       view: 'garden',

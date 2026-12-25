@@ -1,19 +1,27 @@
 import type { BedYear } from '../../domain/bedYear';
 import { formatDay, yearOf } from '../../domain/calendar';
 import { familyOf, plantById } from '../../domain/catalog';
+import { GERMANY, type CurrentSeason, type Region } from '../../domain/region';
 import { rotationIssues } from '../../domain/rotation';
 import type { SeasonEvent } from '../../domain/season';
 import type { Planting } from '../../domain/types';
-import { button, h, swatch } from '../dom';
-import { eventText, plantingLabel } from '../wording';
+import { button, h, swatch, withFocusKey } from '../dom';
+import { natureColor } from '../natureColors';
+import { eventText, plantingLabel, seasonStartText } from '../wording';
 import type { PanelActions, PanelState } from './panel';
+
+/** Was sich mit dem gezeigten Tag ändert. */
+interface Today {
+  readonly present: readonly Planting[];
+  readonly upcoming: readonly SeasonEvent[];
+  readonly nature: CurrentSeason;
+}
 
 /** Was steht im Beet, und was ist in nächster Zeit zu tun? */
 export function seasonOverview(
   actions: PanelActions,
   { bedYear, isExample, canFillBed }: PanelState,
-  present: readonly Planting[],
-  upcoming: readonly SeasonEvent[],
+  { present, upcoming, nature }: Today,
 ): HTMLElement[] {
   const { plantings, year } = bedYear;
   // Was noch vom Vorjahr steht, ist kein Plan für dieses Jahr.
@@ -21,6 +29,7 @@ export function seasonOverview(
   return [
     ...(isExample ? [invitation(actions)] : []),
     ...(canFillBed && isUnplanned ? [planOffer(actions)] : []),
+    natureSection(actions, bedYear.region, nature),
     ...(plantings.length ? [upcomingSection(upcoming)] : []),
     presentSection(actions, bedYear, present, 'Gerade im Beet'),
     ...(canFillBed && !isUnplanned
@@ -106,6 +115,34 @@ function planOffer(actions: PanelActions): HTMLElement {
     h('h2', {}, 'Was isst du gern?'),
     h('p', {}, 'Wähle deine Lieblinge, und Beetzeit füllt das Beet fürs ganze Jahr.'),
     button('Plan vorschlagen lassen', 'primary-button', actions.onFillBed),
+  );
+}
+
+/** Die Naturuhr: Welche Jahreszeit ist draußen, und woran erkennt man sie? */
+function natureSection(actions: PanelActions, region: Region, nature: CurrentSeason): HTMLElement {
+  const { season, start } = nature;
+  const isLocal = region !== GERMANY;
+  return h(
+    'section',
+    {},
+    h('h2', {}, 'Naturuhr'),
+    h('p', { class: 'nature-season' }, swatch(natureColor(season)), h('strong', {}, season.name)),
+    h(
+      'p',
+      {},
+      `Beginnt, wenn ${season.sign}: `,
+      isLocal
+        ? `rund um ${region.name} ${seasonStartText(nature)}.`
+        : `im deutschen Durchschnitt ab ${formatDay(start)}. Mit deinem Ort passen die Termine besser.`,
+    ),
+    h(
+      'div',
+      {},
+      withFocusKey(
+        button(isLocal ? 'Ort ändern' : 'Ort wählen', 'plain-button', actions.onChooseRegion),
+        'region',
+      ),
+    ),
   );
 }
 

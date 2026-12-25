@@ -1,6 +1,7 @@
 import { plantById } from './catalog';
 import { DAYS_PER_YEAR, gardenDay, yearOf } from './calendar';
 import { firstHarvestDay } from './growth';
+import type { Region } from './region';
 import type { GardenDay, Planting } from './types';
 
 export type SeasonEventKind = 'sow' | 'plantOut' | 'harvest' | 'bloom' | 'clear';
@@ -16,10 +17,15 @@ export function standsIn(planting: Planting, year: number): boolean {
   return planting.from <= gardenDay(year, DAYS_PER_YEAR) && planting.to >= gardenDay(year, 1);
 }
 
+/** Steht die Pflanzung an diesem Tag im Beet? */
+export function standsOn(planting: Planting, day: GardenDay): boolean {
+  return planting.from <= day && day <= planting.to;
+}
+
 /** Alles, was in einem Gartenjahr zu tun ist, nach Datum sortiert. */
-export function seasonEvents(plantings: readonly Planting[], year: number): SeasonEvent[] {
+export function seasonEvents(plantings: readonly Planting[], year: number, region: Region): SeasonEvent[] {
   return plantings
-    .flatMap((planting) => eventsOf(planting, year))
+    .flatMap((planting) => eventsOf(planting, year, region))
     .filter((event) => yearOf(event.day) === year)
     .sort((a, b) => a.day - b.day);
 }
@@ -28,13 +34,13 @@ export function eventsBetween(events: readonly SeasonEvent[], from: GardenDay, t
   return events.filter((event) => event.day >= from && event.day <= to);
 }
 
-function eventsOf(planting: Planting, year: number): SeasonEvent[] {
+function eventsOf(planting: Planting, year: number, region: Region): SeasonEvent[] {
   const plant = plantById(planting.plantId);
   const events: SeasonEvent[] = [
     { day: planting.from, kind: plant.calendar.plantOut ? 'plantOut' : 'sow', planting },
     { day: planting.to, kind: 'clear', planting },
   ];
-  const harvest = firstHarvestDay(plant, planting, year);
+  const harvest = firstHarvestDay(plant, planting, year, region);
   if (harvest !== undefined) {
     events.push({ day: harvest, kind: plant.category === 'companion' ? 'bloom' : 'harvest', planting });
   }

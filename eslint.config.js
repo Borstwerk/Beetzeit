@@ -18,6 +18,12 @@ export default tseslint.config(
     },
   },
   { files: ['**/*.js'], ...tseslint.configs.disableTypeChecked },
+  {
+    files: ['tools/**/*.js'],
+    languageOptions: {
+      globals: { URL: 'readonly', TextDecoderStream: 'readonly', console: 'readonly', fetch: 'readonly' },
+    },
+  },
   forbidImports(
     ['src/domain/**/*.ts'],
     ['three', 'three/*', '**/scene/**', '**/ui/**', '**/app/**'],

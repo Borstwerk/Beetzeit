@@ -20,6 +20,18 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   return element;
 }
 
+/** Wie `h`, für Zeichnungen. */
+export function svg<K extends keyof SVGElementTagNameMap>(
+  tag: K,
+  attributes: Readonly<Record<string, string>> = {},
+  ...children: readonly SVGElement[]
+): SVGElementTagNameMap[K] {
+  const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  element.append(...children);
+  return element;
+}
+
 /** Setzt den Fokus nach dem Neuzeichnen wieder auf dasselbe Bedienelement. */
 export function withFocusKey<T extends HTMLElement>(element: T, key: string): T {
   element.dataset.focusKey = key;

@@ -1,4 +1,5 @@
 import { DAYS_PER_YEAR, OPEN_END, dayOf, gardenDay, lastDayOf, yearOf } from './calendar';
+import { localPlantingDay, type Region } from './region';
 import type { GardenDay, MonthRange, Plant, Planting } from './types';
 
 /** Zeitraum, beide Tage einschließlich. */
@@ -40,13 +41,13 @@ export function freeGaps(occupants: readonly Planting[], range: Period): Period[
 }
 
 /**
- * Bester Zeitraum für eine Pflanze im Jahr von `day`. Gibt es zwei Saatzeiten, zählt die erste, bei der die
+ * Bester Zeitraum für eine Pflanze im Jahr von `day`, passend zur Region. Gibt es zwei Saatzeiten, zählt die erste, bei der die
  * Pflanze am betrachteten Tag noch nicht abgeräumt ist, sonst die erste mögliche.
  */
-export function schedulePlant(plant: Plant, day: GardenDay, gap: Period): Schedule {
+export function schedulePlant(plant: Plant, day: GardenDay, gap: Period, region: Region): Schedule {
   const { sow, sowAgain, plantOut } = plant.calendar;
   const starts = plantOut ? [plantOut] : [sow, sowAgain].filter((months) => months !== undefined);
-  const schedules = starts.map((months) => scheduleWithin(plant, day, gap, months));
+  const schedules = starts.map((months) => scheduleWithin(plant, day, gap, months, region));
   const possible = schedules.filter((schedule) => 'period' in schedule);
   return (
     possible.find(({ period }) => period.to >= day) ??
@@ -59,10 +60,16 @@ export function schedulePlant(plant: Plant, day: GardenDay, gap: Period): Schedu
  * Ab Mitte des ersten Monats, bei Bedarf früher oder später, aber immer innerhalb der Lücke und lang genug
  * bis zur Ernte.
  */
-function scheduleWithin(plant: Plant, day: GardenDay, gap: Period, months: MonthRange): Schedule {
+function scheduleWithin(
+  plant: Plant,
+  day: GardenDay,
+  gap: Period,
+  months: MonthRange,
+  region: Region,
+): Schedule {
   const year = yearOf(day);
-  const window = startWindow(months, year);
-  const preferred = gardenDay(year, dayOf(MIDDLE_OF_MONTH, months[0]));
+  const window = startWindow(months, year, region);
+  const preferred = gardenDay(year, localPlantingDay(region, dayOf(MIDDLE_OF_MONTH, months[0]), months[0]));
   if (plant.perennial && Number.isFinite(gap.to)) {
     return { reason: 'Eine Dauerkultur braucht einen Platz, der frei bleibt.' };
   }
@@ -96,11 +103,11 @@ function latestStartBefore(plant: Plant, year: number, months: MonthRange, gapEn
   return Math.min(gapEnd, harvestEnd(plant, year, months)) - plant.growth.daysToHarvest;
 }
 
-function startWindow([first, last]: MonthRange, year: number): Period {
+function startWindow([first, last]: MonthRange, year: number, region: Region): Period {
   const wraps = last < first;
   return {
-    from: gardenDay(year, dayOf(1, first)),
-    to: gardenDay(wraps ? year + 1 : year, lastDayOf(last)),
+    from: gardenDay(year, localPlantingDay(region, dayOf(1, first), first)),
+    to: gardenDay(wraps ? year + 1 : year, localPlantingDay(region, lastDayOf(last), first)),
   };
 }
 

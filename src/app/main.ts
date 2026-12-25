@@ -4,6 +4,7 @@ import '@fontsource/barlow-semi-condensed/latin-600.css';
 import './styles.css';
 import { bedYear, type BedYear } from '../domain/bedYear';
 import { DAYS_PER_YEAR, formatDay, gardenDay, yearOf } from '../domain/calendar';
+import { natureSeasonAt } from '../domain/region';
 import { occupantsOf } from '../domain/garden';
 import { gapAround } from '../domain/schedule';
 import type { Area, GardenDay } from '../domain/types';
@@ -19,6 +20,7 @@ import { GardenEditor, NOTHING_PICKED } from './gardenEditor';
 import { createGardenMenu } from './gardenMenu';
 import { canPlanYear, createPlanning } from './planning';
 import { Playback } from './playback';
+import { createRegionChoice, loadRegion } from './regionChoice';
 import { connectSaving, loadGarden } from './saving';
 import { startScene } from './sceneHost';
 import { Store, currentBed, type AppState } from './state';
@@ -32,6 +34,7 @@ const store = new Store({
   garden,
   undoable: [],
   redoable: [],
+  region: loadRegion(),
   bedId: garden.beds[0]?.id ?? '',
   day: openingDay(garden),
   view: 'garden',
@@ -113,6 +116,7 @@ const panel = createPanel({
   },
   onNewBed: menu.createBed,
   onFillBed: createPlanning(store, editor),
+  onChooseRegion: createRegionChoice(store, toast.show),
   onPlant: (planting) => {
     editor.plant(planting);
   },
@@ -131,7 +135,9 @@ const planView = createPlanView({ onSelect: select, onPickArea: pickArea });
 const viewSwitch = createViewSwitch((view) => {
   store.update({ view });
 });
-const datePlate = h('p', { class: 'date-plate' });
+const plateDay = h('span');
+const plateSeason = h('span', { class: 'plate-season' });
+const datePlate = h('p', { class: 'date-plate' }, plateDay, plateSeason);
 const canvasHost = h('div', { class: 'canvas-host', attributes: { role: 'img' } });
 const stage = h(
   'main',
@@ -150,10 +156,14 @@ function createBedYearView(): (state: AppState) => BedYear {
   let shown: { garden: AppState['garden']; view: BedYear } | undefined;
   return (state) => {
     const bed = currentBed(state);
+    const { garden, region } = state;
     const year = yearOf(state.day);
-    if (!shown || shown.garden !== state.garden || shown.view.bed !== bed || shown.view.year !== year) {
-      shown = { garden: state.garden, view: bedYear(state.garden, bed, year) };
-    }
+    const isSame =
+      shown?.garden === garden &&
+      shown.view.bed === bed &&
+      shown.view.year === year &&
+      shown.view.region === region;
+    if (!shown || !isSame) shown = { garden, view: bedYear(garden, bed, year, region) };
     return shown.view;
   };
 }
@@ -162,7 +172,8 @@ const viewBedYear = createBedYearView();
 function render(state: AppState): void {
   const current = viewBedYear(state);
   const { day, view, selectedId, area, isMoving, isPlaying, is3DAvailable } = state;
-  datePlate.textContent = formatDay(day);
+  plateDay.textContent = formatDay(day);
+  plateSeason.textContent = natureSeasonAt(state.region, day).season.name;
   canvasHost.setAttribute(
     'aria-label',
     `${current.bed.name} in 3D. Die Ansicht „Plan“ lässt sich auch mit der Tastatur bedienen.`,

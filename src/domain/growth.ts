@@ -1,4 +1,5 @@
 import { dayOf, gardenDay, lastDayOf, yearOf } from './calendar';
+import { localDay, type Region } from './region';
 import type { GardenDay, Plant, Planting } from './types';
 
 export type GrowthPhase = 'growing' | 'harvest' | 'fading';
@@ -24,15 +25,25 @@ const SPRING = dayOf(10, 3);
 const PERENNIAL_RIPENING_DAYS = 30;
 
 /** Zustand einer Pflanzung an einem Tag – oder `undefined`, wenn sie dann nicht im Beet steht. */
-export function growthAt(plant: Plant, planting: Planting, day: GardenDay): GrowthState | undefined {
+export function growthAt(
+  plant: Plant,
+  planting: Planting,
+  day: GardenDay,
+  region: Region,
+): GrowthState | undefined {
   if (day < planting.from || day > planting.to) return undefined;
-  return plant.perennial ? perennialGrowth(plant, planting, day) : annualGrowth(plant, planting, day);
+  return plant.perennial ? perennialGrowth(plant, planting, day, region) : annualGrowth(plant, planting, day);
 }
 
 /** Erster Erntetag im Jahr von `year` – oder `undefined`, wenn dann nichts zu ernten ist. */
-export function firstHarvestDay(plant: Plant, planting: Planting, year: number): GardenDay | undefined {
+export function firstHarvestDay(
+  plant: Plant,
+  planting: Planting,
+  year: number,
+  region: Region,
+): GardenDay | undefined {
   const day = plant.perennial
-    ? perennialHarvest(plant, year).start
+    ? perennialHarvest(plant, year, region).start
     : planting.from + plant.growth.daysToHarvest;
   const isMature = !plant.perennial || canRipen(planting, day);
   return isMature && day <= planting.to && yearOf(day) === year ? day : undefined;
@@ -53,13 +64,13 @@ function annualGrowth(plant: Plant, planting: Planting, day: GardenDay): GrowthS
 }
 
 /** Dauerkulturen richten sich nach dem Kalender, nicht nach dem Pflanztag. */
-function perennialGrowth(plant: Plant, planting: Planting, day: GardenDay): GrowthState {
+function perennialGrowth(plant: Plant, planting: Planting, day: GardenDay, region: Region): GrowthState {
   const year = yearOf(day);
-  const { start, end } = perennialHarvest(plant, year);
+  const { start, end } = perennialHarvest(plant, year, region);
   const canBear = canRipen(planting, start);
   const ripening = smoothstep(start - PERENNIAL_RIPENING_DAYS, start, day);
   const afterwards = smoothstep(end, end + FADING_DAYS, day);
-  const growth = smoothstep(gardenDay(year, SPRING), start, day);
+  const growth = smoothstep(gardenDay(year, localDay(region, SPRING)), start, day);
   return {
     phase: canBear && day >= start && day <= end ? 'harvest' : 'growing',
     size: START_SIZE.perennial + (1 - START_SIZE.perennial) * growth,
@@ -73,10 +84,13 @@ function canRipen(planting: Planting, harvestStart: GardenDay): boolean {
   return planting.from <= harvestStart - PERENNIAL_RIPENING_DAYS;
 }
 
-/** Erntezeit laut Kalender: ab Mitte des ersten bis Ende des letzten Monats. */
-function perennialHarvest(plant: Plant, year: number): { start: GardenDay; end: GardenDay } {
+/** Erntezeit laut Kalender: ab Mitte des ersten bis Ende des letzten Monats, verschoben wie die Natur vor Ort. */
+function perennialHarvest(plant: Plant, year: number, region: Region): { start: GardenDay; end: GardenDay } {
   const [from, to] = plant.calendar.harvest ?? [6, 8];
-  return { start: gardenDay(year, dayOf(15, from)), end: gardenDay(year, lastDayOf(to)) };
+  return {
+    start: gardenDay(year, localDay(region, dayOf(15, from))),
+    end: gardenDay(year, localDay(region, lastDayOf(to))),
+  };
 }
 
 function smoothstep(from: number, to: number, value: number): number {

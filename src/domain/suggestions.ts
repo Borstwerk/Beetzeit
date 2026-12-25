@@ -1,6 +1,7 @@
 import { PLANTS, familyOf } from './catalog';
 import { fitsInBed, occupantsOf, sideOf } from './garden';
 import { neighboursOf, type Neighbour } from './neighbours';
+import type { Region } from './region';
 import { rotationIssues, type RotationIssue } from './rotation';
 import { gapAround, schedulePlant } from './schedule';
 import type { Area, Bed, Garden, GardenDay, Plant, Planting } from './types';
@@ -20,9 +21,18 @@ export interface Suggestion {
 const DRAFT_ID = 'entwurf';
 const WEIGHT = { goodNeighbour: 2, badNeighbour: -3, rotation: -4 } as const;
 
+/** Eine freie Stelle an einem Tag, für die eine Pflanze gesucht wird. */
+export interface PickedPlace {
+  readonly garden: Garden;
+  readonly bed: Bed;
+  readonly area: Area;
+  readonly day: GardenDay;
+  readonly region: Region;
+}
+
 /** Bewertet jede Pflanze des Katalogs für eine freie Stelle, die besten zuerst. */
-export function suggestPlants(garden: Garden, bed: Bed, area: Area, day: GardenDay): Suggestion[] {
-  return PLANTS.map((plant) => suggest(garden, bed, area, day, plant))
+export function suggestPlants(place: PickedPlace): Suggestion[] {
+  return PLANTS.map((plant) => suggest(place, plant))
     .sort((a, b) => b.score - a.score || a.suggestion.plant.name.localeCompare(b.suggestion.plant.name, 'de'))
     .map(({ suggestion }) => suggestion);
 }
@@ -32,7 +42,7 @@ interface Scored {
   readonly score: number;
 }
 
-function suggest(garden: Garden, bed: Bed, area: Area, day: GardenDay, plant: Plant): Scored {
+function suggest({ garden, bed, area, day, region }: PickedPlace, plant: Plant): Scored {
   const areas = areasFor(bed, area, sideOf(plant));
   if (areas.length === 0) return impossible(plant, 'Das Beet ist dafür zu klein.');
 
@@ -41,7 +51,7 @@ function suggest(garden: Garden, bed: Bed, area: Area, day: GardenDay, plant: Pl
   for (const candidate of areas) {
     const gap = gapAround(day, occupantsOf(garden, bed.id, candidate));
     if (!gap) continue;
-    const schedule = schedulePlant(plant, day, gap);
+    const schedule = schedulePlant(plant, day, gap, region);
     if ('reason' in schedule) {
       reason = schedule.reason;
       continue;

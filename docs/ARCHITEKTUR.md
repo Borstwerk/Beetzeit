@@ -13,13 +13,15 @@ app     verbindet alles, hält den Zustand
 `domain` kennt weder Browser noch 3D, `ui` und `scene` kennen einander nicht. ESLint prüft das bei jedem Lauf
 ([eslint.config.js](../eslint.config.js)).
 
-| Ordner       | Inhalt                                                                         |
-| ------------ | ------------------------------------------------------------------------------ |
-| `src/domain` | Katalog, Nachbarschaft, Fruchtfolge, Wachstum, Gartenjahr, Sonnenstand, Planer |
-| `src/scene`  | Beet, Wiese, Kamera, Bodenschichten und die berechneten Pflanzenmodelle        |
-| `src/ui`     | Bausteine der Oberfläche. Texte landen nie als HTML im Dokument                |
-| `src/app`    | Zustand, Wiedergabe, Beispielgarten, Start                                     |
-| `tests`      | Regeln, Katalog, Wachstum, Beispielgarten und Abgleich mit dem Pflanzplaner    |
+| Ordner       | Inhalt                                                                                   |
+| ------------ | ---------------------------------------------------------------------------------------- |
+| `src/domain` | Katalog, Nachbarschaft, Fruchtfolge, Wachstum, Gartenjahr, Sonnenstand, Naturuhr, Planer |
+| `src/scene`  | Beet, Wiese, Kamera, Bodenschichten und die berechneten Pflanzenmodelle                  |
+| `src/ui`     | Bausteine der Oberfläche. Texte landen nie als HTML im Dokument                          |
+| `src/app`    | Zustand, Wiedergabe, Beispielgarten, Start                                               |
+| `src/data`   | Berechnete Ortsdaten, erst beim Wählen eines Orts geladen                                |
+| `tools`      | Berechnet die Ortsdaten aus den Beobachtungen des Wetterdienstes                         |
+| `tests`      | Regeln, Katalog, Wachstum, Beispielgarten und Abgleich mit dem Pflanzplaner              |
 
 ## Entscheidungen
 
@@ -52,13 +54,21 @@ für jeden die beste freie Stelle. Fruchtfolge und freier Platz sind Pflicht. Na
 Punkte. Gleiche Wünsche ergeben immer den gleichen Plan. Die Tests prüfen die Regeln an vielen Beeten statt an einem
 festen Ergebnis.
 
+**Die Naturuhr rechnet mit Beobachtungen, nicht mit Wetter.** Der Deutsche Wetterdienst sammelt, wann an welchem Ort
+Hasel, Forsythie oder Apfel blühen. Mehr dazu in [NATURUHR.md](NATURUHR.md). Der Katalog nennt Monate für ganz
+Deutschland, `region.ts` verschiebt sie um die Tage, die ein Ort vor- oder nachgeht. „Deutschland“ ist dabei selbst eine
+Region ohne Abweichung, deshalb braucht es nirgends einen Sonderfall.
+
+**Der Ort liegt getrennt vom Garten.** Wer seine Sicherungsdatei weitergibt, verrät damit nicht, wo er wohnt.
+
 **Der Katalog wird gegen seine Quellen getestet.** Die Werte aus den Merkblättern liegen als Tabelle bei den Tests. Weicht
 der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZENDATEN.md).
 
 ## Bekannte Grenzen
 
 - Kein Abgleich zwischen Geräten, nur die Sicherungsdatei.
-- Terminvorschläge kennen den Kalender, aber weder Wetter noch Region.
+- Terminvorschläge kennen das langjährige Mittel der Region, aber nicht das Wetter dieses Jahres. Der Wetterdienst
+  erlaubt Browsern keinen direkten Abruf, dafür bräuchte es einen Server oder einen täglichen Lauf.
 - Der fertige Plan ist ein guter Vorschlag, nicht der bestmögliche. Er setzt Pflanze für Pflanze und stellt danach nichts
   mehr um. Die Mengen richten sich nach dem Platz, nicht nach dem Bedarf eines Haushalts.
 - Sonnenstand und Schatten gelten für 10 Uhr vormittags. Häuser und Bäume werden nicht berücksichtigt.

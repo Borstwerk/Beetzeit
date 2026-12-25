@@ -198,6 +198,15 @@ button:disabled {
   pointer-events: none;
 }
 
+.date-plate > span {
+  display: block;
+}
+
+.plate-season {
+  font-size: 0.6em;
+  opacity: 0.9;
+}
+
 .view-switch {
   position: absolute;
   bottom: 12px;
@@ -248,7 +257,7 @@ button:disabled {
   inset: 0;
   display: none;
   place-items: center;
-  padding: 84px 16px 72px;
+  padding: 108px 16px 72px;
   container-type: size;
   background: var(--surface-tint);
 }
@@ -365,6 +374,7 @@ button:disabled {
 
 /* Der Griff ist 24px breit, deshalb beginnt die Zeitachse 12px vom Rand. */
 .timeline-months,
+.nature-band,
 .timeline-track {
   position: relative;
   margin-inline: 12px;
@@ -382,6 +392,12 @@ button:disabled {
 
 .month-rest {
   display: none;
+}
+
+.nature-band {
+  height: 5px;
+  margin-bottom: 5px;
+  border-radius: 3px;
 }
 
 .timeline-track {
@@ -938,4 +954,106 @@ button:disabled {
   margin-right: 0;
   background: var(--bad-tint);
   color: var(--bad);
+}
+
+/* ---------- Naturuhr ---------- */
+
+.nature-season {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.region-form {
+  display: grid;
+  gap: 14px;
+  align-items: start;
+}
+
+.region-form > * {
+  min-width: 0;
+}
+
+.region-choice {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.region-overview {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+
+@media (min-width: 560px) {
+  .region-form {
+    grid-template-columns: 1fr 230px;
+  }
+
+  .region-form > :not(.region-choice, .region-overview) {
+    grid-column: 1 / -1;
+  }
+}
+
+.region-map {
+  /* Früh blüht es warm im Ton, spät kühl. Der Unterschied bleibt auch bei Farbschwäche sichtbar. */
+  --early: #f2a51f;
+  --late-color: #2c5a8c;
+  width: min(100%, 230px);
+  overflow: visible;
+  cursor: pointer;
+}
+
+.region-map circle {
+  fill: color-mix(in oklab, var(--late-color) var(--late, 50%), var(--early));
+}
+
+.region-map .map-marker {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 7;
+}
+
+.region-map text {
+  font: 600 30px var(--condensed);
+  fill: var(--ink);
+  stroke: #fff;
+  stroke-width: 7;
+  paint-order: stroke;
+  text-anchor: middle;
+}
+
+.map-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.map-scale {
+  width: 60px;
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(in oklab to right, #f2a51f, #2c5a8c);
+}
+
+.place {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  cursor: pointer;
+}
+
+.place > span {
+  display: grid;
+}
+
+.place input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--enamel);
 }

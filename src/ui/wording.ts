@@ -1,7 +1,8 @@
 import { plantById } from '../domain/catalog';
-import { formatDayIn, formatMonths, yearOf } from '../domain/calendar';
+import { formatDay, formatDayIn, formatMonths, yearOf } from '../domain/calendar';
 import { CELL_CM, isOpenEnded, plantCount } from '../domain/garden';
 import { firstHarvestDay, growthAt } from '../domain/growth';
+import type { CurrentSeason, Region } from '../domain/region';
 import type { SeasonEvent, SeasonEventKind } from '../domain/season';
 import type {
   Area,
@@ -39,15 +40,17 @@ export function eventText(event: SeasonEvent): string {
 }
 
 /** Was macht die Pflanze an diesem Tag? */
-export function phaseText(planting: Planting, day: GardenDay): string {
+export function phaseText(planting: Planting, day: GardenDay, region: Region): string {
   const plant = plantById(planting.plantId);
-  const state = growthAt(plant, planting, day);
+  const state = growthAt(plant, planting, day, region);
   if (!state) return day < planting.from ? 'Noch nicht im Beet.' : 'Schon abgeräumt.';
 
   const isCompanion = plant.category === 'companion';
   if (state.phase === 'growing') {
     const year = yearOf(day);
-    const harvest = firstHarvestDay(plant, planting, year) ?? firstHarvestDay(plant, planting, year + 1);
+    const harvest = [year, year + 1]
+      .map((candidate) => firstHarvestDay(plant, planting, candidate, region))
+      .find((first) => first !== undefined);
     if (harvest === undefined) return 'Wächst.';
     if (harvest <= day) return 'Erntezeit ist vorbei.';
     return isCompanion
@@ -69,6 +72,13 @@ export function periodText(planting: Planting, year: number): string {
 export function countText(planting: Planting): string {
   const count = plantCount(plantById(planting.plantId), planting.area);
   return count === 1 ? '1 Pflanze' : `${count} Pflanzen`;
+}
+
+/** Beginn einer Jahreszeit wie „im Mittel ab 14. April, 8 Tage früher als im deutschen Durchschnitt“. */
+export function seasonStartText({ start, shift }: CurrentSeason): string {
+  const days = Math.abs(shift) === 1 ? '1 Tag' : `${Math.abs(shift)} Tage`;
+  const comparison = shift === 0 ? 'wie' : `${days} ${shift < 0 ? 'früher als' : 'später als'}`;
+  return `im Mittel ab ${formatDay(start)}, ${comparison} im deutschen Durchschnitt`;
 }
 
 /** Anbauzeiten als Zeilen wie „Säen: März bis April“. */

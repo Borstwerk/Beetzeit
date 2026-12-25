@@ -12,7 +12,7 @@ export function createPlanning(store: Store, editor: GardenEditor): () => void {
   let wishes = NO_WISHES;
 
   const open = async (): Promise<void> => {
-    const { garden, day } = store.state;
+    const { garden, day, region } = store.state;
     const bed = currentBed(store.state);
     const year = yearOf(day);
     // Im laufenden Jahr lässt sich nichts mehr für gestern planen.
@@ -21,7 +21,8 @@ export function createPlanning(store: Store, editor: GardenEditor): () => void {
       bedName: bed.name,
       year,
       wishes,
-      makePlan: ({ plantIds, fillGaps }) => planBed({ garden, bed, from, wishes: plantIds, fillGaps }),
+      makePlan: ({ plantIds, fillGaps }) =>
+        planBed({ garden, bed, region, from, wishes: plantIds, fillGaps }),
       onWish: (chosen) => {
         wishes = chosen;
       },

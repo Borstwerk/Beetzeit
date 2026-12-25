@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PLANTS, plantById } from '../src/domain/catalog';
 import { toDate } from '../src/domain/calendar';
 import { plantingProblem } from '../src/domain/garden';
+import { GERMANY } from '../src/domain/region';
 import { gapAround, schedulePlant } from '../src/domain/schedule';
 import { suggestPlants } from '../src/domain/suggestions';
 import type { Garden, GardenDay } from '../src/domain/types';
@@ -10,7 +11,9 @@ import { BED, aGarden, aPlanting, on, startMonths, summerOf } from './builders';
 const FIELD = { x: 3, y: 1, w: 1, h: 1 };
 
 function suggestionFor(plantId: string, garden: Garden, day: GardenDay, area = FIELD) {
-  const suggestion = suggestPlants(garden, BED, area, day).find(({ plant }) => plant.id === plantId);
+  const suggestion = suggestPlants({ garden, bed: BED, area, day, region: GERMANY }).find(
+    ({ plant }) => plant.id === plantId,
+  );
   if (!suggestion) throw new Error(`Kein Vorschlag für ${plantId}`);
   return suggestion;
 }
@@ -25,12 +28,14 @@ describe('Zeitraum finden', () => {
 
   it('pflanzt später, wenn der Platz erst später frei wird', () => {
     const gap = { from: on(1, 6), to: Infinity };
-    expect(schedulePlant(plantById('tomate'), on(15, 6), gap)).toMatchObject({ period: { from: on(1, 6) } });
+    expect(schedulePlant(plantById('tomate'), on(15, 6), gap, GERMANY)).toMatchObject({
+      period: { from: on(1, 6) },
+    });
   });
 
   it('nennt den Grund, wenn die Zeit nicht reicht', () => {
     const gap = { from: -Infinity, to: on(1, 7) };
-    expect(schedulePlant(plantById('tomate'), on(15, 6), gap)).toEqual({
+    expect(schedulePlant(plantById('tomate'), on(15, 6), gap, GERMANY)).toEqual({
       reason: 'Die Zeit reicht hier nicht bis zur Ernte.',
     });
   });
@@ -38,13 +43,13 @@ describe('Zeitraum finden', () => {
   it('nimmt die zweite Saatzeit, wenn die erste vorbei ist', () => {
     const always = { from: -Infinity, to: Infinity };
     const spinach = plantById('spinat');
-    expect(schedulePlant(spinach, on(1, 4), always)).toMatchObject({ period: { from: on(15, 3) } });
-    expect(schedulePlant(spinach, on(1, 7), always)).toMatchObject({ period: { from: on(15, 8) } });
+    expect(schedulePlant(spinach, on(1, 4), always, GERMANY)).toMatchObject({ period: { from: on(15, 3) } });
+    expect(schedulePlant(spinach, on(1, 7), always, GERMANY)).toMatchObject({ period: { from: on(15, 8) } });
   });
 
   it('beginnt am betrachteten Tag, wenn die Pflanze sonst längst abgeräumt wäre', () => {
     const always = { from: -Infinity, to: Infinity };
-    expect(schedulePlant(plantById('radieschen'), on(20, 6), always)).toMatchObject({
+    expect(schedulePlant(plantById('radieschen'), on(20, 6), always, GERMANY)).toMatchObject({
       period: { from: on(20, 6) },
     });
   });
@@ -70,7 +75,13 @@ describe('Pflanzvorschläge', () => {
     const basil = suggestionFor('basilikum', aGarden(tomato), on(15, 6));
     expect(basil.rating).toBe('good');
     expect(basil.reason).not.toBe('');
-    const [first] = suggestPlants(aGarden(tomato), BED, FIELD, on(15, 6));
+    const [first] = suggestPlants({
+      garden: aGarden(tomato),
+      bed: BED,
+      area: FIELD,
+      day: on(15, 6),
+      region: GERMANY,
+    });
     expect(first?.rating).toBe('good');
   });
 

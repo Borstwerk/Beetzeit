@@ -3,6 +3,7 @@ import { gardenDay, lastDayOf, yearOf } from './calendar';
 import { familyOf, plantById } from './catalog';
 import { fitsInBed, occupantsOf, sideOf } from './garden';
 import { growTogether, neighboursOf } from './neighbours';
+import type { Region } from './region';
 import { rotationIssues } from './rotation';
 import { freeGaps, schedulePlant } from './schedule';
 import type { Area, Bed, Garden, GardenDay, Plant, Planting } from './types';
@@ -10,6 +11,7 @@ import type { Area, Bed, Garden, GardenDay, Plant, Planting } from './types';
 export interface SpotRequest {
   readonly garden: Garden;
   readonly bed: Bed;
+  readonly region: Region;
   readonly plant: Plant;
   /** Gesucht wird ab diesem Tag bis zum Ende seines Jahres. */
   readonly from: GardenDay;
@@ -87,7 +89,7 @@ function patchShapes(bed: Bed, side: number, minCells: number, maxCells: number)
 
 /** Alle erlaubten Plätze für diese Rechtecke. `obstacle` nennt, woran es sonst gescheitert ist. */
 function candidatesFor(
-  { garden, bed, plant, from, prefersEarly }: SpotRequest,
+  { garden, bed, region, plant, from, prefersEarly }: SpotRequest,
   shapes: readonly Shape[],
 ): { candidates: Candidate[]; obstacle: string | undefined } {
   const until = gardenDay(yearOf(from), LAST_DAY);
@@ -96,7 +98,7 @@ function candidatesFor(
   let timeObstacle: string | undefined;
   for (const area of shapes.flatMap((shape) => positions(bed, shape))) {
     for (const gap of freeGaps(occupantsOf(garden, bed.id, area), { from, to: until })) {
-      const schedule = schedulePlant(plant, gap.from, gap);
+      const schedule = schedulePlant(plant, gap.from, gap, region);
       if ('reason' in schedule) {
         // Ist die Fläche das ganze Jahr frei, liegt es an der Jahreszeit und nicht an den anderen Pflanzen.
         if (gap.from === from && gap.to === Infinity) timeObstacle = TOO_LATE;

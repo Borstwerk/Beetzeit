@@ -1,3 +1,4 @@
+import type { Region } from '../domain/region';
 import type { Area, Bed, Garden, GardenDay } from '../domain/types';
 import type { View } from '../ui/viewSwitch';
 
@@ -6,6 +7,8 @@ export interface AppState {
   /** Frühere und zurückgenommene Stände für „Rückgängig“ und „Wiederholen“, jüngster zuletzt. */
   readonly undoable: readonly Garden[];
   readonly redoable: readonly Garden[];
+  /** Danach richten sich Vorschläge und Jahreszeiten. Ohne Wahl der deutsche Durchschnitt. */
+  readonly region: Region;
   readonly bedId: string;
   readonly day: GardenDay;
   readonly view: View;

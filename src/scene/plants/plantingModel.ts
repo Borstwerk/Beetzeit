@@ -11,6 +11,7 @@ import {
 } from 'three';
 import { plantById } from '../../domain/catalog';
 import { growthAt, type GrowthState } from '../../domain/growth';
+import type { Region } from '../../domain/region';
 import type { Bed, GardenDay, Plant, Planting } from '../../domain/types';
 import { noise, plantSpots } from '../layout';
 import type { PlantBlueprint } from './blueprint';
@@ -50,6 +51,7 @@ export class PlantingModel {
   constructor(
     readonly planting: Planting,
     bed: Bed,
+    private readonly region: Region,
   ) {
     this.plant = plantById(planting.plantId);
     const { form, heightCm, spreadCm, foliage, accent } = this.plant.growth;
@@ -67,7 +69,7 @@ export class PlantingModel {
   }
 
   update(day: GardenDay): void {
-    const state = growthAt(this.plant, this.planting, day);
+    const state = growthAt(this.plant, this.planting, day, this.region);
     this.group.visible = state !== undefined;
     this.height = state ? (this.plant.growth.heightCm / 100) * state.size : 0;
     if (!state) return;

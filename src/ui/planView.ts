@@ -1,7 +1,7 @@
 import { overlaps } from '../domain/area';
 import type { BedYear } from '../domain/bedYear';
 import { familyOf, plantById } from '../domain/catalog';
-import { growthAt } from '../domain/growth';
+import { standsOn } from '../domain/season';
 import type { Area, Bed, GardenDay, Planting } from '../domain/types';
 import { button, h } from './dom';
 import { plantingLabel } from './wording';
@@ -127,7 +127,7 @@ export function createPlanView(options: PlanViewOptions): PlanView {
       grid.dataset.moving = String(isMoving);
       for (const [planting, tile] of tiles) {
         const isSelected = planting.id === selectedId;
-        const isStanding = growthAt(plantById(planting.plantId), planting, day) !== undefined;
+        const isStanding = standsOn(planting, day);
         // Beim Versetzen gibt die Pflanzung ihren Platz frei, damit sie auch ein Stück rücken kann.
         tile.hidden = !isStanding || (isMoving && isSelected);
         tile.disabled = isMoving;

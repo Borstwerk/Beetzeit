@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EXAMPLE_GARDEN, EXAMPLE_YEAR } from '../src/app/exampleGarden';
 import { bedYear } from '../src/domain/bedYear';
+import { GERMANY } from '../src/domain/region';
 import { toDate } from '../src/domain/calendar';
 import { plantById } from '../src/domain/catalog';
 import { plantingProblem } from '../src/domain/garden';
@@ -30,7 +31,7 @@ describe('Beispielgarten', () => {
   it('erinnert sich an vier Vorjahre', () => {
     const [bed] = beds;
     if (!bed) throw new Error('Das Beispiel braucht ein Beet.');
-    const years = bedYear(EXAMPLE_GARDEN, bed, EXAMPLE_YEAR).soilLayers.map((layer) => layer.year);
+    const years = bedYear(EXAMPLE_GARDEN, bed, EXAMPLE_YEAR, GERMANY).soilLayers.map((layer) => layer.year);
     expect(years).toEqual([2023, 2024, 2025, 2026]);
   });
 });

@@ -1,7 +1,6 @@
 import type { BedYear } from '../../domain/bedYear';
-import { growthAt } from '../../domain/growth';
-import { plantById } from '../../domain/catalog';
-import { eventsBetween } from '../../domain/season';
+import { natureSeasonAt } from '../../domain/region';
+import { eventsBetween, standsOn } from '../../domain/season';
 import type { Area, Garden, GardenDay, Planting } from '../../domain/types';
 import { h } from '../dom';
 import { phaseText } from '../wording';
@@ -16,6 +15,7 @@ export interface PanelActions {
   readonly onShowSoil: () => void;
   readonly onNewBed: () => void;
   readonly onFillBed: () => void;
+  readonly onChooseRegion: () => void;
   readonly onPlant: (planting: Planting) => void;
   readonly onCancelPick: () => void;
   /** Gibt zurück, ob die Änderung möglich war. */
@@ -63,7 +63,7 @@ export function createPanel(actions: PanelActions): Panel {
     const day = Math.round(state.day);
     const selected = bedYear.plantings.find((planting) => planting.id === state.selectedId);
     if (selected) {
-      const phase = phaseText(selected, day);
+      const phase = phaseText(selected, day, bedYear.region);
       return {
         key: ['plant', selected.id, phase, isMoving, canShowSoil].join('|'),
         render: () => plantDetails(actions, state, selected, phase),
@@ -72,19 +72,21 @@ export function createPanel(actions: PanelActions): Panel {
     if (area) {
       return {
         key: ['picker', day, area.x, area.y, area.w, area.h].join('|'),
-        render: () => picker.render(state.garden, bedYear.bed, area, day),
+        render: () =>
+          picker.render({ garden: state.garden, bed: bedYear.bed, area, day, region: bedYear.region }),
       };
     }
-    const present = bedYear.plantings.filter((p) => growthAt(plantById(p.plantId), p, day));
+    const present = bedYear.plantings.filter((p) => standsOn(p, day));
     const presentKey = present.map((planting) => planting.id).join();
     if (state.isSoilView) {
       return { key: `soil|${presentKey}`, render: () => soilOverview(actions, bedYear, present) };
     }
     const upcoming = eventsBetween(bedYear.events, day, day + LOOK_AHEAD_DAYS);
+    const nature = natureSeasonAt(bedYear.region, day);
     const upcomingKey = upcoming.map((event) => `${event.day}${event.planting.id}`).join();
     return {
-      key: ['season', state.isExample, state.canFillBed, presentKey, upcomingKey].join('|'),
-      render: () => seasonOverview(actions, state, present, upcoming),
+      key: ['season', state.isExample, state.canFillBed, nature.start, presentKey, upcomingKey].join('|'),
+      render: () => seasonOverview(actions, state, { present, upcoming, nature }),
     };
   };
 

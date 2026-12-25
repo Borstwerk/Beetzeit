@@ -122,7 +122,7 @@ export class GardenScene {
       this.raised.add(this.bedModel);
       this.fitSurroundings(next.bed);
     }
-    this.updatePlantModels(isOtherBed);
+    this.updatePlantModels(isOtherBed || next.region !== previous.region);
     if (isOtherBed || !haveSameSoil(previous, next)) this.rebuildSoil();
 
     const shot = this.shot();
@@ -187,7 +187,7 @@ export class GardenScene {
   }
 
   private updatePlantModels(rebuildAll = false): void {
-    const { bed, plantings } = this.bedYear;
+    const { bed, plantings, region } = this.bedYear;
     const wanted = new Set(plantings);
     for (const [planting, model] of this.plantModels) {
       if (!rebuildAll && wanted.has(planting)) continue;
@@ -197,7 +197,7 @@ export class GardenScene {
     }
     for (const planting of plantings) {
       if (this.plantModels.has(planting)) continue;
-      const model = new PlantingModel(planting, bed);
+      const model = new PlantingModel(planting, bed, region);
       model.update(this.day);
       this.plantModels.set(planting, model);
       this.plants.add(model.group);
