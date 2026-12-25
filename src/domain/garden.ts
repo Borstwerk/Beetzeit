@@ -1,4 +1,5 @@
 import { overlaps } from './area';
+import { isSoil } from './bedShape';
 import { OPEN_END, formatDayIn, yearOf } from './calendar';
 import { plantById } from './catalog';
 import { growTogether } from './neighbours';
@@ -91,8 +92,14 @@ export function occupantsOf(garden: Garden, bedId: string, area: Area): Planting
   return garden.plantings.filter((planting) => planting.bedId === bedId && overlaps(planting.area, area));
 }
 
-export function fitsInBed(bed: Bed, area: Area): boolean {
-  return area.x >= 0 && area.y >= 0 && area.x + area.w <= bed.cols && area.y + area.h <= bed.rows;
+/** Liegt die Fläche ganz auf Erde? */
+export function fitsInBed(bed: Bed, { x, y, w, h }: Area): boolean {
+  if (x < 0 || y < 0 || x + w > bed.cols || y + h > bed.rows) return false;
+  if (!bed.soil) return true;
+  for (let row = y; row < y + h; row++) {
+    for (let column = x; column < x + w; column++) if (!isSoil(bed, column, row)) return false;
+  }
+  return true;
 }
 
 /** Kantenlänge in Feldern, die eine einzelne Pflanze mindestens braucht. */

@@ -2,6 +2,7 @@ import { CELL_CM, MAX_BED } from '../../domain/garden';
 import type { Bed, BedKind } from '../../domain/types';
 import { button, h } from '../dom';
 import { openDialog } from './dialog';
+import { createShapeEditor, hasSoil } from './shapeEditor';
 
 export type BedDetails = Omit<Bed, 'id'>;
 export type BedDialogResult =
@@ -10,12 +11,12 @@ export type BedDialogResult =
 const NEW_BED: BedDetails = { name: '', kind: 'raised', cols: 8, rows: 4 };
 const KIND_LABEL: Readonly<Record<BedKind, string>> = { raised: 'Hochbeet', ground: 'Beet am Boden' };
 
-/** Fragt Name, Art und Größe ab. `findProblem` sagt, warum eine Größe nicht geht. */
+/** Fragt Name, Art, Größe und Form ab. `findProblem` sagt, warum etwas davon nicht geht. */
 export function openBedDialog(
   bed: Bed | undefined,
   findProblem: (details: BedDetails) => string | undefined,
 ): Promise<BedDialogResult | undefined> {
-  const { name, kind, cols, rows } = bed ?? NEW_BED;
+  const { name, kind, ...ground } = bed ?? NEW_BED;
   return openDialog(bed ? 'Beet ändern' : 'Neues Beet', (close) => {
     const nameInput = h('input', {
       attributes: { value: name, maxlength: '60', placeholder: 'zum Beispiel Beet am Zaun' },
@@ -25,8 +26,16 @@ export function openBedDialog(
       input.checked = id === kind;
       return { id, input };
     });
-    const width = sizeInput(cols, MAX_BED.cols);
-    const depth = sizeInput(rows, MAX_BED.rows);
+    const width = sizeInput(ground.cols, MAX_BED.cols);
+    const depth = sizeInput(ground.rows, MAX_BED.rows);
+    const shape = createShapeEditor(ground);
+    for (const input of [width, depth]) {
+      input.addEventListener('input', () => {
+        // Beim Tippen steht zwischendurch auch Unfertiges im Feld.
+        if (!width.validity.valid || !depth.validity.valid) return;
+        shape.resize({ cols: Number(width.value) / CELL_CM, rows: Number(depth.value) / CELL_CM });
+      });
+    }
     const problem = h('p', { class: 'form-problem', attributes: { role: 'alert' } });
 
     const form = h(
@@ -46,6 +55,7 @@ export function openBedDialog(
         h('label', { class: 'field' }, 'Tiefe in cm (Nord nach Süd)', depth),
       ),
       h('p', { class: 'quiet' }, 'In Schritten von 25 cm. Die Himmelsrichtung bestimmt Licht und Schatten.'),
+      shape.element,
       problem,
       h(
         'div',
@@ -69,10 +79,11 @@ export function openBedDialog(
       const details: BedDetails = {
         name: nameInput.value.trim() || 'Mein Beet',
         kind: kinds.find(({ input }) => input.checked)?.id ?? kind,
-        cols: Number(width.value) / CELL_CM,
-        rows: Number(depth.value) / CELL_CM,
+        ...shape.ground,
       };
-      problem.textContent = findProblem(details) ?? '';
+      problem.textContent = hasSoil(details)
+        ? (findProblem(details) ?? '')
+        : 'Lass mindestens ein Feld Erde übrig.';
       if (!problem.textContent) close({ kind: 'save', details });
     });
     return [form];

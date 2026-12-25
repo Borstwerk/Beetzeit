@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EXAMPLE_GARDEN } from '../src/app/exampleGarden';
 import { GardenFileError, readGarden, writeGarden } from '../src/domain/gardenFile';
-import { aGarden, aPlanting } from './builders';
+import { aGarden, aPlanting, drawnBed } from './builders';
 
 type Json = Record<string, unknown>;
 
@@ -17,6 +17,12 @@ const firstPlanting = (change: Json) =>
     file.plantings[0] = { ...file.plantings[0], ...change };
   });
 
+const FULL_ROWS = Array<string>(3).fill('########');
+const withSoil = (soil: readonly string[]) =>
+  readChanged((file) => {
+    file.beds[0] = { ...file.beds[0], cols: 8, rows: 4, soil };
+  });
+
 describe('Sicherung', () => {
   it('liest genau das, was sie geschrieben hat', () => {
     expect(readGarden(writeGarden(EXAMPLE_GARDEN))).toEqual(EXAMPLE_GARDEN);
@@ -24,6 +30,11 @@ describe('Sicherung', () => {
 
   it('merkt sich, was abgehakt ist', () => {
     const garden = aGarden(aPlanting({ done: [{ kind: 'plantOut', year: 2027 }] }));
+    expect(readGarden(writeGarden(garden))).toEqual(garden);
+  });
+
+  it('merkt sich die Form eines Beets', () => {
+    const garden = { beds: [drawnBed('##..', '##..', '####')], plantings: [] };
     expect(readGarden(writeGarden(garden))).toEqual(garden);
   });
 
@@ -42,6 +53,10 @@ describe('Sicherung', () => {
     ['unbekannte Pflanze', firstPlanting({ plantId: 'alraune' }), '„alraune“'],
     ['unbekanntes Beet', firstPlanting({ bedId: 'weg' }), 'beschädigt'],
     ['außerhalb des Beets', firstPlanting({ area: { x: 7, y: 0, w: 4, h: 1 } }), 'beschädigt'],
+    ['Pflanze neben der Erde', withSoil(['.#######', ...FULL_ROWS]), 'beschädigt'],
+    ['Form mit fehlender Reihe', withSoil(FULL_ROWS), 'beschädigt'],
+    ['Form mit fremden Zeichen', withSoil(['#######?', ...FULL_ROWS]), 'beschädigt'],
+    ['Form ganz ohne Erde', withSoil(Array<string>(4).fill('........')), 'beschädigt'],
     ['krumme Maße', firstPlanting({ area: { x: 0.5, y: 0, w: 1, h: 1 } }), 'beschädigt'],
     ['unbekannte Aufgabe', firstPlanting({ done: [{ kind: 'gießen', year: 2027 }] }), 'beschädigt'],
     ['unmögliches Datum', firstPlanting({ from: '2027-02-31' }), 'beschädigt'],

@@ -18,6 +18,7 @@ import { createPlanView } from '../ui/planView';
 import { createTimeline } from '../ui/timeline';
 import { createToast } from '../ui/toast';
 import { createViewSwitch } from '../ui/viewSwitch';
+import { connectBackupReminder, loadUnsecuredChanges, needsBackup } from './backupReminder';
 import { today } from './clock';
 import { EXAMPLE_GARDEN } from './exampleGarden';
 import { GardenEditor, NOTHING_PICKED } from './gardenEditor';
@@ -47,6 +48,7 @@ const store = new Store({
   ...NOTHING_PICKED,
   isPlaying: false,
   is3DAvailable: true,
+  unsecuredChanges: loadUnsecuredChanges(garden),
   storageProblem: loaded.problem,
 });
 
@@ -133,6 +135,10 @@ const panel = createPanel({
     store.update({ view: 'soil' });
   },
   onNewBed: menu.createBed,
+  onBackUp: menu.backUp,
+  onPostponeBackup: () => {
+    store.update({ unsecuredChanges: 0 });
+  },
   onFillBed: createPlanning(store, editor),
   onChooseRegion: createRegionChoice(store, toast.show),
   onConfirmSeason: reporting.confirm,
@@ -224,6 +230,7 @@ function render(state: AppState): void {
     isSoilView: view === 'soil',
     canShowSoil: is3DAvailable && view !== 'soil' && current.soilLayers.length > 0,
     isExample: state.garden === EXAMPLE_GARDEN,
+    needsBackup: needsBackup(state),
     question: questionFor(state, current.year),
     canFillBed: state.garden !== EXAMPLE_GARDEN && canPlanYear(current.year),
   });
@@ -237,6 +244,7 @@ store.subscribe((state, previous) => {
   else playback.stop();
 });
 connectSaving(store);
+connectBackupReminder(store);
 render(store.state);
 void startScene({
   store,

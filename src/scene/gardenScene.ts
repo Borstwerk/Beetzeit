@@ -172,7 +172,7 @@ export class GardenScene {
   private fitSurroundings(bed: Bed): void {
     const width = bed.cols * CELL;
     const depth = bed.rows * CELL;
-    this.meadow.surround(width, depth);
+    this.meadow.surround(bed);
     this.plants.position.y = soilLevel(bed);
 
     const reach = Math.hypot(width, depth) / 2;

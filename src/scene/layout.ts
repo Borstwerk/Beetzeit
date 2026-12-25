@@ -1,3 +1,4 @@
+import { soilCells } from '../domain/bedShape';
 import type { Area, Bed, BedKind, Spacing } from '../domain/types';
 
 /** Umrechnung vom Beetraster in Meter. Osten ist +x, Süden ist +z. */
@@ -28,16 +29,24 @@ export function soilLevel(bed: Bed): number {
 /** Wer den Rand trifft, meint das Feld daneben. In Feldern gemessen. */
 const EDGE_TOLERANCE = 0.7;
 
-/** Feld im Beetraster an einer Stelle in Metern – oder `undefined` außerhalb des Beets. */
+/** Feld im Beetraster an einer Stelle in Metern – oder `undefined` neben der Erde. */
 export function cellAt(bed: Bed, x: number, z: number): { x: number; y: number } | undefined {
-  const column = cellIndex(x / CELL + bed.cols / 2, bed.cols);
-  const row = cellIndex(z / CELL + bed.rows / 2, bed.rows);
-  return column === undefined || row === undefined ? undefined : { x: column, y: row };
+  let nearest: { x: number; y: number } | undefined;
+  let shortest = EDGE_TOLERANCE;
+  for (const cell of soilCells(bed)) {
+    const distance = distanceToCell(cell, x / CELL + bed.cols / 2, z / CELL + bed.rows / 2);
+    if (distance >= shortest) continue;
+    shortest = distance;
+    nearest = cell;
+  }
+  return nearest;
 }
 
-function cellIndex(position: number, count: number): number | undefined {
-  if (position < -EDGE_TOLERANCE || position > count + EDGE_TOLERANCE) return undefined;
-  return Math.min(count - 1, Math.max(0, Math.floor(position)));
+/** Abstand eines Punkts zum Rand eines Felds, 0 innerhalb. Alles in Feldern. */
+export function distanceToCell(cell: { x: number; y: number }, x: number, y: number): number {
+  const gap = (position: number, start: number): number =>
+    Math.max(start - position, 0, position - start - 1);
+  return Math.hypot(gap(x, cell.x), gap(y, cell.y));
 }
 
 /** Gemeinsame Fläche zweier Rechtecke. Setzt voraus, dass sie sich überlappen. */

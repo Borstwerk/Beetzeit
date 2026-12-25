@@ -28,6 +28,7 @@ describe('Garten bearbeiten', () => {
       ...NOTHING_PICKED,
       isPlaying: false,
       is3DAvailable: true,
+      unsecuredChanges: 0,
       storageProblem: '',
     });
     editor = new GardenEditor(store, announce);

@@ -26,7 +26,7 @@ interface Today {
 /** Was steht im Beet, und was ist in nächster Zeit zu tun? */
 export function seasonOverview(
   actions: PanelActions,
-  { bedYear, isExample, canFillBed, question }: PanelState,
+  { bedYear, isExample, canFillBed, needsBackup, question }: PanelState,
   { present, overdue, upcoming, nature }: Today,
 ): HTMLElement[] {
   const { plantings, year } = bedYear;
@@ -41,6 +41,7 @@ export function seasonOverview(
     ...(isPlaceKnown ? [] : [place]),
     ...(overdue.length ? [overdueSection(actions, overdue, year)] : []),
     ...(plantings.length ? [upcomingSection(actions, upcoming, year)] : []),
+    ...(needsBackup ? [backupSection(actions)] : []),
     ...(question ? [questionSection(actions, question)] : []),
     presentSection(actions, bedYear, present, 'Gerade im Beet'),
     ...(isPlaceKnown ? [place] : []),
@@ -127,6 +128,25 @@ function planOffer(actions: PanelActions): HTMLElement {
     h('h2', {}, 'Was isst du gern?'),
     h('p', {}, 'Wähle deine Lieblinge, und Beetzeit füllt das Beet fürs ganze Jahr.'),
     button('Plan vorschlagen lassen', 'primary-button', actions.onFillBed),
+  );
+}
+
+function backupSection(actions: PanelActions): HTMLElement {
+  return h(
+    'section',
+    { class: 'invitation' },
+    h('h2', {}, 'Sichere deinen Garten'),
+    h(
+      'p',
+      {},
+      'Du hast viel eingetragen. Das liegt bisher nur in diesem Browser. Als Datei geht es nicht verloren.',
+    ),
+    h(
+      'div',
+      { class: 'button-row' },
+      button('Als Datei sichern', 'plain-button', actions.onBackUp),
+      button('Später', 'plain-button', actions.onPostponeBackup),
+    ),
   );
 }
 

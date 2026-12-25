@@ -7,71 +7,141 @@ import {
   MeshStandardMaterial,
   PlaneGeometry,
 } from 'three';
+import { bedOutline, isInside, type Corner, type Loop } from '../domain/bedOutline';
 import type { Bed } from '../domain/types';
+import { bedSlab } from './bedSlab';
 import { CELL, noise, soilLevel } from './layout';
 
 const PLANK_COUNT = 3;
 const PLANK_THICKNESS = 0.035;
+const PLANK_GAP = 0.006;
 const POST = 0.06;
 /** So weit ragen die Bretter über die Erde. */
 const RIM = 0.04;
+/** Runde Beete ragen etwas über das Raster hinaus, in Feldern. */
+const OVERHANG = 0.5;
+const CRUMBS_PER_CELL = 10;
 
 /** Hochbeet aus Brettern oder ein Beet am Boden, jeweils mit Erde. */
 export function createBedModel(bed: Bed): Group {
-  const width = bed.cols * CELL;
-  const depth = bed.rows * CELL;
+  const outline = bedOutline(bed);
   const group = new Group();
   const level = soilLevel(bed);
-  group.add(...createSoil(width, depth, level));
-  if (bed.kind === 'raised') group.add(...createFrame(width, depth, level + RIM));
+  group.add(...createSoil(bed, outline, level));
+  if (bed.kind === 'raised') {
+    const toMetres = ({ x, y }: Corner): Corner => ({
+      x: (x - bed.cols / 2) * CELL,
+      y: (y - bed.rows / 2) * CELL,
+    });
+    group.add(...outline.flatMap((loop) => createFrame(loop.map(toMetres), level + RIM)));
+  }
   return group;
 }
 
-function createFrame(width: number, depth: number, frameHeight: number): Mesh[] {
-  const plankHeight = frameHeight / PLANK_COUNT;
-  const outerWidth = width + 2 * PLANK_THICKNESS;
-  const planks = Array.from({ length: PLANK_COUNT }).flatMap((_, level) => {
-    const y = plankHeight * (level + 0.5);
-    const height = plankHeight - 0.006;
-    return [-1, 1].flatMap((side) => [
-      box(outerWidth, height, PLANK_THICKNESS, 0, y, side * (depth / 2 + PLANK_THICKNESS / 2), level + side),
-      box(PLANK_THICKNESS, height, depth, side * (width / 2 + PLANK_THICKNESS / 2), y, 0, level + side * 3),
-    ]);
-  });
-  const posts = [-1, 1].flatMap((sideX) =>
-    [-1, 1].map((sideZ) =>
-      box(
-        POST,
-        frameHeight + 0.03,
-        POST,
-        sideX * (width / 2 + PLANK_THICKNESS),
-        (frameHeight + 0.03) / 2,
-        sideZ * (depth / 2 + PLANK_THICKNESS),
-        sideX + sideZ * 5,
-      ),
-    ),
-  );
-  return [...planks, ...posts];
+/** Ein Stück Rand in Metern. */
+interface Side {
+  readonly from: Corner;
+  readonly length: number;
+  /** Richtung, Länge 1. Außen liegt links davon. */
+  readonly dx: number;
+  readonly dy: number;
 }
 
-function box(w: number, h: number, d: number, x: number, y: number, z: number, seed: number): Mesh {
+/** Gerade Seiten bekommen lange Bretter, Rundungen stehende Pfähle. */
+function createFrame(loop: Loop, height: number): Mesh[] {
+  const sides = loop.map((from, i): Side => {
+    const to = loop[(i + 1) % loop.length] ?? from;
+    const length = Math.hypot(to.x - from.x, to.y - from.y);
+    return { from, length, dx: (to.x - from.x) / length, dy: (to.y - from.y) / length };
+  });
+  return sides.flatMap((side, i) => {
+    const previous = sides.at(i - 1) ?? side;
+    const next = sides[(i + 1) % sides.length] ?? side;
+    if (!isStraight(side)) return [createStave(side, height, i)];
+    const start = isStraight(previous) ? cornerOverlap(side, turn(previous, side)) : 0;
+    const end = isStraight(next) ? cornerOverlap(side, turn(side, next)) : 0;
+    return [
+      ...createPlanks(side, start, end, height, i),
+      ...(isStraight(previous) ? [createPost(previous, side, height, i)] : []),
+    ];
+  });
+}
+
+/** Wie weit ein Brett über die Ecke reicht. Nur eines der beiden, sonst flimmern sie ineinander. */
+function cornerOverlap({ dy }: Side, turned: number): number {
+  const isHorizontal = Math.abs(dy) < 0.5;
+  if (turned > 0) return isHorizontal ? PLANK_THICKNESS : 0;
+  return isHorizontal ? 0 : -PLANK_THICKNESS;
+}
+
+/** Größer als 0 an Ecken, die nach außen zeigen, kleiner als 0 an Ecken, die nach innen zeigen. */
+function turn(a: Side, b: Side): number {
+  return a.dx * b.dy - a.dy * b.dx;
+}
+
+function isStraight({ dx, dy }: Side): boolean {
+  return Math.abs(dx * dy) < 1e-6;
+}
+
+function createPlanks(side: Side, start: number, end: number, frameHeight: number, seed: number): Mesh[] {
+  const plankHeight = frameHeight / PLANK_COUNT;
+  const middle = (side.length + end - start) / 2;
+  return Array.from({ length: PLANK_COUNT }, (_, level) => {
+    const plank = createWood(
+      side.length + start + end,
+      plankHeight - PLANK_GAP,
+      PLANK_THICKNESS,
+      level + seed * 3,
+    );
+    return placeAlong(plank, side, middle, plankHeight * (level + 0.5));
+  });
+}
+
+/** Die Pfähle überlappen etwas, damit an der Rundung keine Spalten bleiben. */
+function createStave(side: Side, height: number, seed: number): Mesh {
+  const uneven = height + (noise(seed + 0.7) - 0.5) * 0.02;
+  const stave = createWood(side.length + PLANK_THICKNESS * 0.3, uneven, PLANK_THICKNESS, seed);
+  return placeAlong(stave, side, side.length / 2, uneven / 2);
+}
+
+function createPost(before: Side, after: Side, frameHeight: number, seed: number): Mesh {
+  const height = frameHeight + 0.03;
+  const post = createWood(POST, height, POST, seed + 0.4);
+  const { from } = after;
+  post.position.set(
+    from.x + (before.dy + after.dy) * PLANK_THICKNESS,
+    height / 2,
+    from.y - (before.dx + after.dx) * PLANK_THICKNESS,
+  );
+  return post;
+}
+
+/** Stellt ein Holz außen an den Rand, `along` Meter vom Anfang der Seite. */
+function placeAlong(wood: Mesh, { from, dx, dy }: Side, along: number, y: number): Mesh {
+  const out = PLANK_THICKNESS / 2;
+  wood.position.set(from.x + dx * along + dy * out, y, from.y + dy * along - dx * out);
+  wood.rotation.y = -Math.atan2(dy, dx);
+  return wood;
+}
+
+function createWood(length: number, height: number, thickness: number, seed: number): Mesh {
   const color = new Color('#a57c52').multiplyScalar(0.86 + noise(seed) * 0.24);
-  const mesh = new Mesh(new BoxGeometry(w, h, d), new MeshStandardMaterial({ color, roughness: 0.9 }));
-  mesh.position.set(x, y, z);
+  const mesh = new Mesh(
+    new BoxGeometry(length, height, thickness),
+    new MeshStandardMaterial({ color, roughness: 0.9 }),
+  );
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   return mesh;
 }
 
-function createSoil(width: number, depth: number, level: number): Mesh[] {
+function createSoil(bed: Bed, outline: readonly Loop[], level: number): Mesh[] {
   const body = new Mesh(
-    new BoxGeometry(width, level - 0.02, depth),
+    bedSlab(bed, level - 0.01),
     new MeshStandardMaterial({ color: '#4d3626', roughness: 1 }),
   );
-  body.position.y = (level - 0.02) / 2;
-
   const surface = new Mesh(
-    crumblySurface(width, depth),
+    crumblySurface(bed, outline),
     new MeshStandardMaterial({ vertexColors: true, roughness: 1 }),
   );
   surface.position.y = level;
@@ -80,8 +150,14 @@ function createSoil(width: number, depth: number, level: number): Mesh[] {
 }
 
 /** Erdoberfläche mit kleinen Unebenheiten und Farbunterschieden. */
-function crumblySurface(width: number, depth: number): PlaneGeometry {
-  const geometry = new PlaneGeometry(width, depth, Math.round(width * 40), Math.round(depth * 40));
+function crumblySurface(bed: Bed, outline: readonly Loop[]): PlaneGeometry {
+  const [cols, rows] = [bed.cols + 2 * OVERHANG, bed.rows + 2 * OVERHANG];
+  const geometry = new PlaneGeometry(
+    cols * CELL,
+    rows * CELL,
+    cols * CRUMBS_PER_CELL,
+    rows * CRUMBS_PER_CELL,
+  );
   geometry.rotateX(-Math.PI / 2);
   const position = geometry.getAttribute('position');
   const colors: number[] = [];
@@ -93,5 +169,19 @@ function crumblySurface(width: number, depth: number): PlaneGeometry {
   }
   geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
   geometry.computeVertexNormals();
+  geometry.setIndex(trianglesInside(geometry, bed, outline));
   return geometry;
+}
+
+/** Lässt weg, was außerhalb der Beetform läge. */
+function trianglesInside(geometry: PlaneGeometry, bed: Bed, outline: readonly Loop[]): number[] {
+  const position = geometry.getAttribute('position');
+  const all = Array.from(geometry.getIndex()?.array ?? []);
+  const triangles = Array.from({ length: all.length / 3 }, (_, i) => all.slice(i * 3, i * 3 + 3));
+  const isWithin = (corners: readonly number[]): boolean => {
+    const x = corners.reduce((sum, corner) => sum + position.getX(corner), 0) / 3;
+    const z = corners.reduce((sum, corner) => sum + position.getZ(corner), 0) / 3;
+    return isInside(outline, x / CELL + bed.cols / 2, z / CELL + bed.rows / 2);
+  };
+  return triangles.filter(isWithin).flat();
 }

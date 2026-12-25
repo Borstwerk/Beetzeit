@@ -44,7 +44,7 @@ interface Scored {
 
 function suggest({ garden, bed, area, day, region }: PickedPlace, plant: Plant): Scored {
   const areas = areasFor(bed, area, sideOf(plant));
-  if (areas.length === 0) return impossible(plant, 'Das Beet ist dafür zu klein.');
+  if (areas.length === 0) return impossible(plant, 'An dieser Stelle ist das Beet dafür zu schmal.');
 
   let reason = 'Hier ist nicht genug Platz frei.';
   const options: Scored[] = [];

@@ -18,6 +18,9 @@ export interface PanelActions {
   readonly onSetDone: (task: Task, done: boolean) => void;
   readonly onShowSoil: () => void;
   readonly onNewBed: () => void;
+  readonly onBackUp: () => void;
+  /** Später noch einmal ans Sichern erinnern. */
+  readonly onPostponeBackup: () => void;
   readonly onFillBed: () => void;
   readonly onChooseRegion: () => void;
   /** Der Nutzer hat gesehen, wonach die Frage zu dieser Jahreszeit fragt. */
@@ -44,6 +47,8 @@ export interface PanelState {
   readonly isSoilView: boolean;
   readonly canShowSoil: boolean;
   readonly isExample: boolean;
+  /** Seit der letzten Sicherungsdatei ist viel dazugekommen. */
+  readonly needsBackup: boolean;
   readonly canFillBed: boolean;
   /** Jahreszeit, nach der gerade gefragt werden kann. */
   readonly question: NatureSeason | undefined;
@@ -103,6 +108,7 @@ export function createPanel(actions: PanelActions): Panel {
         'season',
         state.isExample,
         state.canFillBed,
+        state.needsBackup,
         nature.start,
         state.question?.name,
         presentKey,

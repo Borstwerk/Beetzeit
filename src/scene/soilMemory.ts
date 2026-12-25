@@ -13,6 +13,7 @@ import type { SoilLayer } from '../domain/bedYear';
 import { familyOf, plantById } from '../domain/catalog';
 import type { RotationIssue } from '../domain/rotation';
 import type { Area, Bed, Planting } from '../domain/types';
+import { bedSlab } from './bedSlab';
 import { CELL, groundRect, intersection } from './layout';
 
 const LAYER_THICKNESS = 0.07;
@@ -141,15 +142,8 @@ export class SoilMemory {
     // Ohne Licht und Schatten, damit Farben und Schrift überall gleich gut lesbar sind.
     const { texture, redraw } = this.createPlan(plantings);
     const top = new MeshBasicMaterial({ map: texture, toneMapped: false });
-    // Reihenfolge der Würfelseiten in three.js: rechts, links, oben, unten, vorn, hinten
-    const slab = new Mesh(new BoxGeometry(width, LAYER_THICKNESS, depth), [
-      side,
-      side,
-      top,
-      side,
-      side,
-      side,
-    ]);
+    const slab = new Mesh(bedSlab(this.bed, LAYER_THICKNESS), [top, side]);
+    slab.position.y = -LAYER_THICKNESS / 2;
 
     const sign = yearSign(year);
     sign.position.set(-width / 2 - 0.27, 0.02, depth / 2 - 0.02);

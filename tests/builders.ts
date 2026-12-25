@@ -39,6 +39,11 @@ export function startMonths({ calendar }: Plant): number[] {
 
 export const BED: Bed = { id: 'bed', name: 'Testbeet', kind: 'raised', cols: 8, rows: 4 };
 
+/** Beet aus einer Zeichnung: `#` ist Erde, `.` nicht. */
+export function drawnBed(...soil: readonly string[]): Bed {
+  return { ...BED, cols: soil[0]?.length ?? 0, rows: soil.length, soil };
+}
+
 export function aGarden(...plantings: readonly Planting[]): Garden {
   return { beds: [BED], plantings };
 }

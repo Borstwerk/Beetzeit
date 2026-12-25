@@ -275,9 +275,25 @@ button:disabled {
   grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--cols), minmax(0, 1fr));
   width: min(100cqw, 100cqh * var(--cols) / var(--rows), 820px);
   aspect-ratio: var(--cols) / var(--rows);
-  border: 8px solid #a57c52;
-  border-radius: 6px;
-  background-color: #5b4030;
+}
+
+/* Liegt unter den Feldern. Der halbe Strich verschwindet unter der Erde, übrig bleibt der Rand außen. */
+.bed-drawing {
+  grid-area: 1 / 1 / -1 / -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.bed-drawing path {
+  fill: #5b4030;
+  fill-rule: evenodd;
+  stroke: #a57c52;
+  stroke-width: 16px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  paint-order: stroke;
 }
 
 .plan-cell {
@@ -861,6 +877,88 @@ button:disabled {
   width: 20px;
   height: 20px;
   accent-color: var(--enamel);
+}
+
+.shape-editor {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.shape-editor legend {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.shape-editor .plain-button {
+  justify-self: start;
+}
+
+.shape-editor .hint:empty {
+  display: none;
+}
+
+.shape-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(66px, 1fr));
+  gap: 6px;
+}
+
+.shape-button {
+  align-content: start;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 10px 2px 6px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 0.84rem;
+  line-height: 1.2;
+}
+
+.shape-button[aria-pressed='true'] {
+  border-color: var(--enamel);
+  background: var(--good-tint);
+}
+
+.shape-button .bed-drawing {
+  width: 44px;
+  height: 33px;
+}
+
+.shape-button .bed-drawing path {
+  stroke-width: 4px;
+}
+
+.shape-grid {
+  display: grid;
+  grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--cols), minmax(0, 1fr));
+  justify-self: center;
+  width: min(100% - 28px, 300px * var(--cols) / var(--rows), 34px * var(--cols));
+  margin: 14px;
+  aspect-ratio: var(--cols) / var(--rows);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.shape-grid .bed-drawing path {
+  stroke-width: 10px;
+}
+
+.shape-cell {
+  min-width: 0;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  background: none;
+  cursor: inherit;
+}
+
+.shape-cell[aria-pressed='false'] {
+  border: 1px dashed rgb(20 50 40 / 0.3);
 }
 
 .form-problem {

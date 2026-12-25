@@ -1,4 +1,5 @@
 import { overlaps } from './area';
+import { isSoil } from './bedShape';
 import { gardenDay, lastDayOf, yearOf } from './calendar';
 import { familyOf, plantById } from './catalog';
 import { fitsInBed, occupantsOf, sideOf } from './garden';
@@ -53,13 +54,13 @@ const LAST_DAY = lastDayOf(12);
 /** Sucht den besten freien Platz samt Zeitraum, lieber groß als klein – oder nennt den Grund, warum es keinen gibt. */
 export function findSpot(request: SpotRequest): Spot | { readonly reason: string } {
   const { bed, plant, minCells, maxCells, acceptsBadNeighbours } = request;
-  const sizes = patchShapes(bed, sideOf(plant), minCells, maxCells);
+  const sizes = patches(bed, sideOf(plant), minCells, maxCells);
   if (sizes.length === 0) return { reason: 'Das Beet ist dafür zu klein.' };
 
   let fallback: Candidate | undefined;
   let reason = CROWDED;
-  for (const shapes of sizes) {
-    const { candidates, obstacle } = candidatesFor(request, shapes);
+  for (const areas of sizes) {
+    const { candidates, obstacle } = candidatesFor(request, areas);
     reason = obstacle ?? reason;
     const friendly = bestOf(candidates.filter(({ hasBadNeighbour }) => !hasBadNeighbour));
     if (friendly) return friendly.spot;
@@ -71,32 +72,32 @@ export function findSpot(request: SpotRequest): Spot | { readonly reason: string
     : { reason: 'Frei ist nur noch Platz neben ungünstigen Nachbarn.' };
 }
 
-type Shape = Pick<Area, 'w' | 'h'>;
-
-/** Rechtecke aus ganzen Pflanzen, nach Größe gebündelt, die größten zuerst. */
-function patchShapes(bed: Bed, side: number, minCells: number, maxCells: number): Shape[][] {
-  const bySize = new Map<number, Shape[]>();
+/** Alle Rechtecke aus ganzen Pflanzen, die ins Beet passen, nach Größe gebündelt, die größten zuerst. */
+function patches(bed: Bed, side: number, minCells: number, maxCells: number): Area[][] {
+  const bySize = new Map<number, Area[]>();
   // Eine große Pflanze braucht ihren Platz, auch wenn er über den Anteil hinausgeht.
   const largest = Math.max(maxCells, side * side);
   for (let w = side; w <= bed.cols; w += side) {
     for (let h = side; h <= bed.rows; h += side) {
       const cells = w * h;
-      if (cells >= minCells && cells <= largest) bySize.set(cells, [...(bySize.get(cells) ?? []), { w, h }]);
+      if (cells < minCells || cells > largest) continue;
+      const areas = positions(bed, w, h);
+      if (areas.length > 0) bySize.set(cells, [...(bySize.get(cells) ?? []), ...areas]);
     }
   }
-  return [...bySize.entries()].sort(([a], [b]) => b - a).map(([, shapes]) => shapes);
+  return [...bySize.entries()].sort(([a], [b]) => b - a).map(([, areas]) => areas);
 }
 
-/** Alle erlaubten Plätze für diese Rechtecke. `obstacle` nennt, woran es sonst gescheitert ist. */
+/** Alle erlaubten Plätze auf diesen Flächen. `obstacle` nennt, woran es sonst gescheitert ist. */
 function candidatesFor(
   { garden, bed, region, plant, from, prefersEarly }: SpotRequest,
-  shapes: readonly Shape[],
+  areas: readonly Area[],
 ): { candidates: Candidate[]; obstacle: string | undefined } {
   const until = gardenDay(yearOf(from), LAST_DAY);
   const candidates: Candidate[] = [];
   let soilObstacle: string | undefined;
   let timeObstacle: string | undefined;
-  for (const area of shapes.flatMap((shape) => positions(bed, shape))) {
+  for (const area of areas) {
     for (const gap of freeGaps(occupantsOf(garden, bed.id, area), { from, to: until })) {
       const schedule = schedulePlant(plant, gap.from, gap, region);
       if ('reason' in schedule) {
@@ -117,7 +118,7 @@ function candidatesFor(
   return { candidates, obstacle: soilObstacle ?? timeObstacle };
 }
 
-function positions(bed: Bed, { w, h }: Shape): Area[] {
+function positions(bed: Bed, w: number, h: number): Area[] {
   return Array.from({ length: bed.cols * bed.rows }, (_, i) => ({
     x: i % bed.cols,
     y: Math.floor(i / bed.cols),
@@ -163,9 +164,21 @@ function rate(spot: Spot, bed: Bed, all: readonly Planting[]): Candidate {
   return { spot, score, hasBadNeighbour: count('bad') > 0 };
 }
 
-/** Hohes gehört nach Norden, Niedriges nach Süden. 1 ist ideal, 0 der ungünstigste Rand. */
+/**
+ * Hohes gehört nach Norden, Niedriges nach Süden. 1 ist ideal, 0 der ungünstigste Rand. Gemessen wird, wie viel
+ * Erde in denselben Spalten nördlich liegt, denn nur dorthin fällt der Schatten.
+ */
 function sunlight({ plantId, area }: Spot, bed: Bed): number {
-  const south = (area.y + area.h / 2) / bed.rows;
+  const middle = area.y + area.h / 2;
+  let [north, total] = [0, 0];
+  for (let x = area.x; x < area.x + area.w; x++) {
+    for (let y = 0; y < bed.rows; y++) {
+      if (!isSoil(bed, x, y)) continue;
+      total++;
+      north += Math.min(1, Math.max(0, middle - y));
+    }
+  }
+  const south = north / total;
   return plantById(plantId).growth.heightCm >= TALL_CM ? 1 - south : south;
 }
 

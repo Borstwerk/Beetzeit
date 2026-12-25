@@ -1,6 +1,6 @@
 import type { Bed } from '../../domain/types';
 import { button, h } from '../dom';
-import { sizeText } from '../wording';
+import { bedText } from '../wording';
 import { openDialog } from './dialog';
 
 export type GardenDialogResult =
@@ -33,12 +33,7 @@ export function openGardenDialog(
         return h(
           'li',
           {},
-          h(
-            'span',
-            {},
-            h('strong', {}, bed.name),
-            h('span', { class: 'quiet' }, sizeText({ w: bed.cols, h: bed.rows })),
-          ),
+          h('span', {}, h('strong', {}, bed.name), h('span', { class: 'quiet' }, bedText(bed))),
           edit,
         );
       }),

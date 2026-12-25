@@ -12,6 +12,9 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
 
 - **Eigene Beete.** Hochbeet oder Beet am Boden, bis 6 × 3 Meter. Tippe auf eine freie Stelle, und du bekommst
   passende Pflanzen mit fertigem Zeitraum vorgeschlagen, gute Nachbarn zuerst.
+- **Jede Form.** Rechteck, L, U, rund oder mit Weg in der Mitte. Passt nichts davon, malst du dein Beet mit Maus oder
+  Finger auf. Der Planer hält sich daran: Gepflanzt wird nur, wo Erde ist, und über einen Weg hinweg gibt es keine
+  Nachbarn.
 - **Fertiger Plan.** Tippe an, was du gern isst. Beetzeit sucht für alles Platz und Zeit, sät Schnelles in Sätzen nach
   und füllt auf Wunsch die Lücken. Was nicht hineinpasst, wird mit Grund genannt.
 - **Anleitung zu jeder Aufgabe.** Tippe auf „Kopfsalat auspflanzen“, und du liest, was du brauchst und wie es geht,
@@ -25,10 +28,12 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
 - **Das Bodengedächtnis.** Das Beet hebt sich an, darunter liegen die Vorjahre als Erdschichten. So wird sichtbar,
   warum Tomaten nicht dorthin sollten, wo vor zwei Jahren Kartoffeln standen.
 - **Ehrliche Hinweise.** Bei Nachbarschaften steht dabei, ob sie belegt, Erfahrung oder umstritten sind, mit Quelle.
-- **Dein Garten bleibt deiner.** Gespeichert wird im Browser, dazu gibt es eine Sicherungsdatei. Jede Änderung lässt
-  sich rückgängig machen.
+- **Dein Garten bleibt deiner.** Gespeichert wird im Browser, dazu gibt es eine Sicherungsdatei. Ist viel
+  dazugekommen, erinnert Beetzeit ans Sichern. Jede Änderung lässt sich rückgängig machen.
 - **95 Pflanzen im Katalog.** 91 sind mit Fachquellen abgeglichen, etwa der Bayerischen Gartenakademie. Was belegt ist
   und was Richtwert bleibt, steht in [docs/PFLANZENDATEN.md](docs/PFLANZENDATEN.md).
+
+![Ein rundes Hochbeet mit Weg bis zur Mitte](docs/bilder/form.jpg)
 
 ![Die Naturuhr: wo der Frühling früh und wo er spät kommt](docs/bilder/naturuhr.jpg)
 

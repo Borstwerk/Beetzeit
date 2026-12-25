@@ -1,4 +1,5 @@
 import { fromIsoDate, toIsoDate, OPEN_END } from './calendar';
+import { SOIL, createGround, isSoil, type BedGround } from './bedShape';
 import { PLANTS } from './catalog';
 import { MAX_BED, fitsInBed, isOpenEnded } from './garden';
 import type { Area, Bed, BedKind, DoneMark, Garden, GardenDay, Planting, SeasonEventKind } from './types';
@@ -48,16 +49,24 @@ export function readGarden(text: string): Garden {
 }
 
 function readBed(entry: unknown): Bed {
-  const { id, name, kind, cols, rows } = asRecord(entry);
+  const { id, name, kind, cols, rows, soil } = asRecord(entry);
   const knownKind = BED_KINDS.find((candidate) => candidate === kind);
   if (!knownKind) throw damaged();
   return {
     id: asText(id),
     name: asText(name).slice(0, MAX_NAME_LENGTH),
     kind: knownKind,
-    cols: asCount(cols, MAX_BED.cols),
-    rows: asCount(rows, MAX_BED.rows),
+    ...readGround({ cols: asCount(cols, MAX_BED.cols), rows: asCount(rows, MAX_BED.rows) }, soil),
   };
+}
+
+function readGround(size: Pick<Bed, 'cols' | 'rows'>, entry: unknown): BedGround {
+  if (entry === undefined) return size;
+  const soil = asList(entry).map(asText);
+  const isComplete =
+    soil.length === size.rows && soil.every((row) => row.length === size.cols && /^[#.]+$/.test(row));
+  if (!isComplete || !soil.some((row) => row.includes(SOIL))) throw damaged();
+  return createGround(size, (x, y) => isSoil({ ...size, soil }, x, y));
 }
 
 function readPlanting(entry: unknown, beds: ReadonlyMap<string, Bed>): Planting {

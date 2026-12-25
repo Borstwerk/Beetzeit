@@ -13,6 +13,8 @@ import { today } from './clock';
 export interface GardenMenu {
   readonly open: () => void;
   readonly createBed: () => void;
+  /** Bietet den Garten als Datei an. */
+  readonly backUp: () => void;
 }
 
 /** Abläufe rund um „Mein Garten“: Beete verwalten, sichern und wiederherstellen. */
@@ -24,9 +26,9 @@ export function createGardenMenu(store: Store, editor: GardenEditor, announce: A
 
   const editBed = async (bed: Bed): Promise<void> => {
     const result = await openBedDialog(bed, (details) =>
-      resizeProblem(store.state.garden, { ...bed, ...details }),
+      resizeProblem(store.state.garden, { id: bed.id, ...details }),
     );
-    if (result?.kind === 'save') editor.changeBed({ ...bed, ...result.details });
+    if (result?.kind === 'save') editor.changeBed({ id: bed.id, ...result.details });
     if (result?.kind === 'remove' && (await confirmRemoval(bed))) editor.removeBed(bed);
   };
 
@@ -47,11 +49,19 @@ export function createGardenMenu(store: Store, editor: GardenEditor, announce: A
           'Die Sicherung ersetzt den Garten, der gerade in diesem Browser liegt.',
           'Ersetzen',
         ));
-      if (mayReplace) editor.replaceGarden(garden);
+      if (!mayReplace) return;
+      editor.replaceGarden(garden);
+      store.update({ unsecuredChanges: 0 });
     } catch (error) {
       if (!(error instanceof GardenFileError)) throw error;
       announce(error.message);
     }
+  };
+
+  const backUp = (): void => {
+    downloadBackup(store.state.garden, today());
+    store.update({ unsecuredChanges: 0 });
+    announce('Gesichert. Die Datei liegt bei deinen Downloads.');
   };
 
   const open = async (): Promise<void> => {
@@ -66,7 +76,7 @@ export function createGardenMenu(store: Store, editor: GardenEditor, announce: A
         editor.addExample();
         return;
       case 'download':
-        downloadBackup(garden, today());
+        backUp();
         return;
       case 'restore':
         return restore(result.file);
@@ -78,5 +88,6 @@ export function createGardenMenu(store: Store, editor: GardenEditor, announce: A
   return {
     open: () => void open(),
     createBed: () => void createBed(),
+    backUp,
   };
 }

@@ -12,7 +12,7 @@ DEIN GARTEN
 Beetzeit merkt sich alles in dem Browser, in dem du es öffnest. Nimm
 deshalb immer denselben. Löschst du die Browserdaten, ist auch dein
 Garten weg. Sichere ihn ab und zu: "Mein Garten", dann "Als Datei
-sichern".
+sichern". Ist viel dazugekommen, erinnert Beetzeit dich daran.
 
 NEUE VERSION ODER ANDERER COMPUTER
 Sichere deinen Garten vorher als Datei. Öffne danach das neue Beetzeit,

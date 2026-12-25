@@ -37,6 +37,12 @@ Kulturen vergleichen, die über den Winter stehen. Der 29. Februar zählt als 28
 **Gespeichert wird lokal, gelesen wird misstrauisch.** Der Garten liegt als JSON im Browser. `gardenFile.ts` prüft beim
 Laden jedes Feld. Unlesbares wird beiseitegelegt und nicht überschrieben.
 
+**Jede Beetform ist ein Raster aus Erde und Nicht-Erde.** Ein Feld misst 25 cm. L, U und rund sind nur Vorlagen, die
+Felder ein- und ausschalten (`bedShape.ts`). Planer, Nachbarn und Vorschläge brauchen deshalb keine Sonderfälle. Für die
+Zeichnung läuft `bedOutline.ts` am Rand der Felder entlang, Rundes wird dabei wirklich rund. Welche Vorlage ein Beet hat,
+wird nicht gespeichert, sondern am Raster erkannt. Rechteckige Beete kommen ohne Raster aus, ältere Sicherungen bleiben
+dadurch lesbar.
+
 **Die fertige App ist eine einzige Datei.** Sie soll sich ohne Installation und ohne Server per Doppelklick öffnen
 lassen. Browser verweigern einer Seite von der Festplatte aber, Programmteile nachzuladen. `tools/singleFile.ts` packt
 deshalb Programm, Schriften und Ortsdaten in `Beetzeit.html`, gut 2 MB groß.
@@ -92,4 +98,7 @@ der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZE
   mehr um. Die Mengen richten sich nach dem Platz, nicht nach dem Bedarf eines Haushalts.
 - Sonnenstand und Schatten gelten für 10 Uhr vormittags. Häuser und Bäume werden nicht berücksichtigt.
 - Wachstum folgt Richtwerten, nicht dem Wetter.
-- Beete aus Pflanzsteinen, wie sie der Pflanzplaner kennt, fehlen noch.
+- Runde Beete werden beim Planen in 25-cm-Feldern angenähert. Am Rand bleibt dadurch etwas Erde ungenutzt, gezeichnet
+  ist der Rand rund 10 cm weiter außen als eingegeben.
+- Kübel und die Tiefe der Erde kennt Beetzeit noch nicht. Beete aus Pflanzsteinen lassen sich als Form aufmalen, aber
+  nicht als solche auswählen.

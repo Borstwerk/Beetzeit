@@ -115,6 +115,11 @@ export interface Bed {
   readonly kind: BedKind;
   readonly cols: number;
   readonly rows: number;
+  /**
+   * Welche Felder Erde sind, eine Zeile je Reihe von Nord nach Süd: `#` ist Erde, `.` nicht. Fehlt bei
+   * rechteckigen Beeten.
+   */
+  readonly soil?: readonly string[];
 }
 
 export type SeasonEventKind = 'sow' | 'plantOut' | 'harvest' | 'bloom' | 'clear';
