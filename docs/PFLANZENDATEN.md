@@ -1,24 +1,29 @@
 # Pflanzendaten
 
-Der Katalog umfasst 95 Pflanzen aus 18 Familien. 91 davon sind mit Fachquellen abgeglichen, vor allem mit Merkblättern
+Der Katalog umfasst 151 Pflanzen aus 26 Familien. 145 davon sind mit Fachquellen abgeglichen, vor allem mit Merkblättern
 der Bayerischen und der Sächsischen Gartenakademie, der Gartenakademie Rheinland-Pfalz und des Bundesinformationszentrums
 Landwirtschaft. Die Quellen stehen bei jeder Pflanze in der Seitenleiste.
 
 ## Was belegt ist
 
-Nicht jede Quelle nennt jeden Wert. So viele der 95 Pflanzen haben für eine Angabe mindestens einen Beleg:
+Nicht jede Quelle nennt jeden Wert. So viele der 151 Pflanzen haben für eine Angabe mindestens einen Beleg:
 
-| Angabe                    |    Belegt | Sonst                                                   |
-| ------------------------- | --------: | ------------------------------------------------------- |
-| Saat- oder Pflanzmonate   |        89 | Richtwert                                               |
-| Erntemonate               | 68 von 86 | Richtwert; Blumen und Gründüngung haben keine Erntezeit |
-| Platz je Pflanze          |        61 | Richtwert                                               |
-| Nötige Erdtiefe           |        48 | Richtwert, geschätzt nach ähnlichen Pflanzen            |
-| Tage bis zur ersten Ernte |        42 | Richtwert, passend zu den Erntemonaten                  |
-| Höhe                      |        21 | Richtwert für die Darstellung                           |
-| Breite, Dauer der Ernte   |         0 | Richtwerte für Darstellung und Terminvorschläge         |
+| Angabe                    |     Belegt | Sonst                                                   |
+| ------------------------- | ---------: | ------------------------------------------------------- |
+| Saat- oder Pflanzmonate   |        142 | Richtwert                                               |
+| Erntemonate               | 90 von 130 | Richtwert; Blumen und Gründüngung haben keine Erntezeit |
+| Platz je Pflanze          |         93 | Richtwert                                               |
+| Nötige Erdtiefe           |         48 | Richtwert, geschätzt nach ähnlichen Pflanzen            |
+| Tage bis zur ersten Ernte |         43 | Richtwert, passend zu den Erntemonaten                  |
+| Höhe                      |         31 | Richtwert für die Darstellung                           |
+| Breite, Dauer der Ernte   |          0 | Richtwerte für Darstellung und Terminvorschläge         |
 
-Ganz ohne Quelle sind Tagetes, Kamille, Gartenmelde und Wurzelpetersilie. Die Seitenleiste sagt das auch.
+Ganz ohne Quelle sind Tagetes, Kamille, Dahlie, Gartenmelde, Wurzelpetersilie und Wassermelone. Die Seitenleiste sagt
+das auch.
+
+Ob eine mehrjährige Pflanze im Winter grün bleibt (`evergreen`) und wie viele Jahre Beerensträucher bis zur ersten Ernte
+brauchen (`yearsToHarvest`), sind Richtwerte. Eigene Pflanzen übernehmen alles, was nicht selbst eingetragen ist, von
+ihrer Grundlage. Dafür gibt es keine Quelle.
 
 Anbaupausen und Nachbarschaften haben eigene Quellen:
 
@@ -43,7 +48,7 @@ Die Anleitungen haben eigene Quellen in `src/domain/catalog/handling.ts`. Sie si
   Gartenjournal, die der Gründüngung einer Tabelle von Bio Austria.
 - **Reife und Ernte** stützen sich auf Merkblätter, Broschüren und Ratgeber, ergänzt um übliche Gartenpraxis.
 - **Warnungen** vor rohen Bohnen, grünen Kartoffeln, bitteren Zucchini und Rhabarberblättern haben jeweils eine Quelle.
-- **Ohne Quelle** sind 15 der 95 Pflanzen, zum Beispiel Weißkohl, Aubergine und Süßkartoffel. Auch die Handgriffe zum
+- **Ohne Quelle** sind 28 der 151 Pflanzen, zum Beispiel Weißkohl, Aubergine und Süßkartoffel. Auch die Handgriffe zum
   Abräumen sind Erfahrungswerte. Das Fenster sagt es jeweils dazu.
 
 Eine Quelle unter einer Anleitung heißt nicht, dass sie jeden einzelnen Satz stützt.

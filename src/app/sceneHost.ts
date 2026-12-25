@@ -55,9 +55,12 @@ export async function startScene(options: SceneHostOptions): Promise<void> {
     };
     sync(store.state);
     if (store.state.view === 'soil') scene.setView('soil');
+    const showsLife = (state: AppState): boolean => state.showsLife && state.view !== 'plan';
+    scene.setShowsLife(showsLife(store.state));
     store.subscribe((state, previous) => {
       sync(state);
       if (state.day !== previous.day) scene.setDay(state.day);
+      if (showsLife(state) !== showsLife(previous)) scene.setShowsLife(showsLife(state));
       if (state.view !== previous.view && state.view !== 'plan') scene.setView(state.view);
     });
   } catch (error) {

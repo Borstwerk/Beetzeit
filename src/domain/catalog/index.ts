@@ -9,6 +9,19 @@ export { FAMILIES, PLANTS, RELATIONS, SOURCES };
 const plantsById = new Map(PLANTS.map((plant) => [plant.id, plant]));
 const relationsByPair = new Map(RELATIONS.map((relation) => [pairKey(...relation.plants), relation]));
 
+/**
+ * Macht eine eigene Pflanze unter ihrer Kennung bekannt. Vergessen wird keine, denn beim Rückgängigmachen
+ * kann ein früherer Garten sie wieder brauchen.
+ */
+export function learnPlant(plant: Plant): void {
+  plantsById.set(plant.id, plant);
+}
+
+/** Unter dieser Kennung führt der Katalog Handgriffe, Erdtiefe und Nachbarn. */
+export function kindOf({ id, basedOn }: Plant): string {
+  return basedOn ?? id;
+}
+
 export function plantById(id: string): Plant {
   const plant = plantsById.get(id);
   if (!plant) throw new Error(`Unbekannte Pflanze: ${id}`);

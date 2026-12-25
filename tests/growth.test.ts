@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { OPEN_END, dayOf } from '../src/domain/calendar';
-import { plantById } from '../src/domain/catalog';
+import { PLANTS, plantById } from '../src/domain/catalog';
 import { firstHarvestDay, growthAt } from '../src/domain/growth';
 import { GERMANY } from '../src/domain/region';
 import { eventsBetween, seasonEvents, standsIn } from '../src/domain/season';
@@ -67,6 +67,38 @@ describe('Dauerkulturen', () => {
     expect(standsIn(planting, 2040)).toBe(true);
     expect(standsIn(planting, 2025)).toBe(false);
   });
+});
+
+describe('Winterruhe', () => {
+  const currant = plantById('johannisbeere');
+  const planting = aPlanting({ plantId: 'johannisbeere', from: on(1, 4, 2024), to: OPEN_END });
+  const stateOn = (day: number, month: number, plant = currant) =>
+    growthAt(plant, { ...planting, plantId: plant.id }, on(day, month), GERMANY);
+
+  it('lässt im Herbst das Laub gelb werden und fallen, im Frühling kommt neues', () => {
+    expect(stateOn(1, 9)).toMatchObject({ foliage: 1, fading: 0 });
+    expect(stateOn(25, 10)?.fading).toBeGreaterThan(0.5);
+    expect(stateOn(10, 1)).toMatchObject({ foliage: 0, phase: 'resting' });
+    expect(stateOn(15, 5)).toMatchObject({ foliage: 1, fading: 0, phase: 'growing' });
+  });
+
+  it('nimmt immergrünen Pflanzen kein Laub', () => {
+    expect(stateOn(10, 1, plantById('rosmarin'))).toMatchObject({ foliage: 1, fading: 0 });
+  });
+
+  it('beginnt bei Bärlauch schon im Sommer', () => {
+    expect(stateOn(1, 5, plantById('baerlauch'))?.foliage).toBe(1);
+    expect(stateOn(10, 8, plantById('baerlauch'))).toMatchObject({ foliage: 0, phase: 'resting' });
+  });
+
+  it.each(PLANTS.filter(({ perennial }) => perennial).map((plant) => [plant.name, plant] as const))(
+    'verändert %s über den Jahreswechsel nicht sprunghaft',
+    (_, plant) => {
+      const states = [stateOn(31, 12, plant), growthAt(plant, planting, on(1, 1, 2028), GERMANY)];
+      const [before, after] = states.map((state) => (state?.size ?? 0) + (state?.foliage ?? 0));
+      expect(after).toBeCloseTo(before ?? NaN, 1);
+    },
+  );
 });
 
 describe('Gartenjahr', () => {

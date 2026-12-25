@@ -1,6 +1,7 @@
 import { GardenFileError } from '../domain/gardenFile';
 import { resizeProblem } from '../domain/garden';
 import { journalOf } from '../domain/journal';
+import { ownPlantsOf } from '../domain/ownPlants';
 import type { Bed, Garden } from '../domain/types';
 import { openBedDialog } from '../ui/dialogs/bedDialog';
 import { askToConfirm } from '../ui/dialogs/dialog';
@@ -9,6 +10,8 @@ import { downloadBackup, readBackup } from './backup';
 import { EXAMPLE_GARDEN } from './exampleGarden';
 import type { Announce, GardenEditor } from './gardenEditor';
 import { savePhotos } from './journaling';
+import { saveShowsLife } from './lifeSetting';
+import type { OwnPlanting } from './ownPlanting';
 import type { PhotoStore } from './photoStore';
 import type { Store } from './state';
 import { today } from './clock';
@@ -24,6 +27,7 @@ export interface GardenMenu {
 export function createGardenMenu(
   store: Store,
   editor: GardenEditor,
+  ownPlanting: OwnPlanting,
   photoStore: PhotoStore,
   announce: Announce,
 ): GardenMenu {
@@ -43,8 +47,8 @@ export function createGardenMenu(
   const confirmRemoval = (bed: Bed): Promise<boolean> =>
     askToConfirm(
       `„${bed.name}“ löschen?`,
-      losesJournal(store.state.garden)
-        ? 'Es ist dein letztes Beet. Mit ihm gehen alle Pflanzungen und das ganze Tagebuch. ' +
+      losesMore(store.state.garden)
+        ? 'Es ist dein letztes Beet. Mit ihm gehen alle Pflanzungen, das ganze Tagebuch und deine eigenen Pflanzen. ' +
             'Willst du es behalten, sichere deinen Garten vorher als Datei.'
         : 'Alle Pflanzungen darin gehen mit, auch die der Vorjahre.',
       'Beet löschen',
@@ -83,12 +87,27 @@ export function createGardenMenu(
 
   const open = async (): Promise<void> => {
     const { garden } = store.state;
-    const result = await openGardenDialog(garden.beds, garden === EXAMPLE_GARDEN);
+    const result = await openGardenDialog({
+      beds: garden.beds,
+      ownPlants: ownPlantsOf(garden),
+      isExample: garden === EXAMPLE_GARDEN,
+      showsLife: store.state.showsLife,
+      onShowLife: (showsLife) => {
+        store.update({ showsLife });
+        saveShowsLife(showsLife);
+      },
+    });
     switch (result?.kind) {
       case 'newBed':
         return createBed();
       case 'editBed':
         return editBed(result.bed);
+      case 'newPlant':
+        ownPlanting.create();
+        return;
+      case 'editPlant':
+        ownPlanting.edit(result.own);
+        return;
       case 'showExample':
         editor.addExample();
         return;
@@ -108,7 +127,7 @@ export function createGardenMenu(
   };
 }
 
-/** Ohne Beet gibt es keinen eigenen Garten mehr, dann bleibt auch das Tagebuch nicht. */
-function losesJournal(garden: Garden): boolean {
-  return garden.beds.length === 1 && journalOf(garden).length > 0;
+/** Ohne Beet gibt es keinen eigenen Garten mehr. Dann bleiben auch Tagebuch und eigene Pflanzen nicht. */
+function losesMore(garden: Garden): boolean {
+  return garden.beds.length === 1 && journalOf(garden).length + ownPlantsOf(garden).length > 0;
 }

@@ -29,6 +29,10 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
   Boden erholt hat, auch in einem anderen Beet. Vorher siehst du beide Sommer nebeneinander.
 - **Einkaufsliste, Kalender und Beetplan auf Papier.** Beetzeit zählt zusammen, was du bis wann brauchst: Samen, junge
   Pflanzen, Stäbe und Erde für die Töpfe. Dazu kommen alle Aufgaben des Jahres zum Abhaken und jedes Beet von oben.
+- **Eigene Sorten und Pflanzen.** Fehlt deine Lieblingstomate, legst du sie an: Name eintippen, ähnlichste Pflanze
+  wählen, fertig. Wer mag, übernimmt Höhe, Monate und Abstand von der Samentüte.
+- **Der Garten lebt.** Im Frühling fliegen Bienen zu den Blüten, im Sommer perlen Tropfen von den Blättern, im Herbst
+  fällt das Laub, im Winter schneit es. Sträucher werden dann wirklich kahl. Abschalten geht auch.
 - **Das Gartenjahr als Film.** Zieh den Regler durch das Jahr oder drück auf Abspielen. Pflanzen keimen,
   wachsen, reifen und machen Platz für die nächsten. Licht und Schatten folgen dem Sonnenstand.
 - **Die Naturuhr.** An der Küste kommt der Frühling später als am Rhein. Einmal den Ort wählen, vom Dorf bis zur
@@ -42,8 +46,10 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
   Jahr gebracht hat.
 - **Dein Garten bleibt deiner.** Gespeichert wird im Browser, dazu gibt es eine Sicherungsdatei. Ist viel
   dazugekommen, erinnert Beetzeit ans Sichern. Jede Änderung lässt sich rückgängig machen.
-- **95 Pflanzen im Katalog.** 91 sind mit Fachquellen abgeglichen, etwa der Bayerischen Gartenakademie. Was belegt ist
+- **151 Pflanzen im Katalog.** Gemüse, Kräuter, Blumen und Beerensträucher. 145 sind mit Fachquellen abgeglichen, etwa der Bayerischen Gartenakademie. Was belegt ist
   und was Richtwert bleibt, steht in [docs/PFLANZENDATEN.md](docs/PFLANZENDATEN.md).
+
+![Dasselbe Beet im Mai, August, Oktober und Dezember](docs/bilder/jahreszeiten.jpg)
 
 ![Ein rundes Hochbeet mit Weg bis zur Mitte](docs/bilder/form.jpg)
 

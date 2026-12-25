@@ -8,6 +8,7 @@ import { LEGUMES } from './legumes';
 import { ALLIUMS } from './alliums';
 import { MINTS } from './mints';
 import { OTHERS } from './others';
+import { BERRIES } from './berries';
 
 export const PLANTS: readonly Plant[] = [
   ...NIGHTSHADES,
@@ -19,4 +20,5 @@ export const PLANTS: readonly Plant[] = [
   ...ALLIUMS,
   ...MINTS,
   ...OTHERS,
+  ...BERRIES,
 ];

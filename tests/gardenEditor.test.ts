@@ -29,6 +29,7 @@ describe('Garten bearbeiten', () => {
       ...NOTHING_PICKED,
       isPlaying: false,
       is3DAvailable: true,
+      showsLife: true,
       unsecuredChanges: 0,
       storageProblem: '',
     });
@@ -51,6 +52,24 @@ describe('Garten bearbeiten', () => {
 
     editor.redo();
     expect(store.state.garden.plantings).toEqual([planted]);
+  });
+
+  it('legt eigene Pflanzen an, ohne die gewählte Stelle loszulassen, und nimmt sie zurück', () => {
+    const area = { x: 1, y: 1, w: 1, h: 1 };
+    store.update({ area });
+    editor.saveOwnPlant({ id: 'e1', name: 'Harzfeuer', basedOn: 'tomate' });
+    expect(store.state.area).toEqual(area);
+    expect(store.state.garden.ownPlants).toHaveLength(1);
+    editor.undo();
+    expect(store.state.garden.ownPlants).toBeUndefined();
+  });
+
+  it('behält eigene Pflanzen, wenn das Beispiel dem ersten Beet Platz macht', () => {
+    open(EXAMPLE_GARDEN);
+    editor.saveOwnPlant({ id: 'e2', name: 'Harzfeuer', basedOn: 'tomate' });
+    editor.addBed(DETAILS);
+    expect(store.state.garden.beds).toHaveLength(1);
+    expect(store.state.garden.ownPlants).toHaveLength(1);
   });
 
   it('springt zum Pflanztag, wenn die Pflanze heute noch nicht zu sehen wäre', () => {

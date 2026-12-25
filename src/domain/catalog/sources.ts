@@ -37,6 +37,14 @@ export const SOURCES: Readonly<Record<string, Source>> = {
     title: 'Infoschrift „Bataten“, Bayerische Gartenakademie, 2016',
     url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/bataten_s%C3%BC%C3%9Fkartoffeln.pdf',
   },
+  'lwg-3163': {
+    title: 'Infoschrift 3163 „Kulturheidelbeeren“, Bayerische Gartenakademie',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/3163-kulturheidelbeeren.pdf',
+  },
+  'fibl-strauchbeeren': {
+    title: 'Merkblatt „Biologischer Anbau von Strauchbeeren“, FiBL und Bio Austria, 2004',
+    url: 'https://www.fibl.org/fileadmin/documents/shop/1313-strauchbeeren.pdf',
+  },
   'lwg-3182': {
     title: 'Infoschrift 3182 „Erdbeeren“, Bayerische Gartenakademie',
     url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/erdbeeren_infoschrift_3182.pdf',
@@ -105,6 +113,15 @@ export const SOURCES: Readonly<Record<string, Source>> = {
     title: '„Bohnen nur gegart genießen“, Bundesinstitut für Risikobewertung, 2021',
     url: 'https://www.bfr.bund.de/presseinformation/bohnen-nur-gegart-geniessen/',
   },
+  'bfr-baerlauch': {
+    title: '„Bärlauch: Verwechslungen führen häufig zu Vergiftungen“, Bundesinstitut für Risikobewertung',
+    url: 'https://www.bfr.bund.de/presseinformation/baerlauch-verwechslungen-fuehren-haeufig-zu-vergiftungen/',
+  },
+  'bfr-lupinen': {
+    title:
+      '„Lupinensamen: Gesundheitliche Beeinträchtigungen bei bitterem Geschmack möglich“, Bundesinstitut für Risikobewertung',
+    url: 'https://www.bfr.bund.de/presseinformation/lupinensamen-gesundheitliche-beeintraechtigungen-bei-bitterem-geschmack-moeglich/',
+  },
   'lgl-zucchini': {
     title:
       '„Vergiftungsfälle durch bittere Zucchini“, Bayerisches Landesamt für Gesundheit und Lebensmittelsicherheit',
@@ -113,6 +130,10 @@ export const SOURCES: Readonly<Record<string, Source>> = {
   'gartenjournal-kalender': {
     title: '„Aussaat- und Erntekalender“, Gartenjournal',
     url: 'https://www.gartenjournal.net/saee-und-erntekalender',
+  },
+  'gartenjournal-kosmee': {
+    title: '„Cosmea säen“, Gartenjournal',
+    url: 'https://www.gartenjournal.net/cosmea-saeen',
   },
   'gartenjournal-ernte': {
     title: '„Gemüse ernten“, Gartenjournal',

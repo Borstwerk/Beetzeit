@@ -23,6 +23,8 @@ export type GrowthForm =
   | 'climber'
   | 'bush'
   | 'berry'
+  | 'shrub'
+  | 'leafStalks'
   | 'sprawling'
   | 'head'
   | 'rosette'
@@ -49,6 +51,8 @@ export interface PlantCalendar {
 export interface Plant {
   readonly id: string;
   readonly name: string;
+  /** Nur bei eigenen Pflanzen: die Pflanze aus dem Katalog, von der alles Übrige stammt. */
+  readonly basedOn?: string;
   readonly latin: string;
   readonly family: string;
   readonly category: PlantCategory;
@@ -68,11 +72,34 @@ export interface Plant {
     readonly accent?: string;
   };
   readonly perennial?: boolean;
+  /** Mehrjährig und auch im Winter grün. Alles andere Mehrjährige verliert im Herbst sein Laub. */
+  readonly evergreen?: boolean;
+  /** Letzter Monat mit Laub, wenn die Pflanze schon vor dem Herbst im Boden verschwindet. */
+  readonly leavesUntil?: number;
+  /** Mehrjährig, trägt aber erst so viele Jahre nach dem Pflanzen, etwa Spargel. */
+  readonly yearsToHarvest?: number;
   /** Übernimmt die Nachbarschaften einer nah verwandten Pflanze, z. B. Rotkohl die von Weißkohl. */
   readonly relationsLike?: string;
   readonly tip?: string;
   /** Quellen für Monate, Abstände, Höhe und Kulturdauer. Leer: Richtwerte ohne Beleg. */
   readonly sources: readonly string[];
+}
+
+/** Eigene Sorte oder Pflanze. Was fehlt, gilt wie bei der Grundlage. */
+export interface OwnPlant {
+  readonly id: string;
+  readonly name: string;
+  /** Pflanze aus dem Katalog, der sie am ähnlichsten ist. */
+  readonly basedOn: string;
+  readonly heightCm?: number;
+  readonly spacing?: Spacing;
+  /** Monate, in denen sie ins Beet kommt, gesät oder gepflanzt wie die Grundlage. */
+  readonly start?: MonthRange;
+  readonly harvest?: MonthRange;
+  readonly daysToHarvest?: number;
+  /** Farbe von Frucht oder Blüte. */
+  readonly color?: string;
+  readonly note?: string;
 }
 
 export interface PlantFamily {
@@ -167,6 +194,8 @@ export interface JournalEntry {
 export interface Garden {
   readonly beds: readonly Bed[];
   readonly plantings: readonly Planting[];
+  /** Fehlt, solange keine angelegt ist. */
+  readonly ownPlants?: readonly OwnPlant[];
   /** Fehlt, solange nichts geschrieben ist. */
   readonly journal?: readonly JournalEntry[];
 }

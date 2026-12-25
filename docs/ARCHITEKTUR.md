@@ -82,11 +82,22 @@ Seitenleiste schweben als Karten darüber. Wie viel sie verdecken, steht nur im 
 `.canvas-host`. `CameraRig` bekommt daraus die freie Fläche, `framing.ts` rückt den Garten hinein. Den Farbton der Jahreszeit setzt
 `main.ts` als `--season`, alle Hintergründe leiten sich davon ab.
 
-**Pflanzen entstehen im Code.** 14 Wuchsformen decken den ganzen Katalog ab. Eine neue Pflanze braucht nur Daten, kein
+**Pflanzen entstehen im Code.** 16 Wuchsformen decken den ganzen Katalog ab. Eine neue Pflanze braucht nur Daten, kein
 Modell. Das spart Ladezeit und Lizenzfragen.
 
-**Gezeichnet wird nur bei Bedarf.** Steht der Regler still, läuft keine Bildschleife. Jede Pflanzung braucht höchstens
-drei Zeichenaufrufe, weil gleiche Pflanzen als Instanzen gezeichnet werden.
+**Eine eigene Pflanze ist eine Katalogpflanze mit Abweichungen.** Gespeichert wird nur, was anders ist als bei der
+Grundlage (`ownPlants.ts`). Daraus entsteht eine vollständige Pflanze, die Vorschläge, Planer und 3D-Bild wie jede andere
+behandeln. Nachbarn, Handgriffe und Erdtiefe schlägt `kindOf` bei der Grundlage nach. Wer sie ändert, erzeugt eine neue
+Kennung. Deshalb zeigt jeder frühere Stand beim Rückgängigmachen noch die alte Fassung.
+
+**Gezeichnet wird nur bei Bedarf.** Jede Pflanzung braucht höchstens vier Zeichenaufrufe, weil gleiche Pflanzen als
+Instanzen gezeichnet werden. Bienen, Laub und Schnee (`scene/life`) brauchen dagegen laufend neue Bilder. Dafür genügen
+30 je Sekunde, und die Schatten werden dabei nicht neu gerechnet. Ruckelt es, bleibt das Leben für diesen Besuch aus.
+Dasselbe gilt im Bodengedächtnis, im Plan, auf Wunsch unter „Mein Garten“ und wenn das Gerät weniger Bewegung verlangt.
+
+**Die Jahreszeit im Bild folgt der Naturuhr.** `lifeAt.ts` rechnet aus Region und Tag, wie viel gerade fliegt oder fällt.
+Insekten steuern offene Blüten an. Laub verlieren Dauerkulturen, die nicht als immergrün eingetragen sind (`growth.ts`):
+Stauden ziehen sich zurück, bei Sträuchern bleiben die Äste stehen.
 
 **Ohne 3D bleibt alles Wichtige nutzbar.** Die Szene wird nachgeladen. Kann der Browser kein WebGL, übernimmt der Plan
 von oben. Er lässt sich auch mit der Tastatur bedienen.
@@ -149,7 +160,9 @@ der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZE
 - Der fertige Plan ist ein guter Vorschlag, nicht der bestmögliche. Er setzt Pflanze für Pflanze und stellt danach nichts
   mehr um. Die Mengen richten sich nach dem Platz, nicht nach dem Bedarf eines Haushalts.
 - Sonnenstand und Schatten gelten für 10 Uhr vormittags. Häuser und Bäume werden nicht berücksichtigt.
-- Wachstum folgt Richtwerten, nicht dem Wetter.
+- Wachstum folgt Richtwerten, nicht dem Wetter. Auch Schnee und Hitze im Bild sind Schmuck, keine Vorhersage.
+- Eigene Pflanzen gleichen im 3D-Bild ihrer Grundlage. Ändern lassen sich Höhe und Farbe, nicht die Wuchsform.
+- Beerensträucher rechnen wie alles andere im Beet mit 25-cm-Feldern. Bäume gibt es noch nicht.
 - Runde Beete werden beim Planen in 25-cm-Feldern angenähert. Am Rand bleibt dadurch etwas Erde ungenutzt, gezeichnet
   ist der Rand rund 10 cm weiter außen als eingegeben.
 - Auch Töpfe rechnen in 25-cm-Feldern. Ein Topf von 30 bis 50 cm zählt als 50 × 50 cm. Bei kleinen Pflanzen nennt

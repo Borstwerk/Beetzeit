@@ -53,6 +53,8 @@ const LETTUCE = 'sachsen-salate';
 const TOXINS = 'vz-schadstoffe';
 const RAW_BEAN_WARNING = 'bfr-bohnen';
 const BITTER_WARNING = 'lgl-zucchini';
+const NIG = 'nig-gruenduengung';
+const BERRIES = 'fibl-strauchbeeren';
 
 const rows = (min: number, max: number): Start => ({ kind: 'seed', depthCm: [min, max], method: 'rows' });
 const single = (min: number, max: number): Start => ({ kind: 'seed', depthCm: [min, max], method: 'single' });
@@ -100,6 +102,17 @@ const PULL_CABBAGE =
 const CUT_LEGUMES =
   'Schneide die Pflanzen knapp über dem Boden ab und lass die Wurzeln in der Erde. Sie düngen das, was danach kommt.';
 const KEEP_PICKING = 'Pflück alle paar Tage. Dann wachsen ständig neue nach.';
+
+const BERRY_BUSH: Handling = {
+  start: seedling('level'),
+  startHint: 'Grab das Loch doppelt so breit wie den Wurzelballen und gieß nach dem Pflanzen kräftig.',
+  later: 'Im ersten Jahr ist Wasser das Wichtigste. Gieß durchdringend, wenn es länger nicht regnet.',
+  ready: [
+    'Reif sind die Beeren, wenn sie ganz ausgefärbt sind und süß schmecken. Probier einfach eine.',
+    'Pflück sie an einem trockenen Tag und iss sie bald.',
+  ],
+  sources: [BERRIES],
+};
 
 const TOMATO: Handling = {
   start: seedling('deep'),
@@ -254,6 +267,36 @@ const greenManure = (start: Start, sources: readonly string[]): Handling => ({
 const FLOWER_READY = [
   'Du musst nichts tun. Bienen und andere Insekten freuen sich.',
   'Zupfst du Verblühtes ab, kommen länger neue Blüten nach.',
+];
+
+const YOUNG_FLOWER: Handling = { start: seedling('level'), ready: FLOWER_READY, sources: [] };
+
+const LOOSE_LETTUCE: Handling = {
+  start: seedling('high'),
+  ready: [
+    'Pflück von außen nach innen immer nur so viele Blätter, wie du brauchst. Dann wächst innen Neues nach.',
+    'Oder schneide den ganzen Salat knapp über dem Boden ab.',
+  ],
+  sources: [LETTUCE],
+};
+
+const ROOT_TURNIP: Handling = {
+  start: rows(1, 2),
+  ready: [
+    'Fertig sind die Rüben, wenn sie oben aus der Erde schauen und so dick sind, wie du sie magst.',
+    'Zieh sie heraus und dreh die Blätter ab.',
+  ],
+  sources: [RLP, RARE],
+};
+
+const TIPS_LIKE_SPINACH = [
+  'Schneide junge Blätter und weiche Triebspitzen ab, so oft du magst. Danach treibt die Pflanze neu aus.',
+  'Bereite sie zu wie Spinat.',
+];
+
+const DRY_SEEDS = [
+  'Schneide die Pflanzen ab, wenn die Samen braun werden, und häng sie kopfüber über ein Tuch.',
+  'Sind sie ganz trocken, fallen die Samen heraus. Bewahre sie in einem Glas auf.',
 ];
 
 /** Handgriffe zu jeder Pflanze im Katalog, in derselben Reihenfolge nach Familien. */
@@ -798,6 +841,282 @@ export const HANDLING: Readonly<Record<string, Handling>> = {
       'Er wächst nach, sogar im Winter.',
     ],
     sources: [RARE],
+  },
+
+  patisson: {
+    start: seedling('level'),
+    ready: [
+      'Ernte sie jung, wenn sie etwa so groß wie deine Handfläche sind. Dann isst du sie mit Schale.',
+      KEEP_PICKING,
+    ],
+    caution: BITTER_FRUIT,
+    sources: [RARE, BITTER_WARNING],
+  },
+  wassermelone: {
+    start: seedling('level'),
+    ready: [
+      'Reif ist sie, wenn der kleine Trieb direkt am Stiel vertrocknet ist und der Fleck, auf dem sie liegt, gelb wird.',
+      'Klopf daran: Eine reife Melone klingt dumpf.',
+    ],
+    sources: [],
+  },
+  adzukibohne: {
+    ...BUSH_BEAN,
+    start: single(3, 4),
+    ready: [
+      'Lass die Bohnen hängen, bis die Hülsen braun und trocken sind.',
+      'Hol die Bohnen heraus und lass sie noch ein paar Tage trocknen.',
+    ],
+    sources: [RARE, RAW_BEAN_WARNING],
+  },
+  limabohne: {
+    ...BUSH_BEAN,
+    start: seedling('level'),
+    ready: ['Pflück die Hülsen jung, solange die Kerne darin noch weich sind.', KEEP_PICKING],
+    caution:
+      'Roh sind diese Bohnen giftig, besonders die bunten. Koch sie gründlich in viel Wasser und schütte das Kochwasser weg.',
+    sources: [RARE, RAW_BEAN_WARNING],
+  },
+  spargelbohne: {
+    ...POLE_BEAN,
+    start: seedling('level'),
+    ready: ['Pflück die Bohnen, wenn sie etwa bleistiftdick und noch biegsam sind.', KEEP_PICKING],
+    sources: [RARE, RAW_BEAN_WARNING],
+  },
+  kichererbse: {
+    ...BUSH_BEAN,
+    start: single(4, 5),
+    ready: [
+      'Warte, bis die Hülsen braun und trocken sind. In jeder stecken nur ein oder zwei Erbsen.',
+      'Schneide die ganze Pflanze ab und lass sie an einem trockenen Ort nachtrocknen.',
+    ],
+    caution: 'Iss Kichererbsen nie roh. Weiche getrocknete über Nacht ein und koch sie dann weich.',
+    sources: [],
+  },
+  perserklee: greenManure(scatter(1, 2), [NIG]),
+  lupine: {
+    ...greenManure(scatter(2, 3), [NIG, 'bfr-lupinen']),
+    caution: 'Iss die Samen nicht. Viele Lupinen enthalten bittere Giftstoffe.',
+  },
+  sommerwicke: greenManure(scatter(2, 3), [NIG]),
+
+  zuckerwurzel: {
+    start: rows(1, 2),
+    startHint:
+      'Leg die Samen vorher über Nacht in Wasser. Trotzdem kann es vier Wochen dauern, bis etwas zu sehen ist.',
+    ready: [
+      'Grab die Wurzeln ab dem Spätherbst aus, immer wenn der Boden nicht gefroren ist.',
+      'In der Mitte sitzt oft eine holzige Ader. Zieh sie nach dem Kochen heraus.',
+    ],
+    sources: [RARE, BZL],
+  },
+  kuemmel: { start: rows(1, 2), ready: DRY_SEEDS, sources: [HERBS] },
+  anis: { start: rows(1, 2), ready: DRY_SEEDS, sources: [] },
+  gewuerzfenchel: {
+    start: rows(1, 2),
+    ready: ['Schneide frische Blätter ab, wann immer du sie brauchst.', ...DRY_SEEDS],
+    sources: [HERBS],
+  },
+  schnittsellerie: { start: seedling('high'), ready: SOFT_HERB_READY, sources: [BZL] },
+
+  eichblattsalat: LOOSE_LETTUCE,
+  lollo_rosso: LOOSE_LETTUCE,
+  chicoree: {
+    start: rows(1, 2),
+    ready: [
+      'Grab die Wurzeln im Oktober oder November aus und lass sie drei Tage liegen. Schneide die Blätter 3 cm über der Wurzel ab.',
+      'Stell die Wurzeln in einem Eimer mit feuchtem Sand in einen dunklen, kühlen Raum. Nach einigen Wochen wachsen daraus die hellen Sprossen.',
+      'Halte es wirklich dunkel. Im Licht werden die Sprossen grün und bitter.',
+    ],
+    sources: [RLP],
+  },
+  haferwurzel: {
+    start: rows(1, 2),
+    later: 'Gieß bei Trockenheit. Sonst wächst sie in die Höhe, und die Wurzeln werden holzig.',
+    ready: [
+      'Warte mit der Ernte bis in den Spätherbst, dann sind die Wurzeln dicker.',
+      'Grab tief und vorsichtig, sie brechen leicht. Was du nicht brauchst, darf im Winter im Boden bleiben.',
+    ],
+    sources: [RARE],
+  },
+  artischocke: {
+    start: seedling('level'),
+    ready: [
+      'Schneide die dicken Knospen ab, solange sie noch fest geschlossen sind.',
+      'Lässt du eine stehen, öffnet sie sich zu einer großen lila Blüte.',
+    ],
+    clear:
+      'Schneide sie ab und deck sie dick mit Laub oder Reisig zu. Mit Glück treibt sie im Frühling wieder aus.',
+    sources: [RLP, RARE],
+  },
+  cardy: {
+    start: single(2, 3),
+    later:
+      'Binde die Blätter ab Ende August zusammen und wickle Pappe darum. Ohne Licht werden die Stiele hell und zart.',
+    ready: [
+      'Schneide die Pflanze nach einigen Wochen knapp über dem Boden ab.',
+      'Gegessen werden nur die dicken Blattstiele, gekocht.',
+    ],
+    sources: [RLP],
+  },
+  estragon: LEAFY_PERENNIAL,
+  kornblume: { start: rows(1, 2), ready: FLOWER_READY, sources: [] },
+  zinnie: YOUNG_FLOWER,
+  kosmee: { start: rows(0, 1), ready: FLOWER_READY, sources: ['gartenjournal-kosmee'] },
+  sommeraster: YOUNG_FLOWER,
+  sonnenhut: YOUNG_FLOWER,
+  strohblume: YOUNG_FLOWER,
+  dahlie: {
+    start: piece(
+      'Knolle',
+      'Knollen',
+      'Leg jede Knolle etwa 5 cm tief, mit dem alten Stängel nach oben, und deck sie mit Erde zu.',
+    ),
+    support: SHORT_STAKE,
+    ready: FLOWER_READY,
+    clear:
+      'Schneide die Stängel nach dem ersten Frost auf eine Handbreit ab. Grab die Knollen aus und bewahre sie trocken und kühl auf, aber ohne Frost.',
+    sources: [],
+  },
+
+  ruebstiel: { ...CUT_LEAVES, sources: [RLP] },
+  herbstruebe: ROOT_TURNIP,
+  teltower_ruebchen: ROOT_TURNIP,
+  loeffelkraut: { ...CUT_LEAVES, start: rows(0.5, 1), sources: [RARE] },
+  oelrettich: greenManure(scatter(1, 2), [NIG]),
+  meerrettich: {
+    start: piece(
+      'Wurzelstück',
+      'Wurzelstücke',
+      'Leg jedes Wurzelstück schräg in die Erde, das dickere Ende oben und etwa 5 cm unter der Oberfläche.',
+    ),
+    ready: [
+      'Grab ab Oktober eine dicke Wurzel aus. Dünne Seitenwurzeln steckst du wieder in die Erde.',
+      'Aus jedem Rest wächst eine neue Pflanze. Das ist praktisch, aber auch der Grund, warum er sich ausbreitet.',
+    ],
+    sources: [BZL],
+  },
+
+  baerlauch: {
+    start: piece(
+      'Zwiebel',
+      'Zwiebeln',
+      'Steck jede Zwiebel etwa 5 cm tief, mit der Spitze nach oben, und deck sie mit Erde zu.',
+    ),
+    ready: [
+      'Schneide im Frühling einzelne Blätter ab, von jeder Pflanze höchstens zwei.',
+      'Sobald er blüht, schmecken die Blätter kaum noch.',
+    ],
+    caution:
+      'Bärlauch sieht giftigen Maiglöckchen und Herbstzeitlosen sehr ähnlich. Zerreib jedes Blatt: Nur Bärlauch riecht nach Knoblauch. Bist du unsicher, iss es nicht.',
+    sources: [RARE, 'bfr-baerlauch'],
+  },
+  gemuesezwiebel: { start: seedling('level'), ready: ONION_READY, sources: [RARE] },
+
+  bergbohnenkraut: { ...SHRUB_HERB, start: rows(0, 0.5) },
+  ysop: { ...SHRUB_HERB, start: rows(0, 1) },
+  knollenziest: {
+    start: piece('Knolle', 'Knollen', 'Leg jede Knolle etwa 5 cm tief und deck sie mit Erde zu.'),
+    ready: [
+      'Grab die Knollen aus, wenn das Laub im Herbst welk ist, und zwar immer nur so viele, wie du gleich isst.',
+      'Bürste sie unter Wasser ab. Schälen musst du sie nicht.',
+    ],
+    sources: [BZL],
+  },
+
+  erdbeerspinat: { start: rows(0, 1), ready: TIPS_LIKE_SPINACH, sources: [] },
+  gemueseamarant: { start: rows(0, 1), ready: TIPS_LIKE_SPINACH, sources: [] },
+  sauerampfer: {
+    ...LEAFY_PERENNIAL,
+    start: rows(1, 2),
+    caution: 'Iss ihn nur in kleinen Mengen, er enthält viel Oxalsäure.',
+  },
+  pimpinelle: { ...LEAFY_PERENNIAL, start: rows(1, 2), sources: [] },
+  neuseelaender_spinat: { start: seedling('level'), ready: TIPS_LIKE_SPINACH, sources: [RARE, RLP] },
+  eiskraut: {
+    start: rows(0, 0),
+    ready: [
+      'Pflück einzelne Blätter und junge Triebspitzen. Sie schmecken roh im Salat am besten.',
+      KEEP_PICKING,
+    ],
+    sources: [RARE],
+  },
+  sommerportulak: {
+    start: rows(0, 0),
+    ready: [
+      'Schneide die Triebe etwa 3 cm über dem Boden ab. Dann wachsen sie noch einmal nach.',
+      'Ernte vor der Blüte, danach wird er bitter.',
+    ],
+    sources: [RARE, HERBS],
+  },
+  malabarspinat: {
+    start: seedling('level'),
+    support: BEAN_POLE,
+    ready: ['Schneide junge Triebe ab, etwa so lang wie deine Hand.', 'Bereite sie zu wie Spinat.'],
+    sources: [RARE],
+  },
+  gruenspargel: {
+    start: piece(
+      'Spargelpflanze (nur Wurzeln)',
+      'Spargelpflanzen (nur Wurzeln)',
+      'Zieh einen gut 20 cm tiefen Graben. Breite die Wurzeln darin aus und deck sie erst nur handbreit mit Erde zu.',
+    ),
+    later: 'Füll den Graben im Laufe des Sommers nach und nach auf.',
+    ready: [
+      'Ernte erst ab dem dritten Jahr, sonst wird die Pflanze zu schwach.',
+      'Schneide die Stangen knapp über dem Boden ab, wenn sie etwa 20 cm lang und die Spitzen noch geschlossen sind.',
+      'Hör Mitte Juni auf und lass das grüne Kraut bis zum Herbst stehen. Es sammelt Kraft für das nächste Jahr.',
+    ],
+    sources: [RLP],
+  },
+  waldmeister: {
+    ...LEAFY_PERENNIAL,
+    ready: [
+      'Schneide ein paar Stängel, bevor er blüht, und lass sie einen Tag welken. Erst dann duftet er.',
+      'Lass immer genug stehen. Dann breitet er sich langsam aus.',
+    ],
+    caution:
+      'Nimm nur wenige Stängel. In großen Mengen kann sein Duftstoff Kopfweh machen und der Leber schaden.',
+  },
+  loewenmaul: YOUNG_FLOWER,
+
+  himbeere: {
+    ...BERRY_BUSH,
+    support: {
+      item: 'Pfosten und Draht zum Anbinden',
+      need: 'zwei Pfosten und Draht dazwischen, etwa 1,5 m hoch',
+      step: 'Stell zuerst die Pfosten auf und spann den Draht. Binde die langen Triebe später daran fest.',
+    },
+    ready: ['Reif sind Himbeeren, wenn sie sich ganz leicht vom Zapfen ziehen lassen.', KEEP_PICKING],
+  },
+  brombeere: {
+    ...BERRY_BUSH,
+    support: {
+      item: 'Pfosten und Draht zum Anbinden',
+      need: 'zwei Pfosten und Draht dazwischen, etwa 1,8 m hoch',
+      step: 'Stell zuerst die Pfosten auf und spann den Draht. Binde die langen Triebe später wie einen Fächer daran fest.',
+    },
+    ready: [
+      'Reif sind sie erst, wenn sie ganz schwarz sind und fast von selbst abfallen. Vorher schmecken sie sauer.',
+      KEEP_PICKING,
+    ],
+  },
+  johannisbeere: BERRY_BUSH,
+  schwarze_johannisbeere: BERRY_BUSH,
+  stachelbeere: {
+    ...BERRY_BUSH,
+    ready: [
+      'Zum Kochen pflückst du sie noch fest und grün. Zum Naschen wartest du, bis sie weich und süß sind.',
+      'Zieh dir Handschuhe an, die Äste haben Stacheln.',
+    ],
+  },
+  heidelbeere: {
+    ...BERRY_BUSH,
+    startHint:
+      'Normale Gartenerde ist nichts für sie. Grab ein Loch, etwa 80 cm breit und 60 cm tief, und füll es mit Rhododendronerde aus dem Sack.',
+    later: 'Gieß am besten mit Regenwasser und leg gehäckselte Nadelbaumzweige um die Pflanze.',
+    ready: ['Warte nach dem Blauwerden noch ein paar Tage, dann sind sie süß.', KEEP_PICKING],
+    sources: ['lwg-3163'],
   },
 };
 

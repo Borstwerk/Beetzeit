@@ -4,6 +4,7 @@ import type { GardenDay, Planting } from '../domain/types';
 import type { Place } from './arrangement';
 import { createBedModel } from './bedModel';
 import { disposeTree } from './dispose';
+import type { VisiblePlants } from './life/surroundings';
 import { cellAt, groundRect, soilLevel } from './layout';
 import { PlantingModel } from './plants/plantingModel';
 
@@ -54,6 +55,19 @@ export class BedStand {
   /** Drückt die Pflanzen auf einen Teil ihrer Höhe zusammen. */
   setPlantScale(scale: number): void {
     this.plants.scale.y = scale;
+  }
+
+  /** Alle Pflanzen, die gerade zu sehen sind, an ihrer Stelle im Bild. */
+  visiblePlants(): VisiblePlants {
+    const { x, y, z } = this.group.position;
+    const offset = new Vector3(x, y + soilLevel(this.bed), z);
+    const plants = [...this.plantModels.values()].map((model) => model.visiblePlants());
+    return {
+      tops: plants.flatMap(({ tops }) =>
+        tops.map(({ position, reach }) => ({ position: position.add(offset), reach })),
+      ),
+      blossoms: plants.flatMap(({ blossoms }) => blossoms.map((position) => position.add(offset))),
+    };
   }
 
   /** Gedachte Kiste um jede sichtbare Pflanzung. So lassen sich auch kleine Pflanzen antippen. */

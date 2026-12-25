@@ -1,6 +1,6 @@
 import { isRoundPot } from './bedOutline';
 import { soilCells } from './bedShape';
-import { plantById } from './catalog';
+import { plantById, kindOf } from './catalog';
 import { handlingOf } from './catalog/handling';
 import { catchUpFor, type Situation } from './catchUp';
 import { yearOf } from './calendar';
@@ -63,7 +63,7 @@ function startDay(planting: Planting, situation: Situation): GardenDay | undefin
 }
 
 function isPerishable(plant: Plant): boolean {
-  return handlingOf(plant.id).start.kind === 'seedling';
+  return handlingOf(kindOf(plant)).start.kind === 'seedling';
 }
 
 function countOf({ plant, plantings }: Purchase): number {
@@ -72,7 +72,7 @@ function countOf({ plant, plantings }: Purchase): number {
 
 function plantItem(purchase: Purchase): ShoppingItem {
   const { plant, day, plantings } = purchase;
-  const { start } = handlingOf(plant.id);
+  const { start } = handlingOf(kindOf(plant));
   const count = countOf(purchase);
   const item = { kind: start.kind, what: plant.name, day };
   switch (start.kind) {
@@ -97,7 +97,7 @@ function plantItem(purchase: Purchase): ShoppingItem {
 function supportItems(purchases: readonly Purchase[]): ShoppingItem[] {
   const items = new Map<string, { day: GardenDay; count: number; plants: Set<string> }>();
   for (const purchase of purchases) {
-    const { support } = handlingOf(purchase.plant.id);
+    const { support } = handlingOf(kindOf(purchase.plant));
     if (!support) continue;
     const item = items.get(support.item) ?? { day: purchase.day, count: 0, plants: new Set() };
     if (support.isPerPlant) item.count += countOf(purchase);

@@ -29,6 +29,8 @@ import { EXAMPLE_GARDEN } from './exampleGarden';
 import { GardenEditor, NOTHING_PICKED } from './gardenEditor';
 import { createGardenMenu } from './gardenMenu';
 import { createJournaling } from './journaling';
+import { loadShowsLife } from './lifeSetting';
+import { createOwnPlanting } from './ownPlanting';
 import { PhotoStore } from './photoStore';
 import { canPlanYear, createPlanning } from './planning';
 import { Playback } from './playback';
@@ -58,6 +60,7 @@ const store = new Store({
   ...NOTHING_PICKED,
   isPlaying: false,
   is3DAvailable: true,
+  showsLife: loadShowsLife(),
   unsecuredChanges: loadUnsecuredChanges(garden),
   storageProblem: loaded.problem,
 });
@@ -67,7 +70,8 @@ const toast = createToast(() => {
 });
 const editor = new GardenEditor(store, toast.show);
 const photos = new PhotoStore();
-const menu = createGardenMenu(store, editor, photos, toast.show);
+const ownPlanting = createOwnPlanting(store, editor);
+const menu = createGardenMenu(store, editor, ownPlanting, photos, toast.show);
 const journaling = createJournaling(store, editor, photos, toast.show);
 
 const playback = new Playback(
@@ -181,6 +185,7 @@ const panel = createPanel({
   onCancelPick: () => {
     select(undefined);
   },
+  onCreatePlant: ownPlanting.create,
   onChange: (planting) => editor.changePlanting(planting),
   onRemove: (planting) => {
     editor.removePlanting(planting);

@@ -13,10 +13,11 @@ import {
   resizeProblem,
 } from '../domain/garden';
 import { withEntry, withoutEntry } from '../domain/journal';
+import { withOwnPlant, withoutOwnPlant } from '../domain/ownPlants';
 import { withDone, withNewDates, withPastDone } from '../domain/progress';
 import type { Task } from '../domain/season';
 import { regionInYear } from '../domain/seasonReports';
-import type { Area, Bed, Garden, JournalEntry, Planting } from '../domain/types';
+import type { Area, Bed, Garden, JournalEntry, OwnPlant, Planting } from '../domain/types';
 import { taskText } from '../ui/wording';
 import { today } from './clock';
 import { EXAMPLE_GARDEN, EXAMPLE_YEAR } from './exampleGarden';
@@ -131,9 +132,10 @@ export class GardenEditor {
   addBed(details: Omit<Bed, 'id'>): void {
     const { garden, day } = this.store.state;
     const bed = { ...details, name: unusedName(details.name, garden.beds), id: createId() };
-    // Das unveränderte Beispiel macht dem ersten eigenen Beet Platz.
-    const isExample = garden === EXAMPLE_GARDEN;
-    this.commit(addBed(isExample ? EMPTY_GARDEN : garden, bed), {
+    // Das unveränderte Beispiel macht dem ersten eigenen Beet Platz. Eigene Pflanzen bleiben.
+    const { beds, plantings } = EXAMPLE_GARDEN;
+    const isExample = garden.beds === beds && garden.plantings === plantings;
+    this.commit(addBed(isExample ? { ...garden, ...EMPTY_GARDEN } : garden, bed), {
       bedId: bed.id,
       day: gardenDay(yearOf(day), PLANNING_DAY),
       view: 'plan',
@@ -187,6 +189,18 @@ export class GardenEditor {
     this.announce('Eintrag gelöscht.', { undo: true });
   }
 
+  /** Legt eine eigene Pflanze an oder ersetzt eine. Die gewählte Stelle im Beet bleibt gewählt. */
+  saveOwnPlant(own: OwnPlant, replacedId?: string): void {
+    const { garden, area } = this.store.state;
+    this.commit(withOwnPlant(garden, own, replacedId), { area });
+    this.announce(`„${own.name}“ gespeichert.`, { undo: true });
+  }
+
+  removeOwnPlant({ id, name }: OwnPlant): void {
+    this.commit(withoutOwnPlant(this.store.state.garden, id));
+    this.announce(`„${name}“ gelöscht.`, { undo: true });
+  }
+
   replaceGarden(garden: Garden): void {
     this.commit(garden, { bedId: garden.beds[0]?.id ?? '' });
     this.announce('Sicherung geladen.', { undo: true });
@@ -226,10 +240,10 @@ export class GardenEditor {
     const next = { ...this.store.state, ...change, garden };
     const isSelectionThere = garden.plantings.some((planting) => planting.id === next.selectedId);
     this.store.update({
+      area: undefined,
       ...change,
       garden,
       bedId: currentBed(next).id,
-      area: undefined,
       ...(isSelectionThere ? {} : { selectedId: undefined, isMoving: false }),
     });
   }

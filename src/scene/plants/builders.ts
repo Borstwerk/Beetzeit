@@ -4,6 +4,7 @@ import type { BlueprintBuilder, PlantBlueprint, PlantDimensions } from './bluepr
 import { GOLDEN_ANGLE, around, ball, blossom, combine, leaf, stem } from './geometryKit';
 
 const WOOD = '#b08a5c';
+const BARK = '#7c6248';
 const WHITE = '#ffffff';
 const GROUND = new Vector3(0, 0, 0);
 
@@ -28,6 +29,15 @@ function coloured(
   positions: readonly Vector3[],
 ): Pick<PlantBlueprint, 'produce'> {
   return accent ? { produce: { geometry: geometry(accent), positions } } : {};
+}
+
+/** Offene Blüten. */
+function blooming(
+  accent: string | undefined,
+  geometry: (color: string) => BufferGeometry,
+  positions: readonly Vector3[],
+): Pick<PlantBlueprint, 'produce'> {
+  return accent ? { produce: { geometry: geometry(accent), positions, isBlossom: true } } : {};
 }
 
 /** Am Stab gezogen: Tomate, Gurke. */
@@ -125,6 +135,66 @@ const berry: BlueprintBuilder = ({ height, spread, foliage, accent }) => {
   };
 };
 
+/** Strauch mit holzigen Ästen. Die Äste bleiben, wenn das Laub fällt: Beerensträucher. */
+const shrub: BlueprintBuilder = ({ height, spread, foliage, accent }) => {
+  const r = spread / 2;
+  const branches = repeat(7, (i) => {
+    const angle = i * GOLDEN_ANGLE;
+    const reach = i === 0 ? 0.12 : 0.72;
+    return {
+      root: around(angle, r * 0.08, 0),
+      fork: around(angle, r * reach * 0.5, height * 0.55),
+      tip: around(angle + 0.25, r * reach, height * (0.86 + 0.12 * Math.cos(i * 2))),
+    };
+  });
+  const twigs = branches.flatMap(({ fork, tip }, i) =>
+    [0.35, 0.75].map((t, side) => {
+      const from = fork.clone().lerp(tip, t);
+      const offset = around(i * GOLDEN_ANGLE + (side ? 1.3 : -1.3), r * 0.3, height * 0.1);
+      return { from, to: from.clone().add(offset) };
+    }),
+  );
+  const along = [
+    ...branches.map(({ root, fork }) => [root.clone().lerp(fork, 0.45), fork] as const),
+    ...branches.map(({ fork, tip }) => [fork, tip] as const),
+    ...twigs.map(({ from, to }) => [from, to] as const),
+  ];
+  const leafLength = Math.min(0.11, r * 0.36);
+  return {
+    foliage: combine(
+      // Erst die Blätter am Ansatz aller Zweige, zuletzt die Spitzen: So lichtet sich der Strauch gleichmäßig.
+      repeat(6, (i, t) =>
+        along.map(([from, to], branch) =>
+          leaf({ length: leafLength, width: leafLength * 0.75, droop: 0.3, widestAt: 0.5 }, foliage, {
+            at: from.clone().lerp(to, 0.08 + 0.92 * t),
+            turn: (branch * 3 + i) * GOLDEN_ANGLE,
+            lift: 0.35,
+          }),
+        ),
+      ).flat(),
+    ),
+    branches: combine([
+      ...branches.flatMap(({ root, fork, tip }) => [
+        stem(root, fork, 0.011, BARK),
+        stem(fork, tip, 0.008, BARK),
+      ]),
+      ...twigs.map(({ from, to }) => stem(from, to, 0.005, BARK)),
+    ]),
+    ...ripening(
+      accent,
+      () => ball(0.016, WHITE, 1.1),
+      along.flatMap(([from, to]) =>
+        [0.45, 0.9].map((t) =>
+          from
+            .clone()
+            .lerp(to, t)
+            .add(new Vector3(0.02, -0.035, 0.015)),
+        ),
+      ),
+    ),
+  };
+};
+
 /** Große Blätter auf langen Stielen, Früchte am Boden: Zucchini, Kürbis. */
 const sprawling: BlueprintBuilder = ({ height, spread, foliage, accent }) => {
   const r = spread / 2;
@@ -191,6 +261,25 @@ const rosette: BlueprintBuilder = ({ height, spread, foliage, accent }) => {
       ),
     ),
     ...coloured(accent, (color) => ball(rootRadius, color), [new Vector3(0, rootRadius * 0.55, 0)]),
+  };
+};
+
+/** Große Blätter auf kräftigen, farbigen Stielen: Rhabarber, Mangold. */
+const leafStalks: BlueprintBuilder = ({ height, spread, foliage, accent = foliage }) => {
+  const r = spread / 2;
+  const length = Math.max(r * 0.95, height * 0.42);
+  const blade = { length, width: length * 0.86, droop: 0.35, widestAt: 0.4 };
+  return {
+    foliage: combine(
+      repeat(9, (i, t) => {
+        const angle = i * GOLDEN_ANGLE;
+        const tip = around(angle, r * (0.62 - 0.4 * t), height * (0.5 + 0.35 * t));
+        return combine([
+          stem(around(angle, r * 0.06, 0), tip, height * 0.018, accent),
+          leaf(blade, foliage, { at: tip, turn: angle, lift: 0.3 + 0.5 * t }),
+        ]);
+      }),
+    ),
   };
 };
 
@@ -294,7 +383,7 @@ const herb: BlueprintBuilder = ({ height, spread, foliage, accent }) => {
         }),
       ),
     ]),
-    ...coloured(
+    ...blooming(
       accent,
       (color) => ball(0.008, color, 2.2, 0),
       repeat(12, (i, t) => around(i * GOLDEN_ANGLE, r * 0.6 * Math.sqrt(t), height * (1.02 - 0.12 * t))),
@@ -320,7 +409,7 @@ const flower: BlueprintBuilder = ({ height, spread, foliage, accent }) => {
         }),
       ),
     ]),
-    ...coloured(accent, (color) => blossom(Math.min(0.042, r * 0.62), color, '#c97a18'), tips),
+    ...blooming(accent, (color) => blossom(Math.min(0.042, r * 0.62), color, '#c97a18'), tips),
   };
 };
 
@@ -339,7 +428,7 @@ const tallFlower: BlueprintBuilder = ({ height, spread, foliage, accent }) => ({
       ),
     ),
   ]),
-  ...coloured(accent, (color) => blossom(0.15, color, '#5a3a1c', 16).rotateX(0.9), [
+  ...blooming(accent, (color) => blossom(0.15, color, '#5a3a1c', 16).rotateX(0.9), [
     new Vector3(0, height, 0.03),
   ]),
 });
@@ -349,6 +438,8 @@ const BUILDERS: Readonly<Record<GrowthForm, BlueprintBuilder>> = {
   climber,
   bush,
   berry,
+  shrub,
+  leafStalks,
   sprawling,
   head,
   rosette,

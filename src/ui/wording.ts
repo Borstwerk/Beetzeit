@@ -1,4 +1,4 @@
-import { plantById } from '../domain/catalog';
+import { plantById, kindOf } from '../domain/catalog';
 import { formatDayIn, formatMonths, yearOf } from '../domain/calendar';
 import type { BedGroup } from '../domain/bedGroup';
 import { recognizeShape, type BedShape } from '../domain/bedShape';
@@ -96,6 +96,7 @@ export function phaseText(planting: Planting, day: GardenDay, region: Region): s
       ? `Blüht etwa ab ${formatDayIn(harvest, year)}.`
       : `Erste Ernte etwa am ${formatDayIn(harvest, year)}.`;
   }
+  if (state.phase === 'resting') return 'Ruht gerade und treibt im Frühling wieder aus.';
   if (state.phase === 'fading') return 'Geht zu Ende und macht bald Platz.';
   return isCompanion ? 'Steht in Blüte.' : 'Kann geerntet werden.';
 }
@@ -158,7 +159,7 @@ export function sizeText({ w, h }: Pick<Area, 'w' | 'h'>): string {
 }
 
 export function soilNeedText(plant: Plant): string {
-  return `Erde: mindestens etwa ${soilNeedOf(plant.id).cm} cm tief`;
+  return `Erde: mindestens etwa ${soilNeedOf(kindOf(plant)).cm} cm tief`;
 }
 
 /** Größe und Besonderheiten, wie „200 × 100 cm, L-Form, 30 cm tiefe Erde“. */

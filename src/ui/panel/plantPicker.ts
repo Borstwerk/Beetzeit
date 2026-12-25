@@ -45,6 +45,11 @@ export function createPlantPicker(actions: PanelActions): PlantPicker {
         attributes: { type: 'search', placeholder: 'Pflanze suchen', 'aria-label': 'Pflanze suchen' },
       });
       search.value = query;
+      const create = (): void => {
+        actions.onCreatePlant(query.trim(), (name) => {
+          query = name;
+        });
+      };
       search.addEventListener('input', () => {
         query = search.value;
         showResults();
@@ -58,7 +63,18 @@ export function createPlantPicker(actions: PanelActions): PlantPicker {
           h('h2', {}, 'Was soll hier wachsen?'),
           h('p', { class: 'quiet' }, `Gewählte Stelle: ${sizeText(area)}${timing}`),
         ),
-        h('div', {}, search, results),
+        h(
+          'div',
+          {},
+          search,
+          results,
+          h(
+            'div',
+            { class: 'missing-plant' },
+            h('p', { class: 'quiet' }, 'Deine Pflanze oder Sorte ist nicht dabei?'),
+            button('Eigene Pflanze anlegen', 'plain-button', create),
+          ),
+        ),
       ];
     },
   };

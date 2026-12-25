@@ -37,6 +37,8 @@ export interface PanelActions {
   readonly onForgetSeason: () => void;
   readonly onPlant: (planting: Planting) => void;
   readonly onCancelPick: () => void;
+  /** Fragt eine eigene Pflanze ab. `onCreate` erfährt ihren Namen, bevor sie in der Liste steht. */
+  readonly onCreatePlant: (suggestedName: string, onCreate: (name: string) => void) => void;
   /** Gibt zurück, ob die Änderung möglich war. */
   readonly onChange: (planting: Planting) => boolean;
   readonly onRemove: (planting: Planting) => void;

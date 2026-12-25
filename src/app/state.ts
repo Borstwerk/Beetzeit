@@ -23,6 +23,8 @@ export interface AppState {
   readonly isPlaying: boolean;
   /** Falsch, wenn der Browser kein WebGL kann. Dann bleibt nur der Plan. */
   readonly is3DAvailable: boolean;
+  /** Zeigt das 3D-Bild Insekten, fallendes Laub und Schnee? */
+  readonly showsLife: boolean;
   /** Neue und geänderte Einträge seit der letzten Sicherungsdatei. */
   readonly unsecuredChanges: number;
   /** Hinweis, wenn der Garten nicht gespeichert oder geladen werden konnte. Sonst leer. */

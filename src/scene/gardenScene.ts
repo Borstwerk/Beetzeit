@@ -1,5 +1,6 @@
 import {
   BoxGeometry,
+  Color,
   DirectionalLight,
   Group,
   HemisphereLight,
@@ -20,12 +21,15 @@ import { dayOfYear } from '../domain/calendar';
 import { plantById } from '../domain/catalog';
 import { soilIssues } from '../domain/rotation';
 import type { Area, Bed, GardenDay, Planting } from '../domain/types';
-import { arrange, type Arrangement } from './arrangement';
+import { arrange, type Arrangement, type Place } from './arrangement';
 import { BedStand } from './bedStand';
 import { CameraRig, type Viewport } from './cameraRig';
 import { disposeTree } from './dispose';
 import type { Shot } from './framing';
 import { GardenPlot, plotSize } from './gardenPlot';
+import { GardenLife } from './life/gardenLife';
+import { lifeAt } from './life/lifeAt';
+import { Pace } from './life/pace';
 import { CELL, distanceToCell, groundRect, soilLevel } from './layout';
 import { seasonLook } from './seasonLook';
 import { DUCKED_HEIGHT, gardenShot, soilShot } from './shots';
@@ -57,14 +61,22 @@ const SUPPORT_OVERHANG = 1.06;
 const CLICK_TOLERANCE = 6;
 /** So weit bleiben die Grasbüschel weg, in Metern. */
 const GRASS_MARGIN = 0.2;
+const FROST = new Color('#eef3f4');
+/** So weiß wird der Rasen, wenn es schneit. */
+const FROST_COVER = 0.55;
 
-/** Ein Beet oder alle Töpfe in 3D. Zeichnet nur, wenn sich etwas ändert, und schont so den Akku. */
+/**
+ * Ein Beet oder alle Töpfe in 3D. Zeichnet nur, wenn sich etwas ändert, und schont so den Akku. Solange
+ * Insekten oder Laub unterwegs sind, läuft das Bild langsam weiter, aber ohne die Schatten neu zu rechnen.
+ */
 export class GardenScene {
   private readonly renderer: WebGLRenderer;
   private readonly scene = new Scene();
   private readonly sun = new DirectionalLight();
   private readonly sky = new HemisphereLight('#dcebf5', '#7a6a4c', 1.5);
   private readonly plot = new GardenPlot();
+  private readonly life = new GardenLife();
+  private readonly pace = new Pace();
   /** Alles, was mit dem Beet nach oben fährt. */
   private readonly raised = new Group();
   private readonly marker = createMarker();
@@ -81,6 +93,9 @@ export class GardenScene {
   private soilMemory: SoilMemory;
 
   private frame = 0;
+  /** Etwas anderes als Insekten und Laub hat sich geändert. */
+  private isStale = false;
+  private showsLife = false;
   private view: SceneView = 'garden';
   private unfolding: { from: number; to: number; startedAt: number } | undefined;
   private unfolded = 0;
@@ -94,6 +109,7 @@ export class GardenScene {
     this.renderer.toneMapping = NeutralToneMapping;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = PCFShadowMap;
+    this.renderer.shadowMap.autoUpdate = false;
     container.append(this.renderer.domElement);
 
     this.members = group.members;
@@ -104,7 +120,8 @@ export class GardenScene {
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
     this.sun.shadow.normalBias = 0.02;
-    this.scene.add(this.sky, this.sun, this.plot.group, this.raised, this.soilMemory.group);
+    this.life.group.visible = false;
+    this.scene.add(this.sky, this.sun, this.plot.group, this.raised, this.soilMemory.group, this.life.group);
     this.updateStands();
 
     this.rig = new CameraRig(this.renderer.domElement, this.shot(), this.requestRender);
@@ -129,6 +146,7 @@ export class GardenScene {
     const isSameShot = JSON.stringify(shot) === JSON.stringify(previousShot);
     const isSamePlace = group.members.some(({ bed }) => known.has(bed));
     if (!isSameShot) this.rig.moveTo(shot, performance.now(), isSamePlace && !this.reducedMotion.matches);
+    this.updateLife();
     this.requestRender();
   }
 
@@ -136,6 +154,15 @@ export class GardenScene {
     this.day = day;
     for (const stand of this.stands.values()) stand.setDay(day);
     this.applySeason(day);
+    this.updateLife();
+    this.requestRender();
+  }
+
+  /** Zeigt oder verbirgt Insekten, fallendes Laub und Schnee. */
+  setShowsLife(showsLife: boolean): void {
+    this.showsLife = showsLife && !this.reducedMotion.matches;
+    this.applySeason(this.day);
+    this.updateLife();
     this.requestRender();
   }
 
@@ -214,11 +241,18 @@ export class GardenScene {
     const { places, width, depth } = arrangement;
     const reach = Math.hypot(width, depth) / 2;
     const isPaved = this.terrace !== undefined;
-    this.plot.fit(plotSize(arrangement), (x, z) =>
-      isPaved
-        ? isWithin(x, width) && isWithin(z, depth)
-        : places.some((place) => isNearSoil(place.bed, x - place.x, z - place.z)),
-    );
+    const isOnDeck = (x: number, z: number): boolean => isPaved && isWithin(x, width) && isWithin(z, depth);
+    const placeAt = (x: number, z: number, margin: number): Place | undefined =>
+      places.find((place) => isNearSoil(place.bed, x - place.x, z - place.z, margin));
+    const size = plotSize(arrangement);
+    this.plot.fit(size, (x, z) => isOnDeck(x, z) || (!isPaved && placeAt(x, z, GRASS_MARGIN) !== undefined));
+    this.life.setGround({
+      ...size,
+      heightAt: (x, z) => {
+        const place = placeAt(x, z, 0);
+        return (isOnDeck(x, z) ? DECK_HEIGHT : 0) + (place ? soilLevel(place.bed) : 0);
+      },
+    });
     const { camera } = this.sun.shadow;
     camera.left = -reach - 1.8;
     camera.right = reach + 1.8;
@@ -252,7 +286,22 @@ export class GardenScene {
     this.sun.intensity = look.sunIntensity;
     this.sky.intensity = look.skyIntensity;
     this.sun.position.copy(look.sunDirection).multiplyScalar(9);
-    this.plot.setColor(look.lawn);
+    const { snow } = lifeAt(this.current.region, day);
+    this.plot.setColor(look.lawn.lerp(FROST, this.showsLife ? snow * FROST_COVER : 0));
+  }
+
+  private get isLively(): boolean {
+    return this.showsLife && this.view === 'garden' && !this.unfolding && !this.pace.isTooSlow;
+  }
+
+  private updateLife(): void {
+    if (!this.showsLife) return;
+    const plants = [...this.stands.values()].map((stand) => stand.visiblePlants());
+    this.life.setPlants({
+      tops: plants.flatMap(({ tops }) => tops),
+      blossoms: plants.flatMap(({ blossoms }) => blossoms),
+    });
+    this.life.setLiveliness(lifeAt(this.current.region, this.day));
   }
 
   private unfold(amount: number): void {
@@ -263,15 +312,32 @@ export class GardenScene {
   }
 
   private readonly requestRender = (): void => {
-    if (this.frame === 0) this.frame = requestAnimationFrame(this.render);
+    this.isStale = true;
+    this.requestFrame();
   };
+
+  private requestFrame(): void {
+    if (this.frame === 0) this.frame = requestAnimationFrame(this.render);
+  }
 
   private readonly render = (now: number): void => {
     this.frame = 0;
+    const { isLively } = this;
+    if (isLively) this.pace.measure(now);
+    if (!this.isStale && !this.pace.isDue(now)) {
+      this.requestFrame();
+      return;
+    }
+    this.pace.markDrawn(now);
+    this.renderer.shadowMap.needsUpdate = this.isStale;
+    this.isStale = false;
     const isMoving = this.rig.update(now);
     const isUnfolding = this.updateUnfolding(now);
+    this.life.group.visible = isLively;
+    if (isLively) this.life.update(now);
     this.renderer.render(this.scene, this.rig.camera);
     if (isMoving || isUnfolding) this.requestRender();
+    else if (isLively) this.requestFrame();
   };
 
   private updateUnfolding(now: number): boolean {
@@ -355,9 +421,9 @@ function isWithin(position: number, extent: number): boolean {
   return Math.abs(position) < extent / 2 + DECK_MARGIN + GRASS_MARGIN;
 }
 
-function isNearSoil(bed: Bed, x: number, z: number): boolean {
+function isNearSoil(bed: Bed, x: number, z: number, margin: number): boolean {
   return soilCells(bed).some(
-    (cell) => distanceToCell(cell, x / CELL + bed.cols / 2, z / CELL + bed.rows / 2) * CELL < GRASS_MARGIN,
+    (cell) => distanceToCell(cell, x / CELL + bed.cols / 2, z / CELL + bed.rows / 2) * CELL <= margin,
   );
 }
 

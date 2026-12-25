@@ -35,5 +35,13 @@ export const FAMILIES: Readonly<Record<string, PlantFamily>> = {
   rosen: family('Erdbeerfamilie', 4, 'etwa 4 Jahre', PRACTICE, '#e2607a'),
   winden: family('Süßkartoffelfamilie', 3, 'etwa 3 Jahre', PRACTICE, '#b85c8e'),
   knoeterich: family('Rhabarberfamilie', 2, 'etwa 2 Jahre', PRACTICE, '#b0574a'),
+  stachelbeere: family('Johannisbeerfamilie', 4, 'etwa 4 Jahre', PRACTICE, '#8e3b52'),
+  heide: family('Heidelbeerfamilie', 0, 'keine nötig', PRACTICE, '#4b5a96'),
+  spargel: family('Spargelfamilie', 10, 'etwa 10 Jahre', PRACTICE, '#6fa07c'),
+  eiskraut: family('Eiskrautfamilie', 0, 'keine nötig', PRACTICE, '#7fc0b4'),
+  portulak: family('Portulakfamilie', 0, 'keine nötig', PRACTICE, '#a3b04a'),
+  malabarspinat: family('Malabarspinatfamilie', 0, 'keine nötig', PRACTICE, '#4c8a5e'),
+  waldmeister: family('Waldmeisterfamilie', 0, 'keine nötig', PRACTICE, '#5e8f6a'),
+  wegerich: family('Löwenmaulfamilie', 0, 'keine nötig', PRACTICE, '#cf6f8f'),
   quellkraut: family('Winterportulakfamilie', 0, 'keine nötig', PRACTICE, '#6bb08a'),
 };

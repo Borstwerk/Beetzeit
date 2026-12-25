@@ -1,4 +1,4 @@
-import { familyOf, plantById, relationBetween } from './catalog';
+import { familyOf, kindOf, plantById, relationBetween } from './catalog';
 import type { Relation } from './types';
 
 /**
@@ -8,7 +8,7 @@ import type { Relation } from './types';
 export function findRelation(plantId: string, otherId: string): Relation | undefined {
   const plant = plantById(plantId);
   const other = plantById(otherId);
-  if (plant.id === other.id) return undefined;
+  if (kindOf(plant) === kindOf(other)) return undefined;
 
   const entry = relationBetween(plant.relationsLike ?? plant.id, other.relationsLike ?? other.id);
   if (entry) return entry;

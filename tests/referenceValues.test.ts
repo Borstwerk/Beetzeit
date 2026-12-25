@@ -37,6 +37,11 @@ function areaPerPlant({ spacing }: Plant): number {
   return 'side' in spacing ? spacing.side ** 2 * cell : cell / spacing.perCell;
 }
 
+/** Abstand zur nächsten Pflanze, wenn sich alle den Platz gleichmäßig teilen. */
+function distanceCm(plant: Plant): number {
+  return Math.sqrt(areaPerPlant(plant));
+}
+
 function present<T>(values: readonly (T | undefined)[]): T[] {
   return values.filter((value) => value !== undefined);
 }
@@ -76,6 +81,11 @@ describe('Katalog gegen Fachquellen', () => {
     if (areas.length > 0 && !EXCEPTIONS[`${plant.id} areaCm2`]) {
       expect(areaPerPlant(plant)).toBeGreaterThanOrEqual(Math.min(...areas) / AREA_FACTOR);
       expect(areaPerPlant(plant)).toBeLessThanOrEqual(Math.max(...areas) * AREA_FACTOR);
+    }
+    const inRow = present(references.map((r) => r.inRowCm)).flat();
+    if (inRow.length > 0) {
+      expect(distanceCm(plant)).toBeGreaterThanOrEqual(Math.min(...inRow) / Math.sqrt(AREA_FACTOR));
+      expect(distanceCm(plant)).toBeLessThanOrEqual(Math.max(...inRow) * Math.sqrt(AREA_FACTOR));
     }
     const days = present(references.map((r) => r.days)).flat();
     if (days.length > 0) {

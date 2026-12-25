@@ -16,6 +16,8 @@ export interface ReferenceValues {
   readonly harvest?: readonly OpenMonthRange[];
   /** Platz je Pflanze: Reihenabstand mal Abstand in der Reihe, bei Spannen kleinster und größter Wert. */
   readonly areaCm2?: readonly [min: number, max: number];
+  /** Abstand in der Reihe, wenn der Reihenabstand für Maschinen gedacht ist und im Garten nichts sagt. */
+  readonly inRowCm?: readonly [min: number, max: number];
   /** Tage vom Säen oder Auspflanzen im Beet bis zum Erntebeginn, genannt oder aus den Terminen gerechnet. */
   readonly days?: readonly [min: number, max: number];
   readonly heightCm?: readonly [min: number, max: number];
@@ -290,7 +292,7 @@ const COVER_CROPS = [
     ['phacelia', { sow: [[3, 9]] }],
     ['gelbsenf', { sow: [[3, 9]] }],
     ['buchweizen', { sow: [[5, 8]] }],
-    ['sonnenblume', { sow: [[4, 6]] }],
+    ['sonnenblume', { sow: [[4, 8]] }],
   ]),
   ...from('dreschflegel', [['inkarnatklee', { sow: [[4, 9]] }]]),
 ];
@@ -330,6 +332,184 @@ const MEINE_ERNTE = from('meine-ernte', [
   ['lauch', { ...spacing(25, 15), days: [110, 110] }],
 ]);
 
+/** Die Quelle nennt nur eine Obergrenze („bis zu 1 m“). */
+const UP_TO = 0;
+
+/** Später dazugekommene Pflanzen, je Quelle. */
+const LATER_ADDITIONS = [
+  ...from('sachsen-gemuese', [
+    ['adzukibohne', { sow: [[5]], plantOut: [[5]], heightCm: [50, 70] }],
+    ['artischocke', { ...spacing(100, 100), indoors: [3, 3], plantOut: [[5]], harvest: [[7]] }],
+    ['baerlauch', { ...spacing(25, 25), plantOut: [[9, 9]] }],
+    ['eiskraut', { areaCm2: [450, 800], sow: [[5]], harvest: [[7]] }],
+    ['gemuesezwiebel', { indoors: [2, 2], plantOut: [[4, 4]] }],
+    ['haferwurzel', spacing(30, 10)],
+    ['limabohne', { ...spacing(50, 25), plantOut: [[5]], harvest: [[7]] }],
+    ['malabarspinat', { ...spacing(40, 20), indoors: [3, 3], plantOut: [[5]] }],
+    ['neuseelaender_spinat', { areaCm2: [4000, 5000], indoors: [3, 3], plantOut: [[5]], harvest: [[7]] }],
+    ['patisson', { ...spacing(100, 50), indoors: [4, 4], plantOut: [[5]], harvest: [[6, 9]] }],
+    ['sommerportulak', { sow: [[5, 8]], days: [21, 28] }],
+    ['spargelbohne', { indoors: [4, 4], plantOut: [[5]], harvest: [[7, 8]] }],
+    ['teltower_ruebchen', { ...spacing(20, 10), sow: [[7, 8]], harvest: [[10, 11]] }],
+    [
+      'loeffelkraut',
+      {
+        sow: [
+          [3, 4],
+          [8, 9],
+        ],
+      },
+    ],
+    ['zuckerwurzel', { areaCm2: [300, 450], heightCm: [100, 100] }],
+  ]),
+  ...from('sachsen-kraeuter', [
+    ['kuemmel', { heightCm: [UP_TO, 100] }],
+    ['estragon', { ...spacing(40, 40), heightCm: [UP_TO, 150] }],
+    ['gewuerzfenchel', { ...spacing(50, 50), heightCm: [UP_TO, 200] }],
+    ['bergbohnenkraut', { ...spacing(30, 30), sow: [[5, 5]] }],
+    ['ysop', { ...spacing(30, 30), heightCm: [50, 60] }],
+    ['sommerportulak', { sow: [[5]], days: [28, 28] }],
+  ]),
+  ...from('sachsen-schnittblumen', [
+    ['kornblume', { areaCm2: [375, 450], sow: [[3]] }],
+    ['zinnie loewenmaul sommeraster sonnenhut strohblume', { areaCm2: [375, 450], plantOut: [[5]] }],
+  ]),
+  ...from('lwg-2166', [
+    ['baerlauch', { harvest: [[4, 5]], heightCm: [40, 40] }],
+    ['estragon', { harvest: [[6, 9]], heightCm: [60, 100] }],
+    ['pimpinelle', { harvest: [[5, 10]], heightCm: [30, 50] }],
+    ['sauerampfer', { harvest: [[4, 7]], heightCm: [UP_TO, 60] }],
+  ]),
+  ...from('rlp-hausgarten', [
+    ['artischocke', { ...spacing(100, 100), indoors: [2, 2], plantOut: [[5, 5]], harvest: [[7, 10]] }],
+    ['cardy', { ...spacing(100, 100), sow: [[5, 5]], harvest: [[9]] }],
+    ['chicoree', { ...spacing(30, 10), sow: [[5, 5]], harvest: [[10, 11]] }],
+    ['gruenspargel', { ...spacing(100, 45), plantOut: [[3, 4]], harvest: [[4, 6]] }],
+    ['herbstruebe', { ...spacing(20, 10), sow: [[7, 8]] }],
+    [
+      'neuseelaender_spinat',
+      { ...spacing(100, 100), indoors: [3, 4], plantOut: [[5, 5]], harvest: [[7, 10]] },
+    ],
+    [
+      'ruebstiel',
+      {
+        ...spacing(25, 25),
+        sow: [
+          [4, 4],
+          [7, 8],
+        ],
+        harvest: [
+          [6, 6],
+          [9, 10],
+        ],
+      },
+    ],
+  ]),
+  ...from('bzl-1559', [
+    ['anis', { sow: [[3, 5]] }],
+    ['artischocke', { plantOut: [[5, 7]] }],
+    [
+      'baerlauch',
+      {
+        plantOut: [
+          [3, 5],
+          [9, 9],
+        ],
+      },
+    ],
+    ['brombeere', { plantOut: [[4, 5]] }],
+    ['eichblattsalat lollo_rosso', { sow: [[3, 7]], plantOut: [[3, 8]] }],
+    ['erdbeerspinat', { sow: [[3, 6]] }],
+    [
+      'estragon',
+      {
+        sow: [[4, 5]],
+        plantOut: [
+          [3, 4],
+          [9, 10],
+        ],
+      },
+    ],
+    ['gemueseamarant', { sow: [[5, 7]] }],
+    ['gruenspargel', { plantOut: [[3, 4]] }],
+    ['haferwurzel', { sow: [[3, 5]] }],
+    ['heidelbeere', { plantOut: [[10, 11]] }],
+    [
+      'himbeere',
+      {
+        plantOut: [
+          [4, 5],
+          [7, 11],
+        ],
+      },
+    ],
+    ['johannisbeere schwarze_johannisbeere', { plantOut: [[10, 11]], harvest: [[6, 7]] }],
+    ['knollenziest', { plantOut: [[3, 4]], harvest: [[10, 1]] }],
+    [
+      'kuemmel',
+      {
+        sow: [
+          [3, 4],
+          [8, 8],
+        ],
+      },
+    ],
+    ['meerrettich', { plantOut: [[3, 7]], harvest: [[10]] }],
+    ['pimpinelle', { sow: [[3, 8]] }],
+    [
+      'ruebstiel',
+      {
+        sow: [
+          [4, 4],
+          [9, 9],
+        ],
+      },
+    ],
+    [
+      'sauerampfer',
+      {
+        sow: [
+          [3, 4],
+          [8, 8],
+        ],
+        plantOut: [
+          [3, 4],
+          [8, 8],
+        ],
+      },
+    ],
+    ['schnittsellerie', { indoors: [3, 4], sow: [[5, 5]], plantOut: [[6, 7]] }],
+    ['stachelbeere', { plantOut: [[10, 11]], harvest: [[6]] }],
+    ['waldmeister', { plantOut: [[8, 10]] }],
+    [
+      'zuckerwurzel',
+      {
+        sow: [
+          [3, 4],
+          [8, 9],
+        ],
+        harvest: [[11, 3]],
+      },
+    ],
+  ]),
+  ...from('nig-gruenduengung', [
+    ['lupine perserklee sommerwicke', { sow: [[4, 6]] }],
+    ['oelrettich', { sow: [[4, 9]] }],
+    ['kichererbse', { sow: [[5, 5]] }],
+  ]),
+  ...from('dreschflegel', [['sommerwicke', { sow: [[4, 7]] }]]),
+  ...from('fibl-strauchbeeren', [
+    ['himbeere', { inRowCm: [40, 60] }],
+    ['brombeere', { inRowCm: [100, 200] }],
+    ['johannisbeere schwarze_johannisbeere stachelbeere', { inRowCm: [100, 130] }],
+    ['heidelbeere', { inRowCm: [100, 150] }],
+  ]),
+  ...from('lwg-3163', [['heidelbeere', { inRowCm: [150, 150], harvest: [[6, 8]] }]]),
+  ...from('gartenjournal-kosmee', [
+    ['kosmee', { areaCm2: [900, 1600], sow: [[5]], indoors: [3], heightCm: [50, 150] }],
+  ]),
+];
+
 export const REFERENCE_VALUES: readonly ReferenceValues[] = [
   ...LWG_DATES,
   ...LWG_SUCCESSION,
@@ -342,4 +522,5 @@ export const REFERENCE_VALUES: readonly ReferenceValues[] = [
   ...PALM_KALE,
   ...COVER_CROPS,
   ...MEINE_ERNTE,
+  ...LATER_ADDITIONS,
 ];

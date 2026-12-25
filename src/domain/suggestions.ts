@@ -1,6 +1,7 @@
-import { PLANTS, familyOf } from './catalog';
+import { familyOf } from './catalog';
 import { fitsInBed, occupantsOf, sideIn, tooSmallText } from './garden';
 import { neighboursOf, type Neighbour } from './neighbours';
+import { plantsFor } from './ownPlants';
 import type { Region } from './region';
 import { soilIssues, type RotationIssue } from './rotation';
 import { gapAround, schedulePlant } from './schedule';
@@ -31,9 +32,10 @@ export interface PickedPlace {
   readonly region: Region;
 }
 
-/** Bewertet jede Pflanze des Katalogs für eine freie Stelle, die besten zuerst. */
+/** Bewertet jede Pflanze für eine freie Stelle, die besten zuerst. */
 export function suggestPlants(place: PickedPlace): Suggestion[] {
-  return PLANTS.map((plant) => suggest(place, plant))
+  return plantsFor(place.garden)
+    .map((plant) => suggest(place, plant))
     .sort((a, b) => b.score - a.score || a.suggestion.plant.name.localeCompare(b.suggestion.plant.name, 'de'))
     .map(({ suggestion }) => suggestion);
 }

@@ -9,7 +9,11 @@ export interface PlantBlueprint {
     readonly positions: readonly Vector3[];
     /** Endfarbe, wenn die Frucht unreif grün beginnt. Fehlt bei Blüten und Wurzeln. */
     readonly ripensTo?: string;
+    /** Offene Blüten, zu denen Bienen und Schmetterlinge fliegen. */
+    readonly isBlossom?: boolean;
   };
+  /** Holz, das auch im Winter steht. Das Laub daran fällt in der Reihenfolge der Eckpunkte, das letzte zuerst. */
+  readonly branches?: BufferGeometry;
   /** Rankhilfe: steht ab dem Pflanztag in voller Höhe. */
   readonly support?: BufferGeometry;
 }

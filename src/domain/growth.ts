@@ -1,8 +1,9 @@
-import { dayOf, gardenDay, lastDayOf, yearOf } from './calendar';
+import { DAYS_PER_YEAR, dayOf, gardenDay, lastDayOf, yearOf } from './calendar';
 import { localDay, type Region } from './region';
 import type { GardenDay, Plant, Planting } from './types';
 
-export type GrowthPhase = 'growing' | 'harvest' | 'fading';
+/** `resting`: Die Pflanze lebt, hat aber gerade keine Blätter. */
+export type GrowthPhase = 'growing' | 'harvest' | 'fading' | 'resting';
 
 export interface GrowthState {
   readonly phase: GrowthPhase;
@@ -12,6 +13,8 @@ export interface GrowthState {
   readonly ripeness: number;
   /** Wie weit das Laub vergilbt ist, 0 bis 1. */
   readonly fading: number;
+  /** Wie viel Laub da ist, 0 bis 1. Weniger als 1 nur bei Dauerkulturen, die im Winter ruhen. */
+  readonly foliage: number;
 }
 
 const START_SIZE = { sown: 0.03, plantedOut: 0.22, perennial: 0.55 } as const;
@@ -22,6 +25,10 @@ const FADING_DAYS = 16;
 
 /** Dauerkulturen treiben um diese Zeit wieder aus. */
 const SPRING = dayOf(10, 3);
+const LEAF_FALL = dayOf(22, 10);
+const LEAF_FALL_DAYS = 30;
+const LEAFING_DAYS = 40;
+const YELLOWING_DAYS = 12;
 const PERENNIAL_RIPENING_DAYS = 30;
 
 /** Zustand einer Pflanzung an einem Tag – oder `undefined`, wenn sie dann nicht im Beet steht. */
@@ -45,7 +52,7 @@ export function firstHarvestDay(
   const day = plant.perennial
     ? perennialHarvest(plant, year, region).start
     : planting.from + plant.growth.daysToHarvest;
-  const isMature = !plant.perennial || canRipen(planting, day);
+  const isMature = !plant.perennial || canRipen(plant, planting, day);
   return isMature && day <= planting.to && yearOf(day) === year ? day : undefined;
 }
 
@@ -65,6 +72,7 @@ function annualGrowth(plant: Plant, planting: Planting, day: GardenDay): GrowthS
     size: start + (1 - start) * smoothstep(0, FULL_SIZE_AT, progress),
     ripeness: smoothstep(RIPENING_STARTS_AT, 1, progress),
     fading,
+    foliage: 1,
   };
 }
 
@@ -72,21 +80,52 @@ function annualGrowth(plant: Plant, planting: Planting, day: GardenDay): GrowthS
 function perennialGrowth(plant: Plant, planting: Planting, day: GardenDay, region: Region): GrowthState {
   const year = yearOf(day);
   const { start, end } = perennialHarvest(plant, year, region);
-  const canBear = canRipen(planting, start);
+  const canBear = canRipen(plant, planting, start);
   const ripening = smoothstep(start - PERENNIAL_RIPENING_DAYS, start, day);
   const afterwards = smoothstep(end, end + FADING_DAYS, day);
-  const growth = smoothstep(gardenDay(year, localDay(region, SPRING)), start, day);
+  const spring = gardenDay(year, localDay(region, SPRING));
+  const leafFall = gardenDay(
+    year,
+    localDay(region, plant.leavesUntil === undefined ? LEAF_FALL : lastDayOf(plant.leavesUntil)),
+  );
+  const growth =
+    smoothstep(spring, start, day) * (1 - smoothstep(leafFall, gardenDay(year, DAYS_PER_YEAR), day));
+  const { foliage, fading } = plant.evergreen ? EVERGREEN : leavesAt(day, spring, leafFall);
+  // Holz bleibt stehen, nur Stauden wachsen jedes Jahr neu.
+  const isWoody = plant.growth.form === 'shrub';
+  const isHarvestTime = canBear && day >= start && day <= end;
   return {
-    phase: canBear && day >= start && day <= end ? 'harvest' : 'growing',
-    size: START_SIZE.perennial + (1 - START_SIZE.perennial) * growth,
+    phase: isHarvestTime ? 'harvest' : foliage < 0.5 ? 'resting' : 'growing',
+    size: isWoody ? 1 : START_SIZE.perennial + (1 - START_SIZE.perennial) * growth,
     ripeness: canBear ? ripening * (1 - afterwards) : 0,
-    fading: 0,
+    fading,
+    foliage,
   };
 }
 
-/** Frisch gesetzte Dauerkulturen tragen erst, wenn sie vor der Erntezeit angewachsen sind. */
-function canRipen(planting: Planting, harvestStart: GardenDay): boolean {
-  return planting.from <= harvestStart - PERENNIAL_RIPENING_DAYS;
+const EVERGREEN = { foliage: 1, fading: 0 } as const;
+
+/** Das Laub wird im Herbst gelb und fällt, im Frühling kommt neues. */
+function leavesAt(
+  day: GardenDay,
+  spring: GardenDay,
+  leafFall: GardenDay,
+): Pick<GrowthState, 'foliage' | 'fading'> {
+  return {
+    foliage:
+      smoothstep(spring, spring + LEAFING_DAYS, day) *
+      (1 - smoothstep(leafFall, leafFall + LEAF_FALL_DAYS, day)),
+    fading:
+      day < spring
+        ? 1 - smoothstep(spring - YELLOWING_DAYS, spring, day)
+        : smoothstep(leafFall - YELLOWING_DAYS, leafFall + YELLOWING_DAYS, day),
+  };
+}
+
+/** Frisch gesetzte Dauerkulturen tragen erst, wenn sie angewachsen sind. Manche brauchen dafür Jahre. */
+function canRipen(plant: Plant, planting: Planting, harvestStart: GardenDay): boolean {
+  const isRooted = planting.from <= harvestStart - PERENNIAL_RIPENING_DAYS;
+  return isRooted && yearOf(harvestStart) >= yearOf(planting.from) + (plant.yearsToHarvest ?? 0);
 }
 
 /** Erntezeit laut Kalender: ab Mitte des ersten bis Ende des letzten Monats, verschoben wie die Natur vor Ort. */

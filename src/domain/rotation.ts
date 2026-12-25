@@ -1,6 +1,6 @@
 import { overlaps } from './area';
 import { yearOf } from './calendar';
-import { familyOf, plantById } from './catalog';
+import { familyOf, plantById, kindOf } from './catalog';
 import type { Bed, Planting } from './types';
 
 /** Kreuzblütler als Gründüngung vor Kohl fördern Kohlhernie. */
@@ -36,7 +36,7 @@ function familyBreakIssue(planting: Planting, earlier: Planting): RotationIssue 
   const previous = plantById(earlier.plantId);
   if (plant.family !== previous.family) return undefined;
   // Eine Dauerkultur steht einfach weiter, das ist kein Fruchtfolgefehler.
-  if (plant.perennial && plant.id === previous.id) return undefined;
+  if (plant.perennial && kindOf(plant) === kindOf(previous)) return undefined;
 
   const family = familyOf(plant);
   const year = yearOf(earlier.to);
@@ -58,7 +58,8 @@ function cabbageIssue(planting: Planting, earlier: Planting): RotationIssue | un
   const isCabbageCrop = plant.family === CABBAGE_FAMILY && plant.category !== 'companion';
   const year = yearOf(earlier.to);
   const wasLastYear = yearOf(planting.from) - year === 1;
-  if (!isCabbageCrop || !wasLastYear || !RISKY_BEFORE_CABBAGE.has(earlier.plantId)) return undefined;
+  if (!isCabbageCrop || !wasLastYear || !RISKY_BEFORE_CABBAGE.has(kindOf(plantById(earlier.plantId))))
+    return undefined;
   return {
     earlier,
     year,

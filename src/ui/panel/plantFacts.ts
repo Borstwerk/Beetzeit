@@ -1,3 +1,4 @@
+import { kindOf, plantById } from '../../domain/catalog';
 import { soilNeedOf } from '../../domain/catalog/soilNeeds';
 import type { Plant } from '../../domain/types';
 import { h } from '../dom';
@@ -6,11 +7,18 @@ import { EVIDENCE_LABEL, calendarText, soilNeedText, spacingText } from '../word
 
 /** Anbauzeiten und Platzbedarf mit den Quellen, gegen die sie geprüft sind. */
 export function factsSection(plant: Plant): HTMLElement {
-  const { sources } = soilNeedOf(plant.id);
+  const { sources } = soilNeedOf(kindOf(plant));
   return h(
     'section',
     {},
     h('h2', {}, 'Anbau'),
+    plant.basedOn !== undefined &&
+      h(
+        'p',
+        { class: 'quiet' },
+        `Von dir angelegt. Was du nicht selbst eingetragen hast, gilt wie bei ${plantById(plant.basedOn).name}. ` +
+          'Ändern kannst du sie unter „Mein Garten“.',
+      ),
     ...calendarText(plant.calendar).map((line) => h('p', {}, line)),
     h('p', {}, spacingText(plant.spacing)),
     ...sourceList(plant.sources, 'Ungefähre Werte, noch an keiner Fachquelle geprüft.'),

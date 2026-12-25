@@ -1,4 +1,4 @@
-import { PLANTS, familyOf, plantById } from '../../domain/catalog';
+import { familyOf, plantById } from '../../domain/catalog';
 import type { Plan } from '../../domain/planner';
 import type { Plant, PlantCategory, Planting } from '../../domain/types';
 import { button, h, swatch } from '../dom';
@@ -13,6 +13,8 @@ export interface PlanWishes {
 interface PlanDialogOptions {
   readonly bedName: string;
   readonly year: number;
+  /** Alles, was zur Wahl steht. */
+  readonly plants: readonly Plant[];
   /** Auswahl vom letzten Mal. */
   readonly wishes: PlanWishes;
   readonly makePlan: (wishes: PlanWishes) => Plan;
@@ -54,7 +56,7 @@ export function openPlanDialog(options: PlanDialogOptions): Promise<Plan | undef
       step.closest('dialog')?.scrollTo(0, 0);
     };
     const showWishes = (wishes: PlanWishes): void => {
-      showStep(wishStep(wishes, cancel, showPlan));
+      showStep(wishStep(options.plants, wishes, cancel, showPlan));
     };
     const showPlan = (wishes: PlanWishes): void => {
       options.onWish(wishes);
@@ -70,6 +72,7 @@ export function openPlanDialog(options: PlanDialogOptions): Promise<Plan | undef
 }
 
 function wishStep(
+  plants: readonly Plant[],
   { plantIds, fillGaps }: PlanWishes,
   onCancel: () => void,
   onDone: (wishes: PlanWishes) => void,
@@ -81,7 +84,7 @@ function wishStep(
     submit.disabled = chosen.size === 0 && !gaps.checked;
     status.textContent = [...chosen].map((id) => plantById(id).name).join(', ') || 'Noch nichts gewählt.';
   };
-  const chips = PLANTS.map((plant) => {
+  const chips = plants.map((plant) => {
     const input = h('input', { attributes: { type: 'checkbox' } });
     input.checked = chosen.has(plant.id);
     input.addEventListener('change', () => {
@@ -131,16 +134,17 @@ interface Chip {
   readonly element: HTMLElement;
 }
 
-/** Beliebtes zuerst, danach alles andere nach Art und Alphabet. */
+/** Eigenes und Beliebtes zuerst, danach alles andere nach Art und Alphabet. */
 function chipGroups(chips: readonly Chip[]): HTMLElement[] {
   const popular = POPULAR.flatMap((id) => chips.filter(({ plant }) => plant.id === id));
+  const own = chips.filter(({ plant }) => plant.basedOn !== undefined);
   const others = chips
-    .filter((chip) => !popular.includes(chip))
+    .filter((chip) => !popular.includes(chip) && !own.includes(chip))
     .sort((a, b) => a.plant.name.localeCompare(b.plant.name, 'de'));
   const categories = Object.entries(CATEGORY_TITLE).map(
     ([category, title]) => [title, others.filter(({ plant }) => plant.category === category)] as const,
   );
-  return [['Beliebt', popular] as const, ...categories]
+  return [['Von dir angelegt', own] as const, ['Beliebt', popular] as const, ...categories]
     .filter(([, members]) => members.length > 0)
     .map(([title, members]) =>
       h(

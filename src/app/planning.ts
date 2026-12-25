@@ -1,4 +1,5 @@
 import { gardenDay, yearOf } from '../domain/calendar';
+import { plantsFor } from '../domain/ownPlants';
 import { planBed } from '../domain/planner';
 import { regionInYear } from '../domain/seasonReports';
 import { openPlanDialog, type PlanWishes } from '../ui/dialogs/planDialog';
@@ -19,10 +20,14 @@ export function createPlanning(store: Store, editor: GardenEditor): () => void {
     const region = regionInYear(store.state.region, reports, year);
     // Im laufenden Jahr lässt sich nichts mehr für gestern planen.
     const from = Math.max(gardenDay(year, 1), today());
+    const plants = plantsFor(garden);
+    // Eine Pflanze vom letzten Mal kann inzwischen geändert oder gelöscht sein.
+    const plantIds = wishes.plantIds.filter((wish) => plants.some(({ id }) => id === wish));
     const plan = await openPlanDialog({
       bedName: bed.name,
       year,
-      wishes,
+      plants,
+      wishes: { ...wishes, plantIds },
       makePlan: ({ plantIds, fillGaps }) =>
         planBed({ garden, bed, region, from, wishes: plantIds, fillGaps }),
       onWish: (chosen) => {

@@ -1,4 +1,4 @@
-import { plantById } from './catalog';
+import { plantById, kindOf } from './catalog';
 import { handlingOf, type PlantingDepth, type Start } from './catalog/handling';
 import { dayOfYear, lastDayOf, monthName } from './calendar';
 import { CELL_CM, plantCount } from './garden';
@@ -54,7 +54,7 @@ export function guideFor(
       return startGuide(plant, plantings, bedKind === 'pot');
     case 'harvest':
     case 'bloom': {
-      const { ready, caution, sources } = handlingOf(plant.id);
+      const { ready, caution, sources } = handlingOf(kindOf(plant));
       return { needs: [], steps: ready, ...(caution ? { caution } : {}), sources };
     }
     case 'clear':
@@ -63,7 +63,7 @@ export function guideFor(
 }
 
 function startGuide(plant: Plant, plantings: Task['plantings'], isPot: boolean): Guide {
-  const { start, support, startHint, later, sources } = handlingOf(plant.id);
+  const { start, support, startHint, later, sources } = handlingOf(kindOf(plant));
   const count = plantings.reduce((sum, { area }) => sum + plantCount(plant, area), 0);
   const distance = distanceCm(plant.spacing);
   const steps = [
@@ -166,7 +166,7 @@ function clearGuide(plant: Plant, isPot: boolean): Guide {
   return {
     needs: ['eine kleine Schaufel oder Grabgabel'],
     steps: [
-      handlingOf(plant.id).clear ?? usual,
+      handlingOf(kindOf(plant)).clear ?? usual,
       'Gesunde Reste kommen auf den Kompost, kranke oder schimmlige in den Restmüll.',
       isPot
         ? 'Bevor im nächsten Jahr etwas Neues hineinkommt, füll frische Erde ein. Die alte kannst du im Garten verteilen.'

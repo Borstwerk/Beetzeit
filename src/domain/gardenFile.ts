@@ -13,6 +13,7 @@ import {
   requireUnique,
 } from './fileFields';
 import { journalOf } from './journal';
+import { ownPlantsOf, withOwnPlant } from './ownPlants';
 import { MAX_BED, fitsInBed, isOpenEnded } from './garden';
 import { SHALLOW_DEPTHS } from './soilDepth';
 import type {
@@ -23,9 +24,12 @@ import type {
   Garden,
   Harvest,
   JournalEntry,
+  MonthRange,
+  OwnPlant,
   Planting,
   SeasonEventKind,
   ShallowDepth,
+  Spacing,
 } from './types';
 
 const FORMAT = 'beetzeit';
@@ -38,7 +42,13 @@ const MAX_TEXT_LENGTH = 5000;
 const MAX_HARVEST = 1_000_000;
 /** Etwas anderes als ein Bild kommt nicht in die Seite. */
 const PHOTO = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/;
-const knownPlants = new Set(PLANTS.map((plant) => plant.id));
+const COLOR = /^#[0-9a-f]{6}$/;
+const MAX_HEIGHT_CM = 500;
+const MAX_DAYS_TO_HARVEST = 400;
+const MAX_NOTE_LENGTH = 500;
+const MAX_PER_CELL = 36;
+const MAX_SIDE = 6;
+const catalogIds: ReadonlySet<string> = new Set(PLANTS.map((plant) => plant.id));
 
 /** Fotos nach Kennung, jedes als `data:`-Adresse. */
 export type Photos = Readonly<Record<string, string>>;
@@ -47,10 +57,12 @@ export type Photos = Readonly<Record<string, string>>;
 export function writeGarden(garden: Garden, photos?: Photos): string {
   const { beds, plantings } = garden;
   const journal = journalOf(garden);
+  const ownPlants = ownPlantsOf(garden);
   const file = {
     format: FORMAT,
     version: VERSION,
     beds,
+    ...(ownPlants.length > 0 ? { ownPlants } : {}),
     plantings: plantings.map((planting) => ({
       ...planting,
       from: toIsoDate(planting.from),
@@ -74,13 +86,17 @@ export function readGarden(text: string): Garden {
   const beds = asList(file.beds).map(readBed);
   if (beds.length === 0) throw new GardenFileError('Die Sicherung enthält kein Beet.');
   const bedsById = new Map(beds.map((bed) => [bed.id, bed]));
-  const plantings = asList(file.plantings).map((entry) => readPlanting(entry, bedsById));
+  const ownPlants = file.ownPlants === undefined ? [] : asList(file.ownPlants).map(readOwnPlant);
+  const known = new Set([...catalogIds, ...ownPlants.map(({ id }) => id)]);
+  const plantings = asList(file.plantings).map((entry) => readPlanting(entry, bedsById, known));
   requireUnique(beds);
+  requireUnique(ownPlants);
   requireUnique(plantings);
-  if (file.journal === undefined) return { beds, plantings };
-  const journal = asList(file.journal).map((entry) => readJournalEntry(entry, bedsById));
+  const garden = ownPlants.reduce<Garden>((current, own) => withOwnPlant(current, own), { beds, plantings });
+  if (file.journal === undefined) return garden;
+  const journal = asList(file.journal).map((entry) => readJournalEntry(entry, bedsById, known));
   requireUnique(journal);
-  return { beds, plantings, journal };
+  return { ...garden, journal };
 }
 
 /** Die Fotos aus einer Sicherungsdatei. */
@@ -124,9 +140,50 @@ function readGround(size: Pick<Bed, 'cols' | 'rows'>, entry: unknown): BedGround
   return createGround(size, (x, y) => isSoil({ ...size, soil }, x, y));
 }
 
-function readPlanting(entry: unknown, beds: ReadonlyMap<string, Bed>): Planting {
+function readOwnPlant(entry: unknown): OwnPlant {
   const raw = asRecord(entry);
-  const plantId = asPlantId(raw.plantId);
+  const id = asText(raw.id);
+  // Sonst ließe sich mit einer Datei eine Pflanze des Katalogs überschreiben.
+  if (catalogIds.has(id)) throw damaged();
+  return {
+    id,
+    name: asText(raw.name).slice(0, MAX_NAME_LENGTH),
+    basedOn: asPlantId(raw.basedOn, catalogIds),
+    ...(raw.heightCm === undefined ? {} : { heightCm: asCount(raw.heightCm, MAX_HEIGHT_CM) }),
+    ...(raw.spacing === undefined ? {} : { spacing: readSpacing(raw.spacing) }),
+    ...(raw.start === undefined ? {} : { start: readMonths(raw.start) }),
+    ...(raw.harvest === undefined ? {} : { harvest: readMonths(raw.harvest) }),
+    ...(raw.daysToHarvest === undefined
+      ? {}
+      : { daysToHarvest: asCount(raw.daysToHarvest, MAX_DAYS_TO_HARVEST) }),
+    ...(raw.color === undefined ? {} : { color: asColor(raw.color) }),
+    ...(raw.note === undefined ? {} : { note: asText(raw.note).slice(0, MAX_NOTE_LENGTH) }),
+  };
+}
+
+function readSpacing(entry: unknown): Spacing {
+  const { perCell, side } = asRecord(entry);
+  return side === undefined ? { perCell: asCount(perCell, MAX_PER_CELL) } : { side: asCount(side, MAX_SIDE) };
+}
+
+function readMonths(entry: unknown): MonthRange {
+  const [from, to] = asList(entry);
+  return [asCount(from, 12), asCount(to, 12)];
+}
+
+function asColor(value: unknown): string {
+  const color = asText(value);
+  if (!COLOR.test(color)) throw damaged();
+  return color;
+}
+
+function readPlanting(
+  entry: unknown,
+  beds: ReadonlyMap<string, Bed>,
+  knownPlants: ReadonlySet<string>,
+): Planting {
+  const raw = asRecord(entry);
+  const plantId = asPlantId(raw.plantId, knownPlants);
   const planting: Planting = {
     id: asText(raw.id),
     bedId: asText(raw.bedId),
@@ -141,14 +198,18 @@ function readPlanting(entry: unknown, beds: ReadonlyMap<string, Bed>): Planting 
   return planting;
 }
 
-function readJournalEntry(entry: unknown, beds: ReadonlyMap<string, Bed>): JournalEntry {
+function readJournalEntry(
+  entry: unknown,
+  beds: ReadonlyMap<string, Bed>,
+  knownPlants: ReadonlySet<string>,
+): JournalEntry {
   const { id, day, text, plantId, bedId, harvest, photoIds } = asRecord(entry);
   if (typeof text !== 'string' || (bedId !== undefined && !beds.has(asText(bedId)))) throw damaged();
   return {
     id: asText(id),
     day: asDay(day),
     text: text.slice(0, MAX_TEXT_LENGTH),
-    ...(plantId === undefined ? {} : { plantId: asPlantId(plantId) }),
+    ...(plantId === undefined ? {} : { plantId: asPlantId(plantId, knownPlants) }),
     ...(bedId === undefined ? {} : { bedId: asText(bedId) }),
     ...(harvest === undefined ? {} : { harvest: readHarvest(harvest) }),
     ...(photoIds === undefined ? {} : { photoIds: asList(photoIds).map(asText) }),
@@ -161,7 +222,7 @@ function readHarvest(entry: unknown): Harvest {
   return { amount: asCount(amount, MAX_HARVEST), unit };
 }
 
-function asPlantId(value: unknown): string {
+function asPlantId(value: unknown, knownPlants: ReadonlySet<string>): string {
   const plantId = asText(value);
   if (!knownPlants.has(plantId)) {
     throw new GardenFileError(`Die Pflanze „${plantId.slice(0, MAX_NAME_LENGTH)}“ kennt Beetzeit nicht.`);
