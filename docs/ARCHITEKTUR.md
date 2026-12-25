@@ -116,6 +116,12 @@ verschwindet mit der Pflanzung. Was als verpasst gilt, entscheidet `progress.ts`
 Pflanzzeit, Dauer bis zur Ernte und der nächsten Pflanze am selben Platz. Die Grenzen dafür kommen aus `schedule.ts`,
 damit Beetzeit nie zu etwas rät, das es selbst nicht vorschlagen würde.
 
+**Tagebuchtexte im Garten, Fotos daneben.** Einträge gehören zum Garten, damit Rückgängig, Speichern und Sichern ohne
+eigenen Weg auskommen. Fotos sind dafür zu groß: Sie liegen verkleinert in einer eigenen Datenbank im Browser
+(`photoStore.ts`, IndexedDB), der Eintrag kennt nur ihre Kennung. Beim Verkleinern fallen Aufnahmeort und Kameradaten
+weg. Fotos gelöschter Einträge verschwinden erst beim nächsten Start, sonst fehlten sie nach „Rückgängig“. Die
+Sicherungsdatei enthält beides, und beim Laden kommt nichts in die Seite, was kein JPEG ist.
+
 **Ort und Antworten liegen getrennt vom Garten.** Wer seine Sicherungsdatei weitergibt, verrät damit nicht, wo er wohnt.
 
 **Der Katalog wird gegen seine Quellen getestet.** Die Werte aus den Merkblättern liegen als Tabelle bei den Tests. Weicht
@@ -123,6 +129,7 @@ der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZE
 
 ## Bekannte Grenzen
 
+- Fotos im Format der iPhones (HEIC) kann nur Safari lesen. Andere Browser sagen das und bitten um JPG oder PNG.
 - Kein Abgleich zwischen Geräten, nur die Sicherungsdatei. Der Garten gehört zu dem Browser, in dem er angelegt wurde.
 - Gedacht für PC und Laptop. Auf dem Handy lässt sich eine HTML-Datei nur umständlich öffnen.
 - Terminvorschläge kennen das langjährige Mittel der Region, aber nicht das Wetter dieses Jahres. Der Wetterdienst

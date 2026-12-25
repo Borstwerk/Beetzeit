@@ -6,6 +6,7 @@ import { bedGroup, type BedGroup } from '../domain/bedGroup';
 import type { BedYear } from '../domain/bedYear';
 import { catchUpFor } from '../domain/catchUp';
 import { DAYS_PER_YEAR, formatDay, gardenDay, yearOf } from '../domain/calendar';
+import { photoIdsIn } from '../domain/journal';
 import { natureSeasonAt } from '../domain/region';
 import { regionInYear } from '../domain/seasonReports';
 import { occupantsOf } from '../domain/garden';
@@ -26,6 +27,8 @@ import { today } from './clock';
 import { EXAMPLE_GARDEN } from './exampleGarden';
 import { GardenEditor, NOTHING_PICKED } from './gardenEditor';
 import { createGardenMenu } from './gardenMenu';
+import { createJournaling } from './journaling';
+import { PhotoStore } from './photoStore';
 import { canPlanYear, createPlanning } from './planning';
 import { Playback } from './playback';
 import { createRepeating, yearToRepeatInto } from './repeating';
@@ -61,7 +64,9 @@ const toast = createToast(() => {
   editor.undo();
 });
 const editor = new GardenEditor(store, toast.show);
-const menu = createGardenMenu(store, editor, toast.show);
+const photos = new PhotoStore();
+const menu = createGardenMenu(store, editor, photos, toast.show);
+const journaling = createJournaling(store, editor, photos, toast.show);
 
 const playback = new Playback(
   () => store.state.day,
@@ -161,6 +166,8 @@ const panel = createPanel({
   },
   onFillBed: createPlanning(store, editor),
   onPrint: createPrinting(store),
+  onWriteEntry: journaling.write,
+  onOpenJournal: journaling.open,
   onRepeatInto: createRepeating(store, editor),
   onChooseRegion: createRegionChoice(store, toast.show),
   onConfirmSeason: reporting.confirm,
@@ -280,6 +287,12 @@ store.subscribe((state, previous) => {
 });
 connectSaving(store);
 connectBackupReminder(store);
+// Beim Start gibt es nichts mehr rückgängig zu machen. Fotos gelöschter Einträge können jetzt weg.
+if (loaded.garden) {
+  photos.keepOnly(photoIdsIn(loaded.garden)).catch((error: unknown) => {
+    console.error('Fotos nicht aufgeräumt', error);
+  });
+}
 render(store.state);
 void startScene({
   store,

@@ -1,6 +1,18 @@
-import { fromIsoDate, toIsoDate, OPEN_END } from './calendar';
+import { toIsoDate, OPEN_END } from './calendar';
 import { SOIL, createGround, isSoil, type BedGround } from './bedShape';
 import { PLANTS } from './catalog';
+import {
+  GardenFileError,
+  asCount,
+  asDay,
+  asList,
+  asRecord,
+  asText,
+  damaged,
+  parseJson,
+  requireUnique,
+} from './fileFields';
+import { journalOf } from './journal';
 import { MAX_BED, fitsInBed, isOpenEnded } from './garden';
 import { SHALLOW_DEPTHS } from './soilDepth';
 import type {
@@ -9,7 +21,8 @@ import type {
   BedKind,
   DoneMark,
   Garden,
-  GardenDay,
+  Harvest,
+  JournalEntry,
   Planting,
   SeasonEventKind,
   ShallowDepth,
@@ -21,15 +34,19 @@ const MAX_NAME_LENGTH = 60;
 const BED_KINDS: readonly BedKind[] = ['raised', 'ground', 'pot'];
 const TASK_KINDS: readonly SeasonEventKind[] = ['sow', 'plantOut', 'harvest', 'bloom', 'clear'];
 const LAST_YEAR = 9999;
+const MAX_TEXT_LENGTH = 5000;
+const MAX_HARVEST = 1_000_000;
+/** Etwas anderes als ein Bild kommt nicht in die Seite. */
+const PHOTO = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/;
 const knownPlants = new Set(PLANTS.map((plant) => plant.id));
 
-/** Die Datei lässt sich nicht als Garten lesen. Die Meldung ist für Nutzer geschrieben. */
-export class GardenFileError extends Error {
-  override readonly name = 'GardenFileError';
-}
+/** Fotos nach Kennung, jedes als `data:`-Adresse. */
+export type Photos = Readonly<Record<string, string>>;
 
-/** Garten als lesbares JSON, für den Browserspeicher und die Sicherungsdatei. */
-export function writeGarden({ beds, plantings }: Garden): string {
+/** Garten als lesbares JSON, für den Browserspeicher und, samt Fotos, für die Sicherungsdatei. */
+export function writeGarden(garden: Garden, photos?: Photos): string {
+  const { beds, plantings } = garden;
+  const journal = journalOf(garden);
   const file = {
     format: FORMAT,
     version: VERSION,
@@ -39,6 +56,10 @@ export function writeGarden({ beds, plantings }: Garden): string {
       from: toIsoDate(planting.from),
       to: isOpenEnded(planting.to) ? null : toIsoDate(planting.to),
     })),
+    ...(journal.length > 0
+      ? { journal: journal.map((entry) => ({ ...entry, day: toIsoDate(entry.day) })) }
+      : {}),
+    ...(photos && Object.keys(photos).length > 0 ? { photos } : {}),
   };
   return JSON.stringify(file, null, 1);
 }
@@ -56,7 +77,23 @@ export function readGarden(text: string): Garden {
   const plantings = asList(file.plantings).map((entry) => readPlanting(entry, bedsById));
   requireUnique(beds);
   requireUnique(plantings);
-  return { beds, plantings };
+  if (file.journal === undefined) return { beds, plantings };
+  const journal = asList(file.journal).map((entry) => readJournalEntry(entry, bedsById));
+  requireUnique(journal);
+  return { beds, plantings, journal };
+}
+
+/** Die Fotos aus einer Sicherungsdatei. */
+export function readPhotos(text: string): Photos {
+  const { photos } = asRecord(parseJson(text));
+  if (photos === undefined) return {};
+  return Object.fromEntries(
+    Object.entries(asRecord(photos)).map(([id, photo]) => {
+      const data = asText(photo);
+      if (!PHOTO.test(data)) throw damaged();
+      return [id, data];
+    }),
+  );
 }
 
 function readBed(entry: unknown): Bed {
@@ -89,10 +126,7 @@ function readGround(size: Pick<Bed, 'cols' | 'rows'>, entry: unknown): BedGround
 
 function readPlanting(entry: unknown, beds: ReadonlyMap<string, Bed>): Planting {
   const raw = asRecord(entry);
-  const plantId = asText(raw.plantId);
-  if (!knownPlants.has(plantId)) {
-    throw new GardenFileError(`Die Pflanze „${plantId.slice(0, MAX_NAME_LENGTH)}“ kennt Beetzeit nicht.`);
-  }
+  const plantId = asPlantId(raw.plantId);
   const planting: Planting = {
     id: asText(raw.id),
     bedId: asText(raw.bedId),
@@ -105,6 +139,34 @@ function readPlanting(entry: unknown, beds: ReadonlyMap<string, Bed>): Planting 
   const bed = beds.get(planting.bedId);
   if (!bed || !fitsInBed(bed, planting.area) || planting.to < planting.from) throw damaged();
   return planting;
+}
+
+function readJournalEntry(entry: unknown, beds: ReadonlyMap<string, Bed>): JournalEntry {
+  const { id, day, text, plantId, bedId, harvest, photoIds } = asRecord(entry);
+  if (typeof text !== 'string' || (bedId !== undefined && !beds.has(asText(bedId)))) throw damaged();
+  return {
+    id: asText(id),
+    day: asDay(day),
+    text: text.slice(0, MAX_TEXT_LENGTH),
+    ...(plantId === undefined ? {} : { plantId: asPlantId(plantId) }),
+    ...(bedId === undefined ? {} : { bedId: asText(bedId) }),
+    ...(harvest === undefined ? {} : { harvest: readHarvest(harvest) }),
+    ...(photoIds === undefined ? {} : { photoIds: asList(photoIds).map(asText) }),
+  };
+}
+
+function readHarvest(entry: unknown): Harvest {
+  const { amount, unit } = asRecord(entry);
+  if (unit !== 'gram' && unit !== 'piece') throw damaged();
+  return { amount: asCount(amount, MAX_HARVEST), unit };
+}
+
+function asPlantId(value: unknown): string {
+  const plantId = asText(value);
+  if (!knownPlants.has(plantId)) {
+    throw new GardenFileError(`Die Pflanze „${plantId.slice(0, MAX_NAME_LENGTH)}“ kennt Beetzeit nicht.`);
+  }
+  return plantId;
 }
 
 function readDoneMark(entry: unknown): DoneMark {
@@ -124,44 +186,4 @@ function readArea(entry: unknown): Area {
   };
 }
 
-function parseJson(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new GardenFileError('Das ist keine Sicherung von Beetzeit.');
-  }
-}
-
-function asRecord(value: unknown): Record<string, unknown> {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw damaged();
-  return value as Record<string, unknown>;
-}
-
-function asList(value: unknown): unknown[] {
-  if (!Array.isArray(value)) throw damaged();
-  return value;
-}
-
-function asText(value: unknown): string {
-  if (typeof value !== 'string' || value === '') throw damaged();
-  return value;
-}
-
-function asCount(value: unknown, max: number, min = 1): number {
-  if (typeof value !== 'number' || !Number.isInteger(value) || value < min || value > max) throw damaged();
-  return value;
-}
-
-function asDay(value: unknown): GardenDay {
-  const day = fromIsoDate(asText(value));
-  if (day === undefined) throw damaged();
-  return day;
-}
-
-function requireUnique(entries: readonly { readonly id: string }[]): void {
-  if (new Set(entries.map((entry) => entry.id)).size !== entries.length) throw damaged();
-}
-
-function damaged(): GardenFileError {
-  return new GardenFileError('Die Sicherung ist beschädigt und wurde nicht geladen.');
-}
+export { GardenFileError };

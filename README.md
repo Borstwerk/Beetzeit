@@ -37,6 +37,8 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
 - **Das Bodengedächtnis.** Das Beet hebt sich an, darunter liegen die Vorjahre als Erdschichten. So wird sichtbar,
   warum Tomaten nicht dorthin sollten, wo vor zwei Jahren Kartoffeln standen.
 - **Ehrliche Hinweise.** Bei Nachbarschaften steht dabei, ob sie belegt, Erfahrung oder umstritten sind, mit Quelle.
+- **Tagebuch mit Fotos und Ernte.** Aufschreiben, was war, Fotos dazu, und Beetzeit zählt zusammen, was jede Pflanze im
+  Jahr gebracht hat.
 - **Dein Garten bleibt deiner.** Gespeichert wird im Browser, dazu gibt es eine Sicherungsdatei. Ist viel
   dazugekommen, erinnert Beetzeit ans Sichern. Jede Änderung lässt sich rückgängig machen.
 - **95 Pflanzen im Katalog.** 91 sind mit Fachquellen abgeglichen, etwa der Bayerischen Gartenakademie. Was belegt ist
@@ -51,6 +53,8 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
 ![Die Naturuhr: wo der Frühling früh und wo er spät kommt](docs/bilder/naturuhr.jpg)
 
 ![Der Plan fürs nächste Jahr neben dem alten](docs/bilder/naechstes-jahr.jpg)
+
+![Tagebuch mit Foto und zusammengezählter Ernte](docs/bilder/tagebuch.jpg)
 
 ![Beetplan zum Ausdrucken](docs/bilder/drucken.jpg)
 

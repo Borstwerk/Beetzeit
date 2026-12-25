@@ -12,6 +12,7 @@ import type {
   Bed,
   Evidence,
   GardenDay,
+  Harvest,
   Plant,
   PlantCalendar,
   Planting,
@@ -118,6 +119,13 @@ export function springText(region: Region): string {
   const days = countedText(Math.abs(shift), 'Tag', 'Tage');
   const comparison = shift === 0 ? 'wie' : `${days} ${shift < 0 ? 'früher als' : 'später als'}`;
   return `Rund um ${region.name} kommt der Frühling meist ${comparison} im deutschen Durchschnitt.`;
+}
+
+/** Ab einem Kilo in Kilo, sonst in Gramm: „3,2 kg“, „450 g“ oder „5 Stück“. */
+export function harvestText({ amount, unit }: Harvest): string {
+  if (unit === 'piece') return `${amount.toLocaleString('de-DE')} Stück`;
+  if (amount < 1000) return `${amount} g`;
+  return `${(amount / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 })} kg`;
 }
 
 export function countedText(count: number, one: string, many: string): string {

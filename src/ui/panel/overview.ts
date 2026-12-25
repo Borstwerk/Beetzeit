@@ -1,21 +1,23 @@
 import type { BedGroup } from '../../domain/bedGroup';
-import { yearOf } from '../../domain/calendar';
+import { formatDay, yearOf } from '../../domain/calendar';
 import { familyOf, plantById } from '../../domain/catalog';
 import { missedTasks, type Situation } from '../../domain/catchUp';
+import { journalOf, latestFirst } from '../../domain/journal';
 import { isLocal, type CurrentSeason, type NatureSeason, type Region } from '../../domain/region';
 import { soilIssues } from '../../domain/rotation';
 import { tasksFrom, type SeasonEvent } from '../../domain/season';
 import { depthProblem } from '../../domain/soilDepth';
-import type { Planting } from '../../domain/types';
+import type { Garden, JournalEntry, Planting } from '../../domain/types';
 import { button, h, swatch, withFocusKey } from '../dom';
 import { catchUpNote } from '../catchUpText';
 import { natureColor } from '../natureColors';
-import { FRESH_SOIL_IN_POTS, placeText, plantingLabel, springText, whereText } from '../wording';
+import { FRESH_SOIL_IN_POTS, harvestText, placeText, plantingLabel, springText, whereText } from '../wording';
 import { agenda } from './agenda';
 import type { PanelActions, PanelState } from './panel';
 
 const NO_PLACE_YET =
   'Sag Beetzeit, wo dein Garten liegt. Dann passen die Termine zu deiner Gegend. Mehr musst du nicht einstellen.';
+const SUMMARY_LENGTH = 90;
 const NEW_PLACES =
   'Beetzeit übernimmt deine Pflanzen und sucht für jede einen Platz, an dem sich der Boden erholt hat.';
 
@@ -54,6 +56,7 @@ export function seasonOverview(
     ...(needsBackup ? [backupSection(actions)] : []),
     ...(question ? [questionSection(actions, question)] : []),
     presentSection(actions, group, present, `Gerade ${whereText(group)}`),
+    ...(isExample ? [] : [journalSection(actions, garden)]),
     ...(group.plantings.length ? [printSection(actions)] : []),
     ...(repeatInto !== undefined && repeatInto > year ? [nextYearSection(actions, repeatInto)] : []),
     ...(isPlaceKnown ? [place] : []),
@@ -192,6 +195,35 @@ function nextYearSection(actions: PanelActions, year: number): HTMLElement {
       ),
     ),
   );
+}
+
+/** Zeigt den letzten Eintrag, damit man sieht, wie es weiterging. */
+function journalSection(actions: PanelActions, garden: Garden): HTMLElement {
+  const [latest] = latestFirst(journalOf(garden));
+  return h(
+    'section',
+    {},
+    h('h2', {}, 'Tagebuch'),
+    h('p', {}, latest ? entrySummary(latest) : 'Halte fest, was du erlebst und erntest, gern mit Fotos.'),
+    h(
+      'div',
+      { class: 'button-row' },
+      withFocusKey(
+        button('Etwas aufschreiben', 'plain-button', () => {
+          actions.onWriteEntry();
+        }),
+        'write-entry',
+      ),
+      latest && withFocusKey(button('Alles ansehen', 'plain-button', actions.onOpenJournal), 'journal'),
+    ),
+  );
+}
+
+function entrySummary({ day, plantId, harvest, text }: JournalEntry): string {
+  const title = [formatDay(day), plantId && plantById(plantId).name].filter(Boolean).join(', ');
+  const details = [harvest && `${harvestText(harvest)} geerntet.`, text].filter(Boolean).join(' ');
+  const short = details.length > SUMMARY_LENGTH ? `${details.slice(0, SUMMARY_LENGTH).trimEnd()} …` : details;
+  return short ? `${title}: ${short}` : `${title}: ein Foto`;
 }
 
 function printSection(actions: PanelActions): HTMLElement {

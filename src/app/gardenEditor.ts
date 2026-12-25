@@ -12,10 +12,11 @@ import {
   replacePlanting,
   resizeProblem,
 } from '../domain/garden';
+import { withEntry, withoutEntry } from '../domain/journal';
 import { withDone, withNewDates, withPastDone } from '../domain/progress';
 import type { Task } from '../domain/season';
 import { regionInYear } from '../domain/seasonReports';
-import type { Area, Bed, Garden, Planting } from '../domain/types';
+import type { Area, Bed, Garden, JournalEntry, Planting } from '../domain/types';
 import { taskText } from '../ui/wording';
 import { today } from './clock';
 import { EXAMPLE_GARDEN, EXAMPLE_YEAR } from './exampleGarden';
@@ -167,11 +168,23 @@ export class GardenEditor {
     if (!example) return;
     if (!garden.beds.some((bed) => bed.id === example.id)) {
       this.commit({
+        ...garden,
         beds: [...garden.beds, example],
         plantings: [...garden.plantings, ...EXAMPLE_GARDEN.plantings],
       });
     }
     this.store.update({ ...NOTHING_PICKED, bedId: example.id, day: inExampleYear(day) });
+  }
+
+  /** Legt einen Tagebucheintrag an oder ersetzt ihn. */
+  saveEntry(entry: JournalEntry): void {
+    this.commit(withEntry(this.store.state.garden, entry));
+    this.announce('Im Tagebuch gespeichert.', { undo: true });
+  }
+
+  removeEntry(entry: JournalEntry): void {
+    this.commit(withoutEntry(this.store.state.garden, entry.id));
+    this.announce('Eintrag gelöscht.', { undo: true });
   }
 
   replaceGarden(garden: Garden): void {

@@ -1,3 +1,4 @@
+import { journalOf } from '../domain/journal';
 import type { Garden } from '../domain/types';
 import { readSetting, writeSetting } from './browserStorage';
 import { EXAMPLE_GARDEN } from './exampleGarden';
@@ -29,10 +30,10 @@ export function connectBackupReminder(store: Store): void {
   });
 }
 
-/** Wie viele Beete und Pflanzungen neu sind oder anders aussehen als vorher. */
+/** Wie viele Beete, Pflanzungen und Tagebucheinträge neu sind oder anders aussehen als vorher. */
 export function changedEntries(before: Garden, after: Garden): number {
-  const entries = ({ beds, plantings }: Garden): string[] =>
-    [...beds, ...plantings].map((entry) => JSON.stringify(entry));
+  const entries = (garden: Garden): string[] =>
+    [...garden.beds, ...garden.plantings, ...journalOf(garden)].map((entry) => JSON.stringify(entry));
   const known = new Set(entries(before));
   return entries(after).filter((entry) => !known.has(entry)).length;
 }

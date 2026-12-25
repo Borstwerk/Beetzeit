@@ -19,6 +19,11 @@ Unter "Einkaufen und Drucken" findest du die Einkaufsliste, alle Aufgaben
 des Jahres und deine Beete von oben. Ohne Drucker speicherst du sie im
 Druckfenster als PDF.
 
+TAGEBUCH
+Unter "Tagebuch" schreibst du auf, was du erlebst und erntest, gern mit
+Fotos. Die Fotos bleiben auf deinem Computer und sind in der Sicherung
+mit dabei.
+
 NEUE VERSION ODER ANDERER COMPUTER
 Sichere deinen Garten vorher als Datei. Öffne danach das neue Beetzeit,
 geh auf "Mein Garten" und lade die Sicherung.

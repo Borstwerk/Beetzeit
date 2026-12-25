@@ -146,8 +146,27 @@ export interface Planting {
   readonly done?: readonly DoneMark[];
 }
 
+/** Was eine Ernte gebracht hat, ganzzahlig. */
+export interface Harvest {
+  readonly amount: number;
+  readonly unit: 'gram' | 'piece';
+}
+
+/** Eintrag im Gartentagebuch. Die Fotos selbst liegen woanders, sie sind zu groß für den Garten. */
+export interface JournalEntry {
+  readonly id: string;
+  readonly day: GardenDay;
+  readonly text: string;
+  readonly plantId?: string;
+  readonly bedId?: string;
+  readonly harvest?: Harvest;
+  readonly photoIds?: readonly string[];
+}
+
 /** Alles, was gespeichert wird. */
 export interface Garden {
   readonly beds: readonly Bed[];
   readonly plantings: readonly Planting[];
+  /** Fehlt, solange nichts geschrieben ist. */
+  readonly journal?: readonly JournalEntry[];
 }

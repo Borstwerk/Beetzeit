@@ -1,6 +1,7 @@
 import { fromIsoDate, OPEN_END, toIsoDate } from '../../domain/calendar';
 import { familyOf, plantById } from '../../domain/catalog';
 import { isOpenEnded, resizedPlanting } from '../../domain/garden';
+import { harvestIn, journalOf } from '../../domain/journal';
 import { neighboursOf, type Neighbour } from '../../domain/neighbours';
 import { catchUpFor } from '../../domain/catchUp';
 import { tasksFrom } from '../../domain/season';
@@ -14,6 +15,7 @@ import {
   FRESH_SOIL_IN_POTS,
   RELATION_LABEL,
   countText,
+  harvestText,
   periodText,
   plantingLabel,
   sizeText,
@@ -55,11 +57,40 @@ export function plantDetails(
     ...(tasks.length > 0
       ? [h('section', {}, h('h2', {}, 'So geht’s'), agenda(actions, tasks, bedYear.year))]
       : []),
+    harvestSection(actions, garden, planting, bedYear.year),
     soilSection(actions, planting, bedYear, canShowSoil),
     neighbourSection(neighboursOf(planting, bedYear.allPlantings)),
     editSection(actions, garden, planting),
     factsSection(plant),
   ];
+}
+
+function harvestSection(
+  actions: PanelActions,
+  garden: Garden,
+  planting: Planting,
+  year: number,
+): HTMLElement {
+  const own = journalOf(garden).filter(
+    ({ plantId, bedId }) => plantId === planting.plantId && bedId === planting.bedId,
+  );
+  const [total] = harvestIn(own, year);
+  return h(
+    'section',
+    {},
+    h('h2', {}, 'Tagebuch'),
+    total && h('p', {}, `${year} geerntet: ${total.harvests.map(harvestText).join(' und ')}`),
+    h(
+      'div',
+      { class: 'button-row' },
+      withFocusKey(
+        button('Ernte oder Notiz eintragen', 'plain-button', () => {
+          actions.onWriteEntry(planting);
+        }),
+        'write-entry',
+      ),
+    ),
+  );
 }
 
 function movingSection(actions: PanelActions, hasOtherPots: boolean): HTMLElement {

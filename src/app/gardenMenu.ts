@@ -1,12 +1,15 @@
 import { GardenFileError } from '../domain/gardenFile';
 import { resizeProblem } from '../domain/garden';
-import type { Bed } from '../domain/types';
+import { journalOf } from '../domain/journal';
+import type { Bed, Garden } from '../domain/types';
 import { openBedDialog } from '../ui/dialogs/bedDialog';
 import { askToConfirm } from '../ui/dialogs/dialog';
 import { openGardenDialog } from '../ui/dialogs/gardenDialog';
 import { downloadBackup, readBackup } from './backup';
 import { EXAMPLE_GARDEN } from './exampleGarden';
 import type { Announce, GardenEditor } from './gardenEditor';
+import { savePhotos } from './journaling';
+import type { PhotoStore } from './photoStore';
 import type { Store } from './state';
 import { today } from './clock';
 
@@ -18,7 +21,12 @@ export interface GardenMenu {
 }
 
 /** Abläufe rund um „Mein Garten“: Beete verwalten, sichern und wiederherstellen. */
-export function createGardenMenu(store: Store, editor: GardenEditor, announce: Announce): GardenMenu {
+export function createGardenMenu(
+  store: Store,
+  editor: GardenEditor,
+  photoStore: PhotoStore,
+  announce: Announce,
+): GardenMenu {
   const createBed = async (): Promise<void> => {
     const result = await openBedDialog(undefined, () => undefined);
     if (result?.kind === 'save') editor.addBed(result.details);
@@ -35,13 +43,16 @@ export function createGardenMenu(store: Store, editor: GardenEditor, announce: A
   const confirmRemoval = (bed: Bed): Promise<boolean> =>
     askToConfirm(
       `„${bed.name}“ löschen?`,
-      'Alle Pflanzungen darin gehen mit, auch die der Vorjahre.',
+      losesJournal(store.state.garden)
+        ? 'Es ist dein letztes Beet. Mit ihm gehen alle Pflanzungen und das ganze Tagebuch. ' +
+            'Willst du es behalten, sichere deinen Garten vorher als Datei.'
+        : 'Alle Pflanzungen darin gehen mit, auch die der Vorjahre.',
       'Beet löschen',
     );
 
   const restore = async (file: File): Promise<void> => {
     try {
-      const garden = await readBackup(file);
+      const { garden, photos } = await readBackup(file);
       const mayReplace =
         store.state.garden === EXAMPLE_GARDEN ||
         (await askToConfirm(
@@ -50,18 +61,24 @@ export function createGardenMenu(store: Store, editor: GardenEditor, announce: A
           'Ersetzen',
         ));
       if (!mayReplace) return;
+      const hasPhotos = await savePhotos(photoStore, new Map(Object.entries(photos)));
       editor.replaceGarden(garden);
       store.update({ unsecuredChanges: 0 });
+      if (!hasPhotos) announce('Sicherung geladen, aber dieser Browser kann die Fotos nicht speichern.');
     } catch (error) {
       if (!(error instanceof GardenFileError)) throw error;
       announce(error.message);
     }
   };
 
-  const backUp = (): void => {
-    downloadBackup(store.state.garden, today());
+  const backUp = async (): Promise<void> => {
+    const isComplete = await downloadBackup(store.state.garden, today(), photoStore);
     store.update({ unsecuredChanges: 0 });
-    announce('Gesichert. Die Datei liegt bei deinen Downloads.');
+    announce(
+      isComplete
+        ? 'Gesichert. Die Datei liegt bei deinen Downloads.'
+        : 'Gesichert, aber nicht alle Fotos ließen sich lesen. Die Datei liegt bei deinen Downloads.',
+    );
   };
 
   const open = async (): Promise<void> => {
@@ -76,8 +93,7 @@ export function createGardenMenu(store: Store, editor: GardenEditor, announce: A
         editor.addExample();
         return;
       case 'download':
-        backUp();
-        return;
+        return backUp();
       case 'restore':
         return restore(result.file);
       case undefined:
@@ -88,6 +104,11 @@ export function createGardenMenu(store: Store, editor: GardenEditor, announce: A
   return {
     open: () => void open(),
     createBed: () => void createBed(),
-    backUp,
+    backUp: () => void backUp(),
   };
+}
+
+/** Ohne Beet gibt es keinen eigenen Garten mehr, dann bleibt auch das Tagebuch nicht. */
+function losesJournal(garden: Garden): boolean {
+  return garden.beds.length === 1 && journalOf(garden).length > 0;
 }
