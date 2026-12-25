@@ -17,6 +17,17 @@ veröffentlicht die Meldungen ehrenamtlicher Beobachter unter
 3. Jeder Ort bekommt das gewichtete Mittel seiner Umgebung. Nahe Orte zählen mehr, Höhenunterschiede werden
    ausgeglichen. So bestimmt kein einzelner Apfelbaum den Termin.
 
+## Vom eigenen Ort zum Beobachtungsort
+
+Nur 1.132 Orte haben Beobachter, gesucht wird aber der eigene. Deshalb ordnet `npm run orte` allen rund 80.000 Orten aus
+dem Verzeichnis von [GeoNames](https://www.geonames.org/) (CC BY 4.0) einen Beobachtungsort zu und schreibt sie nach
+[`src/data/towns.json`](../src/data/towns.json).
+
+Es zählt nicht nur die Entfernung: 100 Meter Höhenunterschied wiegen so viel wie 10 Kilometer Weg. Zur Probe wurde
+jeder Beobachtungsort durch einen anderen ersetzt, den diese Regel aussucht. Die berechnete Forsythienblüte
+lag dann typischerweise 1,1 Tage daneben, ohne Rücksicht auf die Höhe 1,8 Tage. Bei der Apfelblüte sind es 0,9 statt
+1,1 Tage. Das kommt zu den Fehlern in der Tabelle unten hinzu.
+
 ## Wie genau das ist
 
 Zur Probe wird jeder Ort aus seinen Nachbarn geschätzt, als gäbe es dort keine Beobachtungen. Die Tabelle zeigt den

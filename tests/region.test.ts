@@ -3,7 +3,7 @@ import data from '../src/data/places.json';
 import { DAYS_PER_YEAR, dayOf, yearOf } from '../src/domain/calendar';
 import { PLANTS, plantById } from '../src/domain/catalog';
 import { firstHarvestDay } from '../src/domain/growth';
-import { findPlaces, nearestPlaces } from '../src/domain/places';
+import { nearestPlaces } from '../src/domain/places';
 import {
   GERMANY,
   NATURE_SEASONS,
@@ -120,14 +120,7 @@ describe('Termine in der Region', () => {
 });
 
 describe('Ort finden', () => {
-  it('über den Namen, Treffer am Anfang zuerst', () => {
-    const [first] = findPlaces(data.places, ' lüneb', 5);
-    expect(first?.name).toMatch(/^Lüneburg/);
-    expect(findPlaces(data.places, '', 5)).toEqual([]);
-    expect(findPlaces(data.places, 'a', 5)).toHaveLength(5);
-  });
-
-  it('über die Lage', () => {
+  it('über die Lage auf der Karte', () => {
     const [nearest] = nearestPlaces(data.places, { lat: 48.33, lon: 7.88 }, 3);
     expect(nearest?.name).toBe('Lahr');
   });

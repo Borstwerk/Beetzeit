@@ -13,19 +13,6 @@ export type Position = Pick<Place, 'lat' | 'lon'>;
 
 const KM_PER_DEGREE = 111.3;
 
-/** Orte, deren Name zur Eingabe passt. Zuerst kommt, was damit anfängt. */
-export function findPlaces(places: readonly Place[], query: string, limit: number): Place[] {
-  const wanted = query.trim().toLocaleLowerCase('de');
-  if (!wanted) return [];
-  const positionIn = ({ name }: Place): number => name.toLocaleLowerCase('de').indexOf(wanted);
-  return places
-    .filter((place) => positionIn(place) >= 0)
-    .sort(
-      (a, b) => Number(positionIn(a) > 0) - Number(positionIn(b) > 0) || a.name.localeCompare(b.name, 'de'),
-    )
-    .slice(0, limit);
-}
-
 /** Die nächstgelegenen Orte, der nächste zuerst. */
 export function nearestPlaces(places: readonly Place[], position: Position, limit: number): Place[] {
   return places

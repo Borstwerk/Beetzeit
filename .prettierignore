@@ -3,3 +3,4 @@ node_modules
 package-lock.json
 tests/fixtures
 src/data/places.json
+src/data/towns.json

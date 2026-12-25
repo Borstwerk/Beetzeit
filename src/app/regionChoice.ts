@@ -1,4 +1,5 @@
 import { GERMANY, readRegion, writeRegion, type Region } from '../domain/region';
+import { readTowns } from '../domain/towns';
 import { openRegionDialog } from '../ui/dialogs/regionDialog';
 import type { Announce } from './gardenEditor';
 import type { Store } from './state';
@@ -14,11 +15,15 @@ export function loadRegion(): Region {
   }
 }
 
-/** Lässt den Ort für die Naturuhr wählen. Die Ortsliste wird erst dann geladen. */
+/** Lässt den Ort für die Naturuhr wählen. Die Ortslisten werden erst dann geladen. */
 export function createRegionChoice(store: Store, announce: Announce): () => void {
   const open = async (): Promise<void> => {
-    const { places, years } = await import('../data/places.json');
-    const region = await openRegionDialog({ places, years, region: store.state.region });
+    const [{ places, years }, { default: townGroups }] = await Promise.all([
+      import('../data/places.json'),
+      import('../data/towns.json'),
+    ]);
+    const towns = readTowns(townGroups);
+    const region = await openRegionDialog({ places, towns, years, region: store.state.region });
     if (!region) return;
     store.update({ region });
     saveRegion(region);

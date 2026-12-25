@@ -20,7 +20,7 @@ app     verbindet alles, hält den Zustand
 | `src/ui`     | Bausteine der Oberfläche. Texte landen nie als HTML im Dokument                          |
 | `src/app`    | Zustand, Wiedergabe, Beispielgarten, Start                                               |
 | `src/data`   | Berechnete Ortsdaten, erst beim Wählen eines Orts geladen                                |
-| `tools`      | Berechnet die Ortsdaten aus den Beobachtungen des Wetterdienstes                         |
+| `tools`      | Berechnet die Ortsdaten aus den Beobachtungen des Wetterdienstes und GeoNames            |
 | `tests`      | Regeln, Katalog, Wachstum, Beispielgarten und Abgleich mit dem Pflanzplaner              |
 
 ## Entscheidungen

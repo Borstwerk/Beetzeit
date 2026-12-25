@@ -21,7 +21,13 @@ export default tseslint.config(
   {
     files: ['tools/**/*.js'],
     languageOptions: {
-      globals: { URL: 'readonly', TextDecoderStream: 'readonly', console: 'readonly', fetch: 'readonly' },
+      globals: {
+        Buffer: 'readonly',
+        URL: 'readonly',
+        TextDecoderStream: 'readonly',
+        console: 'readonly',
+        fetch: 'readonly',
+      },
     },
   },
   forbidImports(

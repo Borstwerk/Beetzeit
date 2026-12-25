@@ -16,8 +16,9 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
   und füllt auf Wunsch die Lücken. Was nicht hineinpasst, wird mit Grund genannt.
 - **Das Gartenjahr als Film.** Zieh den Regler durch das Jahr oder drück auf Abspielen. Pflanzen keimen,
   wachsen, reifen und machen Platz für die nächsten. Licht und Schatten folgen dem Sonnenstand.
-- **Die Naturuhr.** Wann blüht bei dir der Apfel? Wähle deinen Ort auf der Karte, und die Vorschläge richten sich nach
-  der Natur in deiner Gegend. Grundlage sind Beobachtungen des Deutschen Wetterdienstes an rund 1.100 Orten.
+- **Die Naturuhr.** Wann blüht bei dir der Apfel? Such deinen Ort, vom Dorf bis zur Großstadt, und die
+  Vorschläge richten sich nach der Natur in deiner Gegend. Grundlage sind Beobachtungen des Deutschen Wetterdienstes
+  an rund 1.100 Orten.
 - **Das Bodengedächtnis.** Das Beet hebt sich an, darunter liegen die Vorjahre als Erdschichten. So wird sichtbar,
   warum Tomaten nicht dorthin sollten, wo vor zwei Jahren Kartoffeln standen.
 - **Ehrliche Hinweise.** Bei Nachbarschaften steht dabei, ob sie belegt, Erfahrung oder umstritten sind, mit Quelle.
@@ -46,6 +47,7 @@ npm run dev
 | `npm run check`    | Typen, Coderegeln, Formatierung und Tests                  |
 | `npm run build`    | Fertige Seite in `dist/`, läuft auf jedem Webspace         |
 | `npm run naturuhr` | Ortsdaten neu berechnen, lädt etwa 300 MB vom Wetterdienst |
+| `npm run orte`     | Alle Orte den Beobachtungsorten zuordnen, nach `naturuhr`  |
 
 ## Aufbau
 
@@ -55,6 +57,7 @@ sie werden aus Wuchsform, Höhe und Breite berechnet. Mehr in [docs/ARCHITEKTUR.
 ## Lizenz
 
 [MIT](LICENSE). Die Ortsdaten der Naturuhr sind aus Beobachtungen des
-[Deutschen Wetterdienstes](https://opendata.dwd.de/climate_environment/CDC/) berechnet und stehen unter
+[Deutschen Wetterdienstes](https://opendata.dwd.de/climate_environment/CDC/) berechnet, die Ortsnamen
+stammen von [GeoNames](https://www.geonames.org/). Beides steht unter
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de). Die Schrift Barlow steht unter der SIL Open Font
 License, three.js unter MIT.
