@@ -116,6 +116,10 @@ verschwindet mit der Pflanzung. Was als verpasst gilt, entscheidet `progress.ts`
 Pflanzzeit, Dauer bis zur Ernte und der nächsten Pflanze am selben Platz. Die Grenzen dafür kommen aus `schedule.ts`,
 damit Beetzeit nie zu etwas rät, das es selbst nicht vorschlagen würde.
 
+**Erinnern kann der Kalender besser.** Eine Seite, die niemand geöffnet hat, kann nicht erinnern. Deshalb schreibt
+`calendarFile.ts` die offenen Aufgaben als iCalendar-Datei. Jeder Termin enthält die Anleitung, denn im Garten ist meist
+nur das Handy dabei. Seine Kennung bleibt gleich, solange die Pflanzung dieselbe ist.
+
 **Tagebuchtexte im Garten, Fotos daneben.** Einträge gehören zum Garten, damit Rückgängig, Speichern und Sichern ohne
 eigenen Weg auskommen. Fotos sind dafür zu groß: Sie liegen verkleinert in einer eigenen Datenbank im Browser
 (`photoStore.ts`, IndexedDB), der Eintrag kennt nur ihre Kennung. Beim Verkleinern fallen Aufnahmeort und Kameradaten
@@ -129,6 +133,8 @@ der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZE
 
 ## Bekannte Grenzen
 
+- Termine im eigenen Kalender sind eine Kopie. Wer den Plan ändert, muss sie neu laden. Ob und wann erinnert wird,
+  entscheidet am Ende das Kalenderprogramm.
 - Fotos im Format der iPhones (HEIC) kann nur Safari lesen. Andere Browser sagen das und bitten um JPG oder PNG.
 - Kein Abgleich zwischen Geräten, nur die Sicherungsdatei. Der Garten gehört zu dem Browser, in dem er angelegt wurde.
 - Gedacht für PC und Laptop. Auf dem Handy lässt sich eine HTML-Datei nur umständlich öffnen.

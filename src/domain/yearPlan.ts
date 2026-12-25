@@ -1,4 +1,5 @@
 import { DAYS_PER_YEAR, gardenDay, toDate } from './calendar';
+import { isDone } from './progress';
 import type { Region } from './region';
 import { seasonEvents, standsIn, tasksFrom, type Task } from './season';
 import type { GardenDay, Planting } from './types';
@@ -7,6 +8,20 @@ export interface MonthTasks {
   /** 1 bis 12 */
   readonly month: number;
   readonly tasks: readonly Task[];
+}
+
+/** Was im Jahr ab heute noch zu tun und nicht abgehakt ist. */
+export function openTasks(
+  plantings: readonly Planting[],
+  year: number,
+  region: Region,
+  today: GardenDay,
+): Task[] {
+  return tasksFrom(
+    seasonEvents(plantings, year, region).filter(
+      ({ kind, day, planting }) => kind !== 'bloom' && day >= today && !isDone(planting, kind, year),
+    ),
+  );
 }
 
 /** Alles, was im Jahr zu tun ist, nach Monaten. Monate ohne Arbeit fehlen. */

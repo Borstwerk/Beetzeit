@@ -19,6 +19,10 @@ Unter "Einkaufen und Drucken" findest du die Einkaufsliste, alle Aufgaben
 des Jahres und deine Beete von oben. Ohne Drucker speicherst du sie im
 Druckfenster als PDF.
 
+ERINNERUNGEN
+Unter "Termine in den Kalender" bekommst du eine Datei mit allem, was
+noch zu tun ist. Dort steht auch, wie sie in deinen Kalender kommt.
+
 TAGEBUCH
 Unter "Tagebuch" schreibst du auf, was du erlebst und erntest, gern mit
 Fotos. Die Fotos bleiben auf deinem Computer und sind in der Sicherung

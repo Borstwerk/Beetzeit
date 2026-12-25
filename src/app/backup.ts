@@ -2,18 +2,14 @@ import { toIsoDate } from '../domain/calendar';
 import { readGarden, readPhotos, writeGarden, type Photos } from '../domain/gardenFile';
 import { photoIdsIn } from '../domain/journal';
 import type { Garden, GardenDay } from '../domain/types';
+import { downloadFile } from './download';
 import type { PhotoStore } from './photoStore';
 
 /** Bietet den Garten samt Fotos als Datei zum Speichern an. Gibt zurück, ob alle Fotos dabei sind. */
 export async function downloadBackup(garden: Garden, today: GardenDay, store: PhotoStore): Promise<boolean> {
   const ids = photoIdsIn(garden);
   const photos = await collectPhotos(ids, store);
-  const url = URL.createObjectURL(new Blob([writeGarden(garden, photos)], { type: 'application/json' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `beetzeit-${toIsoDate(today)}.json`;
-  link.click();
-  URL.revokeObjectURL(url);
+  downloadFile(`beetzeit-${toIsoDate(today)}.json`, writeGarden(garden, photos), 'application/json');
   return Object.keys(photos).length === ids.length;
 }
 

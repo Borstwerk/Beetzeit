@@ -31,6 +31,7 @@ import { createJournaling } from './journaling';
 import { PhotoStore } from './photoStore';
 import { canPlanYear, createPlanning } from './planning';
 import { Playback } from './playback';
+import { createReminding } from './reminding';
 import { createRepeating, yearToRepeatInto } from './repeating';
 import { createPrinting } from './printing';
 import { createRegionChoice, loadRegion } from './regionChoice';
@@ -166,6 +167,7 @@ const panel = createPanel({
   },
   onFillBed: createPlanning(store, editor),
   onPrint: createPrinting(store),
+  onRemind: createReminding(store, toast.show),
   onWriteEntry: journaling.write,
   onOpenJournal: journaling.open,
   onRepeatInto: createRepeating(store, editor),

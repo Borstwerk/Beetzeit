@@ -37,6 +37,7 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
 - **Das Bodengedächtnis.** Das Beet hebt sich an, darunter liegen die Vorjahre als Erdschichten. So wird sichtbar,
   warum Tomaten nicht dorthin sollten, wo vor zwei Jahren Kartoffeln standen.
 - **Ehrliche Hinweise.** Bei Nachbarschaften steht dabei, ob sie belegt, Erfahrung oder umstritten sind, mit Quelle.
+- **Erinnerungen ohne Konto.** Die Aufgaben gibt es als Datei für den eigenen Kalender, jede mit Ort und Anleitung.
 - **Tagebuch mit Fotos und Ernte.** Aufschreiben, was war, Fotos dazu, und Beetzeit zählt zusammen, was jede Pflanze im
   Jahr gebracht hat.
 - **Dein Garten bleibt deiner.** Gespeichert wird im Browser, dazu gibt es eine Sicherungsdatei. Ist viel

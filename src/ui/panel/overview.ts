@@ -231,11 +231,12 @@ function printSection(actions: PanelActions): HTMLElement {
     'section',
     {},
     h('h2', {}, 'Zum Mitnehmen'),
-    h('p', {}, 'Einkaufsliste, Gartenkalender und Beetplan auf Papier.'),
+    h('p', {}, 'Einkaufsliste und Beetplan auf Papier, die Termine in deinem Kalender.'),
     h(
       'div',
       { class: 'button-row' },
       withFocusKey(button('Einkaufen und Drucken', 'plain-button', actions.onPrint), 'print'),
+      withFocusKey(button('Termine in den Kalender', 'plain-button', actions.onRemind), 'remind'),
     ),
   );
 }

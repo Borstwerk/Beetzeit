@@ -24,6 +24,8 @@ export interface PanelActions {
   readonly onPostponeBackup: () => void;
   readonly onFillBed: () => void;
   readonly onPrint: () => void;
+  /** Termine für den eigenen Kalender ausgeben. */
+  readonly onRemind: () => void;
   /** Neuer Tagebucheintrag, auf Wunsch zu einer Pflanzung. */
   readonly onWriteEntry: (planting?: Planting) => void;
   readonly onOpenJournal: () => void;
