@@ -15,6 +15,7 @@ const SIZE = { width: 600, height: 810 };
 /** Zur Orientierung, damit man sich auf der Karte findet. */
 const CITIES: readonly (Position & { name: string })[] = [
   { name: 'Hamburg', lat: 53.55, lon: 10.0 },
+  { name: 'Rostock', lat: 54.09, lon: 12.1 },
   { name: 'Berlin', lat: 52.52, lon: 13.4 },
   { name: 'Köln', lat: 50.94, lon: 6.96 },
   { name: 'Leipzig', lat: 51.34, lon: 12.37 },

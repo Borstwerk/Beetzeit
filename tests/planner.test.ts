@@ -86,6 +86,24 @@ describe('Fertiger Plan', () => {
     expect(relations.filter(({ relation }) => relation.kind === 'bad')).toEqual([]);
   });
 
+  it('hält zusammen, was auf einmal ins Beet kommt', () => {
+    const wishes = [
+      'tomate',
+      'gurke',
+      'kopfsalat',
+      'moehre',
+      'zwiebel',
+      'radieschen',
+      'buschbohne',
+      'erdbeere',
+    ];
+    const { wanted, leftOut } = plan(wishes);
+    const patches = (id: string): number => wanted.filter(({ plantId }) => plantId === id).length;
+    expect(leftOut).toEqual([]);
+    expect(patches('erdbeere')).toBe(1);
+    expect(patches('zwiebel')).toBeLessThanOrEqual(2);
+  });
+
   it('setzt Hohes in den Norden', () => {
     const [tomato] = plan(['tomate', 'moehre']).wanted;
     expect(tomato).toMatchObject({ plantId: 'tomate', area: { y: 0 } });

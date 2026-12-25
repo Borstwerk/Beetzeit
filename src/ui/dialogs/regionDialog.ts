@@ -58,7 +58,7 @@ export function openRegionDialog({
       const found = findPlaces(places, search.value, MAX_RESULTS);
       showPlaces(found);
       if (found.length === 0 && search.value.trim()) {
-        summary.textContent = 'Von dort gibt es keine Beobachtungen. Tippe auf der Karte in deine Gegend.';
+        summary.textContent = `„${search.value.trim()}“ ist kein Beobachtungsort. Such die nächste Stadt oder tippe auf der Karte in deine Gegend.`;
       }
     });
     showPlaces(chosen ? [chosen] : []);

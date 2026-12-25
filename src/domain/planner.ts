@@ -1,5 +1,6 @@
 import { plantById } from './catalog';
 import { sideOf } from './garden';
+import { neighboursOf } from './neighbours';
 import { findSpot } from './placement';
 import type { Region } from './region';
 import type { Bed, Garden, GardenDay, Plant, Planting } from './types';
@@ -27,6 +28,11 @@ export interface LeftOut {
   readonly reason: string;
 }
 
+interface Placed {
+  readonly plantings: readonly Planting[];
+  readonly leftOut: readonly LeftOut[];
+}
+
 /** Eine Pflanze und wie viel Fläche sie bekommen soll, in Rasterfeldern. */
 interface Crop {
   readonly plant: Plant;
@@ -49,8 +55,10 @@ export const GAP_FILLERS = [
 const MAX_PATCH_CELLS = 24;
 const MAX_HERB_CELLS = 2;
 const MIN_FILLER_CELLS = 2;
-/** So viele Plätze soll ein Wunsch etwa bekommen, wenn sich alle das Beet teilen. */
-const PATCHES_PER_WISH = 3;
+/** Was in Sätzen kommt, bekommt etwa so viele Plätze. */
+const PATCHES_PER_BATCH_CROP = 3;
+/** Auf so viele Plätze wird alles andere verteilt. Zusammen ist schöner, verteilt passt manchmal besser. */
+const PATCHES_PER_CROP = [1, 2, 3];
 /** Braucht eine einzige Pflanze mehr als so viele Anteile, kommen erst die anderen Wünsche dran. */
 const OVERSIZED_SHARES = 3;
 
@@ -62,7 +70,7 @@ const BATCH_MAX_HARVEST_DAYS = 35;
 /** Belegt die freien Flächen eines Beets für ein Jahr. Was schon eingetragen ist, bleibt stehen. */
 export function planBed(request: PlanRequest): Plan {
   const { garden, bed, wishes, fillGaps } = request;
-  const wanted = fillInTurn(request, wishedCrops(bed, wishes.map(plantById)));
+  const wanted = placeWishes(request);
   const withWishes = { ...garden, plantings: [...garden.plantings, ...wanted.plantings] };
   const fillers = fillGaps
     ? fillInTurn({ ...request, garden: withWishes }, fillerCrops(bed, wishes)).plantings
@@ -70,10 +78,30 @@ export function planBed(request: PlanRequest): Plan {
   return { wanted: wanted.plantings, fillers, leftOut: wanted.leftOut };
 }
 
+/** Nimmt die ruhigste Aufteilung, bei der alles unterkommt und sich verträgt, sonst die mit den wenigsten Mängeln. */
+function placeWishes(request: PlanRequest): Placed {
+  const plants = request.wishes.map(plantById);
+  let best: { readonly placed: Placed; readonly flaws: number } | undefined;
+  for (const patches of PATCHES_PER_CROP) {
+    const placed = fillInTurn(request, wishedCrops(request.bed, plants, patches));
+    const flaws = countFlaws(placed);
+    if (flaws === 0) return placed;
+    if (!best || flaws < best.flaws) best = { placed, flaws };
+  }
+  return best?.placed ?? { plantings: [], leftOut: [] };
+}
+
+/** Ein Wunsch, der fehlt, wiegt schwerer als alle ungünstigen Nachbarn zusammen. */
+function countFlaws({ plantings, leftOut }: Placed): number {
+  const unhappy = plantings.filter((planting) =>
+    neighboursOf(planting, plantings).some(({ relation }) => relation.kind === 'bad'),
+  );
+  return leftOut.length * (plantings.length + 1) + unhappy.length;
+}
+
 /** Zuerst kommt, was am längsten steht und am meisten Platz braucht. Kleines passt später dazwischen. */
-function wishedCrops(bed: Bed, wishes: readonly Plant[]): Crop[] {
+function wishedCrops(bed: Bed, wishes: readonly Plant[], patches: number): Crop[] {
   const share = (bed.cols * bed.rows) / wishes.length;
-  const patchCells = clampPatch(share / PATCHES_PER_WISH);
   const isOversized = (plant: Plant): boolean => sideOf(plant) ** 2 > share * OVERSIZED_SHARES;
   return [...wishes]
     .sort(
@@ -85,11 +113,17 @@ function wishedCrops(bed: Bed, wishes: readonly Plant[]): Crop[] {
     )
     .map((plant) => ({
       plant,
-      patchCells: isSeasoning(plant) ? Math.min(patchCells, MAX_HERB_CELLS) : patchCells,
+      patchCells: wishedPatch(plant, share, patches),
       // Einjährige räumen den Platz wieder, deshalb dürfen sie mehr als ihren Anteil belegen.
       enoughCells: isSeasoning(plant) ? 1 : isPerennial(plant) ? share : share * 2,
       isWish: true,
     }));
+}
+
+function wishedPatch(plant: Plant, share: number, patches: number): number {
+  if (isPerennial(plant) && !isSeasoning(plant)) return clampPatch(share);
+  const cells = clampPatch(share / (growsInBatches(plant) ? PATCHES_PER_BATCH_CROP : patches));
+  return isSeasoning(plant) ? Math.min(cells, MAX_HERB_CELLS) : cells;
 }
 
 function fillerCrops(bed: Bed, wishes: readonly string[]): Crop[] {
@@ -130,7 +164,7 @@ function growsInBatches({ category, growth }: Plant): boolean {
 function fillInTurn(
   { garden, bed, region, from }: Omit<PlanRequest, 'wishes' | 'fillGaps'>,
   crops: readonly Crop[],
-): { readonly plantings: readonly Planting[]; readonly leftOut: readonly LeftOut[] } {
+): Placed {
   const plantings: Planting[] = [];
   const leftOut: LeftOut[] = [];
   let queue = crops.map((crop) => ({ crop, cells: 0, notBefore: from }));

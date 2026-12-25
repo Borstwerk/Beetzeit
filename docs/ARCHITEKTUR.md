@@ -51,8 +51,9 @@ läuft. `tests/parity.test.ts` vergleicht alle Nachbarschaften von dessen 41 Pfl
 
 **Der fertige Plan entsteht nach Regeln, ohne KI.** `planner.ts` nimmt sich die Wünsche reihum vor, `placement.ts` sucht
 für jeden die beste freie Stelle. Fruchtfolge und freier Platz sind Pflicht. Nachbarn, Licht und lange Ernte geben
-Punkte. Gleiche Wünsche ergeben immer den gleichen Plan. Die Tests prüfen die Regeln an vielen Beeten statt an einem
-festen Ergebnis.
+Punkte. Der Planer probiert zusammenhängende und verteilte Flächen und nimmt die ruhigste Aufteilung, bei der alle
+Wünsche Platz haben und sich vertragen. Gleiche Wünsche ergeben immer den gleichen Plan. Die Tests prüfen die Regeln an
+vielen Beeten statt an einem festen Ergebnis.
 
 **Die Naturuhr rechnet mit Beobachtungen, nicht mit Wetter.** Der Deutsche Wetterdienst sammelt, wann an welchem Ort
 Hasel, Forsythie oder Apfel blühen. Mehr dazu in [NATURUHR.md](NATURUHR.md). Der Katalog nennt Monate für ganz
