@@ -45,15 +45,38 @@ export function freeGaps(occupants: readonly Planting[], range: Period): Period[
  * Pflanze am betrachteten Tag noch nicht abgeräumt ist, sonst die erste mögliche.
  */
 export function schedulePlant(plant: Plant, day: GardenDay, gap: Period, region: Region): Schedule {
-  const { sow, sowAgain, plantOut } = plant.calendar;
-  const starts = plantOut ? [plantOut] : [sow, sowAgain].filter((months) => months !== undefined);
-  const schedules = starts.map((months) => scheduleWithin(plant, day, gap, months, region));
+  const schedules = startMonths(plant).map((months) => scheduleWithin(plant, day, gap, months, region));
   const possible = schedules.filter((schedule) => 'period' in schedule);
   return (
     possible.find(({ period }) => period.to >= day) ??
     possible[0] ??
     schedules[0] ?? { reason: 'Für diese Pflanze fehlt die Pflanzzeit.' }
   );
+}
+
+/** Eine Gelegenheit, noch anzufangen. */
+export interface Chance {
+  /** Vom frühesten Beginn bis zum üblichen Abräumen. */
+  readonly period: Period;
+  readonly latestStart: GardenDay;
+}
+
+/** Wann es im Jahr von `today` ab heute noch einmal passt, sodass es in der Lücke bis zur Ernte reicht. */
+export function nextChance(plant: Plant, today: GardenDay, gap: Period, region: Region): Chance | undefined {
+  const year = yearOf(today);
+  return startMonths(plant)
+    .flatMap((months): Chance[] => {
+      const window = startWindow(months, year, region);
+      const from = Math.max(window.from, gap.from, today);
+      const latestStart = Math.min(window.to, latestStartBefore(plant, year, months, gap.to));
+      const to = Math.min(usualEnd(plant, from, year, months), gap.to);
+      return from <= latestStart ? [{ period: { from, to }, latestStart }] : [];
+    })
+    .sort((a, b) => a.period.from - b.period.from)[0];
+}
+
+function startMonths({ calendar: { sow, sowAgain, plantOut } }: Plant): MonthRange[] {
+  return plantOut ? [plantOut] : [sow, sowAgain].filter((months) => months !== undefined);
 }
 
 /**

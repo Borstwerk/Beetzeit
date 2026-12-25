@@ -1,20 +1,26 @@
 import { formatDayIn, yearOf } from '../../domain/calendar';
 import { isDone } from '../../domain/progress';
-import { tasksFrom, type SeasonEvent, type Task } from '../../domain/season';
+import type { Task } from '../../domain/season';
+import type { CatchUpNote } from '../catchUpText';
 import { button, h, withFocusKey } from '../dom';
 import { taskText } from '../wording';
 import type { PanelActions } from './panel';
 
+/** Eine Aufgabe, bei Verpasstem mit dem Hinweis, ob sie noch geht. */
+export interface AgendaItem extends Task {
+  readonly note?: CatchUpNote | undefined;
+}
+
 /** Aufgaben mit Datum. Ein Tipp auf eine Zeile zeigt, wie es geht, das Kästchen hakt sie ab. */
 export function agenda(
   { onShowGuide, onSetDone }: PanelActions,
-  events: readonly SeasonEvent[],
+  items: readonly AgendaItem[],
   shownYear: number,
 ): HTMLElement {
   return h(
     'ul',
     { class: 'agenda' },
-    ...tasksFrom(events).map((task) => {
+    ...items.map(({ note, ...task }) => {
       const key = [task.day, task.kind, task.plantings[0].id].join('|');
       const row = button('', 'agenda-task', () => {
         onShowGuide(task);
@@ -22,6 +28,9 @@ export function agenda(
       row.append(
         h('span', { class: 'agenda-day' }, formatDayIn(task.day, shownYear)),
         h('span', { class: 'agenda-text' }, taskText(task)),
+        ...(note
+          ? [h('span', { class: `agenda-note${note.isTooLate ? ' is-too-late' : ''}` }, note.text)]
+          : []),
       );
       // Die Fläche um das Kästchen gehört dazu, damit es sich mit dem Finger gut treffen lässt.
       const check = h('label', { class: 'agenda-check' });

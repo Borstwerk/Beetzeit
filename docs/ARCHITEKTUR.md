@@ -91,6 +91,10 @@ Schritte. So stehen die üblichen Handgriffe nur einmal im Code.
 wird je Pflanzung nur, was in welchem Jahr erledigt ist. So wandert ein Haken mit, wenn sich ein Termin verschiebt, und
 verschwindet mit der Pflanzung. Was als verpasst gilt, entscheidet `progress.ts`.
 
+**Verpasstes folgt denselben Regeln wie neue Vorschläge.** Ob eine Aufgabe noch geht, berechnet `catchUp.ts` aus
+Pflanzzeit, Dauer bis zur Ernte und der nächsten Pflanze am selben Platz. Die Grenzen dafür kommen aus `schedule.ts`,
+damit Beetzeit nie zu etwas rät, das es selbst nicht vorschlagen würde.
+
 **Ort und Antworten liegen getrennt vom Garten.** Wer seine Sicherungsdatei weitergibt, verrät damit nicht, wo er wohnt.
 
 **Der Katalog wird gegen seine Quellen getestet.** Die Werte aus den Merkblättern liegen als Tabelle bei den Tests. Weicht

@@ -1,7 +1,9 @@
-import { formatDay } from '../../domain/calendar';
+import { formatDay, formatDayIn, yearOf } from '../../domain/calendar';
+import type { CatchUp } from '../../domain/catchUp';
 import { guideFor } from '../../domain/guide';
 import type { Task } from '../../domain/season';
-import type { BedKind, SeasonEventKind } from '../../domain/types';
+import type { BedKind, GardenDay, Planting, SeasonEventKind } from '../../domain/types';
+import { catchUpAdvice, catchUpNote } from '../catchUpText';
 import { button, h } from '../dom';
 import { sourceList } from '../sources';
 import { taskText } from '../wording';
@@ -19,16 +21,49 @@ const TIMING: Readonly<Record<SeasonEventKind, (day: string) => string>> = {
     `Geplant für den ${day}. Trägt die Pflanze noch gut, lass sie stehen, bis du den Platz brauchst.`,
 };
 
-/** Erklärt eine Aufgabe. Das Ergebnis ist `true`, wenn die Stelle im Beet gezeigt werden soll. */
-export async function openGuideDialog(task: Task, bedKind: BedKind): Promise<boolean> {
-  const { needs, steps, caution, sources } = guideFor(task, bedKind);
-  const answer = await openDialog<boolean>(taskText(task), (close) => [
+/** Verpasst, und was sich daran noch ändern lässt. */
+export interface Missed {
+  readonly catchUp: CatchUp;
+  readonly today: GardenDay;
+}
+
+/** Stelle im Beet zeigen, neuen Termin setzen oder die Pflanze aus dem Plan nehmen. */
+export type GuideAnswer = 'show' | 'restart' | 'remove';
+
+/** Erklärt eine Aufgabe und bei Verpasstem, ob sie noch geht. */
+export function openGuideDialog(
+  task: Task,
+  bedKind: BedKind,
+  missed: Missed | undefined,
+): Promise<GuideAnswer | undefined> {
+  return openDialog<GuideAnswer>(taskText(task), (close) => [
     // Ohne eigenes Ziel spränge der Fokus auf den ersten Link weit unten und nähme die Ansicht mit.
     h(
       'p',
       { class: 'timing', attributes: { tabindex: '-1', autofocus: '' } },
-      TIMING[task.kind](formatDay(task.day)),
+      missed
+        ? `War für den ${formatDayIn(task.day, yearOf(missed.today))} geplant.`
+        : TIMING[task.kind](formatDay(task.day)),
     ),
+    ...(missed ? [missedNote(missed, close)] : []),
+    // Wofür es zu spät ist, braucht niemand mehr eine Anleitung.
+    ...(missed && isTooLate(missed) ? [] : instructions(atNewDate(task, missed), bedKind)),
+    h(
+      'div',
+      { class: 'dialog-actions' },
+      button('Im Beet zeigen', 'plain-button', () => {
+        close('show');
+      }),
+      button('Alles klar', 'primary-button', () => {
+        close();
+      }),
+    ),
+  ]);
+}
+
+function instructions(task: Task, bedKind: BedKind): HTMLElement[] {
+  const { needs, steps, caution, sources } = guideFor(task, bedKind);
+  return [
     ...(needs.length > 0
       ? [
           h(
@@ -47,16 +82,39 @@ export async function openGuideDialog(task: Task, bedKind: BedKind): Promise<boo
     ),
     ...(caution ? [h('p', { class: 'note note-bad' }, h('strong', {}, 'Vorsicht: '), caution)] : []),
     h('div', {}, ...sourceList(sources, 'Erfahrungswerte, an keiner Fachquelle geprüft.')),
-    h(
-      'div',
-      { class: 'dialog-actions' },
-      button('Im Beet zeigen', 'plain-button', () => {
-        close(true);
+  ];
+}
+
+function isTooLate({ catchUp, today }: Missed): boolean {
+  return catchUpNote(catchUp, today).isTooLate;
+}
+
+function missedNote(missed: Missed, close: (answer: GuideAnswer) => void): HTMLElement {
+  const { catchUp, today } = missed;
+  return h(
+    'div',
+    { class: `note ${isTooLate(missed) ? 'note-bad' : 'note-good'}` },
+    h('p', {}, catchUpAdvice(catchUp, today)),
+    catchUp.kind === 'start' &&
+      button(`Auf ${dateFrom(catchUp.from, today)} verschieben`, 'plain-button spaced', () => {
+        close('restart');
       }),
-      button('Alles klar', 'primary-button', () => {
-        close(false);
+    catchUp.kind === 'tooLate' &&
+      button('Aus dem Plan nehmen', 'plain-button spaced', () => {
+        close('remove');
       }),
-    ),
-  ]);
-  return answer === true;
+  );
+}
+
+function dateFrom(day: GardenDay, today: GardenDay): string {
+  return day === today ? 'heute' : `den ${formatDayIn(day, yearOf(today))}`;
+}
+
+/** Wer im Juni nachholt, braucht keine Warnung vor dem Frost im Mai. */
+function atNewDate(task: Task, missed: Missed | undefined): Task {
+  if (missed?.catchUp.kind !== 'start') return task;
+  const { from } = missed.catchUp;
+  const move = (planting: Planting): Planting => ({ ...planting, from });
+  const [first, ...others] = task.plantings;
+  return { ...task, plantings: [move(first), ...others.map(move)] };
 }

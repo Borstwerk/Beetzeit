@@ -3,6 +3,7 @@ import '@fontsource/barlow/latin-600.css';
 import '@fontsource/barlow-semi-condensed/latin-600.css';
 import './styles.css';
 import { bedYear, type BedYear } from '../domain/bedYear';
+import { catchUpFor } from '../domain/catchUp';
 import { DAYS_PER_YEAR, formatDay, gardenDay, yearOf } from '../domain/calendar';
 import { natureSeasonAt } from '../domain/region';
 import { regionInYear } from '../domain/seasonReports';
@@ -73,11 +74,21 @@ function select(selectedId: string | undefined): void {
   store.update({ ...NOTHING_PICKED, selectedId });
 }
 
-/** Erklärt eine Aufgabe und zeigt auf Wunsch die Stelle im Beet, an dem Tag, an dem sie dran ist. */
+/** Erklärt eine Aufgabe. Danach geht es auf Wunsch zur Stelle im Beet, oder Verpasstes wird umgeplant. */
 async function showGuide(task: Task): Promise<void> {
   store.update({ isPlaying: false });
-  if (!(await openGuideDialog(task, currentBed(store.state).kind))) return;
-  store.update({ ...NOTHING_PICKED, selectedId: task.plantings[0].id, day: task.day });
+  const { garden, region, reports } = store.state;
+  const now = today();
+  const catchUp = catchUpFor(task, {
+    garden,
+    today: now,
+    region: regionInYear(region, reports, yearOf(now)),
+  });
+  const missed = catchUp && { catchUp, today: now };
+  const answer = await openGuideDialog(task, currentBed(store.state).kind, missed);
+  if (answer === 'restart') editor.restart(task);
+  if (answer === 'remove') editor.removePlantings(task.plantings);
+  if (answer === 'show') store.update({ ...NOTHING_PICKED, selectedId: task.plantings[0].id, day: task.day });
 }
 
 /** Eine freie Stelle wurde gewählt: Pflanze suchen oder die gewählte Pflanzung dorthin setzen. */

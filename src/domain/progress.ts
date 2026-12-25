@@ -62,7 +62,11 @@ export function overdueEvents(
   const year = yearOf(today);
   return [year - 1, year]
     .flatMap((candidate) => seasonEvents(plantings, candidate, region))
-    .filter((event) => event.day < before && isStillOpen(event, today));
+    .filter((event) => event.day < before && isOverdue(event, today));
+}
+
+export function isOverdue(event: SeasonEvent, today: GardenDay): boolean {
+  return event.day < today && isStillOpen(event, today);
 }
 
 function isStillOpen({ day, kind, planting }: SeasonEvent, today: GardenDay): boolean {
@@ -72,5 +76,11 @@ function isStillOpen({ day, kind, planting }: SeasonEvent, today: GardenDay): bo
   const isLaterStepDone = planting.done?.some((mark) => STEP[mark.kind] > STEP[kind] && mark.year >= year);
   // Ist die Zeit im Beet vorbei, bleibt nur noch das Abräumen.
   if (isLaterStepDone || planting.to < today) return false;
-  return kind !== 'harvest' || year === yearOf(today);
+  return kind !== 'harvest' || (year === yearOf(today) && !isStartOpen(planting, today));
+}
+
+/** Solange offen ist, ob die Pflanze überhaupt im Beet steht, fragt niemand nach der Ernte. */
+function isStartOpen(planting: Planting, today: GardenDay): boolean {
+  const isRecent = yearOf(planting.from) >= yearOf(today) - 1;
+  return isRecent && isStillOpen({ day: planting.from, kind: startKind(planting), planting }, today);
 }

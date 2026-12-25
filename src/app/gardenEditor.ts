@@ -1,5 +1,6 @@
-import { dayOfYear, gardenDay, yearOf } from '../domain/calendar';
+import { dayOfYear, formatDayIn, gardenDay, yearOf } from '../domain/calendar';
 import { plantById } from '../domain/catalog';
+import { restarted } from '../domain/catchUp';
 import {
   EMPTY_GARDEN,
   addBed,
@@ -13,6 +14,7 @@ import {
 } from '../domain/garden';
 import { withDone, withNewDates, withPastDone } from '../domain/progress';
 import type { Task } from '../domain/season';
+import { regionInYear } from '../domain/seasonReports';
 import type { Area, Bed, Garden, Planting } from '../domain/types';
 import { taskText } from '../ui/wording';
 import { today } from './clock';
@@ -81,9 +83,34 @@ export class GardenEditor {
     if (done) this.announce(`Erledigt: ${taskText(task)}.`, { undo: true });
   }
 
+  /** Holt eine verpasste Aufgabe zum nächsten guten Termin nach. */
+  restart(task: Task): void {
+    const { garden, region, reports } = this.store.state;
+    const now = today();
+    const situation = { garden, today: now, region: regionInYear(region, reports, yearOf(now)) };
+    const moved = task.plantings
+      .map((planting) => restarted(planting, situation))
+      .filter((planting) => planting !== undefined);
+    const [first] = moved;
+    if (!first) return;
+    this.changePlantings(moved);
+    this.announce(`${taskText(task)}: jetzt geplant für den ${formatDayIn(first.from, yearOf(now))}.`, {
+      undo: true,
+    });
+  }
+
   removePlanting(planting: Planting): void {
-    this.commit(removePlanting(this.store.state.garden, planting.id), { selectedId: undefined });
-    this.announce(`${plantById(planting.plantId).name} entfernt.`, { undo: true });
+    this.removePlantings([planting]);
+  }
+
+  /** Entfernt mehrere Pflanzungen derselben Art in einem Schritt. */
+  removePlantings(plantings: readonly [Planting, ...Planting[]]): void {
+    const { garden } = this.store.state;
+    this.commit(
+      plantings.reduce((current, { id }) => removePlanting(current, id), garden),
+      { selectedId: undefined },
+    );
+    this.announce(`${plantById(plantings[0].plantId).name} entfernt.`, { undo: true });
   }
 
   /** Setzt die gewählte Pflanzung mit ihrer Nordwestecke auf ein Feld, notfalls etwas zum Rand gerückt. */

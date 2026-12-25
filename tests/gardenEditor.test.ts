@@ -83,6 +83,28 @@ describe('Garten bearbeiten', () => {
     expect(areDone()).toEqual([false, false]);
   });
 
+  it('holt Verpasstes heute nach und nimmt es in einem Schritt zurück', () => {
+    vi.useFakeTimers({ now: new Date(2027, 5, 10), toFake: ['Date'] });
+    const [first, second] = [aPlanting(), aPlanting({ area: { x: 2, y: 0, w: 2, h: 2 } })];
+    open(aGarden(first, second));
+    const starts = (): number[] => store.state.garden.plantings.map(({ from }) => from);
+    editor.restart({ day: first.from, kind: 'plantOut', plantings: [first, second] });
+    vi.useRealTimers();
+    expect(starts()).toEqual([on(10, 6), on(10, 6)]);
+    expect(announce).toHaveBeenLastCalledWith(expect.stringContaining('10. Juni'), { undo: true });
+    editor.undo();
+    expect(starts()).toEqual([first.from, second.from]);
+  });
+
+  it('nimmt mehrere gleiche Pflanzungen zusammen aus dem Plan', () => {
+    const [first, second] = [aPlanting(), aPlanting({ area: { x: 2, y: 0, w: 2, h: 2 } })];
+    open(aGarden(first, second));
+    editor.removePlantings([first, second]);
+    expect(store.state.garden.plantings).toEqual([]);
+    editor.undo();
+    expect(store.state.garden.plantings).toHaveLength(2);
+  });
+
   it('rückt beim Versetzen an den Rand, statt über ihn hinaus', () => {
     editor.plant(aPlanting());
     store.update({ isMoving: true });

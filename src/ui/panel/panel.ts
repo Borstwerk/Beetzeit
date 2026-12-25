@@ -82,7 +82,7 @@ export function createPanel(actions: PanelActions): Panel {
     if (selected) {
       const phase = phaseText(selected, day, bedYear.region);
       return {
-        key: ['plant', selected.id, phase, isMoving, canShowSoil].join('|'),
+        key: ['plant', selected.id, phase, state.today, isMoving, canShowSoil].join('|'),
         render: () => plantDetails(actions, state, selected, phase),
       };
     }
@@ -112,6 +112,7 @@ export function createPanel(actions: PanelActions): Panel {
         nature.start,
         state.question?.name,
         presentKey,
+        state.today,
         overdue.length,
         taskKey,
       ].join('|'),

@@ -49,6 +49,11 @@ export function firstHarvestDay(
   return isMature && day <= planting.to && yearOf(day) === year ? day : undefined;
 }
 
+/** Bis wann es im Jahr von `year` etwas zu ernten gibt. Einjähriges trägt höchstens, bis es abgeräumt wird. */
+export function lastHarvestDay(plant: Plant, planting: Planting, year: number, region: Region): GardenDay {
+  return plant.perennial ? Math.min(planting.to, perennialHarvest(plant, year, region).end) : planting.to;
+}
+
 /** Einjährige wachsen ab dem Tag, an dem sie ins Beet kommen. */
 function annualGrowth(plant: Plant, planting: Planting, day: GardenDay): GrowthState {
   const progress = (day - planting.from) / plant.growth.daysToHarvest;

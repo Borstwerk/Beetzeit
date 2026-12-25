@@ -1,12 +1,14 @@
 import type { BedYear } from '../../domain/bedYear';
 import { yearOf } from '../../domain/calendar';
 import { familyOf, plantById } from '../../domain/catalog';
+import { missedTasks, type Situation } from '../../domain/catchUp';
 import { isLocal, type CurrentSeason, type NatureSeason, type Region } from '../../domain/region';
 import { soilIssues } from '../../domain/rotation';
-import type { SeasonEvent } from '../../domain/season';
+import { tasksFrom, type SeasonEvent } from '../../domain/season';
 import { depthProblem } from '../../domain/soilDepth';
 import type { Planting } from '../../domain/types';
 import { button, h, swatch, withFocusKey } from '../dom';
+import { catchUpNote } from '../catchUpText';
 import { natureColor } from '../natureColors';
 import { FRESH_SOIL_IN_POTS, plantingLabel, springText } from '../wording';
 import { agenda } from './agenda';
@@ -27,7 +29,7 @@ interface Today {
 /** Was steht im Beet, und was ist in nächster Zeit zu tun? */
 export function seasonOverview(
   actions: PanelActions,
-  { bedYear, isExample, canFillBed, needsBackup, question }: PanelState,
+  { garden, bedYear, today, isExample, canFillBed, needsBackup, question }: PanelState,
   { present, overdue, upcoming, nature }: Today,
 ): HTMLElement[] {
   const { plantings, year } = bedYear;
@@ -40,7 +42,9 @@ export function seasonOverview(
     ...(canFillBed && isUnplanned ? [planOffer(actions)] : []),
     // Der Ort ist die einzige Einstellung. Solange er fehlt, steht er oben, danach stört er nicht mehr.
     ...(isPlaceKnown ? [] : [place]),
-    ...(overdue.length ? [overdueSection(actions, overdue, year)] : []),
+    ...(overdue.length
+      ? [overdueSection(actions, overdue, { garden, today, region: bedYear.region }, year)]
+      : []),
     ...(plantings.length ? [upcomingSection(actions, upcoming, year)] : []),
     ...(needsBackup ? [backupSection(actions)] : []),
     ...(question ? [questionSection(actions, question)] : []),
@@ -203,14 +207,26 @@ function questionSection(actions: PanelActions, season: NatureSeason): HTMLEleme
 function overdueSection(
   actions: PanelActions,
   events: readonly SeasonEvent[],
+  situation: Situation,
   shownYear: number,
 ): HTMLElement {
   return h(
     'section',
     { class: 'overdue' },
     h('h2', {}, 'Noch offen'),
-    h('p', { class: 'quiet' }, 'Der Termin ist vorbei. Hak ab, was du schon gemacht hast.'),
-    agenda(actions, events, shownYear),
+    h(
+      'p',
+      { class: 'quiet' },
+      'Hak ab, was du schon gemacht hast. Beim Rest steht, ob es noch geht. Tippe darauf, um mehr zu erfahren.',
+    ),
+    agenda(
+      actions,
+      missedTasks(events, situation).map((task) => ({
+        ...task,
+        note: catchUpNote(task.catchUp, situation.today),
+      })),
+      shownYear,
+    ),
   );
 }
 
@@ -225,7 +241,7 @@ function upcomingSection(
     h('h2', {}, 'In den nächsten zwei Wochen'),
     events.length > 0 && h('p', { class: 'quiet' }, 'Tippe auf eine Aufgabe, dann siehst du, wie es geht.'),
     events.length > 0
-      ? agenda(actions, events, shownYear)
+      ? agenda(actions, tasksFrom(events), shownYear)
       : h('p', { class: 'quiet' }, 'Nichts zu tun. Das Beet arbeitet für dich.'),
   );
 }

@@ -2,6 +2,8 @@ import { fromIsoDate, OPEN_END, toIsoDate } from '../../domain/calendar';
 import { familyOf, plantById } from '../../domain/catalog';
 import { isOpenEnded, resizedPlanting } from '../../domain/garden';
 import { neighboursOf, type Neighbour } from '../../domain/neighbours';
+import { catchUpFor } from '../../domain/catchUp';
+import { tasksFrom } from '../../domain/season';
 import { soilIssues } from '../../domain/rotation';
 import { depthProblem } from '../../domain/soilDepth';
 import type { BedYear } from '../../domain/bedYear';
@@ -19,12 +21,13 @@ import {
 import { agenda } from './agenda';
 import type { PanelActions, PanelState } from './panel';
 import { factsSection } from './plantFacts';
+import { catchUpNote } from '../catchUpText';
 import { sourceLink } from '../sources';
 
 /** Alles zu einer Pflanzung: Stand, Bearbeiten, Boden und Nachbarn. */
 export function plantDetails(
   actions: PanelActions,
-  { garden, bedYear, isMoving, canShowSoil }: PanelState,
+  { garden, bedYear, today, isMoving, canShowSoil }: PanelState,
   planting: Planting,
   phase: string,
 ): HTMLElement[] {
@@ -42,7 +45,11 @@ export function plantDetails(
     plant.tip && h('p', { class: 'quiet' }, plant.tip),
   );
   if (isMoving) return [header, movingSection(actions)];
-  const tasks = bedYear.events.filter((event) => event.planting.id === planting.id);
+  const situation = { garden, today, region: bedYear.region };
+  const tasks = tasksFrom(bedYear.events.filter((event) => event.planting.id === planting.id)).map((task) => {
+    const catchUp = catchUpFor(task, situation);
+    return { ...task, note: catchUp && catchUpNote(catchUp, today) };
+  });
   return [
     header,
     ...(tasks.length > 0

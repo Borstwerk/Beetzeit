@@ -1,13 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import { FAMILIES, PLANTS, RELATIONS } from '../src/domain/catalog';
+import type { CatchUp } from '../src/domain/catchUp';
 import { guideFor } from '../src/domain/guide';
-import { aPlanting } from './builders';
+import { catchUpAdvice, catchUpNote } from '../src/ui/catchUpText';
+import { aPlanting, on } from './builders';
 
 /** Wörter, die nur versteht, wer schon gärtnert. */
 const JARGON =
   /eisheilig|gründüngung|vorkultur|nachkultur|dauerkultur|mischkultur|fruchtfolge|zehrer|stickstoff|nährstoff|nitrat|nematod|nützling|bestäuber|kohlhernie|braunfäule|rankhilfe|ranken|schießt|vorziehen|pikier|ausgeiz|lichtkeimer|dunkelkeimer|keimen|breitwürfig|anhäufeln|mulch|organisch|humus|überwinter|gewächse|blütler/i;
 
+const today = on(10, 6);
+const nextUp = aPlanting({ from: on(1, 7) });
+const catchUps: readonly CatchUp[] = [
+  { kind: 'start', from: today, until: today },
+  { kind: 'start', from: today, until: on(30, 6), reward: { day: on(1, 9), kind: 'harvest' } },
+  { kind: 'start', from: on(1, 8), until: on(1, 9), reward: { day: on(1, 10), kind: 'bloom' } },
+  { kind: 'tooLate' },
+  { kind: 'tooLate', nextUp },
+  { kind: 'harvest', until: on(30, 6) },
+  { kind: 'harvestOver' },
+  { kind: 'clear' },
+  { kind: 'clear', nextUp },
+  { kind: 'clear', nextUp: aPlanting() },
+];
+
 const texts = [
+  ...catchUps.flatMap((catchUp) => [catchUpNote(catchUp, today).text, catchUpAdvice(catchUp, today)]),
   ...PLANTS.flatMap(({ name, tip }) => [name, tip ?? '']),
   ...Object.values(FAMILIES).flatMap(({ name, breakText }) => [name, breakText]),
   ...RELATIONS.map(({ reason }) => reason),
@@ -25,5 +43,13 @@ const texts = [
 describe('Texte zu Pflanzen, Nachbarn und Aufgaben', () => {
   it('kommen ohne Fachwörter aus', () => {
     expect(texts.filter((text) => JARGON.test(text))).toEqual([]);
+  });
+
+  it('sagen bei Verpasstem, was noch geht und was dabei herauskommt', () => {
+    const advice = catchUps.map((catchUp) => catchUpAdvice(catchUp, today));
+    expect(advice[0]).toContain('Das geht noch, aber nur heute.');
+    expect(advice[1]).toContain('Das geht noch bis 30. Juni. Dann erntest du etwa ab 1. September.');
+    expect(advice[2]).toContain('erst ab 1. August. Dann blüht es etwa ab 1. Oktober.');
+    expect(advice[4]).toContain('Ab 1. Juli braucht Tomate den Platz');
   });
 });

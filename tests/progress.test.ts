@@ -24,6 +24,12 @@ describe('Verpasste Aufgaben', () => {
     expect(open(harvested, on(1, 8))).toEqual([]);
   });
 
+  it('fragen erst nach der Ernte, wenn klar ist, dass die Pflanze im Beet steht', () => {
+    expect(open(tomato, on(1, 8))).toEqual(['plantOut']);
+    const planted = withDone(tomato, { kind: 'plantOut', day: tomato.from }, true);
+    expect(open(planted, on(1, 8))).toEqual(['harvest']);
+  });
+
   it('schrumpfen auf das Abräumen, wenn die Zeit im Beet vorbei ist, auch nach Neujahr', () => {
     expect(open(tomato, on(11, 10))).toEqual(['clear']);
     expect(open(tomato, on(10, 1, 2028))).toEqual(['clear']);
