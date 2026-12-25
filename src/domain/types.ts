@@ -117,6 +117,14 @@ export interface Bed {
   readonly rows: number;
 }
 
+export type SeasonEventKind = 'sow' | 'plantOut' | 'harvest' | 'bloom' | 'clear';
+
+/** Eine abgehakte Aufgabe. Das Jahr zählt mit, weil Erdbeeren jedes Jahr zu ernten sind. */
+export interface DoneMark {
+  readonly kind: SeasonEventKind;
+  readonly year: number;
+}
+
 export interface Planting {
   readonly id: string;
   readonly bedId: string;
@@ -125,6 +133,7 @@ export interface Planting {
   readonly from: GardenDay;
   /** Letzter Tag im Beet. Dauerkulturen ohne geplantes Ende stehen bis `OPEN_END`. */
   readonly to: GardenDay;
+  readonly done?: readonly DoneMark[];
 }
 
 /** Alles, was gespeichert wird. */

@@ -16,6 +16,7 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
   und füllt auf Wunsch die Lücken. Was nicht hineinpasst, wird mit Grund genannt.
 - **Anleitung zu jeder Aufgabe.** Tippe auf „Kopfsalat auspflanzen“, und du liest, was du brauchst und wie es geht,
   Schritt für Schritt und ohne Fachwörter. Stückzahl und Abstand stammen aus deinem Beet.
+- **Abhaken, was erledigt ist.** Verpasste Aufgaben bleiben unter „Noch offen“ stehen, bis du sie abhakst.
 - **Das Gartenjahr als Film.** Zieh den Regler durch das Jahr oder drück auf Abspielen. Pflanzen keimen,
   wachsen, reifen und machen Platz für die nächsten. Licht und Schatten folgen dem Sonnenstand.
 - **Die Naturuhr.** An der Küste kommt der Frühling später als am Rhein. Einmal den Ort wählen, vom Dorf bis zur

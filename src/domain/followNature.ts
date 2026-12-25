@@ -2,7 +2,9 @@ import { dayOfYear, gardenDay, yearOf } from './calendar';
 import { plantById } from './catalog';
 import { isOpenEnded, occupantsOf, replacePlanting } from './garden';
 import { MIDSUMMER, earliestPlantingDay, shiftBetween, type Region } from './region';
+import { isDone } from './progress';
 import { gapAround } from './schedule';
+import { startKind } from './season';
 import type { Garden, GardenDay, Plant, Planting } from './types';
 
 /** Eine geplante Pflanzung und wohin sie rückt. */
@@ -20,6 +22,8 @@ export interface Move {
 export function followNature(garden: Garden, before: Region, after: Region, today: GardenDay): Move[] {
   const year = yearOf(today);
   const planned = garden.plantings
+    // Was schon früher als geplant in die Erde kam, rückt nicht mehr.
+    .filter((planting) => !isDone(planting, startKind(planting), year))
     .filter(({ from }) => from > today && yearOf(from) === year)
     .map((planting) => ({ planting, days: wantedShift(planting, before, after, today) }));
   // Vorne beginnt, was vorrückt, hinten, was wartet. So macht jede Pflanzung der nächsten Platz.

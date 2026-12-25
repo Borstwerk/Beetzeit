@@ -16,7 +16,7 @@ import { readSetting, writeSetting } from './browserStorage';
 import { EXAMPLE_GARDEN } from './exampleGarden';
 import type { Announce, GardenEditor } from './gardenEditor';
 import type { AppState, Store } from './state';
-import { today } from './today';
+import { today } from './clock';
 
 /** Getrennt vom Garten gespeichert, so wie der Ort: Blühtermine verraten ungefähr, wo jemand wohnt. */
 const KEY = 'beetzeit.meldungen';

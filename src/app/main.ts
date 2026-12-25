@@ -18,6 +18,7 @@ import { createPlanView } from '../ui/planView';
 import { createTimeline } from '../ui/timeline';
 import { createToast } from '../ui/toast';
 import { createViewSwitch } from '../ui/viewSwitch';
+import { today } from './clock';
 import { EXAMPLE_GARDEN } from './exampleGarden';
 import { GardenEditor, NOTHING_PICKED } from './gardenEditor';
 import { createGardenMenu } from './gardenMenu';
@@ -28,7 +29,7 @@ import { createReporting, loadReports, questionFor } from './reporting';
 import { connectSaving, loadGarden } from './saving';
 import { startScene } from './sceneHost';
 import { Store, currentBed, type AppState } from './state';
-import { openingDay } from './today';
+import { openingDay } from './openingDay';
 
 const NO_3D_NOTICE = 'Dein Browser kann das Beet nicht in 3D zeigen. Der Plan funktioniert trotzdem.';
 
@@ -125,6 +126,9 @@ const reporting = createReporting(store, editor, toast.show);
 const panel = createPanel({
   onSelect: select,
   onShowGuide: (task) => void showGuide(task),
+  onSetDone: (task, done) => {
+    editor.setDone(task, done);
+  },
   onShowSoil: () => {
     store.update({ view: 'soil' });
   },
@@ -213,6 +217,7 @@ function render(state: AppState): void {
     garden: state.garden,
     bedYear: current,
     day,
+    today: today(),
     selectedId,
     area,
     isMoving,

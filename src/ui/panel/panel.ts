@@ -1,4 +1,5 @@
 import type { BedYear } from '../../domain/bedYear';
+import { overdueEvents } from '../../domain/progress';
 import { natureSeasonAt, type NatureSeason } from '../../domain/region';
 import { eventsBetween, standsOn, type Task } from '../../domain/season';
 import type { Area, Garden, GardenDay, Planting } from '../../domain/types';
@@ -14,6 +15,7 @@ export interface PanelActions {
   readonly onSelect: (plantingId: string | undefined) => void;
   /** Erklären, wie eine Aufgabe geht. */
   readonly onShowGuide: (task: Task) => void;
+  readonly onSetDone: (task: Task, done: boolean) => void;
   readonly onShowSoil: () => void;
   readonly onNewBed: () => void;
   readonly onFillBed: () => void;
@@ -32,7 +34,10 @@ export interface PanelActions {
 export interface PanelState {
   readonly garden: Garden;
   readonly bedYear: BedYear;
+  /** Der gezeigte Tag. */
   readonly day: GardenDay;
+  /** Der wirkliche Tag. Verpasst ist nur, was davor liegt. */
+  readonly today: GardenDay;
   readonly selectedId: string | undefined;
   readonly area: Area | undefined;
   readonly isMoving: boolean;
@@ -89,8 +94,10 @@ export function createPanel(actions: PanelActions): Panel {
       return { key: `soil|${presentKey}`, render: () => soilOverview(actions, bedYear, present) };
     }
     const upcoming = eventsBetween(bedYear.events, day, day + LOOK_AHEAD_DAYS);
+    const { allPlantings, region } = bedYear;
+    const overdue = overdueEvents(allPlantings, Math.min(day, state.today), state.today, region);
     const nature = natureSeasonAt(bedYear.region, day);
-    const upcomingKey = upcoming.map((event) => `${event.day}${event.planting.id}`).join();
+    const taskKey = [...overdue, ...upcoming].map((event) => `${event.day}${event.planting.id}`).join();
     return {
       key: [
         'season',
@@ -99,9 +106,10 @@ export function createPanel(actions: PanelActions): Panel {
         nature.start,
         state.question?.name,
         presentKey,
-        upcomingKey,
+        overdue.length,
+        taskKey,
       ].join('|'),
-      render: () => seasonOverview(actions, state, { present, upcoming, nature }),
+      render: () => seasonOverview(actions, state, { present, overdue, upcoming, nature }),
     };
   };
 

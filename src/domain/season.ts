@@ -2,9 +2,7 @@ import { plantById } from './catalog';
 import { DAYS_PER_YEAR, gardenDay, yearOf } from './calendar';
 import { firstHarvestDay } from './growth';
 import type { Region } from './region';
-import type { GardenDay, Planting } from './types';
-
-export type SeasonEventKind = 'sow' | 'plantOut' | 'harvest' | 'bloom' | 'clear';
+import type { GardenDay, Planting, SeasonEventKind } from './types';
 
 export interface SeasonEvent {
   readonly day: GardenDay;
@@ -52,10 +50,15 @@ export function tasksFrom(events: readonly SeasonEvent[]): Task[] {
   return [...tasks.values()];
 }
 
+/** Womit die Pflanzung beginnt. */
+export function startKind({ plantId }: Planting): 'sow' | 'plantOut' {
+  return plantById(plantId).calendar.plantOut ? 'plantOut' : 'sow';
+}
+
 function eventsOf(planting: Planting, year: number, region: Region): SeasonEvent[] {
   const plant = plantById(planting.plantId);
   const events: SeasonEvent[] = [
-    { day: planting.from, kind: plant.calendar.plantOut ? 'plantOut' : 'sow', planting },
+    { day: planting.from, kind: startKind(planting), planting },
     { day: planting.to, kind: 'clear', planting },
   ];
   const harvest = firstHarvestDay(plant, planting, year, region);

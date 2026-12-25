@@ -505,12 +505,36 @@ button:disabled {
 }
 
 .agenda li {
+  display: flex;
   border-top: 1px solid var(--line);
+}
+
+.agenda-check {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: 36px;
+  cursor: pointer;
+}
+
+.agenda-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--enamel);
+}
+
+.agenda-check:has(:checked) + .agenda-task {
+  color: var(--ink-soft);
+}
+
+.agenda-check:has(:checked) + .agenda-task .agenda-text {
+  text-decoration: line-through;
 }
 
 .agenda-task {
   display: grid;
   grid-template-columns: 7.2em 1fr auto;
+  column-gap: 8px;
   align-items: center;
   width: 100%;
   min-height: 44px;

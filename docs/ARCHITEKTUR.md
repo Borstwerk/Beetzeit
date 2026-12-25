@@ -68,6 +68,10 @@ Ja stellt die Naturuhr für dieses Jahr nach (`seasonReports.ts`) und rückt Gep
 die Erde kommt und woran man die Reife erkennt. `guide.ts` macht daraus mit Fläche und Datum der eigenen Pflanzung die
 Schritte. So stehen die üblichen Handgriffe nur einmal im Code.
 
+**Haken hängen an der Pflanzung.** Aufgaben werden nicht gespeichert, sondern aus den Pflanzungen berechnet. Gemerkt
+wird je Pflanzung nur, was in welchem Jahr erledigt ist. So wandert ein Haken mit, wenn sich ein Termin verschiebt, und
+verschwindet mit der Pflanzung. Was als verpasst gilt, entscheidet `progress.ts`.
+
 **Ort und Antworten liegen getrennt vom Garten.** Wer seine Sicherungsdatei weitergibt, verrät damit nicht, wo er wohnt.
 
 **Der Katalog wird gegen seine Quellen getestet.** Die Werte aus den Merkblättern liegen als Tabelle bei den Tests. Weicht

@@ -11,11 +11,15 @@ import {
   replacePlanting,
   resizeProblem,
 } from '../domain/garden';
+import { withDone, withNewDates, withPastDone } from '../domain/progress';
+import type { Task } from '../domain/season';
 import type { Area, Bed, Garden, Planting } from '../domain/types';
+import { taskText } from '../ui/wording';
+import { today } from './clock';
 import { EXAMPLE_GARDEN, EXAMPLE_YEAR } from './exampleGarden';
 import { createId } from './id';
 import { currentBed, type AppState, type Store } from './state';
-import { PLANNING_DAY } from './today';
+import { PLANNING_DAY } from './openingDay';
 
 const UNDO_LIMIT = 50;
 
@@ -30,9 +34,9 @@ export class GardenEditor {
   ) {}
 
   plant(draft: Planting): void {
-    const planting = { ...draft, id: createId() };
+    const { day, garden, region } = this.store.state;
+    const planting = withPastDone({ ...draft, id: createId() }, today(), region);
     if (this.refuse(planting)) return;
-    const { day, garden } = this.store.state;
     const isVisible = day >= planting.from && day <= planting.to;
     this.commit(addPlanting(garden, planting), {
       selectedId: planting.id,
@@ -59,13 +63,22 @@ export class GardenEditor {
   /** Ändert Zeitraum oder Fläche. Gibt zurück, ob es geklappt hat. */
   changePlanting(planting: Planting): boolean {
     if (this.refuse(planting)) return false;
-    this.commit(replacePlanting(this.store.state.garden, planting));
+    const { garden } = this.store.state;
+    const before = garden.plantings.find(({ id }) => id === planting.id) ?? planting;
+    this.commit(replacePlanting(garden, withNewDates(before, planting, today())));
     return true;
   }
 
   /** Ändert mehrere Zeiträume in einem Schritt. Dass sie ins Beet passen, hat der Aufrufer geprüft. */
   changePlantings(plantings: readonly Planting[]): void {
     this.commit(plantings.reduce(replacePlanting, this.store.state.garden));
+  }
+
+  /** Hakt eine Aufgabe ab, bei mehreren gleichen Pflanzungen für alle zusammen. */
+  setDone(task: Task, done: boolean): void {
+    const plantings = task.plantings.map((planting) => withDone(planting, task, done));
+    this.commit(plantings.reduce(replacePlanting, this.store.state.garden));
+    if (done) this.announce(`Erledigt: ${taskText(task)}.`, { undo: true });
   }
 
   removePlanting(planting: Planting): void {

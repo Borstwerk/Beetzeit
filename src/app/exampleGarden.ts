@@ -1,5 +1,8 @@
 import { OPEN_END, dayOf, gardenDay } from '../domain/calendar';
+import { withPastDone } from '../domain/progress';
+import { GERMANY } from '../domain/region';
 import type { Bed, Garden, GardenDay, Planting } from '../domain/types';
+import { today } from './clock';
 
 /** Beispielgarten: ein Hochbeet mit vier Jahren Geschichte. */
 const BED: Bed = { id: 'beispiel', name: 'Hochbeet am Zaun', kind: 'raised', cols: 8, rows: 5 };
@@ -75,4 +78,8 @@ const PLANTINGS: readonly Planting[] = [
   planting(2023, 'schwarzwurzel', [0, 3, 8, 2], '15.3.', '10.11.'),
 ];
 
-export const EXAMPLE_GARDEN: Garden = { beds: [BED], plantings: PLANTINGS };
+/** Wer das Beispiel öffnet, soll keine versäumten Aufgaben vorfinden. */
+export const EXAMPLE_GARDEN: Garden = {
+  beds: [BED],
+  plantings: PLANTINGS.map((entry) => withPastDone(entry, today(), GERMANY)),
+};

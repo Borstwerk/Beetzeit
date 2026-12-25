@@ -1,12 +1,14 @@
 import { fromIsoDate, toIsoDate, OPEN_END } from './calendar';
 import { PLANTS } from './catalog';
 import { MAX_BED, fitsInBed, isOpenEnded } from './garden';
-import type { Area, Bed, BedKind, Garden, GardenDay, Planting } from './types';
+import type { Area, Bed, BedKind, DoneMark, Garden, GardenDay, Planting, SeasonEventKind } from './types';
 
 const FORMAT = 'beetzeit';
 const VERSION = 1;
 const MAX_NAME_LENGTH = 60;
 const BED_KINDS: readonly BedKind[] = ['raised', 'ground'];
+const TASK_KINDS: readonly SeasonEventKind[] = ['sow', 'plantOut', 'harvest', 'bloom', 'clear'];
+const LAST_YEAR = 9999;
 const knownPlants = new Set(PLANTS.map((plant) => plant.id));
 
 /** Die Datei lässt sich nicht als Garten lesen. Die Meldung ist für Nutzer geschrieben. */
@@ -71,10 +73,18 @@ function readPlanting(entry: unknown, beds: ReadonlyMap<string, Bed>): Planting 
     area: readArea(raw.area),
     from: asDay(raw.from),
     to: raw.to === null ? OPEN_END : asDay(raw.to),
+    ...(raw.done === undefined ? {} : { done: asList(raw.done).map(readDoneMark) }),
   };
   const bed = beds.get(planting.bedId);
   if (!bed || !fitsInBed(bed, planting.area) || planting.to < planting.from) throw damaged();
   return planting;
+}
+
+function readDoneMark(entry: unknown): DoneMark {
+  const { kind, year } = asRecord(entry);
+  const knownKind = TASK_KINDS.find((candidate) => candidate === kind);
+  if (!knownKind) throw damaged();
+  return { kind: knownKind, year: asCount(year, LAST_YEAR) };
 }
 
 function readArea(entry: unknown): Area {

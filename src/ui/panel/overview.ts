@@ -17,6 +17,8 @@ const NO_PLACE_YET =
 /** Was sich mit dem gezeigten Tag ändert. */
 interface Today {
   readonly present: readonly Planting[];
+  /** Verpasst und noch nicht abgehakt. */
+  readonly overdue: readonly SeasonEvent[];
   readonly upcoming: readonly SeasonEvent[];
   readonly nature: CurrentSeason;
 }
@@ -25,7 +27,7 @@ interface Today {
 export function seasonOverview(
   actions: PanelActions,
   { bedYear, isExample, canFillBed, question }: PanelState,
-  { present, upcoming, nature }: Today,
+  { present, overdue, upcoming, nature }: Today,
 ): HTMLElement[] {
   const { plantings, year } = bedYear;
   // Was noch vom Vorjahr steht, ist kein Plan für dieses Jahr.
@@ -37,7 +39,8 @@ export function seasonOverview(
     ...(canFillBed && isUnplanned ? [planOffer(actions)] : []),
     // Der Ort ist die einzige Einstellung. Solange er fehlt, steht er oben, danach stört er nicht mehr.
     ...(isPlaceKnown ? [] : [place]),
-    ...(plantings.length ? [upcomingSection(actions, upcoming)] : []),
+    ...(overdue.length ? [overdueSection(actions, overdue, year)] : []),
+    ...(plantings.length ? [upcomingSection(actions, upcoming, year)] : []),
     ...(question ? [questionSection(actions, question)] : []),
     presentSection(actions, bedYear, present, 'Gerade im Beet'),
     ...(isPlaceKnown ? [place] : []),
@@ -170,14 +173,32 @@ function questionSection(actions: PanelActions, season: NatureSeason): HTMLEleme
   );
 }
 
-function upcomingSection(actions: PanelActions, events: readonly SeasonEvent[]): HTMLElement {
+function overdueSection(
+  actions: PanelActions,
+  events: readonly SeasonEvent[],
+  shownYear: number,
+): HTMLElement {
+  return h(
+    'section',
+    { class: 'overdue' },
+    h('h2', {}, 'Noch offen'),
+    h('p', { class: 'quiet' }, 'Der Termin ist vorbei. Hak ab, was du schon gemacht hast.'),
+    agenda(actions, events, shownYear),
+  );
+}
+
+function upcomingSection(
+  actions: PanelActions,
+  events: readonly SeasonEvent[],
+  shownYear: number,
+): HTMLElement {
   return h(
     'section',
     {},
     h('h2', {}, 'In den nächsten zwei Wochen'),
     events.length > 0 && h('p', { class: 'quiet' }, 'Tippe auf eine Aufgabe, dann siehst du, wie es geht.'),
     events.length > 0
-      ? agenda(events, actions.onShowGuide)
+      ? agenda(actions, events, shownYear)
       : h('p', { class: 'quiet' }, 'Nichts zu tun. Das Beet arbeitet für dich.'),
   );
 }

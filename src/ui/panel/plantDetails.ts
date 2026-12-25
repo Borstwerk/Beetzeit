@@ -36,7 +36,7 @@ export function plantDetails(
   return [
     header,
     ...(tasks.length > 0
-      ? [h('section', {}, h('h2', {}, 'So geht’s'), agenda(tasks, actions.onShowGuide))]
+      ? [h('section', {}, h('h2', {}, 'So geht’s'), agenda(actions, tasks, bedYear.year))]
       : []),
     soilSection(actions, planting, bedYear.allPlantings, canShowSoil),
     neighbourSection(neighboursOf(planting, bedYear.allPlantings)),

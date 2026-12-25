@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EXAMPLE_GARDEN } from '../src/app/exampleGarden';
 import { GardenEditor, NOTHING_PICKED } from '../src/app/gardenEditor';
 import { Store } from '../src/app/state';
+import { isDone } from '../src/domain/progress';
 import { GERMANY } from '../src/domain/region';
 import type { Garden } from '../src/domain/types';
 import { BED, aGarden, aPlanting, on } from './builders';
@@ -68,6 +69,17 @@ describe('Garten bearbeiten', () => {
     editor.plant(aPlanting());
     expect(store.state.garden).toBe(garden);
     expect(announce).toHaveBeenLastCalledWith(expect.stringContaining('Dort steht Tomate'));
+  });
+
+  it('hakt gleiche Aufgaben zusammen ab und nimmt es in einem Schritt zurück', () => {
+    const [first, second] = [aPlanting(), aPlanting({ area: { x: 2, y: 0, w: 2, h: 2 } })];
+    open(aGarden(first, second));
+    const areDone = (): boolean[] =>
+      store.state.garden.plantings.map((planting) => isDone(planting, 'plantOut', 2027));
+    editor.setDone({ day: first.from, kind: 'plantOut', plantings: [first, second] }, true);
+    expect(areDone()).toEqual([true, true]);
+    editor.undo();
+    expect(areDone()).toEqual([false, false]);
   });
 
   it('rückt beim Versetzen an den Rand, statt über ihn hinaus', () => {

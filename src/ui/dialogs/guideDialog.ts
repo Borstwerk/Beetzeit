@@ -1,6 +1,7 @@
 import { formatDay } from '../../domain/calendar';
 import { guideFor } from '../../domain/guide';
-import type { SeasonEventKind, Task } from '../../domain/season';
+import type { Task } from '../../domain/season';
+import type { SeasonEventKind } from '../../domain/types';
 import { button, h } from '../dom';
 import { sourceList } from '../sources';
 import { taskText } from '../wording';

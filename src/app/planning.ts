@@ -4,7 +4,7 @@ import { regionInYear } from '../domain/seasonReports';
 import { openPlanDialog, type PlanWishes } from '../ui/dialogs/planDialog';
 import type { GardenEditor } from './gardenEditor';
 import { currentBed, type Store } from './state';
-import { today } from './today';
+import { today } from './clock';
 
 const NO_WISHES: PlanWishes = { plantIds: [], fillGaps: true };
 

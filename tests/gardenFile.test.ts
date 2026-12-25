@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EXAMPLE_GARDEN } from '../src/app/exampleGarden';
 import { GardenFileError, readGarden, writeGarden } from '../src/domain/gardenFile';
+import { aGarden, aPlanting } from './builders';
 
 type Json = Record<string, unknown>;
 
@@ -21,6 +22,11 @@ describe('Sicherung', () => {
     expect(readGarden(writeGarden(EXAMPLE_GARDEN))).toEqual(EXAMPLE_GARDEN);
   });
 
+  it('merkt sich, was abgehakt ist', () => {
+    const garden = aGarden(aPlanting({ done: [{ kind: 'plantOut', year: 2027 }] }));
+    expect(readGarden(writeGarden(garden))).toEqual(garden);
+  });
+
   it('schreibt lesbare Daten und lässt offene Enden leer', () => {
     const text = writeGarden(EXAMPLE_GARDEN);
     expect(text).toContain('"2027-05-17"');
@@ -37,6 +43,7 @@ describe('Sicherung', () => {
     ['unbekanntes Beet', firstPlanting({ bedId: 'weg' }), 'beschädigt'],
     ['außerhalb des Beets', firstPlanting({ area: { x: 7, y: 0, w: 4, h: 1 } }), 'beschädigt'],
     ['krumme Maße', firstPlanting({ area: { x: 0.5, y: 0, w: 1, h: 1 } }), 'beschädigt'],
+    ['unbekannte Aufgabe', firstPlanting({ done: [{ kind: 'gießen', year: 2027 }] }), 'beschädigt'],
     ['unmögliches Datum', firstPlanting({ from: '2027-02-31' }), 'beschädigt'],
     ['doppelte Kennung', readChanged((file) => file.plantings.push({ ...file.plantings[0] })), 'beschädigt'],
   ])('weist ab: %s', (_, read, message) => {

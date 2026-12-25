@@ -8,7 +8,7 @@ import { downloadBackup, readBackup } from './backup';
 import { EXAMPLE_GARDEN } from './exampleGarden';
 import type { Announce, GardenEditor } from './gardenEditor';
 import type { Store } from './state';
-import { today } from './today';
+import { today } from './clock';
 
 export interface GardenMenu {
   readonly open: () => void;

@@ -3,7 +3,7 @@ import { formatDayIn, formatMonths, yearOf } from '../domain/calendar';
 import { CELL_CM, isOpenEnded, plantCount } from '../domain/garden';
 import { firstHarvestDay, growthAt } from '../domain/growth';
 import { springShift, type Region } from '../domain/region';
-import type { SeasonEventKind, Task } from '../domain/season';
+import type { Task } from '../domain/season';
 import type {
   Area,
   Evidence,
@@ -11,6 +11,7 @@ import type {
   PlantCalendar,
   Planting,
   RelationKind,
+  SeasonEventKind,
   Spacing,
 } from '../domain/types';
 
