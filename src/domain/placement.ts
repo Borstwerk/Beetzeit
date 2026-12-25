@@ -2,11 +2,12 @@ import { overlaps } from './area';
 import { isSoil } from './bedShape';
 import { gardenDay, lastDayOf, yearOf } from './calendar';
 import { familyOf, plantById } from './catalog';
-import { fitsInBed, occupantsOf, sideOf } from './garden';
+import { fitsInBed, occupantsOf, sideIn, tooSmallText } from './garden';
 import { growTogether, neighboursOf } from './neighbours';
 import type { Region } from './region';
-import { rotationIssues } from './rotation';
+import { soilIssues } from './rotation';
 import { freeGaps, schedulePlant } from './schedule';
+import { depthProblem } from './soilDepth';
 import type { Area, Bed, Garden, GardenDay, Plant, Planting } from './types';
 
 export interface SpotRequest {
@@ -54,8 +55,10 @@ const LAST_DAY = lastDayOf(12);
 /** Sucht den besten freien Platz samt Zeitraum, lieber groß als klein – oder nennt den Grund, warum es keinen gibt. */
 export function findSpot(request: SpotRequest): Spot | { readonly reason: string } {
   const { bed, plant, minCells, maxCells, acceptsBadNeighbours } = request;
-  const sizes = patches(bed, sideOf(plant), minCells, maxCells);
-  if (sizes.length === 0) return { reason: 'Das Beet ist dafür zu klein.' };
+  const tooShallow = depthProblem(bed, plant);
+  if (tooShallow) return { reason: tooShallow };
+  const sizes = patches(bed, sideIn(bed, plant), minCells, maxCells);
+  if (sizes.length === 0) return { reason: tooSmallText(bed) };
 
   let fallback: Candidate | undefined;
   let reason = CROWDED;
@@ -106,7 +109,7 @@ function candidatesFor(
         continue;
       }
       const spot = { bedId: bed.id, plantId: plant.id, area, ...schedule.period };
-      const tiredSoil = soilProblem(spot, garden.plantings);
+      const tiredSoil = soilProblem(spot, bed, garden.plantings);
       if (tiredSoil) soilObstacle ??= tiredSoil;
       else {
         const { hasBadNeighbour, score } = rate(spot, bed, garden.plantings);
@@ -128,8 +131,8 @@ function positions(bed: Bed, w: number, h: number): Area[] {
 }
 
 /** Fruchtfolge der Vorjahre, dazu im selben Jahr: keine Familie zweimal nacheinander auf derselben Stelle. */
-function soilProblem(spot: Spot, all: readonly Planting[]): string | undefined {
-  const [issue] = rotationIssues({ id: DRAFT_ID, ...spot }, all);
+function soilProblem(spot: Spot, bed: Bed, all: readonly Planting[]): string | undefined {
+  const [issue] = soilIssues(bed, { id: DRAFT_ID, ...spot }, all);
   if (issue) return issue.text;
   const family = familyOf(plantById(spot.plantId));
   const sameYear = all.find(

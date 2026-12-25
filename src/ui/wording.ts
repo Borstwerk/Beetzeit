@@ -2,6 +2,7 @@ import { plantById } from '../domain/catalog';
 import { formatDayIn, formatMonths, yearOf } from '../domain/calendar';
 import { recognizeShape, type BedShape } from '../domain/bedShape';
 import { CELL_CM, isOpenEnded, plantCount } from '../domain/garden';
+import { soilNeedOf } from '../domain/catalog/soilNeeds';
 import { firstHarvestDay, growthAt } from '../domain/growth';
 import { springShift, type Region } from '../domain/region';
 import type { Task } from '../domain/season';
@@ -10,6 +11,7 @@ import type {
   Bed,
   Evidence,
   GardenDay,
+  Plant,
   PlantCalendar,
   Planting,
   RelationKind,
@@ -38,6 +40,9 @@ export const SHAPE_LABEL: Readonly<Record<BedShape, string>> = {
   keyhole: 'Rund mit Weg',
   split: 'Weg in der Mitte',
 };
+
+export const FRESH_SOIL_IN_POTS =
+  'Füll den Topf jedes Jahr mit frischer Erde. Dann braucht hier keine Pflanze eine Pause.';
 
 const TASK_TEXT: Readonly<Record<SeasonEventKind, (name: string) => string>> = {
   sow: (name) => `${name} säen`,
@@ -123,12 +128,19 @@ export function sizeText({ w, h }: Pick<Area, 'w' | 'h'>): string {
   return `${w * CELL_CM} × ${h * CELL_CM} cm`;
 }
 
-/** Größe und Form, wie „200 × 100 cm, L-Form“. */
+export function soilNeedText(plant: Plant): string {
+  return `Erde: mindestens etwa ${soilNeedOf(plant.id).cm} cm tief`;
+}
+
+/** Größe und Besonderheiten, wie „200 × 100 cm, L-Form, 30 cm tiefe Erde“. */
 export function bedText(bed: Bed): string {
-  const size = sizeText({ w: bed.cols, h: bed.rows });
-  if (!bed.soil) return size;
   const { shape } = recognizeShape(bed) ?? {};
-  return `${size}, ${shape ? SHAPE_LABEL[shape] : 'eigene Form'}`;
+  return [
+    sizeText({ w: bed.cols, h: bed.rows }),
+    ...(bed.kind === 'pot' ? ['Topf'] : []),
+    ...(bed.soil ? [shape ? SHAPE_LABEL[shape] : 'eigene Form'] : []),
+    ...(bed.depthCm ? [`${bed.depthCm} cm tiefe Erde`] : []),
+  ].join(', ');
 }
 
 /** Name, bei mehreren gleichen Pflanzungen mit Nummer. */

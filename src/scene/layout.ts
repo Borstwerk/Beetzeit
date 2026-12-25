@@ -3,8 +3,8 @@ import type { Area, Bed, BedKind, Spacing } from '../domain/types';
 
 /** Umrechnung vom Beetraster in Meter. Osten ist +x, Süden ist +z. */
 export const CELL = 0.25;
-/** Höhe der Erdoberfläche über der Wiese. */
-const SOIL_LEVELS: Readonly<Record<BedKind, number>> = { raised: 0.38, ground: 0.05 };
+/** Höhe der Erdoberfläche über der Wiese. Flache Hochbeete und Töpfe sind entsprechend niedriger. */
+const SOIL_LEVELS: Readonly<Record<BedKind, number>> = { raised: 0.38, ground: 0.05, pot: 0.5 };
 
 export interface GroundRect {
   readonly centerX: number;
@@ -23,7 +23,8 @@ export function groundRect(bed: Bed, area: Area): GroundRect {
 }
 
 export function soilLevel(bed: Bed): number {
-  return SOIL_LEVELS[bed.kind];
+  const usual = SOIL_LEVELS[bed.kind];
+  return bed.depthCm === undefined ? usual : Math.min(usual, bed.depthCm / 100);
 }
 
 /** Wer den Rand trifft, meint das Feld daneben. In Feldern gemessen. */

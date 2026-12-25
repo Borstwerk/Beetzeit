@@ -43,7 +43,7 @@ export function openGardenDialog(
       h(
         'div',
         { class: 'button-row' },
-        button('Neues Beet', 'primary-button', () => {
+        button('Neues Beet oder Topf', 'primary-button', () => {
           close({ kind: 'newBed' });
         }),
         !isExample &&

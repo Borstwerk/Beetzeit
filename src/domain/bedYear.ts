@@ -29,7 +29,9 @@ const REMEMBERED_YEARS = Math.max(...Object.values(FAMILIES).map((family) => fam
 export function bedYear(garden: Garden, bed: Bed, year: number, region: Region): BedYear {
   const allPlantings = garden.plantings.filter((planting) => planting.bedId === bed.id);
   const plantings = allPlantings.filter((planting) => standsIn(planting, year));
-  const soilLayers = Array.from({ length: REMEMBERED_YEARS }, (_, i) => year - REMEMBERED_YEARS + i)
+  // Die Erde im Topf wird jedes Jahr erneuert, sie erinnert sich an nichts.
+  const remembered = bed.kind === 'pot' ? 0 : REMEMBERED_YEARS;
+  const soilLayers = Array.from({ length: remembered }, (_, i) => year - REMEMBERED_YEARS + i)
     .map((past) => ({ year: past, plantings: allPlantings.filter((p) => standsIn(p, past)) }))
     .filter((layer) => layer.plantings.length > 0);
   const events = seasonEvents(plantings, year, region);

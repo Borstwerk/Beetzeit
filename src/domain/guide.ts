@@ -3,7 +3,7 @@ import { handlingOf, type PlantingDepth, type Start } from './catalog/handling';
 import { dayOfYear, lastDayOf, monthName } from './calendar';
 import { CELL_CM, plantCount } from './garden';
 import type { Task } from './season';
-import type { Plant, Planting, Spacing } from './types';
+import type { BedKind, Plant, Planting, Spacing } from './types';
 
 /** Eine Aufgabe, Schritt für Schritt erklärt für Leute ohne Vorwissen. */
 export interface Guide {
@@ -20,6 +20,11 @@ const FROST_SENSITIVE_FROM = 5;
 
 const WATER = 'eine Gießkanne, am besten mit Brause';
 const PREPARE_SOIL = 'Zieh das Unkraut heraus, lockere die Erde und harke sie glatt.';
+const FILL_POT =
+  'Der Topf braucht unten ein Loch, damit Wasser ablaufen kann. Füll ihn bis knapp unter den Rand mit Gemüseerde.';
+const WATER_POT =
+  'Im Topf trocknet die Erde schnell. Fühl an warmen Tagen täglich mit dem Finger nach und gieß, sobald sie oben trocken ist.';
+const POT_SOURCE = 'cornell-kuebel';
 const KEEP_MOIST =
   'Gieß vorsichtig, damit die Samen nicht wegschwimmen. Halte die Erde feucht, bis etwas Grünes zu sehen ist.';
 const WATERING: Readonly<Record<Start['kind'], string>> = {
@@ -38,41 +43,50 @@ const DEPTH_STEP: Readonly<Record<PlantingDepth, string>> = {
     'Setz sie in eine 15 bis 20 cm tiefe Rille und bedeck nur die Wurzeln mit Erde. Schieb später nach und nach Erde an die Stangen, dann werden sie lang und weiß.',
 };
 
-export function guideFor({ kind, plantings }: Pick<Task, 'kind' | 'plantings'>): Guide {
+export function guideFor(
+  { kind, plantings }: Pick<Task, 'kind' | 'plantings'>,
+  bedKind: BedKind = 'ground',
+): Guide {
   const plant = plantById(plantings[0].plantId);
   switch (kind) {
     case 'sow':
     case 'plantOut':
-      return startGuide(plant, plantings);
+      return startGuide(plant, plantings, bedKind === 'pot');
     case 'harvest':
     case 'bloom': {
       const { ready, caution, sources } = handlingOf(plant.id);
       return { needs: [], steps: ready, ...(caution ? { caution } : {}), sources };
     }
     case 'clear':
-      return clearGuide(plant);
+      return clearGuide(plant, bedKind === 'pot');
   }
 }
 
-function startGuide(plant: Plant, plantings: Task['plantings']): Guide {
+function startGuide(plant: Plant, plantings: Task['plantings'], isPot: boolean): Guide {
   const { start, support, startHint, later, sources } = handlingOf(plant.id);
   const count = plantings.reduce((sum, { area }) => sum + plantCount(plant, area), 0);
   const distance = distanceCm(plant.spacing);
   const steps = [
     mustWaitForWarmth(plant, plantings[0]) && FROST_WARNING,
-    PREPARE_SOIL,
+    isPot ? FILL_POT : PREPARE_SOIL,
     support?.step,
     ...placingSteps(start, count, distance),
     startHint,
     WATERING[start.kind],
+    isPot && WATER_POT,
     later,
     // Zu dicht stehen nur Pflanzen, die in Reihen gesät sind.
     start.kind === 'seed' && start.method === 'rows' && thinningStep(distance),
   ];
   return {
-    needs: [...startNeeds(start, count, plant), ...(support ? [support.need] : []), WATER],
+    needs: [
+      ...startNeeds(start, count, plant),
+      ...(support ? [support.need] : []),
+      ...(isPot ? ['Gemüseerde aus dem Sack'] : []),
+      WATER,
+    ],
     steps: steps.filter((step) => typeof step === 'string'),
-    sources,
+    sources: isPot ? [...sources, POT_SOURCE] : sources,
   };
 }
 
@@ -103,7 +117,7 @@ function placingSteps(start: Start, count: number, distance: number): string[] {
   switch (start.kind) {
     case 'seedling':
       return [
-        'Stell den Topf kurz ins Wasser, bis die Erde darin nass ist, und nimm die Pflanze dann vorsichtig heraus.',
+        'Stell die junge Pflanze in ihrem kleinen Topf kurz ins Wasser, bis die Erde darin nass ist. Nimm sie dann vorsichtig heraus.',
         ...(start.depth === 'trench'
           ? [`${DEPTH_STEP.trench} Von Pflanze zu Pflanze sind es etwa ${distance} cm.`]
           : [placing, DEPTH_STEP[start.depth]]),
@@ -145,7 +159,7 @@ function thinningStep(distance: number): string {
   return `Stehen die kleinen Pflanzen dicht an dicht, zieh die schwächsten heraus, bis etwa alle ${distance} cm eine steht. So haben die übrigen genug Platz.`;
 }
 
-function clearGuide(plant: Plant): Guide {
+function clearGuide(plant: Plant, isPot: boolean): Guide {
   const usual = plant.perennial
     ? 'Grab die Pflanze mit allen Wurzeln aus.'
     : 'Hol herein, was noch gut ist, und zieh die Pflanzen dann samt Wurzeln heraus.';
@@ -154,9 +168,11 @@ function clearGuide(plant: Plant): Guide {
     steps: [
       handlingOf(plant.id).clear ?? usual,
       'Gesunde Reste kommen auf den Kompost, kranke oder schimmlige in den Restmüll.',
-      'Lockere die Erde ein wenig. Dann ist der Platz frei für das Nächste.',
+      isPot
+        ? 'Bevor im nächsten Jahr etwas Neues hineinkommt, füll frische Erde ein. Die alte kannst du im Garten verteilen.'
+        : 'Lockere die Erde ein wenig. Dann ist der Platz frei für das Nächste.',
     ],
-    sources: [],
+    sources: isPot ? [POT_SOURCE] : [],
   };
 }
 

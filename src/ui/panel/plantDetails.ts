@@ -2,10 +2,20 @@ import { fromIsoDate, OPEN_END, toIsoDate } from '../../domain/calendar';
 import { familyOf, plantById } from '../../domain/catalog';
 import { isOpenEnded, resizedPlanting } from '../../domain/garden';
 import { neighboursOf, type Neighbour } from '../../domain/neighbours';
-import { rotationIssues } from '../../domain/rotation';
+import { soilIssues } from '../../domain/rotation';
+import { depthProblem } from '../../domain/soilDepth';
+import type { BedYear } from '../../domain/bedYear';
 import type { Garden, Planting } from '../../domain/types';
 import { button, h, withFocusKey } from '../dom';
-import { EVIDENCE_LABEL, RELATION_LABEL, countText, periodText, plantingLabel, sizeText } from '../wording';
+import {
+  EVIDENCE_LABEL,
+  FRESH_SOIL_IN_POTS,
+  RELATION_LABEL,
+  countText,
+  periodText,
+  plantingLabel,
+  sizeText,
+} from '../wording';
 import { agenda } from './agenda';
 import type { PanelActions, PanelState } from './panel';
 import { factsSection } from './plantFacts';
@@ -38,7 +48,7 @@ export function plantDetails(
     ...(tasks.length > 0
       ? [h('section', {}, h('h2', {}, 'So geht’s'), agenda(actions, tasks, bedYear.year))]
       : []),
-    soilSection(actions, planting, bedYear.allPlantings, canShowSoil),
+    soilSection(actions, planting, bedYear, canShowSoil),
     neighbourSection(neighboursOf(planting, bedYear.allPlantings)),
     editSection(actions, garden, planting),
     factsSection(plant),
@@ -82,8 +92,8 @@ function editSection(actions: PanelActions, garden: Garden, planting: Planting):
         [
           ['w', -1, 'Schmaler'],
           ['w', 1, 'Breiter'],
-          ['h', -1, 'Flacher'],
-          ['h', 1, 'Tiefer'],
+          ['h', -1, 'Kürzer'],
+          ['h', 1, 'Länger'],
         ] as const
       ).map(([side, direction, label]) => {
         const resized = resizedPlanting(garden, planting, side, direction);
@@ -140,15 +150,18 @@ function dateField(
 function soilSection(
   actions: PanelActions,
   planting: Planting,
-  allPlantings: readonly Planting[],
+  { bed, allPlantings }: BedYear,
   canShowSoil: boolean,
 ): HTMLElement {
-  const issues = rotationIssues(planting, allPlantings);
-  const family = familyOf(plantById(planting.plantId));
+  const issues = soilIssues(bed, planting, allPlantings);
+  const plant = plantById(planting.plantId);
+  const tooShallow = depthProblem(bed, plant);
   return h(
     'section',
     {},
     h('h2', {}, 'Boden'),
+    tooShallow &&
+      h('div', { class: 'note note-bad' }, h('p', {}, `Hier ist die Erde zu flach. ${tooShallow}`)),
     ...issues.map((issue) =>
       h('div', { class: 'note note-bad' }, h('p', {}, issue.text), sourceLine(issue.source)),
     ),
@@ -159,7 +172,9 @@ function soilSection(
         h(
           'p',
           {},
-          `Nach allem, was eingetragen ist, braucht die ${family.name} an dieser Stelle keine Pause.`,
+          bed.kind === 'pot'
+            ? FRESH_SOIL_IN_POTS
+            : `Nach allem, was eingetragen ist, braucht die ${familyOf(plant).name} an dieser Stelle keine Pause.`,
         ),
       ),
     canShowSoil && button('Unter die Erde schauen', 'primary-button', actions.onShowSoil),

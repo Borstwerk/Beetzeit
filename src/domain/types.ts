@@ -106,8 +106,11 @@ export interface Area {
   readonly h: number;
 }
 
-/** Hochbeet mit Brettern oder ebenerdiges Beet. */
-export type BedKind = 'raised' | 'ground';
+/** Hochbeet mit Brettern, ebenerdiges Beet oder ein Gefäß, vom Topf bis zum Balkonkasten. */
+export type BedKind = 'raised' | 'ground' | 'pot';
+
+/** Erdtiefen, bei denen nicht mehr alles wächst. Gemessen in cm. */
+export type ShallowDepth = 15 | 20 | 30 | 40;
 
 export interface Bed {
   readonly id: string;
@@ -120,6 +123,8 @@ export interface Bed {
    * rechteckigen Beeten.
    */
   readonly soil?: readonly string[];
+  /** Wie tief die Erde ist. Fehlt, wenn sie für alles reicht. */
+  readonly depthCm?: ShallowDepth;
 }
 
 export type SeasonEventKind = 'sow' | 'plantOut' | 'harvest' | 'bloom' | 'clear';

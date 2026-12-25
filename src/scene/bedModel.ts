@@ -11,30 +11,31 @@ import { bedOutline, isInside, type Corner, type Loop } from '../domain/bedOutli
 import type { Bed } from '../domain/types';
 import { bedSlab } from './bedSlab';
 import { CELL, noise, soilLevel } from './layout';
+import { createPotShell } from './potShell';
 
 const PLANK_COUNT = 3;
 const PLANK_THICKNESS = 0.035;
 const PLANK_GAP = 0.006;
 const POST = 0.06;
-/** So weit ragen die Bretter über die Erde. */
+/** So weit ragt der Rand über die Erde. */
 const RIM = 0.04;
 /** Runde Beete ragen etwas über das Raster hinaus, in Feldern. */
 const OVERHANG = 0.5;
 const CRUMBS_PER_CELL = 10;
 
-/** Hochbeet aus Brettern oder ein Beet am Boden, jeweils mit Erde. */
+/** Hochbeet aus Brettern, ein Beet am Boden oder ein Topf, jeweils mit Erde. */
 export function createBedModel(bed: Bed): Group {
   const outline = bedOutline(bed);
   const group = new Group();
   const level = soilLevel(bed);
-  group.add(...createSoil(bed, outline, level));
-  if (bed.kind === 'raised') {
-    const toMetres = ({ x, y }: Corner): Corner => ({
-      x: (x - bed.cols / 2) * CELL,
-      y: (y - bed.rows / 2) * CELL,
-    });
-    group.add(...outline.flatMap((loop) => createFrame(loop.map(toMetres), level + RIM)));
-  }
+  const inMetres = outline.map((loop) =>
+    loop.map(({ x, y }): Corner => ({ x: (x - bed.cols / 2) * CELL, y: (y - bed.rows / 2) * CELL })),
+  );
+  group.add(createSurface(bed, outline, level));
+  // Die Wand des Topfs verjüngt sich nach unten, ein Klotz Erde stäche hindurch.
+  if (bed.kind !== 'pot') group.add(createSoilBody(bed, level));
+  if (bed.kind === 'raised') group.add(...inMetres.flatMap((loop) => createFrame(loop, level + RIM)));
+  if (bed.kind === 'pot') group.add(...inMetres.flatMap((loop) => createPotShell(loop, level + RIM)));
   return group;
 }
 
@@ -135,18 +136,18 @@ function createWood(length: number, height: number, thickness: number, seed: num
   return mesh;
 }
 
-function createSoil(bed: Bed, outline: readonly Loop[], level: number): Mesh[] {
-  const body = new Mesh(
-    bedSlab(bed, level - 0.01),
-    new MeshStandardMaterial({ color: '#4d3626', roughness: 1 }),
-  );
+function createSoilBody(bed: Bed, level: number): Mesh {
+  return new Mesh(bedSlab(bed, level - 0.01), new MeshStandardMaterial({ color: '#4d3626', roughness: 1 }));
+}
+
+function createSurface(bed: Bed, outline: readonly Loop[], level: number): Mesh {
   const surface = new Mesh(
     crumblySurface(bed, outline),
     new MeshStandardMaterial({ vertexColors: true, roughness: 1 }),
   );
   surface.position.y = level;
   surface.receiveShadow = true;
-  return [body, surface];
+  return surface;
 }
 
 /** Erdoberfläche mit kleinen Unebenheiten und Farbunterschieden. */

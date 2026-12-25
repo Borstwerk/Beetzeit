@@ -1,3 +1,4 @@
+import type { BedKind } from './types';
 import { ROUND_MARGIN, isSoil, keyholePath, recognizeShape, soilCells, type BedGround } from './bedShape';
 
 /** Punkt auf dem Beetraster, in Feldern ab der Nordwestecke. */
@@ -10,9 +11,14 @@ export interface Corner {
 export type Loop = readonly Corner[];
 
 const CURVE_POINTS = 64;
+/** Bis 75 cm sind quadratische Gefäße runde Kübel, größere eher Kisten. In Feldern. */
+const LARGEST_ROUND_POT = 3;
+/** So viel Rand je Feld, dass auch die Pflanzen in den Ecken des Rasters noch in der Erde stehen. */
+const POT_MARGIN_PER_CELL = 0.135;
 
 /** Der Rand des Beets zum Zeichnen: Rundes wirklich rund, alles andere entlang der Felder. */
-export function bedOutline(ground: BedGround): Loop[] {
+export function bedOutline(ground: BedGround & { readonly kind?: BedKind }): Loop[] {
+  if (isRoundPot(ground)) return [roundLoop(ground, ground.cols * POT_MARGIN_PER_CELL)];
   const { shape, turns } = recognizeShape(ground) ?? {};
   if (turns === undefined || (shape !== 'round' && shape !== 'keyhole')) return traceCells(ground);
   const isTurned = turns % 2 === 1;
@@ -24,6 +30,10 @@ export function bedOutline(ground: BedGround): Loop[] {
     size = { cols: size.rows, rows: size.cols };
   }
   return [loop];
+}
+
+function isRoundPot({ kind, cols, rows }: BedGround & { readonly kind?: BedKind }): boolean {
+  return kind === 'pot' && cols === rows && cols <= LARGEST_ROUND_POT;
 }
 
 /** Löcher laufen andersherum und haben deshalb eine negative Fläche. */
@@ -50,8 +60,8 @@ export function isInside(loops: readonly Loop[], x: number, y: number): boolean 
   return crossings % 2 === 1;
 }
 
-function roundLoop(size: { cols: number; rows: number }): Loop {
-  return arc(size, 0, 2 * Math.PI).slice(0, -1);
+function roundLoop(size: { cols: number; rows: number }, margin = ROUND_MARGIN): Loop {
+  return arc(size, 0, 2 * Math.PI, margin).slice(0, -1);
 }
 
 /** Runder Rand mit einem Weg von Süden bis zur Mitte. */
@@ -67,12 +77,17 @@ function keyholeLoop(size: { cols: number; rows: number }): Loop {
 }
 
 /** Bogen im Uhrzeigersinn, 0 ist Osten. */
-function arc({ cols, rows }: { cols: number; rows: number }, from: number, to: number): Corner[] {
+function arc(
+  { cols, rows }: { cols: number; rows: number },
+  from: number,
+  to: number,
+  margin = ROUND_MARGIN,
+): Corner[] {
   return Array.from({ length: CURVE_POINTS + 1 }, (_, i) => {
     const angle = from + ((to - from) * i) / CURVE_POINTS;
     return {
-      x: cols / 2 + (cols / 2 + ROUND_MARGIN) * Math.cos(angle),
-      y: rows / 2 + (rows / 2 + ROUND_MARGIN) * Math.sin(angle),
+      x: cols / 2 + (cols / 2 + margin) * Math.cos(angle),
+      y: rows / 2 + (rows / 2 + margin) * Math.sin(angle),
     };
   });
 }

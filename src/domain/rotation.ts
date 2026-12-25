@@ -1,7 +1,7 @@
 import { overlaps } from './area';
 import { yearOf } from './calendar';
 import { familyOf, plantById } from './catalog';
-import type { Planting } from './types';
+import type { Bed, Planting } from './types';
 
 /** Kreuzblütler als Gründüngung vor Kohl fördern Kohlhernie. */
 const RISKY_BEFORE_CABBAGE: ReadonlySet<string> = new Set(['gelbsenf']);
@@ -15,6 +15,11 @@ export interface RotationIssue {
   readonly source: string;
   /** Erstes Jahr, in dem die Stelle wieder frei ist. Fehlt, wenn es nur ums Vorjahr geht. */
   readonly freeFrom?: number;
+}
+
+/** Wie `rotationIssues`, aber in Töpfe kommt jedes Jahr frische Erde. Dort zählen die Vorjahre nicht. */
+export function soilIssues(bed: Bed, planting: Planting, all: readonly Planting[]): RotationIssue[] {
+  return bed.kind === 'pot' ? [] : rotationIssues(planting, all);
 }
 
 /** Was spricht in den Vorjahren gegen diese Pflanzung? Früheres im selben Jahr zählt nicht. */

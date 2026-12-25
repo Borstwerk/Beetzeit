@@ -43,6 +43,15 @@ Zeichnung läuft `bedOutline.ts` am Rand der Felder entlang, Rundes wird dabei w
 wird nicht gespeichert, sondern am Raster erkannt. Rechteckige Beete kommen ohne Raster aus, ältere Sicherungen bleiben
 dadurch lesbar.
 
+**Ein Topf ist ein Beet mit drei Eigenheiten.** Er heißt `kind: 'pot'` und nutzt sonst alles, was Beete schon können. Seine
+Erde wird jedes Jahr erneuert, deshalb entfällt die Anbaupause (`soilIssues` in `rotation.ts`). Große Pflanzen wachsen
+über den Rand und kommen mit 50 × 50 cm aus (`sideIn` in `garden.ts`). Und die Anleitungen sprechen von Loch und
+Gemüseerde statt vom Harken.
+
+**Flache Erde ist eine Regel, kein Hinweis.** `soilDepth.ts` vergleicht die Tiefe des Beets mit `catalog/soilNeeds.ts`.
+Vorschläge und Planer fragen dort nach, bevor sie einen Platz suchen. Was schon eingetragen ist, bleibt aber stehen und
+bekommt nur einen Hinweis: Der Garten draußen ist, wie er ist. Fehlt die Angabe, reicht die Erde für alles.
+
 **Die fertige App ist eine einzige Datei.** Sie soll sich ohne Installation und ohne Server per Doppelklick öffnen
 lassen. Browser verweigern einer Seite von der Festplatte aber, Programmteile nachzuladen. `tools/singleFile.ts` packt
 deshalb Programm, Schriften und Ortsdaten in `Beetzeit.html`, gut 2 MB groß.
@@ -100,5 +109,7 @@ der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZE
 - Wachstum folgt Richtwerten, nicht dem Wetter.
 - Runde Beete werden beim Planen in 25-cm-Feldern angenähert. Am Rand bleibt dadurch etwas Erde ungenutzt, gezeichnet
   ist der Rand rund 10 cm weiter außen als eingegeben.
-- Kübel und die Tiefe der Erde kennt Beetzeit noch nicht. Beete aus Pflanzsteinen lassen sich als Form aufmalen, aber
-  nicht als solche auswählen.
+- Auch Töpfe rechnen in 25-cm-Feldern. Ein Topf von 30 bis 50 cm zählt als 50 × 50 cm. Bei kleinen Pflanzen nennt
+  Beetzeit dadurch eher zu viele Stück für einen kleinen Topf.
+- Jeder Topf ist ein eigenes Beet mit eigener Ansicht. Mehrere Töpfe nebeneinander zeigt Beetzeit nicht.
+- Beete aus Pflanzsteinen lassen sich als Form aufmalen, aber nicht als solche auswählen.

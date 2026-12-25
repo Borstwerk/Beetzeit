@@ -1,7 +1,9 @@
 import { CELL_CM, MAX_BED } from '../../domain/garden';
-import type { Bed, BedKind } from '../../domain/types';
+import { DEEP_ENOUGH_CM, SHALLOW_DEPTHS } from '../../domain/soilDepth';
+import type { Bed, BedKind, ShallowDepth } from '../../domain/types';
 import { button, h } from '../dom';
 import { openDialog } from './dialog';
+import { USUAL_POT, createPotSizes, type BedSize } from './potSizes';
 import { createShapeEditor, hasSoil } from './shapeEditor';
 
 export type BedDetails = Omit<Bed, 'id'>;
@@ -9,31 +11,70 @@ export type BedDialogResult =
   { readonly kind: 'save'; readonly details: BedDetails } | { readonly kind: 'remove' };
 
 const NEW_BED: BedDetails = { name: '', kind: 'raised', cols: 8, rows: 4 };
-const KIND_LABEL: Readonly<Record<BedKind, string>> = { raised: 'Hochbeet', ground: 'Beet am Boden' };
+const KIND_LABEL: Readonly<Record<BedKind, string>> = {
+  raised: 'Hochbeet',
+  ground: 'Beet am Boden',
+  pot: 'Topf, Kübel oder Balkonkasten',
+};
+const DEFAULT_NAME: Readonly<Record<BedKind, string>> = {
+  raised: 'Mein Beet',
+  ground: 'Mein Beet',
+  pot: 'Mein Topf',
+};
+const DEPTH_HINT: Readonly<Record<BedKind, string>> = {
+  raised:
+    'Steck einen Stock hinein und miss nach. Ist das Beet unten offen, zählt die Gartenerde darunter mit.',
+  ground: '',
+  pot: 'Miss den Topf innen und zieh etwa 3 cm ab, denn bis zum Rand füllt man ihn nicht.',
+};
 
 /** Fragt Name, Art, Größe und Form ab. `findProblem` sagt, warum etwas davon nicht geht. */
 export function openBedDialog(
   bed: Bed | undefined,
   findProblem: (details: BedDetails) => string | undefined,
 ): Promise<BedDialogResult | undefined> {
-  const { name, kind, ...ground } = bed ?? NEW_BED;
+  const { name, kind: firstKind, depthCm, ...ground } = bed ?? NEW_BED;
   return openDialog(bed ? 'Beet ändern' : 'Neues Beet', (close) => {
     const nameInput = h('input', {
       attributes: { value: name, maxlength: '60', placeholder: 'zum Beispiel Beet am Zaun' },
     });
     const kinds = (Object.keys(KIND_LABEL) as BedKind[]).map((id) => {
       const input = h('input', { attributes: { type: 'radio', name: 'bed-kind' } });
-      input.checked = id === kind;
+      input.checked = id === firstKind;
+      input.addEventListener('change', () => {
+        // Ein Topf fängt klein an. Ein vorhandenes Beet behält dagegen seine Größe.
+        if (!bed) applySize(id === 'pot' ? USUAL_POT : NEW_BED);
+        showKind();
+      });
       return { id, input };
     });
+    const currentKind = (): BedKind => kinds.find(({ input }) => input.checked)?.id ?? firstKind;
     const width = sizeInput(ground.cols, MAX_BED.cols);
-    const depth = sizeInput(ground.rows, MAX_BED.rows);
+    const length = sizeInput(ground.rows, MAX_BED.rows);
+    const soilDepth = depthSelect(depthCm);
+    const depthHint = h('span', { class: 'hint' });
+    const depthField = h('label', { class: 'field' }, 'Wie tief ist die Erde?', soilDepth, depthHint);
     const shape = createShapeEditor(ground);
-    for (const input of [width, depth]) {
+    const applySize = (size: BedSize): void => {
+      width.value = String(size.cols * CELL_CM);
+      length.value = String(size.rows * CELL_CM);
+      soilDepth.value = String(size.depthCm ?? '');
+      shape.resize(size);
+    };
+    const potSizes = createPotSizes(applySize);
+    const showKind = (): void => {
+      const kind = currentKind();
+      shape.element.hidden = kind === 'pot';
+      potSizes.hidden = kind !== 'pot';
+      depthField.hidden = kind === 'ground';
+      depthHint.textContent = DEPTH_HINT[kind];
+    };
+    showKind();
+    for (const input of [width, length]) {
       input.addEventListener('input', () => {
         // Beim Tippen steht zwischendurch auch Unfertiges im Feld.
-        if (!width.validity.valid || !depth.validity.valid) return;
-        shape.resize({ cols: Number(width.value) / CELL_CM, rows: Number(depth.value) / CELL_CM });
+        if (!width.validity.valid || !length.validity.valid) return;
+        shape.resize({ cols: Number(width.value) / CELL_CM, rows: Number(length.value) / CELL_CM });
       });
     }
     const problem = h('p', { class: 'form-problem', attributes: { role: 'alert' } });
@@ -48,13 +89,15 @@ export function openBedDialog(
         h('legend', {}, 'Art'),
         ...kinds.map(({ id, input }) => h('label', {}, input, KIND_LABEL[id])),
       ),
+      potSizes,
       h(
         'div',
         { class: 'field-row' },
         h('label', { class: 'field' }, 'Breite in cm (West nach Ost)', width),
-        h('label', { class: 'field' }, 'Tiefe in cm (Nord nach Süd)', depth),
+        h('label', { class: 'field' }, 'Länge in cm (Nord nach Süd)', length),
       ),
       h('p', { class: 'quiet' }, 'In Schritten von 25 cm. Die Himmelsrichtung bestimmt Licht und Schatten.'),
+      depthField,
       shape.element,
       problem,
       h(
@@ -70,16 +113,20 @@ export function openBedDialog(
         h(
           'button',
           { class: 'primary-button', attributes: { type: 'submit' } },
-          bed ? 'Übernehmen' : 'Beet anlegen',
+          bed ? 'Übernehmen' : 'Anlegen',
         ),
       ),
     );
     form.addEventListener('submit', (event) => {
       event.preventDefault();
+      const kind = currentKind();
+      const { cols, rows } = shape.ground;
+      const chosenDepth = SHALLOW_DEPTHS.find((depth) => String(depth) === soilDepth.value);
       const details: BedDetails = {
-        name: nameInput.value.trim() || 'Mein Beet',
-        kind: kinds.find(({ input }) => input.checked)?.id ?? kind,
-        ...shape.ground,
+        name: nameInput.value.trim() || DEFAULT_NAME[kind],
+        kind,
+        ...(kind === 'pot' ? { cols, rows } : shape.ground),
+        ...(chosenDepth && kind !== 'ground' ? { depthCm: chosenDepth } : {}),
       };
       problem.textContent = hasSoil(details)
         ? (findProblem(details) ?? '')
@@ -88,6 +135,20 @@ export function openBedDialog(
     });
     return [form];
   });
+}
+
+/** Leer heißt: tief genug für alles. */
+function depthSelect(depthCm: ShallowDepth | undefined): HTMLSelectElement {
+  const select = h(
+    'select',
+    {},
+    h('option', { attributes: { value: '' } }, `${DEEP_ENOUGH_CM} cm oder tiefer`),
+    ...SHALLOW_DEPTHS.toReversed().map((depth) =>
+      h('option', { attributes: { value: String(depth) } }, `etwa ${depth} cm`),
+    ),
+  );
+  select.value = String(depthCm ?? '');
+  return select;
 }
 
 function sizeInput(cells: number, maxCells: number): HTMLInputElement {

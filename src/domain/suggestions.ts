@@ -1,9 +1,10 @@
 import { PLANTS, familyOf } from './catalog';
-import { fitsInBed, occupantsOf, sideOf } from './garden';
+import { fitsInBed, occupantsOf, sideIn, tooSmallText } from './garden';
 import { neighboursOf, type Neighbour } from './neighbours';
 import type { Region } from './region';
-import { rotationIssues, type RotationIssue } from './rotation';
+import { soilIssues, type RotationIssue } from './rotation';
 import { gapAround, schedulePlant } from './schedule';
+import { depthProblem } from './soilDepth';
 import type { Area, Bed, Garden, GardenDay, Plant, Planting } from './types';
 
 export type SuggestionRating = 'good' | 'possible' | 'unfavourable' | 'impossible';
@@ -43,8 +44,13 @@ interface Scored {
 }
 
 function suggest({ garden, bed, area, day, region }: PickedPlace, plant: Plant): Scored {
-  const areas = areasFor(bed, area, sideOf(plant));
-  if (areas.length === 0) return impossible(plant, 'An dieser Stelle ist das Beet dafür zu schmal.');
+  const tooShallow = depthProblem(bed, plant);
+  if (tooShallow) return impossible(plant, tooShallow);
+  const areas = areasFor(bed, area, sideIn(bed, plant));
+  if (areas.length === 0) {
+    const isPot = bed.kind === 'pot';
+    return impossible(plant, isPot ? tooSmallText(bed) : 'An dieser Stelle ist das Beet dafür zu schmal.');
+  }
 
   let reason = 'Hier ist nicht genug Platz frei.';
   const options: Scored[] = [];
@@ -57,7 +63,7 @@ function suggest({ garden, bed, area, day, region }: PickedPlace, plant: Plant):
       continue;
     }
     options.push(
-      rate(garden, plant, {
+      rate(garden, bed, plant, {
         id: DRAFT_ID,
         bedId: bed.id,
         plantId: plant.id,
@@ -70,11 +76,11 @@ function suggest({ garden, bed, area, day, region }: PickedPlace, plant: Plant):
   return best ?? impossible(plant, reason);
 }
 
-function rate(garden: Garden, plant: Plant, planting: Planting): Scored {
+function rate(garden: Garden, bed: Bed, plant: Plant, planting: Planting): Scored {
   const neighbours = neighboursOf(planting, garden.plantings);
   const good = neighbours.filter(({ relation }) => relation.kind === 'good');
   const bad = neighbours.filter(({ relation }) => relation.kind === 'bad' || relation.kind === 'sameFamily');
-  const issues = rotationIssues(planting, garden.plantings);
+  const issues = soilIssues(bed, planting, garden.plantings);
   const score =
     good.length * WEIGHT.goodNeighbour + bad.length * WEIGHT.badNeighbour + issues.length * WEIGHT.rotation;
   const rating = issues.length || bad.length ? 'unfavourable' : good.length ? 'good' : 'possible';

@@ -1,6 +1,6 @@
 import { soilCells } from './bedShape';
 import { plantById } from './catalog';
-import { sideOf } from './garden';
+import { sideIn } from './garden';
 import { neighboursOf } from './neighbours';
 import { findSpot } from './placement';
 import type { Region } from './region';
@@ -103,13 +103,13 @@ function countFlaws({ plantings, leftOut }: Placed): number {
 /** Zuerst kommt, was am längsten steht und am meisten Platz braucht. Kleines passt später dazwischen. */
 function wishedCrops(bed: Bed, wishes: readonly Plant[], patches: number): Crop[] {
   const share = soilCells(bed).length / wishes.length;
-  const isOversized = (plant: Plant): boolean => sideOf(plant) ** 2 > share * OVERSIZED_SHARES;
+  const isOversized = (plant: Plant): boolean => sideIn(bed, plant) ** 2 > share * OVERSIZED_SHARES;
   return [...wishes]
     .sort(
       (a, b) =>
         Number(isOversized(a)) - Number(isOversized(b)) ||
         Number(isPerennial(b)) - Number(isPerennial(a)) ||
-        sideOf(b) - sideOf(a) ||
+        sideIn(bed, b) - sideIn(bed, a) ||
         totalDays(b) - totalDays(a),
     )
     .map((plant) => ({

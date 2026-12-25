@@ -12,10 +12,13 @@ const texts = [
   ...Object.values(FAMILIES).flatMap(({ name, breakText }) => [name, breakText]),
   ...RELATIONS.map(({ reason }) => reason),
   ...PLANTS.flatMap(({ id }) =>
-    (['sow', 'plantOut', 'harvest', 'clear'] as const).flatMap((kind) => {
-      const { needs, steps, caution } = guideFor({ kind, plantings: [aPlanting({ plantId: id })] });
-      return [...needs, ...steps, caution ?? ''];
-    }),
+    (['ground', 'pot'] as const).flatMap((bedKind) =>
+      (['sow', 'plantOut', 'harvest', 'clear'] as const).flatMap((kind) => {
+        const plantings = [aPlanting({ plantId: id })] as const;
+        const { needs, steps, caution } = guideFor({ kind, plantings }, bedKind);
+        return [...needs, ...steps, caution ?? ''];
+      }),
+    ),
   ),
 ];
 

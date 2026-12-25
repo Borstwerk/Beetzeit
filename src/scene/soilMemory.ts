@@ -55,7 +55,8 @@ export class SoilMemory {
     layers: readonly SoilLayer[],
   ) {
     this.spacing = 0.21 + bed.rows * CELL * 0.47;
-    this.lift = layers.length * this.spacing + 0.3;
+    // Unter einem Topf gibt es nichts zu zeigen, er bleibt stehen.
+    this.lift = bed.kind === 'pot' ? 0 : layers.length * this.spacing + 0.3;
     this.layers = layers.map((layer) => this.createLayer(layer));
     this.group.add(...this.layers.map((layer) => layer.group), this.columns);
     this.setAmount(0);

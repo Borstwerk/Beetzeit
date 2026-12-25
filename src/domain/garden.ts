@@ -7,6 +7,8 @@ import type { Area, Bed, Garden, GardenDay, Plant, Planting } from './types';
 
 export const CELL_CM = 25;
 export const MAX_BED = { cols: 24, rows: 12 } as const;
+/** In Töpfen wächst Großes über den Rand hinaus. Deshalb genügen auch für Zucchini 50 × 50 cm. */
+const MAX_SIDE_IN_POT = 2;
 
 export const EMPTY_GARDEN: Garden = { beds: [], plantings: [] };
 
@@ -48,7 +50,7 @@ export function plantingProblem(garden: Garden, planting: Planting): string | un
   if (!bed || !fitsInBed(bed, planting.area)) return `${plant.name} passt dort nicht ins Beet.`;
   if (planting.to < planting.from) return 'Das Ende liegt vor dem Anfang.';
 
-  const side = sideOf(plant);
+  const side = sideIn(bed, plant);
   if (planting.area.w < side || planting.area.h < side) {
     return `${plant.name} braucht mindestens ${side * CELL_CM} × ${side * CELL_CM} cm.`;
   }
@@ -68,7 +70,9 @@ export function resizedPlanting(
   side: 'w' | 'h',
   direction: 1 | -1,
 ): Planting | undefined {
-  const step = direction * sideOf(plantById(planting.plantId));
+  const bed = garden.beds.find((candidate) => candidate.id === planting.bedId);
+  if (!bed) return undefined;
+  const step = direction * sideIn(bed, plantById(planting.plantId));
   const start = side === 'w' ? 'x' : 'y';
   const larger = { ...planting.area, [side]: planting.area[side] + step };
   const shifted = { ...larger, [start]: larger[start] - step };
@@ -102,9 +106,14 @@ export function fitsInBed(bed: Bed, { x, y, w, h }: Area): boolean {
   return true;
 }
 
-/** Kantenlänge in Feldern, die eine einzelne Pflanze mindestens braucht. */
-export function sideOf(plant: Plant): number {
-  return 'side' in plant.spacing ? plant.spacing.side : 1;
+/** Kantenlänge in Feldern, die eine einzelne Pflanze in diesem Beet mindestens braucht. */
+export function sideIn({ kind }: Pick<Bed, 'kind'>, { spacing }: Plant): number {
+  const side = 'side' in spacing ? spacing.side : 1;
+  return kind === 'pot' ? Math.min(side, MAX_SIDE_IN_POT) : side;
+}
+
+export function tooSmallText({ kind }: Pick<Bed, 'kind'>): string {
+  return `${kind === 'pot' ? 'Der Topf' : 'Das Beet'} ist dafür zu klein.`;
 }
 
 /** Mindestens eine: Ältere Gärten können Flächen enthalten, die nach heutigem Abstand zu klein sind. */

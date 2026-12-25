@@ -108,7 +108,7 @@ export class GardenEditor {
       view: 'plan',
       isPlaying: false,
     });
-    this.announce('Beet angelegt. Tippe auf eine freie Stelle, um etwas zu pflanzen.');
+    this.announce('Angelegt. Tippe auf eine freie Stelle, um etwas zu pflanzen.');
   }
 
   /** Gibt zurück, warum es nicht geht – oder `undefined`, wenn das Beet geändert ist. */

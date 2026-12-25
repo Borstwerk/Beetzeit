@@ -76,7 +76,7 @@ function select(selectedId: string | undefined): void {
 /** Erklärt eine Aufgabe und zeigt auf Wunsch die Stelle im Beet, an dem Tag, an dem sie dran ist. */
 async function showGuide(task: Task): Promise<void> {
   store.update({ isPlaying: false });
-  if (!(await openGuideDialog(task))) return;
+  if (!(await openGuideDialog(task, currentBed(store.state).kind))) return;
   store.update({ ...NOTHING_PICKED, selectedId: task.plantings[0].id, day: task.day });
 }
 

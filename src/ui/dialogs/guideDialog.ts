@@ -1,7 +1,7 @@
 import { formatDay } from '../../domain/calendar';
 import { guideFor } from '../../domain/guide';
 import type { Task } from '../../domain/season';
-import type { SeasonEventKind } from '../../domain/types';
+import type { BedKind, SeasonEventKind } from '../../domain/types';
 import { button, h } from '../dom';
 import { sourceList } from '../sources';
 import { taskText } from '../wording';
@@ -20,8 +20,8 @@ const TIMING: Readonly<Record<SeasonEventKind, (day: string) => string>> = {
 };
 
 /** Erklärt eine Aufgabe. Das Ergebnis ist `true`, wenn die Stelle im Beet gezeigt werden soll. */
-export async function openGuideDialog(task: Task): Promise<boolean> {
-  const { needs, steps, caution, sources } = guideFor(task);
+export async function openGuideDialog(task: Task, bedKind: BedKind): Promise<boolean> {
+  const { needs, steps, caution, sources } = guideFor(task, bedKind);
   const answer = await openDialog<boolean>(taskText(task), (close) => [
     // Ohne eigenes Ziel spränge der Fokus auf den ersten Link weit unten und nähme die Ansicht mit.
     h(

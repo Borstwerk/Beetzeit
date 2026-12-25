@@ -13,6 +13,7 @@ Nicht jede Quelle nennt jeden Wert. So viele der 95 Pflanzen haben für eine Ang
 | Saat- oder Pflanzmonate   |        89 | Richtwert                                               |
 | Erntemonate               | 68 von 86 | Richtwert; Blumen und Gründüngung haben keine Erntezeit |
 | Platz je Pflanze          |        61 | Richtwert                                               |
+| Nötige Erdtiefe           |        48 | Richtwert, geschätzt nach ähnlichen Pflanzen            |
 | Tage bis zur ersten Ernte |        42 | Richtwert, passend zu den Erntemonaten                  |
 | Höhe                      |        21 | Richtwert für die Darstellung                           |
 | Breite, Dauer der Ernte   |         0 | Richtwerte für Darstellung und Terminvorschläge         |
@@ -25,6 +26,14 @@ Anbaupausen und Nachbarschaften haben eigene Quellen:
   übrigen sind Richtwerte und stehen in der App mit „etwa“.
 - Nachbarschaften: je Eintrag belegt, Erfahrung oder umstritten, immer mit Quelle. `relationsLike` überträgt sie auf nah
   verwandte Pflanzen, zum Beispiel von Weißkohl auf Rotkohl. Das ist eine Annahme, keine eigene Quelle.
+
+## Wie gut die Erdtiefe belegt ist
+
+Die Werte stehen mit eigenen Quellen in `src/domain/catalog/soilNeeds.ts`. Sie stammen vor allem aus Tabellen
+amerikanischer Universitäten und der Stadt Boston für den Anbau in Töpfen, aus Zoll umgerechnet. Deutsche Merkblätter
+nennen meist nur Liter. Für Hochbeete gelten dieselben Zahlen, das ist eine Annahme.
+
+Es sind Untergrenzen: Mehr Erde ist immer besser und muss seltener gegossen werden.
 
 ## Wie gut die Anleitungen belegt sind
 
@@ -46,6 +55,7 @@ Eine Quelle unter einer Anleitung heißt nicht, dass sie jeden einzelnen Satz st
 - **Monate** müssen in dem liegen, was mindestens eine Quelle nennt.
 - **Platz je Pflanze** darf höchstens um den Faktor 2 abweichen. Das 25-cm-Raster lässt keine genaueren Werte zu.
 - **Tage bis zur Ernte** dürfen um 20 Prozent abweichen, die Höhe um 5 cm.
+- **Erdtiefe** muss zwischen dem kleinsten und dem größten Wert der Quellen liegen (`tests/depthReferences.ts`).
 - Ausnahmen stehen mit Begründung im Test. Derzeit gibt es eine: den Abstand beim Radicchio.
 
 Wer einen Wert ändert, ändert ihn also zusammen mit seinem Beleg.
@@ -56,6 +66,11 @@ Wer einen Wert ändert, ändert ihn also zusammen mit seinem Beleg.
 - **Rote Bete:** Aus den Terminen der Bayerischen Gartenakademie ergeben sich rund 80 Tage bis zur Ernte, „meine ernte“
   nennt 130. Der Katalog rechnet mit 85.
 - **Radicchio:** 15 × 10 cm in Rheinland-Pfalz passen eher zu Schnittradicchio. Der Katalog rechnet mit 25 × 25 cm.
+- **Erdtiefe:** Für Buschbohnen reichen laut Cornell 15 cm, die Universität von Kalifornien nennt 41 bis 46. Der Katalog
+  rechnet mit 30. Bei Möhren sind es 20 gegen 30 cm, hier gilt der größere Wert. Kopfsalat kommt laut Cornell mit 10 cm
+  aus, andere nennen bis zu 30, der Katalog 15.
+- **Tomaten im Eimer:** Nach den Tiefentabellen brauchen Tomaten 40 cm. Die Universität Maryland hält für
+  kleine Sorten 23 bis 25 cm für genug. Deshalb rechnet der Katalog bei Cocktailtomaten mit 30 cm, bei großen mit 40.
 
 Viele Kulturdauern stammen allein aus dem Kalender von „meine ernte“. Das ist kein amtliches Merkblatt. Alle Zeiten
 sind Mittelwerte: In rauen Lagen verschieben sie sich um Wochen.

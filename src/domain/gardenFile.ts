@@ -2,12 +2,23 @@ import { fromIsoDate, toIsoDate, OPEN_END } from './calendar';
 import { SOIL, createGround, isSoil, type BedGround } from './bedShape';
 import { PLANTS } from './catalog';
 import { MAX_BED, fitsInBed, isOpenEnded } from './garden';
-import type { Area, Bed, BedKind, DoneMark, Garden, GardenDay, Planting, SeasonEventKind } from './types';
+import { SHALLOW_DEPTHS } from './soilDepth';
+import type {
+  Area,
+  Bed,
+  BedKind,
+  DoneMark,
+  Garden,
+  GardenDay,
+  Planting,
+  SeasonEventKind,
+  ShallowDepth,
+} from './types';
 
 const FORMAT = 'beetzeit';
 const VERSION = 1;
 const MAX_NAME_LENGTH = 60;
-const BED_KINDS: readonly BedKind[] = ['raised', 'ground'];
+const BED_KINDS: readonly BedKind[] = ['raised', 'ground', 'pot'];
 const TASK_KINDS: readonly SeasonEventKind[] = ['sow', 'plantOut', 'harvest', 'bloom', 'clear'];
 const LAST_YEAR = 9999;
 const knownPlants = new Set(PLANTS.map((plant) => plant.id));
@@ -49,7 +60,7 @@ export function readGarden(text: string): Garden {
 }
 
 function readBed(entry: unknown): Bed {
-  const { id, name, kind, cols, rows, soil } = asRecord(entry);
+  const { id, name, kind, cols, rows, soil, depthCm } = asRecord(entry);
   const knownKind = BED_KINDS.find((candidate) => candidate === kind);
   if (!knownKind) throw damaged();
   return {
@@ -57,7 +68,14 @@ function readBed(entry: unknown): Bed {
     name: asText(name).slice(0, MAX_NAME_LENGTH),
     kind: knownKind,
     ...readGround({ cols: asCount(cols, MAX_BED.cols), rows: asCount(rows, MAX_BED.rows) }, soil),
+    ...(depthCm === undefined ? {} : { depthCm: asDepth(depthCm) }),
   };
+}
+
+function asDepth(value: unknown): ShallowDepth {
+  const known = SHALLOW_DEPTHS.find((depth) => depth === value);
+  if (!known) throw damaged();
+  return known;
 }
 
 function readGround(size: Pick<Bed, 'cols' | 'rows'>, entry: unknown): BedGround {

@@ -212,7 +212,7 @@ function leftOutSection(leftOut: Plan['leftOut']): HTMLElement {
   return h(
     'section',
     {},
-    h('h3', {}, 'Passt nicht mehr hinein'),
+    h('h3', {}, 'Passt hier nicht hinein'),
     ...leftOut.map(({ plant, reason }) =>
       h('p', { class: 'note note-bad' }, h('strong', {}, plant.name), `: ${reason}`),
     ),

@@ -2,12 +2,13 @@ import type { BedYear } from '../../domain/bedYear';
 import { yearOf } from '../../domain/calendar';
 import { familyOf, plantById } from '../../domain/catalog';
 import { isLocal, type CurrentSeason, type NatureSeason, type Region } from '../../domain/region';
-import { rotationIssues } from '../../domain/rotation';
+import { soilIssues } from '../../domain/rotation';
 import type { SeasonEvent } from '../../domain/season';
+import { depthProblem } from '../../domain/soilDepth';
 import type { Planting } from '../../domain/types';
 import { button, h, swatch, withFocusKey } from '../dom';
 import { natureColor } from '../natureColors';
-import { plantingLabel, springText } from '../wording';
+import { FRESH_SOIL_IN_POTS, plantingLabel, springText } from '../wording';
 import { agenda } from './agenda';
 import type { PanelActions, PanelState } from './panel';
 
@@ -57,7 +58,13 @@ export function soilOverview(
   bedYear: BedYear,
   present: readonly Planting[],
 ): HTMLElement[] {
-  const { soilLayers, year } = bedYear;
+  const { bed, soilLayers, year } = bedYear;
+  if (bed.kind === 'pot') {
+    return [
+      h('section', {}, h('h2', {}, 'Im Topf ist die Erde jedes Jahr neu'), h('p', {}, FRESH_SOIL_IN_POTS)),
+      presentSection(actions, bedYear, present, 'Gerade im Topf'),
+    ];
+  }
   if (soilLayers.length === 0) {
     return [
       h(
@@ -126,7 +133,7 @@ function planOffer(actions: PanelActions): HTMLElement {
     'section',
     { class: 'invitation' },
     h('h2', {}, 'Was isst du gern?'),
-    h('p', {}, 'Wähle deine Lieblinge, und Beetzeit füllt das Beet fürs ganze Jahr.'),
+    h('p', {}, 'Wähle deine Lieblinge, und Beetzeit plant damit das ganze Jahr.'),
     button('Plan vorschlagen lassen', 'primary-button', actions.onFillBed),
   );
 }
@@ -250,7 +257,10 @@ function presentSection(
 }
 
 function plantButton(actions: PanelActions, bedYear: BedYear, planting: Planting): HTMLElement {
-  const hasIssue = rotationIssues(planting, bedYear.allPlantings).length > 0;
+  const { bed, allPlantings } = bedYear;
+  const hasIssue =
+    soilIssues(bed, planting, allPlantings).length > 0 ||
+    depthProblem(bed, plantById(planting.plantId)) !== undefined;
   const element = button('', 'plant-button', () => {
     actions.onSelect(planting.id);
   });

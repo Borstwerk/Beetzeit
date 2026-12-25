@@ -146,5 +146,25 @@ export const SOURCES: Readonly<Record<string, Source>> = {
     title: '„Rhabarber im August“, Öko-Test',
     url: 'https://www.oekotest.de/gesundheit-medikamente/rhabarber-im-august-darf-man-ihn-noch-essen_601640_1.html',
   },
+  'ucanr-kuebel': {
+    title: '„Growing Vegetables in Containers“, UC Master Gardeners Contra Costa County',
+    url: 'https://ucanr.edu/site/uc-master-gardener-program-contra-costa-county/article/growing-vegetables-containers',
+  },
+  'cornell-kuebel': {
+    title: '„Vegetable and Herb Gardening in Containers“, Cornell University, 2016',
+    url: 'https://cpb-us-e1.wpmucdn.com/blogs.cornell.edu/dist/f/575/files/2015/12/Cornell-Vegetable-and-Herb-Gardening-in-Containers-25g3vpj.pdf',
+  },
+  'boston-kuebel': {
+    title: '„Container Gardening Tips“, City of Boston, 2022',
+    url: 'https://www.boston.gov/sites/default/files/file/2022/11/Container%20Gardening-%20English.pdf',
+  },
+  'umd-kuebel': {
+    title: '„Growing Vegetables in Containers and Salad Tables“, University of Maryland Extension',
+    url: 'https://extension.umd.edu/resource/growing-vegetables-containers-and-salad-tables',
+  },
+  'oekotest-kuebel': {
+    title: '„Gemüse im Kübeltopf anbauen“, Öko-Test, 2025',
+    url: 'https://www.oekotest.de/freizeit-technik/Gemuese-im-Kuebeltopf-anbauen-Diese-Anfaengerfehler-sollten-Sie-nicht-machen_15488_1.html',
+  },
   praxis: { title: 'Erfahrungswerte aus verbreiteten Gartentabellen, Wirkung nicht nachgewiesen' },
 };

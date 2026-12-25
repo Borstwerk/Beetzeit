@@ -18,7 +18,7 @@ import {
 import type { BedYear } from '../domain/bedYear';
 import { dayOfYear } from '../domain/calendar';
 import { plantById } from '../domain/catalog';
-import { rotationIssues } from '../domain/rotation';
+import { soilIssues } from '../domain/rotation';
 import type { Area, Bed, GardenDay, Planting } from '../domain/types';
 import { createBedModel } from './bedModel';
 import { CameraRig, type Shot } from './cameraRig';
@@ -152,7 +152,7 @@ export class GardenScene {
 
   /** Hebt eine Pflanzung hervor und zeigt, was der Boden an ihrer Stelle noch weiß. */
   select(planting: Planting | undefined): void {
-    const issues = planting ? rotationIssues(planting, this.bedYear.allPlantings) : [];
+    const issues = planting ? soilIssues(this.bedYear.bed, planting, this.bedYear.allPlantings) : [];
     this.soilMemory.select(planting, issues);
     this.mark(planting?.area);
   }

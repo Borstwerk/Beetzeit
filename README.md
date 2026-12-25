@@ -15,6 +15,8 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
 - **Jede Form.** Rechteck, L, U, rund oder mit Weg in der Mitte. Passt nichts davon, malst du dein Beet mit Maus oder
   Finger auf. Der Planer hält sich daran: Gepflanzt wird nur, wo Erde ist, und über einen Weg hinweg gibt es keine
   Nachbarn.
+- **Töpfe und flache Erde.** Auch Balkonkasten, Eimer und Kübel lassen sich bepflanzen. Du gibst an, wie tief die Erde
+  ist, und Beetzeit schlägt nur vor, was darin wächst: im 15-cm-Kasten Salat und Radieschen, aber keine Tomate.
 - **Fertiger Plan.** Tippe an, was du gern isst. Beetzeit sucht für alles Platz und Zeit, sät Schnelles in Sätzen nach
   und füllt auf Wunsch die Lücken. Was nicht hineinpasst, wird mit Grund genannt.
 - **Anleitung zu jeder Aufgabe.** Tippe auf „Kopfsalat auspflanzen“, und du liest, was du brauchst und wie es geht,
@@ -34,6 +36,8 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
   und was Richtwert bleibt, steht in [docs/PFLANZENDATEN.md](docs/PFLANZENDATEN.md).
 
 ![Ein rundes Hochbeet mit Weg bis zur Mitte](docs/bilder/form.jpg)
+
+![Balkonkasten mit Salat und Schnittlauch](docs/bilder/topf.jpg)
 
 ![Die Naturuhr: wo der Frühling früh und wo er spät kommt](docs/bilder/naturuhr.jpg)
 
