@@ -38,7 +38,12 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
 
 ![Pflanzvorschläge für eine freie Stelle](docs/bilder/plan.jpg)
 
-## Selbst starten
+## Benutzen
+
+`Beetzeit.zip` entpacken und `Beetzeit.html` doppelklicken. Mehr braucht es nicht: keine Installation, kein Internet, nur
+einen aktuellen Browser. Alles Weitere steht in der [Anleitung](tools/zip/Anleitung.txt), die im ZIP liegt.
+
+## Entwickeln
 
 Voraussetzung: [Node.js](https://nodejs.org) ab Version 22.
 
@@ -50,7 +55,7 @@ npm run dev
 | Befehl             | Zweck                                                      |
 | ------------------ | ---------------------------------------------------------- |
 | `npm run check`    | Typen, Coderegeln, Formatierung und Tests                  |
-| `npm run build`    | Fertige Seite in `dist/`, läuft auf jedem Webspace         |
+| `npm run zip`      | Baut `dist/Beetzeit.zip` zum Weitergeben                   |
 | `npm run naturuhr` | Ortsdaten neu berechnen, lädt etwa 300 MB vom Wetterdienst |
 | `npm run orte`     | Alle Orte den Beobachtungsorten zuordnen, nach `naturuhr`  |
 

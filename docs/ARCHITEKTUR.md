@@ -19,8 +19,8 @@ app     verbindet alles, hält den Zustand
 | `src/scene`  | Beet, Wiese, Kamera, Bodenschichten und die berechneten Pflanzenmodelle                  |
 | `src/ui`     | Bausteine der Oberfläche. Texte landen nie als HTML im Dokument                          |
 | `src/app`    | Zustand, Wiedergabe, Beispielgarten, Start                                               |
-| `src/data`   | Berechnete Ortsdaten, erst beim Wählen eines Orts geladen                                |
-| `tools`      | Berechnet die Ortsdaten aus den Beobachtungen des Wetterdienstes und GeoNames            |
+| `src/data`   | Berechnete Ortsdaten, erst beim Wählen eines Orts ausgelesen                             |
+| `tools`      | Berechnet die Ortsdaten und packt das ZIP zum Weitergeben                                |
 | `tests`      | Regeln, Katalog, Wachstum, Beispielgarten und Abgleich mit dem Pflanzplaner              |
 
 ## Entscheidungen
@@ -36,6 +36,10 @@ Kulturen vergleichen, die über den Winter stehen. Der 29. Februar zählt als 28
 
 **Gespeichert wird lokal, gelesen wird misstrauisch.** Der Garten liegt als JSON im Browser. `gardenFile.ts` prüft beim
 Laden jedes Feld. Unlesbares wird beiseitegelegt und nicht überschrieben.
+
+**Die fertige App ist eine einzige Datei.** Sie soll sich ohne Installation und ohne Server per Doppelklick öffnen
+lassen. Browser verweigern einer Seite von der Festplatte aber, Programmteile nachzuladen. `tools/singleFile.ts` packt
+deshalb Programm, Schriften und Ortsdaten in `Beetzeit.html`, gut 2 MB groß.
 
 **Pflanzen entstehen im Code.** 14 Wuchsformen decken den ganzen Katalog ab. Eine neue Pflanze braucht nur Daten, kein
 Modell. Das spart Ladezeit und Lizenzfragen.
@@ -79,7 +83,8 @@ der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZE
 
 ## Bekannte Grenzen
 
-- Kein Abgleich zwischen Geräten, nur die Sicherungsdatei.
+- Kein Abgleich zwischen Geräten, nur die Sicherungsdatei. Der Garten gehört zu dem Browser, in dem er angelegt wurde.
+- Gedacht für PC und Laptop. Auf dem Handy lässt sich eine HTML-Datei nur umständlich öffnen.
 - Terminvorschläge kennen das langjährige Mittel der Region, aber nicht das Wetter dieses Jahres. Der Wetterdienst
   erlaubt Browsern keinen direkten Abruf, dafür bräuchte es einen Server oder einen täglichen Lauf. Nur wer die
   freiwillige Frage beantwortet, bekommt Termine für das laufende Jahr.

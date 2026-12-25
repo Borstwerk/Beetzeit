@@ -33,7 +33,7 @@ export function createRegionChoice(store: Store, announce: Announce): () => void
   return () => {
     open().catch((error: unknown) => {
       console.error('Ortsliste nicht geladen', error);
-      announce('Die Ortsliste ließ sich nicht laden. Prüfe die Verbindung und versuch es noch einmal.');
+      announce('Die Ortsliste ließ sich nicht öffnen. Lade die Seite neu und versuch es noch einmal.');
     });
   };
 }
