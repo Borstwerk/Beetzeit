@@ -32,6 +32,7 @@ body,
 h1,
 h2,
 h3,
+h4,
 p,
 ul {
   margin: 0;
@@ -1245,4 +1246,219 @@ button:disabled {
   width: 20px;
   height: 20px;
   accent-color: var(--enamel);
+}
+
+/* ---------- Drucken ---------- */
+
+.dialog:has(.print-preview) {
+  width: min(860px, 100vw - 24px);
+}
+
+.print-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.print-preview {
+  display: grid;
+  gap: 14px;
+  max-height: 58svh;
+  padding: 14px;
+  overflow: auto;
+  border-radius: 8px;
+  background: var(--surface-tint);
+}
+
+.print-preview > * {
+  min-width: 0;
+  padding: 24px;
+  background: var(--surface);
+  box-shadow: 0 1px 5px rgb(10 30 22 / 0.2);
+}
+
+.print-sheet {
+  line-height: 1.35;
+}
+
+.print-sheet h3 {
+  margin-bottom: 2px;
+  font: 600 1.5rem/1.2 var(--condensed);
+}
+
+.print-sheet h4 {
+  margin-bottom: 2px;
+  break-after: avoid;
+  font: 600 1.15rem/1.3 var(--condensed);
+}
+
+.print-hint {
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
+.print-pictures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin: 12px 0;
+}
+
+.print-pictures figure {
+  max-width: 100%;
+  margin: 0;
+  break-inside: avoid;
+}
+
+.print-pictures figcaption {
+  font: 600 1.05rem/1.4 var(--condensed);
+}
+
+.print-picture {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  font-family: var(--condensed);
+  font-weight: 600;
+}
+
+.print-soil {
+  fill: #f7f1ea;
+  fill-rule: evenodd;
+  stroke: #a57c52;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+.print-sheet table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+}
+
+.print-sheet :is(th, td) {
+  padding: 3px 8px 3px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.print-sheet :is(tr, li) {
+  break-inside: avoid;
+}
+
+.print-months,
+.print-shopping {
+  margin-top: 14px;
+}
+
+.print-months section {
+  padding-bottom: 12px;
+  break-inside: avoid;
+}
+
+.print-months {
+  columns: 2;
+  column-gap: 28px;
+}
+
+.print-sheet li {
+  display: flex;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+.print-shopping li {
+  border-bottom: 1px solid var(--line);
+}
+
+.print-check {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 3px;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 3px;
+  font-size: 13px;
+  line-height: 12px;
+  text-align: center;
+}
+
+.print-day {
+  flex: none;
+  width: 1.7em;
+  text-align: right;
+}
+
+.print-date {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.dialog-actions .quiet {
+  align-self: center;
+  margin-right: auto;
+}
+
+.print-pages {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .print-preview > * {
+    padding: 14px;
+  }
+
+  .print-months {
+    columns: 1;
+  }
+}
+
+@media print {
+  @page {
+    size: a4;
+    margin: 13mm;
+  }
+
+  /* Gedruckt wird nur, was die Vorschau zeigt, nicht die Seite dahinter. */
+  body:has(.print-pages) > :is(#app, :not(.print-pages)) {
+    display: none;
+  }
+
+  .print-pages {
+    display: block;
+    font-size: 11pt;
+  }
+
+  /* Ein volles Gartenjahr soll auf ein Blatt passen. */
+  .print-months {
+    font-size: 10pt;
+  }
+
+  .print-months li {
+    padding: 1.5px 0;
+  }
+
+  .print-sheet {
+    break-before: page;
+  }
+
+  .print-sheet:first-child {
+    break-before: auto;
+  }
+
+  /* Kleine Töpfe teilen sich eine Seite. */
+  .print-pot + .print-pot {
+    margin-top: 9mm;
+    break-before: auto;
+  }
+
+  .print-pot {
+    break-inside: avoid;
+  }
+
+  .print-empty {
+    display: none;
+  }
 }

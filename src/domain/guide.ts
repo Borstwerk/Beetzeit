@@ -183,7 +183,7 @@ function mustWaitForWarmth({ calendar }: Plant, { from }: Planting): boolean {
 }
 
 /** Abstand von Pflanze zu Pflanze, wenn sie sich ihren Platz im Raster gleichmäßig teilen. */
-function distanceCm(spacing: Spacing): number {
+export function distanceCm(spacing: Spacing): number {
   return 'side' in spacing ? spacing.side * CELL_CM : Math.round(CELL_CM / Math.sqrt(spacing.perCell));
 }
 

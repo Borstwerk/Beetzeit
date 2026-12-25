@@ -1,4 +1,5 @@
 import { soilCells } from '../domain/bedShape';
+import { plantGrid } from '../domain/garden';
 import type { Area, Bed, BedKind, Spacing } from '../domain/types';
 
 /** Umrechnung vom Beetraster in Meter. Osten ist +x, Süden ist +z. */
@@ -65,14 +66,6 @@ export function plantSpots(bed: Bed, area: Area, spacing: Spacing): { x: number;
     x: centerX - width / 2 + ((i % columns) + 0.5) * (width / columns),
     z: centerZ - depth / 2 + (Math.floor(i / columns) + 0.5) * (depth / rows),
   }));
-}
-
-function plantGrid(area: Area, spacing: Spacing): [columns: number, rows: number] {
-  if ('side' in spacing) {
-    return [Math.max(1, Math.floor(area.w / spacing.side)), Math.max(1, Math.floor(area.h / spacing.side))];
-  }
-  const perRow = Math.ceil(Math.sqrt(spacing.perCell));
-  return [area.w * perRow, area.h * Math.round(spacing.perCell / perRow)];
 }
 
 /** Wiederholbare Zufallszahl von 0 bis 1, damit der Garten bei jedem Laden gleich aussieht. */

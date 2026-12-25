@@ -54,6 +54,15 @@ Gemüseerde statt vom Harken.
 gleich lange Reihen, große nach hinten. Es zählt nur das Gefäß, nicht was darin wächst. So wandert kein Topf, wenn sich
 der Plan ändert.
 
+**Gedruckt wird die Vorschau.** `ui/print` baut die Seiten als gewöhnliches HTML. Beim Drucken kommt eine Kopie davon
+neben die Anwendung, und das Stylesheet blendet alles andere aus. Denn ein Dialog lässt sich nicht über mehrere Seiten
+drucken. Eine PDF-Bibliothek ist dadurch unnötig: „Als PDF speichern“ kann jeder Browser selbst. Wie viele Bilder ein
+Beet braucht, rechnet `pictureDays` in `yearPlan.ts` aus: so wenige wie möglich, aber jede Pflanzung ist einmal zu sehen.
+
+**Die Einkaufsliste kennt nur, was noch fehlt.** `shopping.ts` lässt Abgehaktes weg und fragt bei Verpasstem
+`catchUp.ts`, ob es noch lohnt. Samen halten sich und stehen einmal auf der Liste. Junge Pflanzen welken, deshalb wird
+nur zusammengefasst, was in derselben Woche in die Erde kommt.
+
 **Flache Erde ist eine Regel, kein Hinweis.** `soilDepth.ts` vergleicht die Tiefe des Beets mit `catalog/soilNeeds.ts`.
 Vorschläge und Planer fragen dort nach, bevor sie einen Platz suchen. Was schon eingetragen ist, bleibt aber stehen und
 bekommt nur einen Hinweis: Der Garten draußen ist, wie er ist. Fehlt die Angabe, reicht die Erde für alles.
@@ -123,4 +132,6 @@ der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZE
   Beetzeit dadurch eher zu viele Stück für einen kleinen Topf.
 - Wo die Töpfe auf der Terrasse stehen, bestimmt Beetzeit. Selbst umstellen lassen sie sich nicht, und welcher Topf
   welchem wirklich Licht nimmt, weiß Beetzeit deshalb nicht. Ratschläge zu Nachbarn gelten nur innerhalb eines Topfs.
+- Die Einkaufsliste nennt Samen nach Zahl der Pflanzen, nicht in Tüten. Wie viele Körner in einer Tüte sind, ist je
+  nach Sorte und Hersteller verschieden. Die Erde für Töpfe ist für ganz leere Töpfe gerechnet.
 - Beete aus Pflanzsteinen lassen sich als Form aufmalen, aber nicht als solche auswählen.

@@ -3,7 +3,7 @@ import { isSoil } from './bedShape';
 import { OPEN_END, formatDayIn, yearOf } from './calendar';
 import { plantById } from './catalog';
 import { growTogether } from './neighbours';
-import type { Area, Bed, Garden, GardenDay, Plant, Planting } from './types';
+import type { Area, Bed, Garden, GardenDay, Plant, Planting, Spacing } from './types';
 
 export const CELL_CM = 25;
 export const MAX_BED = { cols: 24, rows: 12 } as const;
@@ -120,6 +120,15 @@ export function tooSmallText({ kind }: Pick<Bed, 'kind'>): string {
 export function plantCount({ spacing }: Plant, area: Area): number {
   if ('perCell' in spacing) return area.w * area.h * spacing.perCell;
   return Math.max(1, Math.floor(area.w / spacing.side) * Math.floor(area.h / spacing.side));
+}
+
+/** Wie sich die Pflanzen auf ihrer Fläche verteilen. */
+export function plantGrid(area: Area, spacing: Spacing): [columns: number, rows: number] {
+  if ('side' in spacing) {
+    return [Math.max(1, Math.floor(area.w / spacing.side)), Math.max(1, Math.floor(area.h / spacing.side))];
+  }
+  const perRow = Math.ceil(Math.sqrt(spacing.perCell));
+  return [area.w * perRow, area.h * Math.round(spacing.perCell / perRow)];
 }
 
 export function isOpenEnded(day: GardenDay): boolean {

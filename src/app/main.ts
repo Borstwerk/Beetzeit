@@ -28,6 +28,7 @@ import { GardenEditor, NOTHING_PICKED } from './gardenEditor';
 import { createGardenMenu } from './gardenMenu';
 import { canPlanYear, createPlanning } from './planning';
 import { Playback } from './playback';
+import { createPrinting } from './printing';
 import { createRegionChoice, loadRegion } from './regionChoice';
 import { createReporting, loadReports, questionFor } from './reporting';
 import { connectSaving, loadGarden } from './saving';
@@ -158,6 +159,7 @@ const panel = createPanel({
     store.update({ unsecuredChanges: 0 });
   },
   onFillBed: createPlanning(store, editor),
+  onPrint: createPrinting(store),
   onChooseRegion: createRegionChoice(store, toast.show),
   onConfirmSeason: reporting.confirm,
   onForgetSeason: reporting.forgetLast,

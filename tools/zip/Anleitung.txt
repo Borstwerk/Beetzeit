@@ -14,6 +14,11 @@ deshalb immer denselben. Löschst du die Browserdaten, ist auch dein
 Garten weg. Sichere ihn ab und zu: "Mein Garten", dann "Als Datei
 sichern". Ist viel dazugekommen, erinnert Beetzeit dich daran.
 
+AUF PAPIER
+Unter "Einkaufen und Drucken" findest du die Einkaufsliste, alle Aufgaben
+des Jahres und deine Beete von oben. Ohne Drucker speicherst du sie im
+Druckfenster als PDF.
+
 NEUE VERSION ODER ANDERER COMPUTER
 Sichere deinen Garten vorher als Datei. Öffne danach das neue Beetzeit,
 geh auf "Mein Garten" und lade die Sicherung.

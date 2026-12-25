@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FAMILIES, PLANTS, RELATIONS } from '../src/domain/catalog';
 import type { CatchUp } from '../src/domain/catchUp';
 import { guideFor } from '../src/domain/guide';
+import { handlingOf } from '../src/domain/catalog/handling';
 import { catchUpAdvice, catchUpNote } from '../src/ui/catchUpText';
 import { aPlanting, on } from './builders';
 
@@ -28,6 +29,7 @@ const texts = [
   ...catchUps.flatMap((catchUp) => [catchUpNote(catchUp, today).text, catchUpAdvice(catchUp, today)]),
   ...PLANTS.flatMap(({ name, tip }) => [name, tip ?? '']),
   ...Object.values(FAMILIES).flatMap(({ name, breakText }) => [name, breakText]),
+  ...PLANTS.map(({ id }) => handlingOf(id).support?.item ?? ''),
   ...RELATIONS.map(({ reason }) => reason),
   ...PLANTS.flatMap(({ id }) =>
     (['ground', 'pot'] as const).flatMap((bedKind) =>

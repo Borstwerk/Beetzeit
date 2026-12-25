@@ -8,7 +8,7 @@ import {
   type CanvasTexture,
 } from 'three';
 import type { SoilLayer } from '../domain/bedYear';
-import { familyOf, plantById } from '../domain/catalog';
+import { familyOf, plantById, shortName } from '../domain/catalog';
 import type { RotationIssue } from '../domain/rotation';
 import type { Area, Bed, Planting } from '../domain/types';
 import { bedSlab } from './bedSlab';
@@ -200,13 +200,8 @@ function drawPatch(context: CanvasRenderingContext2D, planting: Planting): void 
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   context.fillStyle = readableInk(familyOf(plant).color);
-  context.fillText(shortName(plant.name), 0, 3, width - 24);
+  context.fillText(shortName(plant), 0, 3, width - 24);
   context.restore();
-}
-
-/** „Phacelia (für den Boden)“ → „Phacelia“ */
-function shortName(name: string): string {
-  return name.replace(/ \(.*\)$/, '');
 }
 
 function readableInk(background: string): string {

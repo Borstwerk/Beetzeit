@@ -15,6 +15,11 @@ export function plantById(id: string): Plant {
   return plant;
 }
 
+/** „Phacelia (für den Boden)“ → „Phacelia“ */
+export function shortName({ name }: Plant): string {
+  return name.replace(/ \(.*\)$/, '');
+}
+
 export function familyOf(plant: Plant): PlantFamily {
   const family = FAMILIES[plant.family];
   if (!family) throw new Error(`Unbekannte Pflanzenfamilie: ${plant.family}`);

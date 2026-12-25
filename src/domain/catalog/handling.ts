@@ -13,11 +13,20 @@ export type Start =
   /** Knollen, Zwiebeln und Wurzelstücke, die ohne Vorziehen in die Erde kommen. */
   | { readonly kind: 'piece'; readonly one: string; readonly many: string; readonly step: string };
 
+/** Woran sich eine Pflanze festhält. */
+export interface Support {
+  readonly need: string;
+  readonly step: string;
+  /** Wie es auf der Einkaufsliste heißt. */
+  readonly item: string;
+  readonly isPerPlant?: boolean;
+}
+
 /** Handgriffe für Leute, die noch nie gegärtnert haben. */
 export interface Handling {
   readonly start: Start;
   /** Was außer Pflanze, Schaufel und Gießkanne nötig ist, mit dem Handgriff dazu. */
-  readonly support?: { readonly need: string; readonly step: string };
+  readonly support?: Support;
   /** Eigenheit beim Säen oder Pflanzen. */
   readonly startHint?: string;
   /** Was in den Wochen danach wichtig ist. */
@@ -55,19 +64,25 @@ const scatter = (min: number, max: number): Start => ({
 const seedling = (depth: PlantingDepth): Start => ({ kind: 'seedling', depth });
 const piece = (one: string, many: string, step: string): Start => ({ kind: 'piece', one, many, step });
 
-const STAKE = {
+const STAKE: Support = {
+  item: 'Stäbe, etwa 1,5 m lang',
+  isPerPlant: true,
   need: 'einen Stab je Pflanze, etwa 1,5 m lang',
   step: 'Steck den Stab zuerst in die Erde. So verletzt du später keine Wurzeln. Binde die Pflanze locker an, wenn sie wächst.',
 };
-const SHORT_STAKE = {
+const SHORT_STAKE: Support = {
+  item: 'Stäbe, etwa 80 cm lang',
+  isPerPlant: true,
   need: 'einen Stab je Pflanze, etwa 80 cm lang',
   step: 'Steck den Stab zuerst in die Erde und binde die Pflanze locker an, wenn sie wächst.',
 };
-const BEAN_POLE = {
+const BEAN_POLE: Support = {
+  item: 'Stangen, gut 2 m hoch',
   need: 'Stangen, gut 2 m hoch',
   step: 'Stell zuerst die Stangen auf und steck sie tief genug, dass sie im Wind stehen bleiben.',
 };
-const LOW_FENCE = {
+const LOW_FENCE: Support = {
+  item: 'Maschendraht oder verzweigte Äste, knapp 1 m hoch',
   need: 'ein Stück Maschendraht oder ein paar verzweigte Äste, knapp 1 m hoch',
   step: 'Stell zuerst den Draht oder die Äste auf. Daran klettern die Pflanzen hoch.',
 };
@@ -300,6 +315,7 @@ export const HANDLING: Readonly<Record<string, Handling>> = {
   gurke: {
     start: seedling('level'),
     support: {
+      item: 'Gitter oder Schnüre zum Hochklettern',
       need: 'ein Gitter oder Schnüre zum Hochklettern',
       step: 'Stell zuerst das Gitter auf. Dann liegen die Gurken nicht auf der Erde.',
     },

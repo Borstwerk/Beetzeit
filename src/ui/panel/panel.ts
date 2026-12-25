@@ -23,6 +23,7 @@ export interface PanelActions {
   /** Später noch einmal ans Sichern erinnern. */
   readonly onPostponeBackup: () => void;
   readonly onFillBed: () => void;
+  readonly onPrint: () => void;
   readonly onChooseRegion: () => void;
   /** Der Nutzer hat gesehen, wonach die Frage zu dieser Jahreszeit fragt. */
   readonly onConfirmSeason: (season: NatureSeason) => void;

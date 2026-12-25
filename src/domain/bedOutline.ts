@@ -32,7 +32,7 @@ export function bedOutline(ground: BedGround & { readonly kind?: BedKind }): Loo
   return [loop];
 }
 
-function isRoundPot({ kind, cols, rows }: BedGround & { readonly kind?: BedKind }): boolean {
+export function isRoundPot({ kind, cols, rows }: BedGround & { readonly kind?: BedKind }): boolean {
   return kind === 'pot' && cols === rows && cols <= LARGEST_ROUND_POT;
 }
 

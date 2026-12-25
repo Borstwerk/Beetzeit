@@ -51,6 +51,7 @@ export function seasonOverview(
     ...(needsBackup ? [backupSection(actions)] : []),
     ...(question ? [questionSection(actions, question)] : []),
     presentSection(actions, group, present, `Gerade ${whereText(group)}`),
+    ...(group.plantings.length ? [printSection(actions)] : []),
     ...(isPlaceKnown ? [place] : []),
     ...(canFillBed && !isUnplanned
       ? [
@@ -155,6 +156,20 @@ function planOffer(actions: PanelActions, chosen: string | undefined): HTMLEleme
       `Wähle deine Lieblinge, und Beetzeit plant damit ${chosen ? `${chosen} für ` : ''}das ganze Jahr.`,
     ),
     button('Plan vorschlagen lassen', 'primary-button', actions.onFillBed),
+  );
+}
+
+function printSection(actions: PanelActions): HTMLElement {
+  return h(
+    'section',
+    {},
+    h('h2', {}, 'Zum Mitnehmen'),
+    h('p', {}, 'Einkaufsliste, Gartenkalender und Beetplan auf Papier.'),
+    h(
+      'div',
+      { class: 'button-row' },
+      withFocusKey(button('Einkaufen und Drucken', 'plain-button', actions.onPrint), 'print'),
+    ),
   );
 }
 
