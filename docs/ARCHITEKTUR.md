@@ -54,6 +54,10 @@ Gemüseerde statt vom Harken.
 gleich lange Reihen, große nach hinten. Es zählt nur das Gefäß, nicht was darin wächst. So wandert kein Topf, wenn sich
 der Plan ändert.
 
+**Hilfe beginnt beim Sehen, nicht beim Wissen.** `troubles.ts` ist nach dem geordnet, was man an der Pflanze sieht,
+nicht nach Krankheiten. Ursachen, die keine der eigenen Pflanzen treffen, blendet `troubleshooting.ts` aus. Fachwörter
+stehen in einem eigenen Feld und erscheinen nur als Suchwort für den Laden. Ein Test hält sie aus allen anderen Texten.
+
 **Das nächste Jahr ist ein Umzug, kein neuer Plan.** `nextYear.ts` übernimmt Pflanzen, Größe und Termine und sucht nur
 den Platz neu (`findFixedSpot` in `placement.ts`), über alle Beete hinweg. Wer zuerst wählt, nimmt anderen etwas weg.
 Deshalb probiert es mehrere Reihenfolgen und behält die, bei der am wenigsten fehlt, gemessen in Platz mal Zeit. Erst

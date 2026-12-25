@@ -57,12 +57,32 @@ export function plantDetails(
     ...(tasks.length > 0
       ? [h('section', {}, h('h2', {}, 'So geht’s'), agenda(actions, tasks, bedYear.year))]
       : []),
+    troubleSection(actions, planting),
     harvestSection(actions, garden, planting, bedYear.year),
     soilSection(actions, planting, bedYear, canShowSoil),
     neighbourSection(neighboursOf(planting, bedYear.allPlantings)),
     editSection(actions, garden, planting),
     factsSection(plant),
   ];
+}
+
+function troubleSection(actions: PanelActions, planting: Planting): HTMLElement {
+  return h(
+    'section',
+    {},
+    h('h2', {}, 'Geht es ihr nicht gut?'),
+    h('p', {}, 'Gelbe Blätter, Löcher oder Flecken? Hier findest du die Ursache und was hilft.'),
+    h(
+      'div',
+      { class: 'button-row' },
+      withFocusKey(
+        button('Ursache finden', 'plain-button', () => {
+          actions.onFindCause(planting);
+        }),
+        'find-cause',
+      ),
+    ),
+  );
 }
 
 function harvestSection(

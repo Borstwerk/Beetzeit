@@ -1,0 +1,33 @@
+import type { BedKind } from '../../domain/types';
+import type { WateringPlan } from '../../domain/watering';
+import { button, h } from '../dom';
+import { sourceList } from '../sources';
+import { wateringTexts } from '../wateringText';
+import { openDialog } from './dialog';
+
+const SOURCES = ['lwg-bewaesserung', 'lwg-biogarten', 'lwg-stadtgarten'];
+
+/** Ob, wie oft und wie viel: ausgerechnet für dieses Beet an diesem Tag. */
+export function openWateringDialog(name: string, kind: BedKind, plan: WateringPlan): Promise<void> {
+  const { check, rhythm, amount, how, thirsty, frugal } = wateringTexts(plan, kind);
+  return openDialog<undefined>(`Richtig gießen: ${name}`, (close) => [
+    section('Muss ich gießen?', h('p', { attributes: { tabindex: '-1', autofocus: '' } }, check)),
+    section('Wie oft?', h('p', {}, rhythm)),
+    ...(amount ? [section('Wie viel?', h('p', {}, amount))] : []),
+    section('So geht’s', h('ol', { class: 'steps' }, ...how.map((step) => h('li', {}, step)))),
+    ...(thirsty ? [h('p', { class: 'note note-good' }, thirsty)] : []),
+    ...(frugal ? [h('p', { class: 'note note-good' }, frugal)] : []),
+    h('div', {}, ...sourceList(SOURCES, '')),
+    h(
+      'div',
+      { class: 'dialog-actions' },
+      button('Alles klar', 'primary-button', () => {
+        close();
+      }),
+    ),
+  ]);
+}
+
+function section(title: string, ...content: readonly HTMLElement[]): HTMLElement {
+  return h('section', {}, h('h3', {}, title), ...content);
+}

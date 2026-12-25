@@ -187,5 +187,62 @@ export const SOURCES: Readonly<Record<string, Source>> = {
     title: '„Gemüse im Kübeltopf anbauen“, Öko-Test, 2025',
     url: 'https://www.oekotest.de/freizeit-technik/Gemuese-im-Kuebeltopf-anbauen-Diese-Anfaengerfehler-sollten-Sie-nicht-machen_15488_1.html',
   },
+  'lwg-2301': {
+    title: 'Merkblatt 2301 „Schadsymptome an Gemüse im Freiland“, Bayerische Gartenakademie, 2014',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/2301_schadsymptome_feiland.pdf',
+  },
+  'lwg-2302': {
+    title: 'Merkblatt 2302 „Schadsymptome an Gemüse im Kleingewächshaus“, Bayerische Gartenakademie, 2014',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/infoschrift_schadsymptome_gemuese.pdf',
+  },
+  'lwg-biogarten': {
+    title: '„Leitfaden zum Gärtnern im Biogarten“, Bayerische Gartenakademie',
+    url: 'https://lwg.bayern.de/mam/cms06/gartenakademie/dateien/biogarten_b3_bf.pdf',
+  },
+  'lwg-bewaesserung': {
+    title: '„Bewässerung im Haus- und Kleingarten“, Bayerische Gartenakademie',
+    url: 'https://lwg.bayern.de/mam/cms06/gartenakademie/dateien/bewaesserung_bericht_4.pdf',
+  },
+  'lwg-stadtgarten': {
+    title:
+      '„Gießen im Stadtgarten – aber richtig!“, Bayerische Landesanstalt für Weinbau und Gartenbau, 2021',
+    url: 'https://www.lwg.bayern.de/mam/cms06/landespflege/dateien/lwg_ug_bewaesserung_bf.pdf',
+  },
+  'lwg-hitze': {
+    title: '„Schäden im Garten durch Sonne und Hitze“, Bayerische Gartenakademie, 2026',
+    url: 'https://www.lwg.bayern.de/gartenakademie/gartendokumente/wochentipps/400886/index.php',
+  },
+  'lwg-mehltau': {
+    title: '„Schönwetterpilz Echter Mehltau“, Bayerische Gartenakademie, 2016',
+    url: 'https://www.lwg.bayern.de/gartenakademie/gartendokumente/gartencast/136905/index.php',
+  },
+  'rlp-mangel': {
+    title: '„Vermeintliche Krankheiten sind oft Mangelerscheinungen“, Gartenakademie Rheinland-Pfalz',
+    url: 'https://www.gartenakademie.rlp.de/Internet/global/Themen.nsf/(Web_P_GA_XP_Kat_UKat)/9DBED8EBE7BBF835C12578A80028FDF7/$FILE/MangelsymptomeUebersicht.pdf',
+  },
+  'lksh-bluetenendfaeule': {
+    title: '„Blütenendfäule an Tomaten“, Landwirtschaftskammer Schleswig-Holstein',
+    url: 'https://www.lksh.de/fileadmin/PDFs/Gartenbau/Bluetenendfaeule_an_Tomaten.pdf',
+  },
+  'uba-gemuesegarten': {
+    title: '„Pflanzenschutz im Gemüsegarten“, Umweltbundesamt, 2026',
+    url: 'https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/pflanzenschutz-im-gemuesegarten',
+  },
+  'uba-blattlaeuse': {
+    title: '„Blattläuse: Unbeliebte Gartenbesucher“, Umweltbundesamt, 2026',
+    url: 'https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/blattlaeuse-unbeliebte-gartenbesucher',
+  },
+  'bzl-schnecken': {
+    title: '„10 Tipps gegen Schnecken im Garten“, Bundesinformationszentrum Landwirtschaft, 2026',
+    url: 'https://www.landwirtschaft.de/garten/duengung-und-pflanzenschutz/10-tipps-gegen-schnecken-im-garten',
+  },
+  'nabu-schnecken': {
+    title: '„Tipps gegen Schnecken im Garten“, NABU, 2020',
+    url: 'https://www.nabu.de/umwelt-und-ressourcen/oekologisch-leben/balkon-und-garten/pflege/pflanzenschutz/krankheiten/00546.html',
+  },
+  'oekotest-schnecken': {
+    title: '„Schneckenkorn & Schneckenmittel im Test“, Öko-Test, 2016',
+    url: 'https://www.oekotest.de/bauen-wohnen/10-Schneckenmittel-im-Test_108652_1.html',
+  },
   praxis: { title: 'Erfahrungswerte aus verbreiteten Gartentabellen, Wirkung nicht nachgewiesen' },
 };

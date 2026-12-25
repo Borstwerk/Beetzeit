@@ -1,0 +1,71 @@
+import type { BedKind, Plant } from '../domain/types';
+import { LITRES_PER_SQUARE_METRE, type WateringPlan, type WateringSeason } from '../domain/watering';
+
+const CAN_LITRES = 10;
+
+/** Wie oft, im Beet. Die Angaben für den Sommer stammen aus dem Biogarten-Leitfaden. */
+const BED_RHYTHM: Readonly<Record<WateringSeason, string>> = {
+  summer:
+    'Bei großer Hitze alle zwei Tage, bei normalem Sommerwetter etwa alle fünf Tage. Hat es kräftig geregnet, setz aus.',
+  mild: 'Jetzt reicht meist der Regen. Gieß, was du frisch gesät oder gepflanzt hast, und alles andere erst nach einer trockenen Woche.',
+  winter: 'Im Winter musst du nicht gießen. Die Erde ist feucht genug.',
+};
+const POT_RHYTHM: Readonly<Record<WateringSeason, string>> = {
+  summer: 'Fühl jeden Tag nach. An heißen Tagen brauchen Töpfe oft täglich Wasser.',
+  mild: 'Fühl alle paar Tage nach und gieß, sobald die Erde oben trocken ist.',
+  winter:
+    'Gieß nur an frostfreien Tagen ein wenig, wenn die Erde ganz trocken ist und noch etwas darin wächst.',
+};
+const CHECK: Readonly<Record<'bed' | 'pot', string>> = {
+  bed: 'Grab mit der Hand ein kleines Loch. Ist die Erde eine Handbreit tief noch feucht, brauchst du nicht zu gießen.',
+  pot: 'Steck einen Finger in die Erde. Ist sie noch feucht, brauchst du nicht zu gießen.',
+};
+const HOW_IN_BED = [
+  'Gieß am Morgen. Abends bleibt alles lange nass, das mögen Schnecken und Pilze.',
+  'Gieß auf die Erde und nicht über die Blätter.',
+  'Verteil das Wasser auf zwei Runden mit einer Stunde Pause. So sickert es ein, statt wegzulaufen.',
+];
+const HOW_IN_POT = [
+  'Gieß am Morgen und auf die Erde, nicht über die Blätter.',
+  'Gieß langsam, bis unten etwas Wasser herausläuft.',
+  'Schütte weg, was danach im Untersetzer steht. Sonst faulen die Wurzeln.',
+];
+
+export interface WateringTexts {
+  readonly check: string;
+  readonly rhythm: string;
+  readonly amount: string | undefined;
+  readonly how: readonly string[];
+  readonly thirsty: string | undefined;
+  readonly frugal: string | undefined;
+}
+
+export function wateringTexts(plan: WateringPlan, kind: BedKind): WateringTexts {
+  const isPot = kind === 'pot';
+  const { season, thirsty, frugal } = plan;
+  return {
+    check: CHECK[isPot ? 'pot' : 'bed'],
+    rhythm: (isPot ? POT_RHYTHM : BED_RHYTHM)[season],
+    amount: isPot || season === 'winter' ? undefined : amountText(plan),
+    how: isPot ? HOW_IN_POT : HOW_IN_BED,
+    thirsty: thirsty.length > 0 ? `Immer durstig: ${namesOf(thirsty)}. Lass sie nie austrocknen.` : undefined,
+    frugal:
+      frugal.length > 0 && !isPot
+        ? `Kommt mit wenig aus: ${namesOf(frugal)}. Gieß hier nur, wenn es lange trocken war.`
+        : undefined,
+  };
+}
+
+function amountText({ litres, isPlanted }: WateringPlan): string {
+  const cans = Math.max(1, Math.round(litres / CAN_LITRES));
+  const cansText =
+    litres < CAN_LITRES
+      ? 'eine nicht ganz volle Gießkanne'
+      : `${cans} große ${cans === 1 ? 'Gießkanne' : 'Gießkannen'}`;
+  const place = isPlanted ? 'Was hier gerade wächst, braucht' : 'Das ganze Beet braucht';
+  return `${place} auf einmal etwa ${litres} Liter, also ${cansText}. Das sind ${LITRES_PER_SQUARE_METRE} Liter auf jeden Quadratmeter. Weniger kommt gar nicht bei den Wurzeln an.`;
+}
+
+function namesOf(plants: readonly Plant[]): string {
+  return plants.map(({ name }) => name).join(', ');
+}

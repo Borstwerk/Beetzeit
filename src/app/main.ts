@@ -28,6 +28,7 @@ import { today } from './clock';
 import { EXAMPLE_GARDEN } from './exampleGarden';
 import { GardenEditor, NOTHING_PICKED } from './gardenEditor';
 import { createGardenMenu } from './gardenMenu';
+import { createHelping } from './helping';
 import { createJournaling } from './journaling';
 import { loadShowsLife } from './lifeSetting';
 import { createOwnPlanting } from './ownPlanting';
@@ -73,6 +74,8 @@ const photos = new PhotoStore();
 const ownPlanting = createOwnPlanting(store, editor);
 const menu = createGardenMenu(store, editor, ownPlanting, photos, toast.show);
 const journaling = createJournaling(store, editor, photos, toast.show);
+
+const helping = createHelping(store);
 
 const playback = new Playback(
   () => store.state.day,
@@ -175,6 +178,8 @@ const panel = createPanel({
   onRemind: createReminding(store, toast.show),
   onWriteEntry: journaling.write,
   onOpenJournal: journaling.open,
+  onFindCause: helping.findCause,
+  onExplainWatering: helping.explainWatering,
   onRepeatInto: createRepeating(store, editor),
   onChooseRegion: createRegionChoice(store, toast.show),
   onConfirmSeason: reporting.confirm,

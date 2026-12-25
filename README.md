@@ -25,6 +25,8 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
   Schritt für Schritt und ohne Fachwörter. Stückzahl und Abstand stammen aus deinem Beet.
 - **Abhaken, was erledigt ist.** Verpasste Aufgaben bleiben unter „Noch offen“ stehen, bis du sie abhakst. Dabei steht,
   ob es noch geht, bis wann, oder ob es zu spät ist. Mit einem Tipp verschiebst du die Aufgabe auf einen passenden Tag.
+- **Hilfe, wenn etwas nicht stimmt.** Gelbe Blätter, Löcher, weißer Belag? Du tippst an, was du siehst, und liest,
+  woran es liegt und was jetzt hilft. Beim Gießen rechnet Beetzeit aus, wie viele Kannen dein Beet braucht.
 - **Nächstes Jahr mit einem Tipp.** Beetzeit übernimmt deine Pflanzen und sucht für jede einen Platz, an dem sich der
   Boden erholt hat, auch in einem anderen Beet. Vorher siehst du beide Sommer nebeneinander.
 - **Einkaufsliste, Kalender und Beetplan auf Papier.** Beetzeit zählt zusammen, was du bis wann brauchst: Samen, junge

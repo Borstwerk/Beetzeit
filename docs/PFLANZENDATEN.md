@@ -53,6 +53,17 @@ Die Anleitungen haben eigene Quellen in `src/domain/catalog/handling.ts`. Sie si
 
 Eine Quelle unter einer Anleitung heißt nicht, dass sie jeden einzelnen Satz stützt.
 
+## Wie gut die Hilfe bei Problemen belegt ist
+
+Die Ursachen in `troubles.ts` stützen sich vor allem auf zwei Merkblätter der Bayerischen Gartenakademie zu
+Schadbildern an Gemüse und auf die Ratgeberseiten des Umweltbundesamts. Zu jeder Ursache steht die Quelle dabei. Ohne
+Beleg sind vier: das Gelbwerden reifer Kartoffeln und Zwiebeln, hellgelbe alte Blätter bei Hunger, Kälte und zu enger
+Stand. Dort steht „Erfahrungswerte“.
+
+Empfohlen wird zuerst, was ohne Mittel geht. Die Gießmenge von 15 Litern je Quadratmeter und der Abstand von zwei Tagen
+bei Hitze und fünf bei normalem Sommerwetter stammen aus dem Leitfaden zum Biogarten der Bayerischen Gartenakademie.
+Nach wie vielen Tagen genau Wasser fehlt, hängt vom Boden ab. Deshalb steht das Nachfühlen an erster Stelle.
+
 ## Wie geprüft wird
 
 `tests/referenceValues.ts` enthält die Werte aus den Quellen. `tests/referenceValues.test.ts` vergleicht den Katalog damit:

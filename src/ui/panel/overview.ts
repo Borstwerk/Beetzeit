@@ -56,6 +56,7 @@ export function seasonOverview(
     ...(needsBackup ? [backupSection(actions)] : []),
     ...(question ? [questionSection(actions, question)] : []),
     presentSection(actions, group, present, `Gerade ${whereText(group)}`),
+    ...(group.plantings.length ? [helpSection(actions)] : []),
     ...(isExample ? [] : [journalSection(actions, garden)]),
     ...(group.plantings.length ? [printSection(actions)] : []),
     ...(repeatInto !== undefined && repeatInto > year ? [nextYearSection(actions, repeatInto)] : []),
@@ -193,6 +194,26 @@ function nextYearSection(actions: PanelActions, year: number): HTMLElement {
         }),
         'next-year',
       ),
+    ),
+  );
+}
+
+function helpSection(actions: PanelActions): HTMLElement {
+  return h(
+    'section',
+    {},
+    h('h2', {}, 'Hilfe'),
+    h('p', {}, 'Gelbe Blätter, Schnecken oder nicht sicher, wie viel Wasser? Hier steht, was zu tun ist.'),
+    h(
+      'div',
+      { class: 'button-row' },
+      withFocusKey(
+        button('Pflanze sieht krank aus', 'plain-button', () => {
+          actions.onFindCause();
+        }),
+        'find-cause',
+      ),
+      withFocusKey(button('Richtig gießen', 'plain-button', actions.onExplainWatering), 'watering'),
     ),
   );
 }

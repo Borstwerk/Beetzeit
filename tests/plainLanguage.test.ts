@@ -3,6 +3,8 @@ import { FAMILIES, PLANTS, RELATIONS } from '../src/domain/catalog';
 import type { CatchUp } from '../src/domain/catchUp';
 import { guideFor } from '../src/domain/guide';
 import { handlingOf } from '../src/domain/catalog/handling';
+import { SIGNS } from '../src/domain/catalog/troubles';
+import { wateringTexts } from '../src/ui/wateringText';
 import { catchUpAdvice, catchUpNote } from '../src/ui/catchUpText';
 import { aPlanting, on } from './builders';
 
@@ -31,6 +33,24 @@ const texts = [
   ...Object.values(FAMILIES).flatMap(({ name, breakText }) => [name, breakText]),
   ...PLANTS.map(({ id }) => handlingOf(id).support?.item ?? ''),
   ...RELATIONS.map(({ reason }) => reason),
+  // Das Fachwort steht nur in `alsoCalled`, als Suchwort für den Laden.
+  ...SIGNS.flatMap(({ name, causes }) => [
+    name,
+    ...causes.flatMap((cause) => [
+      cause.name,
+      cause.clue,
+      ...cause.now,
+      ...cause.prevent,
+      cause.caution ?? '',
+    ]),
+  ]),
+  ...(['summer', 'mild', 'winter'] as const).flatMap((season) =>
+    (['ground', 'pot'] as const).flatMap((kind) => {
+      const plan = { season, litres: 30, isPlanted: true, thirsty: [], frugal: [] };
+      const { check, rhythm, amount, how } = wateringTexts(plan, kind);
+      return [check, rhythm, amount ?? '', ...how];
+    }),
+  ),
   ...PLANTS.flatMap(({ id }) =>
     (['ground', 'pot'] as const).flatMap((bedKind) =>
       (['sow', 'plantOut', 'harvest', 'clear'] as const).flatMap((kind) => {

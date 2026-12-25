@@ -29,6 +29,9 @@ export interface PanelActions {
   /** Neuer Tagebucheintrag, auf Wunsch zu einer Pflanzung. */
   readonly onWriteEntry: (planting?: Planting) => void;
   readonly onOpenJournal: () => void;
+  /** Hilft herauszufinden, was einer Pflanze fehlt, auf Wunsch einer bestimmten. */
+  readonly onFindCause: (planting?: Planting) => void;
+  readonly onExplainWatering: () => void;
   /** Übernimmt den Plan des Vorjahrs in dieses Jahr. */
   readonly onRepeatInto: (year: number) => void;
   readonly onChooseRegion: () => void;
