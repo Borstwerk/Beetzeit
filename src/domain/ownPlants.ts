@@ -51,7 +51,7 @@ export function ownPlantProblem(garden: Garden, own: OwnPlant): string | undefin
     id !== own.id && name.toLocaleLowerCase('de') === own.name.toLocaleLowerCase('de');
   if (plantsFor(garden).some(isSame)) return `„${own.name}“ gibt es schon. Nimm einen anderen Namen.`;
   const wholeYear = { from: -Infinity, to: Infinity };
-  const schedule = schedulePlant(completePlant(own), gardenDay(ANY_YEAR, 1), wholeYear, GERMANY);
+  const schedule = schedulePlant(completePlant(own), gardenDay(ANY_YEAR, 1), wholeYear, { region: GERMANY });
   return 'reason' in schedule
     ? 'So wird sie nicht rechtzeitig reif. Prüf die Monate und die Tage bis zur Ernte.'
     : undefined;

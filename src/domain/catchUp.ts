@@ -4,7 +4,7 @@ import { occupantsOf } from './garden';
 import { lastHarvestDay } from './growth';
 import { isOverdue } from './progress';
 import type { Region } from './region';
-import { gapAround, nextChance, type Period } from './schedule';
+import { gapAround, nextChance, type Period, type Site } from './schedule';
 import { seasonEvents, tasksFrom, type SeasonEvent, type Task } from './season';
 import type { Garden, GardenDay, Planting } from './types';
 
@@ -66,8 +66,12 @@ export function catchUpFor({ day, kind, plantings }: Task, situation: Situation)
 
 /** Dieselbe Pflanzung zum nächsten guten Termin – oder `undefined`, wenn es zu spät ist. */
 export function restarted(planting: Planting, situation: Situation): Planting | undefined {
-  const { today, region } = situation;
-  const chance = nextChance(plantById(planting.plantId), today, gapFor(planting, situation), region);
+  const chance = nextChance(
+    plantById(planting.plantId),
+    situation.today,
+    gapFor(planting, situation),
+    siteOf(planting, situation),
+  );
   if (!chance) return undefined;
   const { from, to } = chance.period;
   // Wer das Abräumen später geplant hat, behält seinen Termin.
@@ -93,7 +97,8 @@ function startAnswer(planting: Planting, situation: Situation): CatchUp {
   const { today, region } = situation;
   const plant = plantById(planting.plantId);
   const gap = gapFor(planting, situation);
-  const chance = nextChance(plant, today, gap, region);
+  const site = siteOf(planting, situation);
+  const chance = nextChance(plant, today, gap, site);
   if (chance) {
     const { from } = chance.period;
     const later = { ...planting, ...chance.period };
@@ -107,7 +112,7 @@ function startAnswer(planting: Planting, situation: Situation): CatchUp {
       ...(reward && { reward: { day: reward.day, kind: reward.kind } }),
     };
   }
-  const hasTimeLeft = nextChance(plant, today, { ...gap, to: Infinity }, region) !== undefined;
+  const hasTimeLeft = nextChance(plant, today, { ...gap, to: Infinity }, site) !== undefined;
   const nextUp = nextOccupant(planting, situation);
   return hasTimeLeft && nextUp ? { kind: 'tooLate', nextUp } : { kind: 'tooLate' };
 }
@@ -115,6 +120,10 @@ function startAnswer(planting: Planting, situation: Situation): CatchUp {
 function harvestAnswer(planting: Planting, { today, region }: Situation): CatchUp {
   const until = lastHarvestDay(plantById(planting.plantId), planting, yearOf(today), region);
   return until < today ? { kind: 'harvestOver' } : { kind: 'harvest', until };
+}
+
+function siteOf({ bedId }: Planting, { garden, region }: Situation): Site {
+  return { region, cover: garden.beds.find(({ id }) => id === bedId)?.cover };
 }
 
 function gapFor(planting: Planting, { garden, today }: Situation): Period {

@@ -8,7 +8,7 @@ import { taskText } from './wording';
 /** Termin mit Ort und Anleitung. So hilft er auch im Garten, wo nur das Handy dabei ist. */
 export function calendarEntry(task: Task, beds: readonly Bed[]): CalendarEntry {
   const places = beds.filter(({ id }) => task.plantings.some(({ bedId }) => bedId === id));
-  const { needs, steps, caution } = guideFor(task, places[0]?.kind);
+  const { needs, steps, caution } = guideFor(task, places[0]);
   const [first] = task.plantings;
   return {
     id: [first.id, task.kind, yearOf(task.day)].join('-'),

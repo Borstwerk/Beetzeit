@@ -26,7 +26,7 @@ function aRegion(shift: number): Region {
 }
 
 function startOf(plantId: string, region: Region, month: number): number {
-  const schedule = schedulePlant(plantById(plantId), on(1, month), ALWAYS, region);
+  const schedule = schedulePlant(plantById(plantId), on(1, month), ALWAYS, { region });
   if ('reason' in schedule) throw new Error(schedule.reason);
   return schedule.period.from;
 }
@@ -91,7 +91,7 @@ describe('Termine in der Region', () => {
   it('beginnen auch in milden Gegenden nicht vor März', () => {
     const pea = plantById('erbse');
     const february = { from: on(1, 2), to: Infinity };
-    expect(schedulePlant(pea, on(1, 2), february, aRegion(-30))).toMatchObject({
+    expect(schedulePlant(pea, on(1, 2), february, { region: aRegion(-30) })).toMatchObject({
       period: { from: on(1, 3) },
     });
   });
@@ -110,9 +110,9 @@ describe('Termine in der Region', () => {
     const blossom = (region: Region): number => region.starts[2] ?? 0;
     const sorted = [...data.places].sort((a, b) => blossom(a) - blossom(b));
     for (const region of [...sorted.slice(0, 20), ...sorted.slice(-20)]) {
-      const failed = PLANTS.filter((plant) => 'reason' in schedulePlant(plant, on(1, 1), ALWAYS, region)).map(
-        (plant) => plant.id,
-      );
+      const failed = PLANTS.filter(
+        (plant) => 'reason' in schedulePlant(plant, on(1, 1), ALWAYS, { region }),
+      ).map((plant) => plant.id);
       expect(failed, region.name).toEqual([]);
     }
   });

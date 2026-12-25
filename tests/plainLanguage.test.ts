@@ -27,6 +27,11 @@ const catchUps: readonly CatchUp[] = [
   { kind: 'clear', nextUp: aPlanting() },
 ];
 
+const COVERED = (['fleece', 'coldFrame', 'greenhouse'] as const).map((cover) => ({
+  kind: 'raised' as const,
+  cover,
+}));
+
 const texts = [
   ...catchUps.flatMap((catchUp) => [catchUpNote(catchUp, today).text, catchUpAdvice(catchUp, today)]),
   ...PLANTS.flatMap(({ name, tip }) => [name, tip ?? '']),
@@ -45,17 +50,17 @@ const texts = [
     ]),
   ]),
   ...(['summer', 'mild', 'winter'] as const).flatMap((season) =>
-    (['ground', 'pot'] as const).flatMap((kind) => {
+    ([{ kind: 'ground' }, { kind: 'pot' }, ...COVERED] as const).flatMap((place) => {
       const plan = { season, litres: 30, isPlanted: true, thirsty: [], frugal: [] };
-      const { check, rhythm, amount, how } = wateringTexts(plan, kind);
+      const { check, rhythm, amount, how } = wateringTexts(plan, place);
       return [check, rhythm, amount ?? '', ...how];
     }),
   ),
   ...PLANTS.flatMap(({ id }) =>
-    (['ground', 'pot'] as const).flatMap((bedKind) =>
+    ([{ kind: 'ground' }, { kind: 'pot' }, ...COVERED] as const).flatMap((place) =>
       (['sow', 'plantOut', 'harvest', 'clear'] as const).flatMap((kind) => {
         const plantings = [aPlanting({ plantId: id })] as const;
-        const { needs, steps, caution } = guideFor({ kind, plantings }, bedKind);
+        const { needs, steps, caution } = guideFor({ kind, plantings }, place);
         return [...needs, ...steps, caution ?? ''];
       }),
     ),

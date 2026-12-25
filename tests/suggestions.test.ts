@@ -28,14 +28,14 @@ describe('Zeitraum finden', () => {
 
   it('pflanzt später, wenn der Platz erst später frei wird', () => {
     const gap = { from: on(1, 6), to: Infinity };
-    expect(schedulePlant(plantById('tomate'), on(15, 6), gap, GERMANY)).toMatchObject({
+    expect(schedulePlant(plantById('tomate'), on(15, 6), gap, { region: GERMANY })).toMatchObject({
       period: { from: on(1, 6) },
     });
   });
 
   it('nennt den Grund, wenn die Zeit nicht reicht', () => {
     const gap = { from: -Infinity, to: on(1, 7) };
-    expect(schedulePlant(plantById('tomate'), on(15, 6), gap, GERMANY)).toEqual({
+    expect(schedulePlant(plantById('tomate'), on(15, 6), gap, { region: GERMANY })).toEqual({
       reason: 'Die Zeit reicht hier nicht bis zur Ernte.',
     });
   });
@@ -43,13 +43,17 @@ describe('Zeitraum finden', () => {
   it('nimmt die zweite Saatzeit, wenn die erste vorbei ist', () => {
     const always = { from: -Infinity, to: Infinity };
     const spinach = plantById('spinat');
-    expect(schedulePlant(spinach, on(1, 4), always, GERMANY)).toMatchObject({ period: { from: on(15, 3) } });
-    expect(schedulePlant(spinach, on(1, 7), always, GERMANY)).toMatchObject({ period: { from: on(15, 8) } });
+    expect(schedulePlant(spinach, on(1, 4), always, { region: GERMANY })).toMatchObject({
+      period: { from: on(15, 3) },
+    });
+    expect(schedulePlant(spinach, on(1, 7), always, { region: GERMANY })).toMatchObject({
+      period: { from: on(15, 8) },
+    });
   });
 
   it('beginnt am betrachteten Tag, wenn die Pflanze sonst längst abgeräumt wäre', () => {
     const always = { from: -Infinity, to: Infinity };
-    expect(schedulePlant(plantById('radieschen'), on(20, 6), always, GERMANY)).toMatchObject({
+    expect(schedulePlant(plantById('radieschen'), on(20, 6), always, { region: GERMANY })).toMatchObject({
       period: { from: on(20, 6) },
     });
   });

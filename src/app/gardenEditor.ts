@@ -12,13 +12,14 @@ import {
   replacePlanting,
   resizeProblem,
 } from '../domain/garden';
+import { followCover } from '../domain/followCover';
 import { withEntry, withoutEntry } from '../domain/journal';
 import { withOwnPlant, withoutOwnPlant } from '../domain/ownPlants';
 import { withDone, withNewDates, withPastDone } from '../domain/progress';
 import type { Task } from '../domain/season';
 import { regionInYear } from '../domain/seasonReports';
-import type { Area, Bed, Garden, JournalEntry, OwnPlant, Planting } from '../domain/types';
-import { taskText } from '../ui/wording';
+import type { Area, Bed, BedCover, Garden, JournalEntry, OwnPlant, Planting } from '../domain/types';
+import { countedText, taskText } from '../ui/wording';
 import { today } from './clock';
 import { EXAMPLE_GARDEN, EXAMPLE_YEAR } from './exampleGarden';
 import { createId } from './id';
@@ -148,8 +149,25 @@ export class GardenEditor {
   changeBed(bed: Bed): string | undefined {
     const { garden } = this.store.state;
     const problem = resizeProblem(garden, bed);
-    if (!problem) this.commit(replaceBed(garden, bed));
-    return problem;
+    if (problem) return problem;
+    const before = garden.beds.find(({ id }) => id === bed.id);
+    const changed = replaceBed(garden, bed);
+    if (before?.cover === bed.cover) this.commit(changed);
+    else this.changeCover(changed, bed, before?.cover);
+    return undefined;
+  }
+
+  /** Ein neuer Schutz verschiebt, was noch nicht im Beet ist. Beides zusammen ist ein Schritt. */
+  private changeCover(garden: Garden, bed: Bed, before: BedCover | undefined): void {
+    const { region } = this.store.state;
+    const moves = followCover({ garden, bed, before, region, today: today() });
+    this.commit(moves.map(({ after }) => after).reduce(replacePlanting, garden));
+    if (moves.length === 0) {
+      this.announce('Geändert. Neue Termine richten sich danach.', { undo: true });
+      return;
+    }
+    const count = countedText(moves.length, 'geplanter Termin passt', 'geplante Termine passen');
+    this.announce(`Geändert. ${count} jetzt zum neuen Schutz.`, { undo: true });
   }
 
   removeBed(bed: Bed): void {

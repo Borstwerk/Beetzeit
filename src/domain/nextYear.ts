@@ -4,6 +4,7 @@ import { plantCount, sideIn } from './garden';
 import { neighboursOf } from './neighbours';
 import { findFixedSpot, findSpot } from './placement';
 import type { Region } from './region';
+import { earliestStart } from './schedule';
 import { standsIn } from './season';
 import type { Bed, Garden, GardenDay, Planting } from './types';
 
@@ -112,10 +113,14 @@ function placeAgain(
     to: to + DAYS_PER_YEAR,
   };
   const isInTime = later.from >= today;
-  const same = isInTime ? findFixedSpot({ garden, beds: [home, ...others], planting: later }) : undefined;
+  const plant = plantById(plantId);
+  // Was im Gewächshaus früh losgeht, darf zum selben Termin nicht ins Freie.
+  const isWarmEnough = ({ cover }: Bed): boolean =>
+    later.from >= earliestStart(plant, yearOf(later.from), { region, cover });
+  const sameTimeBeds = [home, ...others.filter(isWarmEnough)];
+  const same = isInTime ? findFixedSpot({ garden, beds: sameTimeBeds, planting: later }) : undefined;
   if (same) return { placed: [same], reason: '' };
 
-  const plant = plantById(plantId);
   const placed: Planting[] = [];
   let missing = cellsOf(planting);
   let reason = '';

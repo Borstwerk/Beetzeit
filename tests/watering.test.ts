@@ -39,7 +39,8 @@ describe('Gießen', () => {
   });
 
   it('richtet sich nach der Jahreszeit', () => {
-    const rhythmOn = (day: number): string => wateringTexts(wateringPlan(BED, [], day), 'raised').rhythm;
+    const rhythmOn = (day: number): string =>
+      wateringTexts(wateringPlan(BED, [], day), { kind: 'raised' }).rhythm;
     expect(rhythmOn(SUMMER_DAY)).toContain('alle zwei Tage');
     expect(rhythmOn(on(10, 4))).toContain('Regen');
     expect(rhythmOn(on(10, 1))).toContain('nicht gießen');
@@ -47,8 +48,8 @@ describe('Gießen', () => {
 
   it('sagt die Menge in Gießkannen, für Töpfe dagegen gar nicht', () => {
     const plan = wateringPlan(BED, [], SUMMER_DAY);
-    expect(wateringTexts(plan, 'raised').amount).toContain('30 Liter, also 3 große Gießkannen');
-    expect(wateringTexts(plan, 'pot').amount).toBeUndefined();
+    expect(wateringTexts(plan, { kind: 'raised' }).amount).toContain('30 Liter, also 3 große Gießkannen');
+    expect(wateringTexts(plan, { kind: 'pot' }).amount).toBeUndefined();
   });
 
   it('kennt nur Pflanzen aus dem Katalog, und keine ist zugleich durstig und genügsam', () => {

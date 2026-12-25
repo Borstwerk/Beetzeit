@@ -19,6 +19,7 @@ import { SHALLOW_DEPTHS } from './soilDepth';
 import type {
   Area,
   Bed,
+  BedCover,
   BedKind,
   DoneMark,
   Garden,
@@ -35,6 +36,7 @@ import type {
 const FORMAT = 'beetzeit';
 const VERSION = 1;
 const MAX_NAME_LENGTH = 60;
+const BED_COVERS: readonly BedCover[] = ['fleece', 'coldFrame', 'greenhouse'];
 const BED_KINDS: readonly BedKind[] = ['raised', 'ground', 'pot'];
 const TASK_KINDS: readonly SeasonEventKind[] = ['sow', 'plantOut', 'harvest', 'bloom', 'clear'];
 const LAST_YEAR = 9999;
@@ -113,7 +115,7 @@ export function readPhotos(text: string): Photos {
 }
 
 function readBed(entry: unknown): Bed {
-  const { id, name, kind, cols, rows, soil, depthCm } = asRecord(entry);
+  const { id, name, kind, cols, rows, soil, depthCm, cover } = asRecord(entry);
   const knownKind = BED_KINDS.find((candidate) => candidate === kind);
   if (!knownKind) throw damaged();
   return {
@@ -122,11 +124,18 @@ function readBed(entry: unknown): Bed {
     kind: knownKind,
     ...readGround({ cols: asCount(cols, MAX_BED.cols), rows: asCount(rows, MAX_BED.rows) }, soil),
     ...(depthCm === undefined ? {} : { depthCm: asDepth(depthCm) }),
+    ...(cover === undefined ? {} : { cover: asCover(cover) }),
   };
 }
 
 function asDepth(value: unknown): ShallowDepth {
   const known = SHALLOW_DEPTHS.find((depth) => depth === value);
+  if (!known) throw damaged();
+  return known;
+}
+
+function asCover(value: unknown): BedCover {
+  const known = BED_COVERS.find((cover) => cover === value);
   if (!known) throw damaged();
   return known;
 }

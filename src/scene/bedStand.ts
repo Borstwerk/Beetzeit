@@ -1,8 +1,10 @@
 import { BoxGeometry, Group, Mesh, Plane, Vector3, type Ray } from 'three';
 import type { BedYear } from '../domain/bedYear';
+import { dayOfYear } from '../domain/calendar';
 import type { GardenDay, Planting } from '../domain/types';
 import type { Place } from './arrangement';
 import { createBedModel } from './bedModel';
+import { createCover, type Cover } from './covers/cover';
 import { disposeTree } from './dispose';
 import type { VisiblePlants } from './life/surroundings';
 import { cellAt, groundRect, soilLevel } from './layout';
@@ -18,6 +20,7 @@ export interface CellHit {
 export class BedStand {
   readonly group = new Group();
   private readonly model: Group;
+  private readonly cover: Cover | undefined;
   private readonly plants = new Group();
   private readonly plantModels = new Map<Planting, PlantingModel>();
 
@@ -29,7 +32,10 @@ export class BedStand {
     this.model = createBedModel(bed);
     this.plants.position.y = soilLevel(bed);
     this.group.add(this.model, this.plants);
+    this.cover = createCover(bed);
+    if (this.cover) this.group.add(this.cover.object);
     this.updatePlantModels(false);
+    this.updateCover();
   }
 
   get bed(): BedYear['bed'] {
@@ -41,11 +47,13 @@ export class BedStand {
     const isOtherRegion = next.region !== this.bedYear.region;
     this.bedYear = next;
     this.updatePlantModels(isOtherRegion);
+    this.updateCover();
   }
 
   setDay(day: GardenDay): void {
     this.day = day;
     for (const model of this.plantModels.values()) model.update(day);
+    this.updateCover();
   }
 
   placeAt({ x, z }: Place, height: number): void {
@@ -55,6 +63,7 @@ export class BedStand {
   /** Drückt die Pflanzen auf einen Teil ihrer Höhe zusammen. */
   setPlantScale(scale: number): void {
     this.plants.scale.y = scale;
+    this.updateCover();
   }
 
   /** Alle Pflanzen, die gerade zu sehen sind, an ihrer Stelle im Bild. */
@@ -98,6 +107,12 @@ export class BedStand {
   dispose(): void {
     for (const model of this.plantModels.values()) model.dispose();
     disposeTree(this.model);
+    if (this.cover) disposeTree(this.cover.object);
+  }
+
+  private updateCover(): void {
+    const heights = [...this.plantModels.values()].map((model) => model.height);
+    this.cover?.update(dayOfYear(this.day), Math.max(0, ...heights) * this.plants.scale.y);
   }
 
   private updatePlantModels(rebuildAll: boolean): void {

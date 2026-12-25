@@ -2,7 +2,7 @@ import { formatDay, formatDayIn, yearOf } from '../../domain/calendar';
 import type { CatchUp } from '../../domain/catchUp';
 import { guideFor } from '../../domain/guide';
 import type { Task } from '../../domain/season';
-import type { BedKind, GardenDay, Planting, SeasonEventKind } from '../../domain/types';
+import type { Bed, GardenDay, Planting, SeasonEventKind } from '../../domain/types';
 import { catchUpAdvice, catchUpNote } from '../catchUpText';
 import { button, h } from '../dom';
 import { sourceList } from '../sources';
@@ -33,7 +33,7 @@ export type GuideAnswer = 'show' | 'restart' | 'remove';
 /** Erklärt eine Aufgabe und bei Verpasstem, ob sie noch geht. */
 export function openGuideDialog(
   task: Task,
-  bedKind: BedKind,
+  bed: Bed,
   missed: Missed | undefined,
 ): Promise<GuideAnswer | undefined> {
   return openDialog<GuideAnswer>(taskText(task), (close) => [
@@ -47,7 +47,7 @@ export function openGuideDialog(
     ),
     ...(missed ? [missedNote(missed, close)] : []),
     // Wofür es zu spät ist, braucht niemand mehr eine Anleitung.
-    ...(missed && isTooLate(missed) ? [] : instructions(atNewDate(task, missed), bedKind)),
+    ...(missed && isTooLate(missed) ? [] : instructions(atNewDate(task, missed), bed)),
     h(
       'div',
       { class: 'dialog-actions' },
@@ -61,8 +61,8 @@ export function openGuideDialog(
   ]);
 }
 
-function instructions(task: Task, bedKind: BedKind): HTMLElement[] {
-  const { needs, steps, caution, sources } = guideFor(task, bedKind);
+function instructions(task: Task, bed: Bed): HTMLElement[] {
+  const { needs, steps, caution, sources } = guideFor(task, bed);
   return [
     ...(needs.length > 0
       ? [

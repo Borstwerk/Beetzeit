@@ -82,7 +82,7 @@ describe('Eigene Pflanzen', () => {
     const earlier = aPlanting({ ...summerOf(2026) });
     expect(rotationIssues(aPlanting({ plantId: HARZFEUER.id }), [earlier])).toHaveLength(1);
     const guideOf = (plantId: string) =>
-      guideFor({ kind: 'harvest', plantings: [aPlanting({ plantId })] }, 'ground').steps;
+      guideFor({ kind: 'harvest', plantings: [aPlanting({ plantId })] }, { kind: 'ground' }).steps;
     expect(guideOf(HARZFEUER.id)).toEqual(guideOf('tomate'));
   });
 

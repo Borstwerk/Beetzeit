@@ -24,6 +24,7 @@ import type { Area, Bed, GardenDay, Planting } from '../domain/types';
 import { arrange, type Arrangement, type Place } from './arrangement';
 import { BedStand } from './bedStand';
 import { CameraRig, type Viewport } from './cameraRig';
+import { coverHeight } from './covers/cover';
 import { disposeTree } from './dispose';
 import type { Shot } from './framing';
 import { GardenPlot, plotSize } from './gardenPlot';
@@ -275,7 +276,11 @@ export class GardenScene {
     const subject = {
       beds: this.arrangement,
       soilLevel: Math.max(...this.members.map(({ bed }) => soilLevel(bed))),
-      plantHeight: Math.max(0, ...this.members.flatMap(({ plantings }) => plantings.map(usualHeight))),
+      plantHeight: Math.max(
+        0,
+        ...this.members.flatMap(({ plantings }) => plantings.map(usualHeight)),
+        ...this.members.map(({ bed }) => coverHeight(bed) - soilLevel(bed)),
+      ),
     };
     return this.view === 'garden' ? gardenShot(subject) : soilShot(subject, this.soilMemory.lift);
   }

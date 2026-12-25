@@ -136,6 +136,9 @@ export interface Area {
 /** Hochbeet mit Brettern, ebenerdiges Beet oder ein Gefäß, vom Topf bis zum Balkonkasten. */
 export type BedKind = 'raised' | 'ground' | 'pot';
 
+/** Was ein Beet vor Kälte schützt. Das Gewächshaus ist ungeheizt, auch ein Folientunnel zählt dazu. */
+export type BedCover = 'fleece' | 'coldFrame' | 'greenhouse';
+
 /** Erdtiefen, bei denen nicht mehr alles wächst. Gemessen in cm. */
 export type ShallowDepth = 15 | 20 | 30 | 40;
 
@@ -152,6 +155,8 @@ export interface Bed {
   readonly soil?: readonly string[];
   /** Wie tief die Erde ist. Fehlt, wenn sie für alles reicht. */
   readonly depthCm?: ShallowDepth;
+  /** Fehlt, wenn das Beet im Freien liegt. */
+  readonly cover?: BedCover;
 }
 
 export type SeasonEventKind = 'sow' | 'plantOut' | 'harvest' | 'bloom' | 'clear';

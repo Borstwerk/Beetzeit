@@ -1,4 +1,4 @@
-import type { BedKind, Plant } from '../domain/types';
+import type { Bed, Plant } from '../domain/types';
 import { LITRES_PER_SQUARE_METRE, type WateringPlan, type WateringSeason } from '../domain/watering';
 
 const CAN_LITRES = 10;
@@ -15,6 +15,12 @@ const POT_RHYTHM: Readonly<Record<WateringSeason, string>> = {
   mild: 'Fühl alle paar Tage nach und gieß, sobald die Erde oben trocken ist.',
   winter:
     'Gieß nur an frostfreien Tagen ein wenig, wenn die Erde ganz trocken ist und noch etwas darin wächst.',
+};
+/** Ins Gewächshaus kommt kein Regen, dort zählt wie im Topf nur das Nachfühlen. */
+const GREENHOUSE_RHYTHM: Readonly<Record<WateringSeason, string>> = {
+  ...POT_RHYTHM,
+  summer:
+    'Fühl jeden zweiten Tag nach. Hier regnet es nicht hinein, darum kommt alles Wasser von dir. Lüfte nach dem Gießen, dann trocknen die Blätter schnell.',
 };
 const CHECK: Readonly<Record<'bed' | 'pot', string>> = {
   bed: 'Grab mit der Hand ein kleines Loch. Ist die Erde eine Handbreit tief noch feucht, brauchst du nicht zu gießen.',
@@ -40,12 +46,15 @@ export interface WateringTexts {
   readonly frugal: string | undefined;
 }
 
-export function wateringTexts(plan: WateringPlan, kind: BedKind): WateringTexts {
+export function wateringTexts(
+  plan: WateringPlan,
+  { kind, cover }: Pick<Bed, 'kind' | 'cover'>,
+): WateringTexts {
   const isPot = kind === 'pot';
   const { season, thirsty, frugal } = plan;
   return {
     check: CHECK[isPot ? 'pot' : 'bed'],
-    rhythm: (isPot ? POT_RHYTHM : BED_RHYTHM)[season],
+    rhythm: (isPot ? POT_RHYTHM : cover === 'greenhouse' ? GREENHOUSE_RHYTHM : BED_RHYTHM)[season],
     amount: isPot || season === 'winter' ? undefined : amountText(plan),
     how: isPot ? HOW_IN_POT : HOW_IN_BED,
     thirsty: thirsty.length > 0 ? `Immer durstig: ${namesOf(thirsty)}. Lass sie nie austrocknen.` : undefined,

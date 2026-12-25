@@ -244,5 +244,17 @@ export const SOURCES: Readonly<Record<string, Source>> = {
     title: '„Schneckenkorn & Schneckenmittel im Test“, Öko-Test, 2016',
     url: 'https://www.oekotest.de/bauen-wohnen/10-Schneckenmittel-im-Test_108652_1.html',
   },
+  'lwg-vlies': {
+    title: '„Folien und Vliese zur Gemüseverfrühung“, Bayerische Gartenakademie, Infoschrift 2107',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/2107-2020.pdf',
+  },
+  'lwg-gewaechshaus': {
+    title: '„Urban Gardening: Mini-Gewächshaus“, Bayerische Gartenakademie',
+    url: 'https://www.lwg.bayern.de/landespflege/gartendokumente/merkblaetter/272415/index.php',
+  },
+  'gartenjournal-fruehbeet': {
+    title: '„Frühbeet anlegen“, Gartenjournal',
+    url: 'https://www.gartenjournal.net/fruehbeet-anlegen',
+  },
   praxis: { title: 'Erfahrungswerte aus verbreiteten Gartentabellen, Wirkung nicht nachgewiesen' },
 };

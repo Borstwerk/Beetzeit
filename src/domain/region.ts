@@ -94,9 +94,9 @@ export function isLocal(region: Region): boolean {
 /** Ab hier zählt für neue Pflanzungen das Ende der Saison, und das unterscheidet sich kaum nach Region. */
 export const MIDSUMMER = dayOf(1, 7);
 /** Davor ist der Boden meist zu nass und zu kalt, auch wenn die Hasel schon blüht. */
-const SOIL_IS_WORKABLE = dayOf(1, 3);
+export const SOIL_IS_WORKABLE = dayOf(1, 3);
 /** Was erst ab Mai ins Beet darf, verträgt meist keinen Frost. */
-const FROST_SENSITIVE_FROM = 5;
+export const FROST_SENSITIVE_FROM = 5;
 /** Ab Mitte Mai ist kaum noch Frost zu erwarten. */
 const ICE_SAINTS_ARE_OVER = 15;
 

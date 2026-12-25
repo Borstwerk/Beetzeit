@@ -35,7 +35,7 @@ export function createHelping(store: Store): Helping {
       store.update({ isPlaying: false });
       const { garden, day } = store.state;
       const bed = currentBed(store.state);
-      void openWateringDialog(bed.name, bed.kind, wateringPlan(bed, garden.plantings, Math.round(day)));
+      void openWateringDialog(bed, wateringPlan(bed, garden.plantings, Math.round(day)));
     },
   };
 }

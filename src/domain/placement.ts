@@ -136,7 +136,7 @@ function candidatesFor(
   let timeObstacle: string | undefined;
   for (const area of areas) {
     for (const gap of freeGaps(occupantsOf(garden, bed.id, area), { from, to: until })) {
-      const schedule = schedulePlant(plant, gap.from, gap, region);
+      const schedule = schedulePlant(plant, gap.from, gap, { region, cover: bed.cover });
       if ('reason' in schedule) {
         // Ist die Fläche das ganze Jahr frei, liegt es an der Jahreszeit und nicht an den anderen Pflanzen.
         if (gap.from === from && gap.to === Infinity) timeObstacle = TOO_LATE;

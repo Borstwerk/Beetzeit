@@ -46,13 +46,15 @@ describe('Anleitungen', () => {
   });
 
   it('erklären im Topf Loch, Erde und Gießen statt Harken', () => {
-    const { needs, steps, sources } = guideFor({ kind: 'plantOut', plantings: [lettuce] }, 'pot');
+    const { needs, steps, sources } = guideFor({ kind: 'plantOut', plantings: [lettuce] }, { kind: 'pot' });
     expect(needs).toContain('Gemüseerde aus dem Sack');
     expect(steps.join(' ')).toContain('unten ein Loch');
     expect(steps.join(' ')).toContain('trocknet die Erde schnell');
     expect(steps.join(' ')).not.toContain('harke');
     expect(sources).toContain('cornell-kuebel');
-    expect(guideFor({ kind: 'clear', plantings: [lettuce] }, 'pot').steps.at(-1)).toContain('frische Erde');
+    expect(guideFor({ kind: 'clear', plantings: [lettuce] }, { kind: 'pot' }).steps.at(-1)).toContain(
+      'frische Erde',
+    );
   });
 
   it.each(PLANTS.map((plant) => [plant.name, plant.id] as const))(

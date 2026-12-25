@@ -10,6 +10,7 @@ import type { Task } from '../domain/season';
 import type {
   Area,
   Bed,
+  BedCover,
   Evidence,
   GardenDay,
   Harvest,
@@ -162,6 +163,12 @@ export function soilNeedText(plant: Plant): string {
   return `Erde: mindestens etwa ${soilNeedOf(kindOf(plant)).cm} cm tief`;
 }
 
+export const COVER_LABEL: Readonly<Record<BedCover, string>> = {
+  fleece: 'mit Vlies',
+  coldFrame: 'Frühbeet',
+  greenhouse: 'im Gewächshaus',
+};
+
 /** Größe und Besonderheiten, wie „200 × 100 cm, L-Form, 30 cm tiefe Erde“. */
 export function bedText(bed: Bed): string {
   const { shape } = recognizeShape(bed) ?? {};
@@ -169,6 +176,7 @@ export function bedText(bed: Bed): string {
     sizeText({ w: bed.cols, h: bed.rows }),
     ...(bed.kind === 'pot' ? ['Topf'] : []),
     ...(bed.soil ? [shape ? SHAPE_LABEL[shape] : 'eigene Form'] : []),
+    ...(bed.cover ? [COVER_LABEL[bed.cover]] : []),
     ...(bed.depthCm ? [`${bed.depthCm} cm tiefe Erde`] : []),
   ].join(', ');
 }

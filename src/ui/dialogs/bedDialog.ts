@@ -1,6 +1,6 @@
 import { CELL_CM, MAX_BED } from '../../domain/garden';
 import { DEEP_ENOUGH_CM, SHALLOW_DEPTHS } from '../../domain/soilDepth';
-import type { Bed, BedKind, ShallowDepth } from '../../domain/types';
+import type { Bed, BedCover, BedKind, ShallowDepth } from '../../domain/types';
 import { button, h } from '../dom';
 import { openDialog } from './dialog';
 import { USUAL_POT, createPotSizes, type BedSize } from './potSizes';
@@ -28,12 +28,26 @@ const DEPTH_HINT: Readonly<Record<BedKind, string>> = {
   pot: 'Miss den Topf innen und zieh etwa 3 cm ab, denn bis zum Rand füllt man ihn nicht.',
 };
 
+const COVER_CHOICE: Readonly<Record<BedCover, string>> = {
+  fleece: 'Vlies: leichtes Tuch über den Pflanzen',
+  coldFrame: 'Frühbeet: Kasten mit durchsichtigem Deckel',
+  greenhouse: 'Gewächshaus oder Folientunnel, ungeheizt',
+};
+const COVERS = Object.keys(COVER_CHOICE) as BedCover[];
+const NO_COVER_HINT = 'Mit einem Schutz darf vieles früher ins Beet.';
+const WARMTH_LOVERS = 'Gurken, Kürbisse und Zucchini warten trotzdem bis Mitte Mai.';
+const COVER_HINT: Readonly<Record<BedCover, string>> = {
+  fleece: `Salat und Radieschen dürfen etwa zwei Wochen früher hinein, Tomaten eine. ${WARMTH_LOVERS}`,
+  coldFrame: `Salat und Radieschen dürfen etwa drei Wochen früher hinein, Tomaten zwei. ${WARMTH_LOVERS}`,
+  greenhouse: `Salat und Radieschen dürfen etwa vier Wochen früher hinein, Tomaten drei. ${WARMTH_LOVERS}`,
+};
+
 /** Fragt Name, Art, Größe und Form ab. `findProblem` sagt, warum etwas davon nicht geht. */
 export function openBedDialog(
   bed: Bed | undefined,
   findProblem: (details: BedDetails) => string | undefined,
 ): Promise<BedDialogResult | undefined> {
-  const { name, kind: firstKind, depthCm, ...ground } = bed ?? NEW_BED;
+  const { name, kind: firstKind, depthCm, cover: firstCover, ...ground } = bed ?? NEW_BED;
   return openDialog(bed ? 'Beet ändern' : 'Neues Beet', (close) => {
     const nameInput = h('input', {
       attributes: { value: name, maxlength: '60', placeholder: 'zum Beispiel Beet am Zaun' },
@@ -54,6 +68,16 @@ export function openBedDialog(
     const soilDepth = depthSelect(depthCm);
     const depthHint = h('span', { class: 'hint' });
     const depthField = h('label', { class: 'field' }, 'Wie tief ist die Erde?', soilDepth, depthHint);
+    const cover = coverSelect(firstCover);
+    const coverHint = h('span', { class: 'hint' });
+    const coverField = h('label', { class: 'field' }, 'Schützt etwas das Beet vor Kälte?', cover, coverHint);
+    const chosenCover = (): BedCover | undefined => COVERS.find((id) => id === cover.value);
+    const explainCover = (): void => {
+      const chosen = chosenCover();
+      coverHint.textContent = chosen ? COVER_HINT[chosen] : NO_COVER_HINT;
+    };
+    cover.addEventListener('change', explainCover);
+    explainCover();
     const shape = createShapeEditor(ground);
     const applySize = (size: BedSize): void => {
       width.value = String(size.cols * CELL_CM);
@@ -67,6 +91,7 @@ export function openBedDialog(
       shape.element.hidden = kind === 'pot';
       potSizes.hidden = kind !== 'pot';
       depthField.hidden = kind === 'ground';
+      coverField.hidden = kind === 'pot';
       depthHint.textContent = DEPTH_HINT[kind];
     };
     showKind();
@@ -98,6 +123,7 @@ export function openBedDialog(
       ),
       h('p', { class: 'quiet' }, 'In Schritten von 25 cm. Die Himmelsrichtung bestimmt Licht und Schatten.'),
       depthField,
+      coverField,
       shape.element,
       problem,
       h(
@@ -122,11 +148,13 @@ export function openBedDialog(
       const kind = currentKind();
       const { cols, rows } = shape.ground;
       const chosenDepth = SHALLOW_DEPTHS.find((depth) => String(depth) === soilDepth.value);
+      const cover = kind === 'pot' ? undefined : chosenCover();
       const details: BedDetails = {
         name: nameInput.value.trim() || DEFAULT_NAME[kind],
         kind,
         ...(kind === 'pot' ? { cols, rows } : shape.ground),
         ...(chosenDepth && kind !== 'ground' ? { depthCm: chosenDepth } : {}),
+        ...(cover ? { cover } : {}),
       };
       problem.textContent = hasSoil(details)
         ? (findProblem(details) ?? '')
@@ -148,6 +176,17 @@ function depthSelect(depthCm: ShallowDepth | undefined): HTMLSelectElement {
     ),
   );
   select.value = String(depthCm ?? '');
+  return select;
+}
+
+function coverSelect(cover: BedCover | undefined): HTMLSelectElement {
+  const select = h(
+    'select',
+    {},
+    h('option', { attributes: { value: '' } }, 'Nein, es liegt im Freien'),
+    ...COVERS.map((id) => h('option', { attributes: { value: id } }, COVER_CHOICE[id])),
+  );
+  select.value = cover ?? '';
   return select;
 }
 

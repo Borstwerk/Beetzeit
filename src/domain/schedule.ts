@@ -1,11 +1,18 @@
 import { DAYS_PER_YEAR, OPEN_END, dayOf, gardenDay, lastDayOf, yearOf } from './calendar';
-import { localPlantingDay, type Region } from './region';
-import type { GardenDay, MonthRange, Plant, Planting } from './types';
+import { withHeadStart } from './cover';
+import { earliestPlantingDay, localPlantingDay, type Region } from './region';
+import type { BedCover, DayOfYear, GardenDay, MonthRange, Plant, Planting } from './types';
 
 /** Zeitraum, beide Tage einschließlich. */
 export interface Period {
   readonly from: GardenDay;
   readonly to: GardenDay;
+}
+
+/** Was den Beginn an einem Ort bestimmt: das Klima und der Schutz über dem Beet. */
+export interface Site {
+  readonly region: Region;
+  readonly cover?: BedCover | undefined;
 }
 
 export type Schedule = { readonly period: Period } | { readonly reason: string };
@@ -41,11 +48,11 @@ export function freeGaps(occupants: readonly Planting[], range: Period): Period[
 }
 
 /**
- * Bester Zeitraum für eine Pflanze im Jahr von `day`, passend zur Region. Gibt es zwei Saatzeiten, zählt die erste, bei der die
- * Pflanze am betrachteten Tag noch nicht abgeräumt ist, sonst die erste mögliche.
+ * Bester Zeitraum für eine Pflanze im Jahr von `day`. Gibt es zwei Saatzeiten, zählt die erste, bei der die Pflanze
+ * am betrachteten Tag noch nicht abgeräumt ist, sonst die erste mögliche.
  */
-export function schedulePlant(plant: Plant, day: GardenDay, gap: Period, region: Region): Schedule {
-  const schedules = startMonths(plant).map((months) => scheduleWithin(plant, day, gap, months, region));
+export function schedulePlant(plant: Plant, day: GardenDay, gap: Period, site: Site): Schedule {
+  const schedules = startMonths(plant).map((months) => scheduleWithin(plant, day, gap, months, site));
   const possible = schedules.filter((schedule) => 'period' in schedule);
   return (
     possible.find(({ period }) => period.to >= day) ??
@@ -62,17 +69,25 @@ export interface Chance {
 }
 
 /** Wann es im Jahr von `today` ab heute noch einmal passt, sodass es in der Lücke bis zur Ernte reicht. */
-export function nextChance(plant: Plant, today: GardenDay, gap: Period, region: Region): Chance | undefined {
+export function nextChance(plant: Plant, today: GardenDay, gap: Period, site: Site): Chance | undefined {
   const year = yearOf(today);
   return startMonths(plant)
     .flatMap((months): Chance[] => {
-      const window = startWindow(months, year, region);
+      const window = startWindow(plant, months, year, site);
       const from = Math.max(window.from, gap.from, today);
       const latestStart = Math.min(window.to, latestStartBefore(plant, year, months, gap.to));
       const to = Math.min(usualEnd(plant, from, year, months), gap.to);
       return from <= latestStart ? [{ period: { from, to }, latestStart }] : [];
     })
     .sort((a, b) => a.period.from - b.period.from)[0];
+}
+
+/** Vorher darf die Pflanze an diesem Ort auf keinen Fall ins Beet. */
+export function earliestStart(plant: Plant, year: number, site: Site): GardenDay {
+  const [months] = startMonths(plant);
+  if (!months) return gardenDay(year, 1);
+  const safeDay = withHeadStart(plant, site.cover, earliestPlantingDay(months[0]));
+  return Math.max(startWindow(plant, months, year, site).from, gardenDay(year, safeDay));
 }
 
 function startMonths({ calendar: { sow, sowAgain, plantOut } }: Plant): MonthRange[] {
@@ -83,16 +98,10 @@ function startMonths({ calendar: { sow, sowAgain, plantOut } }: Plant): MonthRan
  * Ab Mitte des ersten Monats, bei Bedarf früher oder später, aber immer innerhalb der Lücke und lang genug
  * bis zur Ernte.
  */
-function scheduleWithin(
-  plant: Plant,
-  day: GardenDay,
-  gap: Period,
-  months: MonthRange,
-  region: Region,
-): Schedule {
+function scheduleWithin(plant: Plant, day: GardenDay, gap: Period, months: MonthRange, site: Site): Schedule {
   const year = yearOf(day);
-  const window = startWindow(months, year, region);
-  const preferred = gardenDay(year, localPlantingDay(region, dayOf(MIDDLE_OF_MONTH, months[0]), months[0]));
+  const window = startWindow(plant, months, year, site);
+  const preferred = gardenDay(year, startDay(plant, dayOf(MIDDLE_OF_MONTH, months[0]), months[0], site));
   if (plant.perennial && Number.isFinite(gap.to)) {
     return { reason: 'Diese Pflanze bleibt jahrelang stehen. Der Platz ist aber nur für kurze Zeit frei.' };
   }
@@ -126,11 +135,16 @@ function latestStartBefore(plant: Plant, year: number, months: MonthRange, gapEn
   return Math.min(gapEnd, harvestEnd(plant, year, months)) - plant.growth.daysToHarvest;
 }
 
-function startWindow([first, last]: MonthRange, year: number, region: Region): Period {
+function startDay(plant: Plant, day: DayOfYear, firstMonth: number, { region, cover }: Site): DayOfYear {
+  return withHeadStart(plant, cover, localPlantingDay(region, day, firstMonth));
+}
+
+/** Ein Schutz lässt früher anfangen, aber nicht früher aufhören. */
+function startWindow(plant: Plant, [first, last]: MonthRange, year: number, site: Site): Period {
   const wraps = last < first;
   return {
-    from: gardenDay(year, localPlantingDay(region, dayOf(1, first), first)),
-    to: gardenDay(wraps ? year + 1 : year, localPlantingDay(region, lastDayOf(last), first)),
+    from: gardenDay(year, startDay(plant, dayOf(1, first), first, site)),
+    to: gardenDay(wraps ? year + 1 : year, localPlantingDay(site.region, lastDayOf(last), first)),
   };
 }
 

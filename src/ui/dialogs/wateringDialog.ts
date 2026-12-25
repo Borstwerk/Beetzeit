@@ -1,4 +1,4 @@
-import type { BedKind } from '../../domain/types';
+import type { Bed } from '../../domain/types';
 import type { WateringPlan } from '../../domain/watering';
 import { button, h } from '../dom';
 import { sourceList } from '../sources';
@@ -8,9 +8,9 @@ import { openDialog } from './dialog';
 const SOURCES = ['lwg-bewaesserung', 'lwg-biogarten', 'lwg-stadtgarten'];
 
 /** Ob, wie oft und wie viel: ausgerechnet für dieses Beet an diesem Tag. */
-export function openWateringDialog(name: string, kind: BedKind, plan: WateringPlan): Promise<void> {
-  const { check, rhythm, amount, how, thirsty, frugal } = wateringTexts(plan, kind);
-  return openDialog<undefined>(`Richtig gießen: ${name}`, (close) => [
+export function openWateringDialog(bed: Bed, plan: WateringPlan): Promise<void> {
+  const { check, rhythm, amount, how, thirsty, frugal } = wateringTexts(plan, bed);
+  return openDialog<undefined>(`Richtig gießen: ${bed.name}`, (close) => [
     section('Muss ich gießen?', h('p', { attributes: { tabindex: '-1', autofocus: '' } }, check)),
     section('Wie oft?', h('p', {}, rhythm)),
     ...(amount ? [section('Wie viel?', h('p', {}, amount))] : []),

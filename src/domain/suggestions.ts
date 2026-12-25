@@ -59,7 +59,7 @@ function suggest({ garden, bed, area, day, region }: PickedPlace, plant: Plant):
   for (const candidate of areas) {
     const gap = gapAround(day, occupantsOf(garden, bed.id, candidate));
     if (!gap) continue;
-    const schedule = schedulePlant(plant, day, gap, region);
+    const schedule = schedulePlant(plant, day, gap, { region, cover: bed.cover });
     if ('reason' in schedule) {
       reason = schedule.reason;
       continue;

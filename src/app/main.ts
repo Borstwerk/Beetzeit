@@ -106,7 +106,7 @@ async function showGuide(task: Task): Promise<void> {
     region: regionInYear(region, reports, yearOf(now)),
   });
   const missed = catchUp && { catchUp, today: now };
-  const answer = await openGuideDialog(task, currentBed(store.state).kind, missed);
+  const answer = await openGuideDialog(task, currentBed(store.state), missed);
   if (answer === 'restart') editor.restart(task);
   if (answer === 'remove') editor.removePlantings(task.plantings);
   if (answer === 'show') select(task.plantings[0].id, { day: task.day });

@@ -1,9 +1,11 @@
 import { plantById, kindOf } from './catalog';
 import { handlingOf, type PlantingDepth, type Start } from './catalog/handling';
+import { COVER_HELPS_UNTIL, firstStartMonth } from './cover';
 import { dayOfYear, lastDayOf, monthName } from './calendar';
 import { CELL_CM, plantCount } from './garden';
+import { FROST_SENSITIVE_FROM } from './region';
 import type { Task } from './season';
-import type { BedKind, Plant, Planting, Spacing } from './types';
+import type { Bed, BedCover, Plant, Planting, Spacing } from './types';
 
 /** Eine Aufgabe, Schritt für Schritt erklärt für Leute ohne Vorwissen. */
 export interface Guide {
@@ -15,8 +17,6 @@ export interface Guide {
 }
 
 const LAST_FROST_DAY = lastDayOf(5);
-/** Was erst ab Mai ins Beet darf, verträgt meist keinen Frost. */
-const FROST_SENSITIVE_FROM = 5;
 
 const WATER = 'eine Gießkanne, am besten mit Brause';
 const PREPARE_SOIL = 'Zieh das Unkraut heraus, lockere die Erde und harke sie glatt.';
@@ -35,6 +35,33 @@ const WATERING: Readonly<Record<Start['kind'], string>> = {
 const FROST_WARNING =
   'Schau auf den Wetterbericht. Ist in den nächsten Nächten Frost angesagt, warte noch ein paar Tage.';
 
+/** Was der Schutz über dem Beet im Frühling zusätzlich verlangt. */
+interface CoverHandling {
+  readonly need?: string;
+  readonly step: string;
+  readonly source: string;
+}
+
+const COVER_HANDLING: Readonly<Record<BedCover, CoverHandling>> = {
+  fleece: {
+    need: 'das Vlies und ein paar Steine',
+    step: 'Leg das Vlies locker darüber, damit die Pflanzen darunter wachsen können, und beschwer den Rand mit Steinen. Spätestens Anfang Juni nimmst du es an einem trüben Tag wieder ab.',
+    source: 'lwg-vlies',
+  },
+  coldFrame: {
+    step: 'Schließ den Deckel über Nacht. Scheint die Sonne, stell ihn tagsüber auf, sonst wird es darunter zu heiß. Sind die Nächte warm, bleibt er offen.',
+    source: 'gartenjournal-fruehbeet',
+  },
+  greenhouse: {
+    step: 'Öffne an sonnigen Tagen Tür und Fenster, auch wenn es draußen kühl ist. Über 25 Grad schadet den Pflanzen.',
+    source: 'lwg-gewaechshaus',
+  },
+};
+const COVERED_FROST_WARNING =
+  'Schau auf den Wetterbericht. Ist nachts Frost angesagt, warte noch ein paar Tage oder leg zusätzlich ein Vlies über die Pflanzen.';
+const NO_RAIN_INSIDE =
+  'Hier regnet es nicht hinein. Sieh darum alle paar Tage nach, ob die Erde trocken ist.';
+
 const DEPTH_STEP: Readonly<Record<PlantingDepth, string>> = {
   level: 'Setz sie so tief ein, wie sie vorher im Topf stand, und drück die Erde ringsum fest.',
   deep: 'Setz sie so tief ein, dass die untersten Blätter knapp über der Erde sind, und drück die Erde ringsum fest.',
@@ -45,35 +72,46 @@ const DEPTH_STEP: Readonly<Record<PlantingDepth, string>> = {
 
 export function guideFor(
   { kind, plantings }: Pick<Task, 'kind' | 'plantings'>,
-  bedKind: BedKind = 'ground',
+  place: Pick<Bed, 'kind' | 'cover'> = { kind: 'ground' },
 ): Guide {
   const plant = plantById(plantings[0].plantId);
   switch (kind) {
     case 'sow':
     case 'plantOut':
-      return startGuide(plant, plantings, bedKind === 'pot');
+      return startGuide(plant, plantings, place);
     case 'harvest':
     case 'bloom': {
       const { ready, caution, sources } = handlingOf(kindOf(plant));
       return { needs: [], steps: ready, ...(caution ? { caution } : {}), sources };
     }
     case 'clear':
-      return clearGuide(plant, bedKind === 'pot');
+      return clearGuide(plant, place.kind === 'pot');
   }
 }
 
-function startGuide(plant: Plant, plantings: Task['plantings'], isPot: boolean): Guide {
+function startGuide(
+  plant: Plant,
+  plantings: Task['plantings'],
+  { kind, cover }: Pick<Bed, 'kind' | 'cover'>,
+): Guide {
+  const isPot = kind === 'pot';
+  // Ab Juni bleibt alles offen, dann gibt es am Schutz nichts mehr zu tun.
+  const covering =
+    cover && dayOfYear(plantings[0].from) <= COVER_HELPS_UNTIL ? COVER_HANDLING[cover] : undefined;
   const { start, support, startHint, later, sources } = handlingOf(kindOf(plant));
   const count = plantings.reduce((sum, { area }) => sum + plantCount(plant, area), 0);
   const distance = distanceCm(plant.spacing);
   const steps = [
-    mustWaitForWarmth(plant, plantings[0]) && FROST_WARNING,
+    mustWaitForWarmth(plant, plantings[0]) &&
+      (cover && cover !== 'fleece' ? COVERED_FROST_WARNING : FROST_WARNING),
     isPot ? FILL_POT : PREPARE_SOIL,
     support?.step,
     ...placingSteps(start, count, distance),
     startHint,
     WATERING[start.kind],
     isPot && WATER_POT,
+    covering?.step,
+    cover === 'greenhouse' && NO_RAIN_INSIDE,
     later,
     // Zu dicht stehen nur Pflanzen, die in Reihen gesät sind.
     start.kind === 'seed' && start.method === 'rows' && thinningStep(distance),
@@ -82,11 +120,12 @@ function startGuide(plant: Plant, plantings: Task['plantings'], isPot: boolean):
     needs: [
       ...startNeeds(start, count, plant),
       ...(support ? [support.need] : []),
+      ...(covering?.need ? [covering.need] : []),
       ...(isPot ? ['Gemüseerde aus dem Sack'] : []),
       WATER,
     ],
     steps: steps.filter((step) => typeof step === 'string'),
-    sources: isPot ? [...sources, POT_SOURCE] : sources,
+    sources: [...sources, ...(isPot ? [POT_SOURCE] : []), ...(covering ? [covering.source] : [])],
   };
 }
 
@@ -177,9 +216,8 @@ function clearGuide(plant: Plant, isPot: boolean): Guide {
 }
 
 /** Im Mai kann es nachts noch einmal frieren, danach kaum mehr. */
-function mustWaitForWarmth({ calendar }: Plant, { from }: Planting): boolean {
-  const [firstMonth] = calendar.plantOut ?? calendar.sow ?? [1];
-  return firstMonth >= FROST_SENSITIVE_FROM && dayOfYear(from) <= LAST_FROST_DAY;
+function mustWaitForWarmth(plant: Plant, { from }: Planting): boolean {
+  return firstStartMonth(plant) >= FROST_SENSITIVE_FROM && dayOfYear(from) <= LAST_FROST_DAY;
 }
 
 /** Abstand von Pflanze zu Pflanze, wenn sie sich ihren Platz im Raster gleichmäßig teilen. */

@@ -105,7 +105,7 @@ describe('Neuer Termin', () => {
   it.each(PLANTS.map((plant) => [plant.name, plant] as const))(
     'liegt bei %s zu jeder Zeit des Jahres in der Saison und reicht bis zur Ernte',
     (_, plant) => {
-      const schedule = schedulePlant(plant, on(1, 1), { from: -Infinity, to: Infinity }, GERMANY);
+      const schedule = schedulePlant(plant, on(1, 1), { from: -Infinity, to: Infinity }, { region: GERMANY });
       if (!('period' in schedule)) throw new Error('Kein Termin gefunden');
       const area = { x: 0, y: 0, w: 4, h: 4 };
       const planned = aPlanting({ plantId: plant.id, area, ...schedule.period });
