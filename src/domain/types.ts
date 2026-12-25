@@ -1,6 +1,12 @@
 /** Tag im Jahr, 1 bis 365. Schaltjahre spielen für die Beetplanung keine Rolle. */
 export type DayOfYear = number;
 
+/**
+ * Fortlaufender Gartentag: 365 Tage je Jahr, gezählt ab dem Jahr 0. So lassen sich Pflanzungen
+ * vergleichen, die über den Jahreswechsel stehen, etwa Knoblauch oder Feldsalat.
+ */
+export type GardenDay = number;
+
 /** Monatsspanne [von, bis], beide einschließlich. `bis < von` reicht ins Folgejahr. */
 export type MonthRange = readonly [from: number, to: number];
 
@@ -53,6 +59,8 @@ export interface Plant {
     readonly spreadCm: number;
     /** Richtwert: Tage vom Säen oder Auspflanzen im Beet bis zur ersten Ernte oder Blüte. */
     readonly daysToHarvest: number;
+    /** Richtwert: So viele Tage nach der ersten Ernte wird der Platz meist frei. */
+    readonly harvestDays: number;
     readonly foliage: string;
     /** Farbe von Frucht, Blüte oder Wurzel. Fehlt, wenn das Laub selbst geerntet wird. */
     readonly accent?: string;
@@ -96,9 +104,13 @@ export interface Area {
   readonly h: number;
 }
 
+/** Hochbeet mit Brettern oder ebenerdiges Beet. */
+export type BedKind = 'raised' | 'ground';
+
 export interface Bed {
   readonly id: string;
   readonly name: string;
+  readonly kind: BedKind;
   readonly cols: number;
   readonly rows: number;
 }
@@ -107,8 +119,14 @@ export interface Planting {
   readonly id: string;
   readonly bedId: string;
   readonly plantId: string;
-  readonly year: number;
   readonly area: Area;
-  readonly from: DayOfYear;
-  readonly to: DayOfYear;
+  readonly from: GardenDay;
+  /** Letzter Tag im Beet. Dauerkulturen ohne geplantes Ende stehen bis `OPEN_END`. */
+  readonly to: GardenDay;
+}
+
+/** Alles, was gespeichert wird. */
+export interface Garden {
+  readonly beds: readonly Bed[];
+  readonly plantings: readonly Planting[];
 }

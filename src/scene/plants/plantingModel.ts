@@ -11,7 +11,7 @@ import {
 } from 'three';
 import { plantById } from '../../domain/catalog';
 import { growthAt, type GrowthState } from '../../domain/growth';
-import type { Bed, DayOfYear, Plant, Planting } from '../../domain/types';
+import type { Bed, GardenDay, Plant, Planting } from '../../domain/types';
 import { noise, plantSpots } from '../layout';
 import type { PlantBlueprint } from './blueprint';
 import { buildPlant } from './builders';
@@ -66,7 +66,7 @@ export class PlantingModel {
     this.addSupport();
   }
 
-  update(day: DayOfYear): void {
+  update(day: GardenDay): void {
     const state = growthAt(this.plant, this.planting, day);
     this.group.visible = state !== undefined;
     this.height = state ? (this.plant.growth.heightCm / 100) * state.size : 0;

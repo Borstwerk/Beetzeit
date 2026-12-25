@@ -2,34 +2,53 @@ import '@fontsource/barlow/latin-400.css';
 import '@fontsource/barlow/latin-600.css';
 import '@fontsource/barlow-semi-condensed/latin-600.css';
 import './styles.css';
-import { dayOf, formatDay } from '../domain/calendar';
-import { seasonEvents } from '../domain/season';
+import { bedYear, type BedYear } from '../domain/bedYear';
+import { DAYS_PER_YEAR, formatDay, gardenDay, yearOf } from '../domain/calendar';
+import { occupantsOf } from '../domain/garden';
+import { gapAround } from '../domain/schedule';
+import type { Area, GardenDay } from '../domain/types';
 import { h } from '../ui/dom';
-import { createPanel } from '../ui/panel';
+import { createMasthead } from '../ui/masthead';
+import { createPanel } from '../ui/panel/panel';
 import { createPlanView } from '../ui/planView';
 import { createTimeline } from '../ui/timeline';
+import { createToast } from '../ui/toast';
 import { createViewSwitch } from '../ui/viewSwitch';
-import { DEMO_BED, DEMO_HISTORY, DEMO_LATITUDE, DEMO_PLANTINGS, DEMO_YEAR } from './demoGarden';
+import { EXAMPLE_GARDEN } from './exampleGarden';
+import { GardenEditor, NOTHING_PICKED } from './gardenEditor';
+import { createGardenMenu } from './gardenMenu';
 import { Playback } from './playback';
-import { Store, type AppState } from './state';
+import { connectSaving, loadGarden } from './saving';
+import { startScene } from './sceneHost';
+import { Store, currentBed, type AppState } from './state';
+import { openingDay } from './today';
 
-const FIRST_DAY = dayOf(1, 3);
-const LAST_DAY = dayOf(30, 11);
-const OPENING_DAY = dayOf(5, 7);
 const NO_3D_NOTICE = 'Dein Browser kann das Beet nicht in 3D zeigen. Der Plan funktioniert trotzdem.';
 
+const loaded = loadGarden();
+const garden = loaded.garden ?? EXAMPLE_GARDEN;
 const store = new Store({
-  day: OPENING_DAY,
+  garden,
+  undoable: [],
+  redoable: [],
+  bedId: garden.beds[0]?.id ?? '',
+  day: openingDay(garden),
   view: 'garden',
-  selectedId: undefined,
+  ...NOTHING_PICKED,
   isPlaying: false,
   is3DAvailable: true,
+  storageProblem: loaded.problem,
 });
-const events = seasonEvents(DEMO_PLANTINGS);
+
+const toast = createToast(() => {
+  editor.undo();
+});
+const editor = new GardenEditor(store, toast.show);
+const menu = createGardenMenu(store, editor, toast.show);
 
 const playback = new Playback(
   () => store.state.day,
-  LAST_DAY,
+  () => gardenDay(yearOf(store.state.day), DAYS_PER_YEAR),
   (day) => {
     store.update({ day });
   },
@@ -39,115 +58,162 @@ const playback = new Playback(
 );
 
 function select(selectedId: string | undefined): void {
-  store.update({ selectedId });
+  store.update({ ...NOTHING_PICKED, selectedId });
+}
+
+/** Eine freie Stelle wurde gewählt: Pflanze suchen oder die gewählte Pflanzung dorthin setzen. */
+function pickArea(area: Area): void {
+  if (store.state.isMoving) {
+    editor.moveSelectedTo(area);
+    return;
+  }
+  store.update({ ...NOTHING_PICKED, area, isPlaying: false, day: Math.round(store.state.day) });
+}
+
+/** Wechselt den Tag. Eine gewählte Stelle bleibt es nur, solange sie frei ist. */
+function goToDay(day: GardenDay): void {
+  const { area, garden, bedId } = store.state;
+  const isStillFree = area && gapAround(day, occupantsOf(garden, bedId, area));
+  store.update({ day, isPlaying: false, area: isStillFree ? area : undefined });
 }
 
 function togglePlay(): void {
   const { isPlaying, day } = store.state;
-  store.update({ isPlaying: !isPlaying, day: !isPlaying && day >= LAST_DAY ? FIRST_DAY : day });
+  const year = yearOf(day);
+  const isAtEnd = day >= gardenDay(year, DAYS_PER_YEAR);
+  store.update({
+    isPlaying: !isPlaying,
+    day: !isPlaying && isAtEnd ? gardenDay(year, 1) : Math.round(day),
+    area: undefined,
+    isMoving: false,
+  });
 }
 
-const timeline = createTimeline({
-  plantings: DEMO_PLANTINGS,
-  events,
-  firstDay: FIRST_DAY,
-  lastDay: LAST_DAY,
-  onScrub: (day) => {
-    store.update({ day, isPlaying: false });
+const masthead = createMasthead({
+  onSelectBed: (bedId) => {
+    store.update({ ...NOTHING_PICKED, bedId });
   },
-  onTogglePlay: togglePlay,
+  onChangeYear: (step) => {
+    goToDay(store.state.day + step * DAYS_PER_YEAR);
+  },
+  onUndo: () => {
+    editor.undo();
+  },
+  onRedo: () => {
+    editor.redo();
+  },
+  onOpenGarden: menu.open,
 });
+const timeline = createTimeline({ onScrub: goToDay, onTogglePlay: togglePlay });
 const panel = createPanel({
-  plantings: DEMO_PLANTINGS,
-  history: DEMO_HISTORY,
-  events,
   onSelect: select,
   onShowSoil: () => {
     store.update({ view: 'soil' });
   },
+  onNewBed: menu.createBed,
+  onPlant: (planting) => {
+    editor.plant(planting);
+  },
+  onCancelPick: () => {
+    select(undefined);
+  },
+  onChange: (planting) => editor.changePlanting(planting),
+  onRemove: (planting) => {
+    editor.removePlanting(planting);
+  },
+  onMove: (isMoving) => {
+    store.update({ isMoving, isPlaying: false, ...(isMoving ? { view: 'plan' } : {}) });
+  },
 });
-const planView = createPlanView(DEMO_BED, DEMO_PLANTINGS, select);
+const planView = createPlanView({ onSelect: select, onPickArea: pickArea });
 const viewSwitch = createViewSwitch((view) => {
   store.update({ view });
 });
 const datePlate = h('p', { class: 'date-plate' });
-const notice = h('p', { class: 'notice', attributes: { role: 'status' } });
-const canvasHost = h('div', {
-  class: 'canvas-host',
-  attributes: {
-    role: 'img',
-    'aria-label': `${DEMO_BED.name} in 3D. Die Ansicht „Plan“ zeigt dasselbe als Liste.`,
-  },
-});
-const stage = h('main', { class: 'stage' }, canvasHost, planView.element, datePlate, viewSwitch.element);
+const canvasHost = h('div', { class: 'canvas-host', attributes: { role: 'img' } });
+const stage = h(
+  'main',
+  { class: 'stage' },
+  canvasHost,
+  planView.element,
+  datePlate,
+  viewSwitch.element,
+  toast.element,
+);
 
-document
-  .querySelector('#app')
-  ?.append(
-    h(
-      'header',
-      { class: 'masthead' },
-      h('h1', {}, 'Beetzeit'),
-      h('p', {}, `${DEMO_BED.name}, ${DEMO_YEAR}`),
-      h('p', { class: 'quiet' }, 'Beispielgarten'),
-      notice,
-    ),
-    stage,
-    timeline.element,
-    panel.element,
-  );
+document.querySelector('#app')?.append(masthead.element, stage, timeline.element, panel.element);
+
+/** Beet und Jahr aus dem Zustand. Bleibt dasselbe Objekt, solange sich daran nichts ändert. */
+function createBedYearView(): (state: AppState) => BedYear {
+  let shown: { garden: AppState['garden']; view: BedYear } | undefined;
+  return (state) => {
+    const bed = currentBed(state);
+    const year = yearOf(state.day);
+    if (!shown || shown.garden !== state.garden || shown.view.bed !== bed || shown.view.year !== year) {
+      shown = { garden: state.garden, view: bedYear(state.garden, bed, year) };
+    }
+    return shown.view;
+  };
+}
+const viewBedYear = createBedYearView();
 
 function render(state: AppState): void {
-  datePlate.textContent = formatDay(state.day);
-  stage.dataset.view = state.view;
-  timeline.update(state.day, state.isPlaying, state.selectedId);
-  panel.update({
-    day: state.day,
-    selectedId: state.selectedId,
-    isSoilView: state.view === 'soil',
-    canShowSoil: state.is3DAvailable && state.view !== 'soil',
+  const current = viewBedYear(state);
+  const { day, view, selectedId, area, isMoving, isPlaying, is3DAvailable } = state;
+  datePlate.textContent = formatDay(day);
+  canvasHost.setAttribute(
+    'aria-label',
+    `${current.bed.name} in 3D. Die Ansicht „Plan“ lässt sich auch mit der Tastatur bedienen.`,
+  );
+  stage.dataset.view = view;
+  masthead.update({
+    beds: state.garden.beds,
+    bedId: current.bed.id,
+    year: current.year,
+    canUndo: state.undoable.length > 0,
+    canRedo: state.redoable.length > 0,
+    notice: [is3DAvailable ? '' : NO_3D_NOTICE, state.storageProblem].filter(Boolean).join(' '),
   });
-  planView.update(state.day, state.selectedId);
-  viewSwitch.update(state.view, state.is3DAvailable);
-  notice.textContent = state.is3DAvailable ? '' : NO_3D_NOTICE;
+  timeline.update({ bedYear: current, day, isPlaying, selectedId });
+  planView.update({ bedYear: current, day, selectedId, area, isMoving });
+  panel.update({
+    garden: state.garden,
+    bedYear: current,
+    day,
+    selectedId,
+    area,
+    isMoving,
+    isSoilView: view === 'soil',
+    canShowSoil: is3DAvailable && view !== 'soil' && current.soilLayers.length > 0,
+    isExample: state.garden === EXAMPLE_GARDEN,
+  });
+  viewSwitch.update(view, is3DAvailable);
 }
 
 store.subscribe((state, previous) => {
   render(state);
-  if (state.isPlaying !== previous.isPlaying) {
-    if (state.isPlaying) playback.start();
-    else playback.stop();
-  }
+  if (state.isPlaying === previous.isPlaying) return;
+  if (state.isPlaying) playback.start();
+  else playback.stop();
 });
+connectSaving(store);
 render(store.state);
-void startScene();
+void startScene({
+  store,
+  container: canvasHost,
+  viewBedYear,
+  onSelect: select,
+  onPickCell: ({ x, y }) => {
+    pickArea({ x, y, w: 1, h: 1 });
+  },
+});
 
-/** Lädt die 3D-Ansicht nach. Gelingt das nicht, bleibt der Plan als vollwertige Ansicht. */
-async function startScene(): Promise<void> {
-  try {
-    const [{ GardenScene }] = await Promise.all([
-      import('../scene/gardenScene'),
-      // Die Bodenschichten werden mit dieser Schrift bemalt.
-      document.fonts.load('600 54px "Barlow Semi Condensed"'),
-    ]);
-    const scene = new GardenScene({
-      container: canvasHost,
-      bed: DEMO_BED,
-      plantings: DEMO_PLANTINGS,
-      history: DEMO_HISTORY,
-      latitude: DEMO_LATITUDE,
-      onSelect: select,
-    });
-    scene.setDay(store.state.day);
-    store.subscribe((state, previous) => {
-      if (state.day !== previous.day) scene.setDay(state.day);
-      if (state.selectedId !== previous.selectedId) {
-        scene.select(DEMO_PLANTINGS.find((planting) => planting.id === state.selectedId));
-      }
-      if (state.view !== previous.view && state.view !== 'plan') scene.setView(state.view);
-    });
-  } catch (error) {
-    console.error('3D-Ansicht nicht verfügbar', error);
-    store.update({ view: 'plan', is3DAvailable: false });
-  }
-}
+document.addEventListener('keydown', (event) => {
+  const isTyping = event.target instanceof HTMLInputElement && event.target.type !== 'range';
+  if (!(event.ctrlKey || event.metaKey) || isTyping || document.querySelector('dialog[open]')) return;
+  const key = event.key.toLowerCase();
+  if (key !== 'z' && key !== 'y') return;
+  event.preventDefault();
+  if (key === 'y' || event.shiftKey) editor.redo();
+  else editor.undo();
+});

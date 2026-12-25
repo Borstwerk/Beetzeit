@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest';
+import { EXAMPLE_GARDEN } from '../src/app/exampleGarden';
+import { GardenFileError, readGarden, writeGarden } from '../src/domain/gardenFile';
+
+type Json = Record<string, unknown>;
+
+/** Schreibt den Beispielgarten, verändert die Datei und liest sie wieder ein. */
+function readChanged(change: (file: { beds: Json[]; plantings: Json[] } & Json) => void): () => unknown {
+  const file = JSON.parse(writeGarden(EXAMPLE_GARDEN)) as { beds: Json[]; plantings: Json[] } & Json;
+  change(file);
+  return () => readGarden(JSON.stringify(file));
+}
+
+const firstPlanting = (change: Json) =>
+  readChanged((file) => {
+    file.plantings[0] = { ...file.plantings[0], ...change };
+  });
+
+describe('Sicherung', () => {
+  it('liest genau das, was sie geschrieben hat', () => {
+    expect(readGarden(writeGarden(EXAMPLE_GARDEN))).toEqual(EXAMPLE_GARDEN);
+  });
+
+  it('schreibt lesbare Daten und lässt offene Enden leer', () => {
+    const text = writeGarden(EXAMPLE_GARDEN);
+    expect(text).toContain('"2027-05-17"');
+    expect(text).toContain('"to": null');
+    expect(text).not.toContain('9999');
+  });
+
+  it.each([
+    ['keine JSON-Datei', () => readGarden('Hallo'), 'keine Sicherung'],
+    ['fremdes Format', () => readGarden('{"format":"anderes"}'), 'keine Sicherung'],
+    ['neuere Version', readChanged((file) => (file.version = 2)), 'neueren Version'],
+    ['ohne Beete', readChanged((file) => (file.beds = [])), 'kein Beet'],
+    ['unbekannte Pflanze', firstPlanting({ plantId: 'alraune' }), '„alraune“'],
+    ['unbekanntes Beet', firstPlanting({ bedId: 'weg' }), 'beschädigt'],
+    ['außerhalb des Beets', firstPlanting({ area: { x: 7, y: 0, w: 4, h: 1 } }), 'beschädigt'],
+    ['krumme Maße', firstPlanting({ area: { x: 0.5, y: 0, w: 1, h: 1 } }), 'beschädigt'],
+    ['unmögliches Datum', firstPlanting({ from: '2027-02-31' }), 'beschädigt'],
+    ['doppelte Kennung', readChanged((file) => file.plantings.push({ ...file.plantings[0] })), 'beschädigt'],
+  ])('weist ab: %s', (_, read, message) => {
+    expect(read).toThrow(GardenFileError);
+    expect(read).toThrow(message);
+  });
+});

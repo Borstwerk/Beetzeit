@@ -14,10 +14,11 @@ import {
 import { noise } from './layout';
 import { GOLDEN_ANGLE, combine, leaf } from './plants/geometryKit';
 
+/** Radius um ein kleines Beet. Bei großen Beeten wächst die Wiese mit. */
 const RADIUS = 3.6;
 const TUFTS = 1000;
-/** Abstand der Grasbüschel vom Beet, halbe Breite und halbe Tiefe in Metern. */
-const CLEARING = { x: 1.2, z: 0.82 };
+/** So weit bleiben die Grasbüschel vom Beet weg, in Metern. */
+const MARGIN = 0.2;
 
 /** Runde Wiese, die zum Rand hin im Hintergrund verschwindet. */
 export class Meadow {
@@ -29,10 +30,21 @@ export class Meadow {
   });
   private readonly grass = new MeshStandardMaterial({ roughness: 1 });
 
+  private readonly disc = new Mesh(new CircleGeometry(1, 64).rotateX(-Math.PI / 2), this.ground);
+  private readonly tufts = new InstancedMesh(createTuft(), this.grass, TUFTS);
+
   constructor() {
-    const disc = new Mesh(new CircleGeometry(RADIUS, 64).rotateX(-Math.PI / 2), this.ground);
-    disc.receiveShadow = true;
-    this.group.add(disc, this.createTufts());
+    this.disc.receiveShadow = true;
+    this.tufts.receiveShadow = true;
+    this.tufts.frustumCulled = false;
+    this.group.add(this.disc, this.tufts);
+  }
+
+  /** Legt die Wiese um ein Beet mit diesen Maßen in Metern. */
+  surround(width: number, depth: number): void {
+    const radius = Math.max(RADIUS, Math.hypot(width, depth) / 2 + 2.4);
+    this.disc.scale.set(radius, 1, radius);
+    this.placeTufts(radius, width / 2 + MARGIN, depth / 2 + MARGIN);
   }
 
   setColor(color: Color): void {
@@ -40,24 +52,21 @@ export class Meadow {
     this.grass.color.copy(color).multiplyScalar(1.18);
   }
 
-  private createTufts(): InstancedMesh {
-    const blades = createTuft();
-    const mesh = new InstancedMesh(blades, this.grass, TUFTS);
+  private placeTufts(radius: number, clearX: number, clearZ: number): void {
     const up = new Vector3(0, 1, 0);
     for (let i = 0; i < TUFTS; i++) {
-      const distance = RADIUS * 0.88 * Math.sqrt((i + 0.5) / TUFTS);
+      const distance = radius * 0.88 * Math.sqrt((i + 0.5) / TUFTS);
       const position = new Vector3(
         Math.cos(i * GOLDEN_ANGLE) * distance + noise(i) * 0.1,
         0,
         Math.sin(i * GOLDEN_ANGLE) * distance + noise(i + 0.3) * 0.1,
       );
-      const isUnderBed = Math.abs(position.x) < CLEARING.x && Math.abs(position.z) < CLEARING.z;
-      const size = isUnderBed ? 0 : (0.6 + noise(i + 0.6) * 0.8) * (1.15 - distance / RADIUS);
+      const isUnderBed = Math.abs(position.x) < clearX && Math.abs(position.z) < clearZ;
+      const size = isUnderBed ? 0 : (0.6 + noise(i + 0.6) * 0.8) * (1.15 - distance / radius);
       const rotation = new Quaternion().setFromAxisAngle(up, noise(i + 0.9) * 6);
-      mesh.setMatrixAt(i, new Matrix4().compose(position, rotation, new Vector3(size, size, size)));
+      this.tufts.setMatrixAt(i, new Matrix4().compose(position, rotation, new Vector3(size, size, size)));
     }
-    mesh.receiveShadow = true;
-    return mesh;
+    this.tufts.instanceMatrix.needsUpdate = true;
   }
 }
 

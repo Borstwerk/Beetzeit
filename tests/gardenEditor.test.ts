@@ -1,0 +1,93 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { EXAMPLE_GARDEN } from '../src/app/exampleGarden';
+import { GardenEditor, NOTHING_PICKED } from '../src/app/gardenEditor';
+import { Store } from '../src/app/state';
+import type { Garden } from '../src/domain/types';
+import { BED, aGarden, aPlanting, on } from './builders';
+
+const { kind, cols, rows } = BED;
+const DETAILS = { name: 'Neues Beet', kind, cols, rows };
+
+describe('Garten bearbeiten', () => {
+  const announce = vi.fn();
+  let store: Store;
+  let editor: GardenEditor;
+
+  const open = (garden: Garden): void => {
+    store = new Store({
+      garden,
+      undoable: [],
+      redoable: [],
+      bedId: garden.beds[0]?.id ?? '',
+      day: on(15, 6),
+      view: 'garden',
+      ...NOTHING_PICKED,
+      isPlaying: false,
+      is3DAvailable: true,
+      storageProblem: '',
+    });
+    editor = new GardenEditor(store, announce);
+  };
+
+  beforeEach(() => {
+    announce.mockClear();
+    open(aGarden());
+  });
+
+  it('pflanzt, wählt die Pflanzung aus und lässt sich zurücknehmen und wiederholen', () => {
+    editor.plant(aPlanting());
+    const [planted] = store.state.garden.plantings;
+    expect(store.state.selectedId).toBe(planted?.id);
+
+    editor.undo();
+    expect(store.state.garden.plantings).toEqual([]);
+    expect(store.state.selectedId).toBeUndefined();
+
+    editor.redo();
+    expect(store.state.garden.plantings).toEqual([planted]);
+  });
+
+  it('springt zum Pflanztag, wenn die Pflanze heute noch nicht zu sehen wäre', () => {
+    editor.plant(aPlanting({ plantId: 'feldsalat', from: on(20, 8), to: on(30, 11) }));
+    expect(store.state.day).toBe(on(20, 8));
+  });
+
+  it('lehnt Unmögliches ab und sagt warum', () => {
+    editor.plant(aPlanting());
+    const { garden } = store.state;
+    editor.plant(aPlanting());
+    expect(store.state.garden).toBe(garden);
+    expect(announce).toHaveBeenLastCalledWith(expect.stringContaining('Dort steht Tomate'));
+  });
+
+  it('rückt beim Versetzen an den Rand, statt über ihn hinaus', () => {
+    editor.plant(aPlanting());
+    store.update({ isMoving: true });
+    editor.moveSelectedTo({ x: 7, y: 3 });
+    expect(store.state.garden.plantings[0]?.area).toEqual({ x: 6, y: 2, w: 2, h: 2 });
+    expect(store.state.isMoving).toBe(false);
+  });
+
+  it('macht beim ersten eigenen Beet dem Beispiel ein Ende, später nicht mehr', () => {
+    open(EXAMPLE_GARDEN);
+    editor.addBed(DETAILS);
+    expect(store.state.garden.beds.map((bed) => bed.name)).toEqual(['Neues Beet']);
+    editor.addBed({ ...DETAILS, name: 'Zweites' });
+    expect(store.state.garden.beds).toHaveLength(2);
+  });
+
+  it('zeigt nach dem letzten gelöschten Beet wieder das Beispiel', () => {
+    editor.removeBed(BED);
+    expect(store.state.garden).toBe(EXAMPLE_GARDEN);
+    editor.undo();
+    expect(store.state.garden.beds).toEqual([BED]);
+    expect(store.state.bedId).toBe(BED.id);
+  });
+
+  it('stellt das Beispielbeet daneben, ohne eigene Beete anzutasten', () => {
+    editor.addExample();
+    editor.addExample();
+    expect(store.state.garden.beds).toEqual([BED, ...EXAMPLE_GARDEN.beds]);
+    expect(store.state.bedId).toBe(EXAMPLE_GARDEN.beds[0]?.id);
+  });
+});

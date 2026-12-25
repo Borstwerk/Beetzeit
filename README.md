@@ -2,23 +2,30 @@
 
 **Sieh dein Gemüsebeet über das ganze Jahr wachsen, und schau nach, was der Boden noch weiß.**
 
-Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, es werden keine Daten verschickt.
+Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verlässt das Gerät nicht.
 
-> **Stand: Prototyp.** Ein fester Beispielgarten zeigt die Idee. Eigene Beete anlegen kommt als Nächstes.
+> **Stand: in Entwicklung.** Eigene Beete lassen sich anlegen, bepflanzen und speichern. Ein Teil der Pflanzendaten
+> ist noch nicht gegen Fachquellen geprüft.
 
 ![Das Beet im August](docs/bilder/beet.jpg)
 
-## Was der Prototyp zeigt
+## Was es kann
 
-- **Das Gartenjahr als Film.** Zieh den Regler von März bis November oder drück auf Abspielen. Pflanzen keimen,
+- **Eigene Beete.** Hochbeet oder Beet am Boden, bis 6 × 3 Meter. Tippe auf eine freie Stelle, und du bekommst
+  passende Pflanzen mit fertigem Zeitraum vorgeschlagen, gute Nachbarn zuerst.
+- **Das Gartenjahr als Film.** Zieh den Regler durch das Jahr oder drück auf Abspielen. Pflanzen keimen,
   wachsen, reifen und machen Platz für die nächsten. Licht und Schatten folgen dem Sonnenstand.
 - **Das Bodengedächtnis.** Das Beet hebt sich an, darunter liegen die Vorjahre als Erdschichten. So wird sichtbar,
   warum Tomaten nicht dorthin sollten, wo vor zwei Jahren Kartoffeln standen.
 - **Ehrliche Hinweise.** Bei Nachbarschaften steht dabei, ob sie belegt, Erfahrung oder umstritten sind, mit Quelle.
+- **Dein Garten bleibt deiner.** Gespeichert wird im Browser, dazu gibt es eine Sicherungsdatei. Jede Änderung lässt
+  sich rückgängig machen.
 - **95 Pflanzen im Katalog.** Woher die Angaben stammen und was noch geprüft werden muss, steht in
   [docs/PFLANZENDATEN.md](docs/PFLANZENDATEN.md).
 
 ![Das Bodengedächtnis](docs/bilder/boden.jpg)
+
+![Pflanzvorschläge für eine freie Stelle](docs/bilder/plan.jpg)
 
 ## Selbst starten
 

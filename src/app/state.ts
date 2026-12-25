@@ -1,13 +1,24 @@
-import type { DayOfYear } from '../domain/types';
+import type { Area, Bed, Garden, GardenDay } from '../domain/types';
 import type { View } from '../ui/viewSwitch';
 
 export interface AppState {
-  readonly day: DayOfYear;
+  readonly garden: Garden;
+  /** Frühere und zurückgenommene Stände für „Rückgängig“ und „Wiederholen“, jüngster zuletzt. */
+  readonly undoable: readonly Garden[];
+  readonly redoable: readonly Garden[];
+  readonly bedId: string;
+  readonly day: GardenDay;
   readonly view: View;
   readonly selectedId: string | undefined;
+  /** Freie Stelle, für die gerade eine Pflanze gesucht wird. */
+  readonly area: Area | undefined;
+  /** Der nächste Tipp ins Beet versetzt die gewählte Pflanzung. */
+  readonly isMoving: boolean;
   readonly isPlaying: boolean;
   /** Falsch, wenn der Browser kein WebGL kann. Dann bleibt nur der Plan. */
   readonly is3DAvailable: boolean;
+  /** Hinweis, wenn der Garten nicht gespeichert oder geladen werden konnte. Sonst leer. */
+  readonly storageProblem: string;
 }
 
 type Listener = (state: AppState, previous: AppState) => void;
@@ -31,4 +42,10 @@ export class Store {
   subscribe(listener: Listener): void {
     this.listeners.push(listener);
   }
+}
+
+export function currentBed({ garden, bedId }: Pick<AppState, 'garden' | 'bedId'>): Bed {
+  const bed = garden.beds.find((candidate) => candidate.id === bedId) ?? garden.beds[0];
+  if (!bed) throw new Error('Ein Garten hat immer mindestens ein Beet.');
+  return bed;
 }

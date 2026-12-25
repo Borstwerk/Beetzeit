@@ -1,114 +1,119 @@
+import type { BedYear } from '../domain/bedYear';
+import { DAYS_PER_YEAR, MONTH_NAMES, dayOf, formatDay, gardenDay } from '../domain/calendar';
 import { familyOf, plantById } from '../domain/catalog';
-import { dayOf, formatDay, monthName, toDate } from '../domain/calendar';
-import { eventsBetween, type SeasonEvent } from '../domain/season';
-import type { DayOfYear, Planting } from '../domain/types';
+import { eventsBetween } from '../domain/season';
+import type { GardenDay, Planting } from '../domain/types';
 import { button, h } from './dom';
 import { eventText } from './wording';
 
 export interface TimelineOptions {
-  readonly plantings: readonly Planting[];
-  readonly events: readonly SeasonEvent[];
-  readonly firstDay: DayOfYear;
-  readonly lastDay: DayOfYear;
-  readonly onScrub: (day: DayOfYear) => void;
+  readonly onScrub: (day: GardenDay) => void;
   readonly onTogglePlay: () => void;
+}
+
+export interface TimelineState {
+  readonly bedYear: BedYear;
+  readonly day: GardenDay;
+  readonly isPlaying: boolean;
+  readonly selectedId: string | undefined;
 }
 
 export interface Timeline {
   readonly element: HTMLElement;
-  update(day: DayOfYear, isPlaying: boolean, selectedId: string | undefined): void;
+  update(state: TimelineState): void;
 }
 
 /** Jahresregler. Dahinter liegt der Belegungsplan: ein Balken je Pflanzung. */
-export function createTimeline(options: TimelineOptions): Timeline {
-  const { plantings, events, firstDay, lastDay, onScrub, onTogglePlay } = options;
-  const position = (day: DayOfYear): number =>
-    Math.min(100, Math.max(0, ((day - firstDay) / (lastDay - firstDay)) * 100));
-
+export function createTimeline({ onScrub, onTogglePlay }: TimelineOptions): Timeline {
   const slider = h('input', {
     class: 'timeline-slider',
-    attributes: {
-      type: 'range',
-      min: String(firstDay),
-      max: String(lastDay),
-      step: '1',
-      'aria-label': 'Tag im Gartenjahr',
-    },
+    attributes: { type: 'range', step: '1', 'aria-label': 'Tag im Gartenjahr' },
   });
   slider.addEventListener('input', () => {
     onScrub(Number(slider.value));
   });
-
-  const bars = new Map(plantings.map((planting) => [planting.id, createBar(planting, position)]));
-  const lanes = assignLanes(plantings);
-  const track = h(
-    'div',
-    { class: 'timeline-track', attributes: { 'aria-hidden': 'true' } },
-    ...bars.values(),
-  );
-  track.style.setProperty('--lanes', String(Math.max(...lanes.values()) + 1));
-  for (const [id, lane] of lanes) bars.get(id)?.style.setProperty('--lane', String(lane));
-
+  const track = h('div', { class: 'timeline-track', attributes: { 'aria-hidden': 'true' } });
   const playButton = button('', 'play-button', onTogglePlay);
   const element = h(
     'section',
     { class: 'timeline', attributes: { 'aria-label': 'Gartenjahr' } },
     playButton,
-    h('div', { class: 'timeline-body' }, createMonths(firstDay, lastDay, position), track, slider),
+    h('div', { class: 'timeline-body' }, createMonths(), track, slider),
   );
+
+  let shown: BedYear | undefined;
+  let bars = new Map<Planting, HTMLElement>();
 
   return {
     element,
-    update(day, isPlaying, selectedId) {
+    update({ bedYear, day, isPlaying, selectedId }) {
+      if (bedYear !== shown) {
+        shown = bedYear;
+        slider.min = String(gardenDay(bedYear.year, 1));
+        slider.max = String(gardenDay(bedYear.year, DAYS_PER_YEAR));
+        bars = createBars(bedYear);
+        track.replaceChildren(...bars.values());
+        track.style.setProperty('--lanes', String(laneCount(bars)));
+      }
       const today = Math.round(day);
       slider.value = String(today);
-      const happening = eventsBetween(events, today, today).map(eventText);
+      const happening = eventsBetween(bedYear.events, today, today).map(eventText);
       slider.setAttribute('aria-valuetext', [formatDay(today), ...happening].join(', '));
       playButton.dataset.playing = String(isPlaying);
       playButton.setAttribute('aria-label', isPlaying ? 'Anhalten' : 'Gartenjahr abspielen');
-      for (const planting of plantings) {
-        const bar = bars.get(planting.id);
-        bar?.classList.toggle('is-active', day >= planting.from && day <= planting.to);
-        bar?.classList.toggle('is-selected', planting.id === selectedId);
+      for (const [planting, bar] of bars) {
+        bar.classList.toggle('is-active', day >= planting.from && day <= planting.to);
+        bar.classList.toggle('is-selected', planting.id === selectedId);
       }
     },
   };
 }
 
-function createBar(planting: Planting, position: (day: DayOfYear) => number): HTMLElement {
-  const bar = h('span', { class: 'timeline-bar' });
-  const start = position(planting.from);
-  bar.style.left = `${start}%`;
-  bar.style.width = `${position(planting.to) - start}%`;
-  bar.style.backgroundColor = familyOf(plantById(planting.plantId)).color;
-  return bar;
+/** Stelle auf der Zeitachse in Prozent. Was davor oder danach liegt, endet am Rand. */
+function position(day: GardenDay, year: number): number {
+  const dayInYear = day - gardenDay(year, 1);
+  return Math.min(100, Math.max(0, (dayInYear / (DAYS_PER_YEAR - 1)) * 100));
 }
 
-function createMonths(
-  firstDay: DayOfYear,
-  lastDay: DayOfYear,
-  position: (day: DayOfYear) => number,
-): HTMLElement {
-  const first = toDate(firstDay).month;
-  const last = toDate(lastDay).month;
-  const labels = Array.from({ length: last - first + 1 }, (_, index) => {
-    const month = first + index;
-    const label = h('span', {}, monthName(month).slice(0, 3));
-    label.style.left = `${position(dayOf(1, month))}%`;
+function createBars({ plantings, year }: BedYear): Map<Planting, HTMLElement> {
+  const lanes = assignLanes(plantings);
+  return new Map(
+    plantings.map((planting) => {
+      const bar = h('span', { class: 'timeline-bar' });
+      const start = position(planting.from, year);
+      bar.style.left = `${start}%`;
+      bar.style.width = `${position(planting.to, year) - start}%`;
+      bar.style.backgroundColor = familyOf(plantById(planting.plantId)).color;
+      bar.style.setProperty('--lane', String(lanes.get(planting) ?? 0));
+      return [planting, bar];
+    }),
+  );
+}
+
+function laneCount(bars: ReadonlyMap<Planting, HTMLElement>): number {
+  const lanes = [...bars.values()].map((bar) => Number(bar.style.getPropertyValue('--lane')));
+  return Math.max(0, ...lanes) + 1;
+}
+
+function createMonths(): HTMLElement {
+  const labels = MONTH_NAMES.map((name, index) => {
+    // Auf schmalen Bildschirmen bleibt nur der Anfangsbuchstabe stehen.
+    const label = h('span', {}, name.charAt(0), h('span', { class: 'month-rest' }, name.slice(1, 3)));
+    label.style.left = `${position(dayOf(1, index + 1), 0)}%`;
     return label;
   });
   return h('div', { class: 'timeline-months', attributes: { 'aria-hidden': 'true' } }, ...labels);
 }
 
 /** Verteilt die Balken auf möglichst wenige Zeilen, ohne dass sich zwei überdecken. */
-function assignLanes(plantings: readonly Planting[]): Map<string, number> {
-  const laneEnds: DayOfYear[] = [];
-  const lanes = new Map<string, number>();
+function assignLanes(plantings: readonly Planting[]): Map<Planting, number> {
+  const laneEnds: GardenDay[] = [];
+  const lanes = new Map<Planting, number>();
   for (const planting of [...plantings].sort((a, b) => a.from - b.from)) {
     const free = laneEnds.findIndex((end) => end < planting.from);
     const lane = free === -1 ? laneEnds.length : free;
     laneEnds[lane] = planting.to;
-    lanes.set(planting.id, lane);
+    lanes.set(planting, lane);
   }
   return lanes;
 }

@@ -16,7 +16,6 @@
   --sky-top: #8fc0de;
   --sky-bottom: #e2efe9;
   --condensed: 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
-  --lane-height: 6px;
   color-scheme: light;
   font-family: Barlow, 'Segoe UI', sans-serif;
   color: var(--ink);
@@ -32,6 +31,7 @@
 body,
 h1,
 h2,
+h3,
 p,
 ul {
   margin: 0;
@@ -43,13 +43,19 @@ ul {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
   color: inherit;
 }
 
 button {
   cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 :focus-visible {
@@ -88,9 +94,57 @@ button {
   grid-area: masthead;
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 12px;
-  padding: 12px 20px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 16px;
+}
+
+.masthead-tools,
+.year-stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bed-select {
+  flex: 1 1 150px;
+  min-width: 0;
+  height: 40px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.year {
+  min-width: 2.6em;
+  font: 600 1.2rem/1 var(--condensed);
+  text-align: center;
+}
+
+.icon-button {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.year-stepper .icon-button {
+  width: 34px;
+}
+
+.year-stepper {
+  gap: 0;
+}
+
+.icon-button:hover:enabled {
+  background: var(--surface-tint);
 }
 
 .masthead h1 {
@@ -176,18 +230,12 @@ button {
   color: #fff;
 }
 
-.view-button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
 .notice:empty {
   display: none;
 }
 
 .notice {
   flex-basis: 100%;
-  margin-top: 6px;
   padding: 10px 14px;
   border-radius: 8px;
   background: var(--surface-tint);
@@ -201,6 +249,7 @@ button {
   display: none;
   place-items: center;
   padding: 84px 16px 72px;
+  container-type: size;
   background: var(--surface-tint);
 }
 
@@ -215,12 +264,36 @@ button {
 .plan-grid {
   display: grid;
   grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--cols), minmax(0, 1fr));
-  width: min(100%, 820px);
-  max-height: 100%;
+  width: min(100cqw, 100cqh * var(--cols) / var(--rows), 820px);
   aspect-ratio: var(--cols) / var(--rows);
   border: 8px solid #a57c52;
   border-radius: 6px;
   background-color: #5b4030;
+}
+
+.plan-cell {
+  min-width: 0;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.13);
+  background: none;
+  cursor: cell;
+  /* Hier wird eine Fläche aufgezogen, nicht gescrollt. */
+  touch-action: none;
+}
+
+.plan-cell:hover {
+  background: rgb(255 255 255 / 0.16);
+}
+
+.plan-highlight {
+  border: 3px solid var(--sun);
+  border-radius: 5px;
+  background: rgb(244 182 44 / 0.28);
+  pointer-events: none;
+}
+
+.plan-tile:disabled {
+  opacity: 0.75;
 }
 
 .plan-tile {
@@ -303,12 +376,18 @@ button {
   color: var(--ink-soft);
 }
 
-.timeline-months span {
+.timeline-months > span {
   position: absolute;
 }
 
+.month-rest {
+  display: none;
+}
+
 .timeline-track {
-  height: calc(var(--lanes) * var(--lane-height) + 4px);
+  /* Feste Höhe, damit Beet und Plan beim Pflanzen nicht springen. */
+  --lane-height: min(6px, 66px / var(--lanes));
+  height: 70px;
   margin-bottom: 18px;
 }
 
@@ -381,7 +460,11 @@ button {
   }
 
   .masthead {
-    padding-top: 18px;
+    padding: 16px 20px 10px;
+  }
+
+  .month-rest {
+    display: inline;
   }
 
   .panel {
@@ -423,7 +506,7 @@ button {
 }
 
 .plant-button,
-.back-button {
+.plain-button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -435,14 +518,13 @@ button {
 }
 
 .plant-button:hover,
-.back-button:hover {
+.plain-button:hover:enabled {
   background: var(--surface-tint);
 }
 
 .primary-button {
   min-height: 46px;
-  width: 100%;
-  margin-top: 10px;
+  padding: 0 16px;
   border: 0;
   border-radius: 8px;
   background: var(--enamel);
@@ -452,6 +534,248 @@ button {
 
 .primary-button:hover {
   background: var(--enamel-light);
+}
+
+.danger {
+  color: var(--bad);
+}
+
+.panel .primary-button {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.spaced {
+  margin-top: 10px;
+}
+
+.invitation {
+  padding: 14px 16px 16px;
+  border-radius: 10px;
+  background: var(--good-tint);
+}
+
+/* ---------- Formulare ---------- */
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.field input,
+.search {
+  width: 100%;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid #8fa197;
+  border-radius: 8px;
+  background: var(--surface);
+  font-weight: 400;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 12px;
+}
+
+.hint {
+  font-size: 0.84rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+/* ---------- Pflanze wählen ---------- */
+
+.picker-results {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.picker-group summary {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font: 600 1.05rem/1.3 var(--condensed);
+  cursor: pointer;
+}
+
+.picker-good summary {
+  color: var(--good);
+}
+
+.picker-unfavourable summary {
+  color: var(--bad);
+}
+
+.suggestion {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 8px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  text-align: left;
+}
+
+.suggestion:hover:enabled {
+  background: var(--surface-tint);
+}
+
+.suggestion .swatch {
+  margin-top: 6px;
+}
+
+.suggestion-text {
+  display: grid;
+}
+
+.suggestion-text .quiet {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+/* ---------- Dialoge und Meldungen ---------- */
+
+.dialog {
+  width: min(520px, 100vw - 24px);
+  max-height: calc(100svh - 24px);
+  padding: 22px;
+  border: 0;
+  border-radius: 14px;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.dialog[open] {
+  display: grid;
+  gap: 18px;
+}
+
+.dialog::backdrop {
+  background: rgb(10 30 22 / 0.55);
+}
+
+.dialog h2 {
+  font: 600 1.6rem/1.2 var(--condensed);
+}
+
+.dialog h3 {
+  font: 600 1.15rem/1.3 var(--condensed);
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.choices label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+
+.choices input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--enamel);
+}
+
+.form-problem {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.form-problem:empty {
+  display: none;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.dialog-actions .danger:first-child {
+  margin-right: auto;
+}
+
+.bed-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.bed-list span {
+  display: grid;
+}
+
+.toast {
+  position: absolute;
+  bottom: 68px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 12px 16px;
+  translate: -50%;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+}
+
+@media (min-width: 900px) {
+  .toast {
+    bottom: 16px;
+  }
+}
+
+.toast:empty {
+  /* Bleibt im Dokument, damit Vorlesehilfen die nächste Meldung bemerken. */
+  padding: 0;
+}
+
+.toast-button {
+  min-height: 32px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--sun);
+  font-weight: 600;
 }
 
 .swatch {

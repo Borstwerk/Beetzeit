@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { findRelation } from '../src/domain/relations';
 import { rotationIssues } from '../src/domain/rotation';
-import { aPlanting } from './builders';
+import { aPlanting, summerOf } from './builders';
 import expected from './fixtures/pflanzplaner-rules.json';
 
 /**
@@ -48,7 +48,7 @@ describe('Gleiche Ergebnisse wie der Pflanzplaner', () => {
     const actual = ORIGINAL_PLANTS.flatMap((plantId) =>
       previous.flatMap((earlierId) =>
         [1, 3, 4, 5].flatMap((gap) => {
-          const earlier = aPlanting({ plantId: earlierId, year: 2027 - gap });
+          const earlier = aPlanting({ plantId: earlierId, ...summerOf(2027 - gap) });
           const issues = rotationIssues(aPlanting({ plantId }), [earlier]);
           return issues.length ? [`${plantId} ${earlierId} ${gap} ${issues.length}`] : [];
         }),

@@ -1,8 +1,9 @@
-import type { Area, Bed, Spacing } from '../domain/types';
+import type { Area, Bed, BedKind, Spacing } from '../domain/types';
 
 /** Umrechnung vom Beetraster in Meter. Osten ist +x, Süden ist +z. */
 export const CELL = 0.25;
-export const BED_HEIGHT = 0.42;
+/** Höhe der Erdoberfläche über der Wiese. */
+const SOIL_LEVELS: Readonly<Record<BedKind, number>> = { raised: 0.38, ground: 0.05 };
 
 export interface GroundRect {
   readonly centerX: number;
@@ -18,6 +19,25 @@ export function groundRect(bed: Bed, area: Area): GroundRect {
     width: area.w * CELL,
     depth: area.h * CELL,
   };
+}
+
+export function soilLevel(bed: Bed): number {
+  return SOIL_LEVELS[bed.kind];
+}
+
+/** Wer den Rand trifft, meint das Feld daneben. In Feldern gemessen. */
+const EDGE_TOLERANCE = 0.7;
+
+/** Feld im Beetraster an einer Stelle in Metern – oder `undefined` außerhalb des Beets. */
+export function cellAt(bed: Bed, x: number, z: number): { x: number; y: number } | undefined {
+  const column = cellIndex(x / CELL + bed.cols / 2, bed.cols);
+  const row = cellIndex(z / CELL + bed.rows / 2, bed.rows);
+  return column === undefined || row === undefined ? undefined : { x: column, y: row };
+}
+
+function cellIndex(position: number, count: number): number | undefined {
+  if (position < -EDGE_TOLERANCE || position > count + EDGE_TOLERANCE) return undefined;
+  return Math.min(count - 1, Math.max(0, Math.floor(position)));
 }
 
 /** Gemeinsame Fläche zweier Rechtecke. Setzt voraus, dass sie sich überlappen. */

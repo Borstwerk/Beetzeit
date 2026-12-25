@@ -1,4 +1,5 @@
 import { overlaps } from './area';
+import { yearOf } from './calendar';
 import { familyOf, plantById } from './catalog';
 import type { Planting } from './types';
 
@@ -8,16 +9,18 @@ const CABBAGE_FAMILY = 'kreuzbluetler';
 
 export interface RotationIssue {
   readonly earlier: Planting;
+  /** Letztes Jahr, in dem die frühere Pflanze hier stand. */
+  readonly year: number;
   readonly text: string;
   readonly source: string;
   /** Erstes Jahr, in dem die Stelle wieder frei ist. Fehlt, wenn es nur ums Vorjahr geht. */
   readonly freeFrom?: number;
 }
 
-/** Was spricht in der Geschichte dieser Stelle gegen die Pflanzung? */
-export function rotationIssues(planting: Planting, history: readonly Planting[]): RotationIssue[] {
-  return history
-    .filter((earlier) => earlier.bedId === planting.bedId && earlier.year < planting.year)
+/** Was spricht in den Vorjahren gegen diese Pflanzung? Früheres im selben Jahr zählt nicht. */
+export function rotationIssues(planting: Planting, all: readonly Planting[]): RotationIssue[] {
+  return all
+    .filter((earlier) => earlier.bedId === planting.bedId && yearOf(earlier.to) < yearOf(planting.from))
     .filter((earlier) => overlaps(planting.area, earlier.area))
     .flatMap((earlier) => [familyBreakIssue(planting, earlier), cabbageIssue(planting, earlier)])
     .filter((issue) => issue !== undefined);
@@ -31,14 +34,16 @@ function familyBreakIssue(planting: Planting, earlier: Planting): RotationIssue 
   if (plant.perennial && plant.id === previous.id) return undefined;
 
   const family = familyOf(plant);
-  if (planting.year - earlier.year > family.breakYears) return undefined;
-  const freeFrom = earlier.year + family.breakYears + 1;
+  const year = yearOf(earlier.to);
+  if (yearOf(planting.from) - year > family.breakYears) return undefined;
+  const freeFrom = year + family.breakYears + 1;
   return {
     earlier,
+    year,
     freeFrom,
     source: family.source,
     text:
-      `${earlier.year} stand hier ${previous.name} (${family.name}). ` +
+      `${year} stand hier ${previous.name} (${family.name}). ` +
       `Empfohlene Pause: ${family.breakText}, frei ab ${freeFrom}.`,
   };
 }
@@ -46,10 +51,12 @@ function familyBreakIssue(planting: Planting, earlier: Planting): RotationIssue 
 function cabbageIssue(planting: Planting, earlier: Planting): RotationIssue | undefined {
   const plant = plantById(planting.plantId);
   const isCabbageCrop = plant.family === CABBAGE_FAMILY && plant.category !== 'companion';
-  const wasLastYear = planting.year - earlier.year === 1;
+  const year = yearOf(earlier.to);
+  const wasLastYear = yearOf(planting.from) - year === 1;
   if (!isCabbageCrop || !wasLastYear || !RISKY_BEFORE_CABBAGE.has(earlier.plantId)) return undefined;
   return {
     earlier,
+    year,
     source: 'sbb-fruchtfolge',
     text: `Im Vorjahr stand hier ${plantById(earlier.plantId).name}, ebenfalls ein Kreuzblütler: Gefahr von Kohlhernie.`,
   };

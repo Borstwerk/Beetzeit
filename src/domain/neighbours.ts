@@ -21,5 +21,5 @@ export function neighboursOf(planting: Planting, all: readonly Planting[]): Neig
 }
 
 export function growTogether(a: Planting, b: Planting): boolean {
-  return a.year === b.year && a.from <= b.to && b.from <= a.to;
+  return a.from <= b.to && b.from <= a.to;
 }

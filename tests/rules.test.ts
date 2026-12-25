@@ -3,7 +3,7 @@ import { touches, overlaps } from '../src/domain/area';
 import { neighboursOf } from '../src/domain/neighbours';
 import { findRelation } from '../src/domain/relations';
 import { rotationIssues } from '../src/domain/rotation';
-import { aPlanting } from './builders';
+import { aPlanting, on, summerOf } from './builders';
 
 describe('Flächen', () => {
   const field = { x: 0, y: 0, w: 2, h: 2 };
@@ -22,7 +22,7 @@ describe('Nachbarschaft', () => {
   it('zählt nur Pflanzen, die gleichzeitig daneben stehen', () => {
     const beside = { x: 2, y: 0, w: 1, h: 1 };
     const basil = aPlanting({ plantId: 'basilikum', area: beside });
-    const tooEarly = aPlanting({ plantId: 'basilikum', area: beside, from: 60, to: 100 });
+    const tooEarly = aPlanting({ plantId: 'basilikum', area: beside, from: on(1, 3), to: on(10, 4) });
     const tooFar = aPlanting({ plantId: 'basilikum', area: { x: 6, y: 0, w: 1, h: 1 } });
     const otherBed = aPlanting({ plantId: 'basilikum', area: beside, bedId: 'other' });
 
@@ -45,19 +45,29 @@ describe('Nachbarschaft', () => {
 
 describe('Fruchtfolge', () => {
   it('nennt das Jahr, ab dem die Stelle wieder frei ist', () => {
-    const potato = aPlanting({ plantId: 'kartoffel', year: 2025 });
+    const potato = aPlanting({ plantId: 'kartoffel', ...summerOf(2025) });
     const [issue] = rotationIssues(aPlanting(), [potato]);
     expect(issue?.freeFrom).toBe(2030);
     expect(issue?.earlier).toBe(potato);
   });
 
   it('achtet auf die Stelle, nicht auf das ganze Beet', () => {
-    const elsewhere = aPlanting({ plantId: 'kartoffel', year: 2026, area: { x: 4, y: 0, w: 2, h: 2 } });
+    const elsewhere = aPlanting({
+      plantId: 'kartoffel',
+      ...summerOf(2026),
+      area: { x: 4, y: 0, w: 2, h: 2 },
+    });
     expect(rotationIssues(aPlanting(), [elsewhere])).toEqual([]);
   });
 
+  it('zählt bei Pflanzen über den Winter das Jahr, in dem sie weichen', () => {
+    const garlic = aPlanting({ plantId: 'knoblauch', from: on(1, 10, 2025), to: on(1, 7, 2026) });
+    const [issue] = rotationIssues(aPlanting({ plantId: 'zwiebel' }), [garlic]);
+    expect(issue?.freeFrom).toBe(2031);
+  });
+
   it('lässt Dauerkulturen an ihrem Platz', () => {
-    const strawberry = aPlanting({ plantId: 'erdbeere', year: 2026 });
+    const strawberry = aPlanting({ plantId: 'erdbeere', ...summerOf(2026) });
     expect(rotationIssues(aPlanting({ plantId: 'erdbeere' }), [strawberry])).toEqual([]);
   });
 });

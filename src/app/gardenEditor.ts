@@ -1,0 +1,166 @@
+import { dayOfYear, gardenDay, yearOf } from '../domain/calendar';
+import { plantById } from '../domain/catalog';
+import {
+  EMPTY_GARDEN,
+  addBed,
+  addPlanting,
+  plantingProblem,
+  removeBed,
+  removePlanting,
+  replaceBed,
+  replacePlanting,
+  resizeProblem,
+} from '../domain/garden';
+import type { Area, Bed, Garden, Planting } from '../domain/types';
+import { EXAMPLE_GARDEN, EXAMPLE_YEAR } from './exampleGarden';
+import { createId } from './id';
+import { currentBed, type AppState, type Store } from './state';
+import { PLANNING_DAY } from './today';
+
+const UNDO_LIMIT = 50;
+
+/** Teilt dem Nutzer mit, was geschehen ist. Mit `undo` steht „Rückgängig“ daneben. */
+export type Announce = (text: string, options?: { readonly undo: boolean }) => void;
+
+/** Alle Änderungen am Garten. Jede lässt sich rückgängig machen. */
+export class GardenEditor {
+  constructor(
+    private readonly store: Store,
+    private readonly announce: Announce,
+  ) {}
+
+  plant(draft: Planting): void {
+    const planting = { ...draft, id: createId() };
+    if (this.refuse(planting)) return;
+    const { day, garden } = this.store.state;
+    const isVisible = day >= planting.from && day <= planting.to;
+    this.commit(addPlanting(garden, planting), {
+      selectedId: planting.id,
+      day: isVisible ? day : planting.from,
+    });
+    this.announce(`${plantById(planting.plantId).name} gepflanzt.`, { undo: true });
+  }
+
+  /** Ändert Zeitraum oder Fläche. Gibt zurück, ob es geklappt hat. */
+  changePlanting(planting: Planting): boolean {
+    if (this.refuse(planting)) return false;
+    this.commit(replacePlanting(this.store.state.garden, planting));
+    return true;
+  }
+
+  removePlanting(planting: Planting): void {
+    this.commit(removePlanting(this.store.state.garden, planting.id), { selectedId: undefined });
+    this.announce(`${plantById(planting.plantId).name} entfernt.`, { undo: true });
+  }
+
+  /** Setzt die gewählte Pflanzung mit ihrer Nordwestecke auf ein Feld, notfalls etwas zum Rand gerückt. */
+  moveSelectedTo({ x, y }: Pick<Area, 'x' | 'y'>): void {
+    const { garden, selectedId } = this.store.state;
+    const planting = garden.plantings.find((candidate) => candidate.id === selectedId);
+    if (!planting) return;
+    const bed = currentBed(this.store.state);
+    const { w, h } = planting.area;
+    const area = { w, h, x: Math.min(x, bed.cols - w), y: Math.min(y, bed.rows - h) };
+    if (this.changePlanting({ ...planting, area })) this.store.update({ isMoving: false });
+  }
+
+  addBed(details: Omit<Bed, 'id'>): void {
+    const { garden, day } = this.store.state;
+    const bed = { ...details, id: createId() };
+    // Das unveränderte Beispiel macht dem ersten eigenen Beet Platz.
+    const isExample = garden === EXAMPLE_GARDEN;
+    this.commit(addBed(isExample ? EMPTY_GARDEN : garden, bed), {
+      bedId: bed.id,
+      day: gardenDay(yearOf(day), PLANNING_DAY),
+      view: 'plan',
+      isPlaying: false,
+    });
+    this.announce('Beet angelegt. Tippe auf eine freie Stelle, um etwas zu pflanzen.');
+  }
+
+  /** Gibt zurück, warum es nicht geht – oder `undefined`, wenn das Beet geändert ist. */
+  changeBed(bed: Bed): string | undefined {
+    const { garden } = this.store.state;
+    const problem = resizeProblem(garden, bed);
+    if (!problem) this.commit(replaceBed(garden, bed));
+    return problem;
+  }
+
+  removeBed(bed: Bed): void {
+    const remaining = removeBed(this.store.state.garden, bed.id);
+    if (remaining.beds.length === 0) {
+      this.showExample();
+      this.announce(`„${bed.name}“ gelöscht. Du siehst wieder das Beispiel.`, { undo: true });
+      return;
+    }
+    this.commit(remaining);
+    this.announce(`„${bed.name}“ gelöscht.`, { undo: true });
+  }
+
+  /** Stellt das Beispielbeet neben die eigenen Beete, ohne etwas zu ersetzen. */
+  addExample(): void {
+    const { garden, day } = this.store.state;
+    const [example] = EXAMPLE_GARDEN.beds;
+    if (!example) return;
+    if (!garden.beds.some((bed) => bed.id === example.id)) {
+      this.commit({
+        beds: [...garden.beds, example],
+        plantings: [...garden.plantings, ...EXAMPLE_GARDEN.plantings],
+      });
+    }
+    this.store.update({ ...NOTHING_PICKED, bedId: example.id, day: inExampleYear(day) });
+  }
+
+  replaceGarden(garden: Garden): void {
+    this.commit(garden, { bedId: garden.beds[0]?.id ?? '' });
+    this.announce('Sicherung geladen.', { undo: true });
+  }
+
+  undo(): void {
+    const { garden, undoable, redoable } = this.store.state;
+    const previous = undoable.at(-1);
+    if (!previous) return;
+    this.show(previous, { undoable: undoable.slice(0, -1), redoable: [...redoable, garden] });
+  }
+
+  redo(): void {
+    const { garden, undoable, redoable } = this.store.state;
+    const next = redoable.at(-1);
+    if (!next) return;
+    this.show(next, { undoable: [...undoable, garden], redoable: redoable.slice(0, -1) });
+  }
+
+  private showExample(): void {
+    this.commit(EXAMPLE_GARDEN, { day: inExampleYear(this.store.state.day) });
+  }
+
+  private refuse(planting: Planting): boolean {
+    const problem = plantingProblem(this.store.state.garden, planting);
+    if (problem) this.announce(problem);
+    return problem !== undefined;
+  }
+
+  private commit(garden: Garden, change: Partial<AppState> = {}): void {
+    const { garden: previous, undoable } = this.store.state;
+    this.show(garden, { undoable: [...undoable, previous].slice(-UNDO_LIMIT), redoable: [], ...change });
+  }
+
+  /** Zeigt einen Stand und lässt los, was es darin nicht mehr gibt. */
+  private show(garden: Garden, change: Partial<AppState>): void {
+    const next = { ...this.store.state, ...change, garden };
+    const isSelectionThere = garden.plantings.some((planting) => planting.id === next.selectedId);
+    this.store.update({
+      ...change,
+      garden,
+      bedId: currentBed(next).id,
+      area: undefined,
+      ...(isSelectionThere ? {} : { selectedId: undefined, isMoving: false }),
+    });
+  }
+}
+
+export const NOTHING_PICKED = { selectedId: undefined, area: undefined, isMoving: false } as const;
+
+function inExampleYear(day: number): number {
+  return gardenDay(EXAMPLE_YEAR, dayOfYear(day));
+}

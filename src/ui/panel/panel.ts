@@ -1,0 +1,118 @@
+import type { BedYear } from '../../domain/bedYear';
+import { growthAt } from '../../domain/growth';
+import { plantById } from '../../domain/catalog';
+import { eventsBetween } from '../../domain/season';
+import type { Area, Garden, GardenDay, Planting } from '../../domain/types';
+import { h } from '../dom';
+import { phaseText } from '../wording';
+import { plantDetails } from './plantDetails';
+import { createPlantPicker } from './plantPicker';
+import { seasonOverview, soilOverview } from './overview';
+
+const LOOK_AHEAD_DAYS = 14;
+
+export interface PanelActions {
+  readonly onSelect: (plantingId: string | undefined) => void;
+  readonly onShowSoil: () => void;
+  readonly onNewBed: () => void;
+  readonly onPlant: (planting: Planting) => void;
+  readonly onCancelPick: () => void;
+  /** Gibt zurück, ob die Änderung möglich war. */
+  readonly onChange: (planting: Planting) => boolean;
+  readonly onRemove: (planting: Planting) => void;
+  readonly onMove: (isMoving: boolean) => void;
+}
+
+export interface PanelState {
+  readonly garden: Garden;
+  readonly bedYear: BedYear;
+  readonly day: GardenDay;
+  readonly selectedId: string | undefined;
+  readonly area: Area | undefined;
+  readonly isMoving: boolean;
+  readonly isSoilView: boolean;
+  readonly canShowSoil: boolean;
+  readonly isExample: boolean;
+}
+
+export interface Panel {
+  readonly element: HTMLElement;
+  update(state: PanelState): void;
+}
+
+interface Content {
+  /** Ändert sich genau dann, wenn neu gezeichnet werden muss. */
+  readonly key: string;
+  readonly render: () => HTMLElement[];
+}
+
+/** Seitenleiste: Was ist los, was wächst hier, und was passt auf eine freie Stelle? */
+export function createPanel(actions: PanelActions): Panel {
+  const element = h('aside', {
+    class: 'panel',
+    attributes: { 'aria-label': 'Einzelheiten', tabindex: '-1' },
+  });
+  const picker = createPlantPicker(actions);
+  let shownKey = '';
+  let shownBedYear: BedYear | undefined;
+
+  const describe = (state: PanelState): Content => {
+    const { bedYear, area, isMoving, canShowSoil } = state;
+    const day = Math.round(state.day);
+    const selected = bedYear.plantings.find((planting) => planting.id === state.selectedId);
+    if (selected) {
+      const phase = phaseText(selected, day);
+      return {
+        key: ['plant', selected.id, phase, isMoving, canShowSoil].join('|'),
+        render: () => plantDetails(actions, state, selected, phase),
+      };
+    }
+    if (area) {
+      return {
+        key: ['picker', day, area.x, area.y, area.w, area.h].join('|'),
+        render: () => picker.render(state.garden, bedYear.bed, area, day),
+      };
+    }
+    const present = bedYear.plantings.filter((p) => growthAt(plantById(p.plantId), p, day));
+    const presentKey = present.map((planting) => planting.id).join();
+    if (state.isSoilView) {
+      return { key: `soil|${presentKey}`, render: () => soilOverview(actions, bedYear, present) };
+    }
+    const upcoming = eventsBetween(bedYear.events, day, day + LOOK_AHEAD_DAYS);
+    const upcomingKey = upcoming.map((event) => `${event.day}${event.planting.id}`).join();
+    return {
+      key: ['season', state.isExample, presentKey, upcomingKey].join('|'),
+      render: () => seasonOverview(actions, bedYear, present, upcoming, state.isExample),
+    };
+  };
+
+  return {
+    element,
+    update(state) {
+      const content = describe(state);
+      // Beim Abspielen ändert sich der Tag laufend, der Inhalt aber selten.
+      if (content.key === shownKey && state.bedYear === shownBedYear) return;
+      const isSameTopic = topicOf(content.key) === topicOf(shownKey);
+      shownKey = content.key;
+      shownBedYear = state.bedYear;
+      const focused = element.contains(document.activeElement) ? document.activeElement : null;
+      element.replaceChildren(...content.render());
+      if (!isSameTopic) element.scrollTop = 0;
+      if (focused) restoreFocus(element, focused);
+    },
+  };
+}
+
+/** Art des Inhalts samt Pflanzung, ohne die Einzelheiten dahinter. */
+function topicOf(key: string): string {
+  return key.split('|', 2).join('|');
+}
+
+/** Nach dem Neuzeichnen landet der Fokus wieder am selben Bedienelement, sonst an der Leiste selbst. */
+function restoreFocus(panel: HTMLElement, previous: Element): void {
+  const key = previous instanceof HTMLElement ? previous.dataset.focusKey : undefined;
+  const same = [...panel.querySelectorAll<HTMLElement>('[data-focus-key]')].find(
+    (candidate) => candidate.dataset.focusKey === key && !candidate.matches(':disabled'),
+  );
+  (same ?? panel).focus({ preventScroll: same !== undefined });
+}

@@ -17,7 +17,7 @@ const FIELD_OF_VIEW = 30;
 
 /** Kamera mit freier Drehung durch die Nutzerin und sanften Fahrten zwischen zwei Ausschnitten. */
 export class CameraRig {
-  readonly camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 60);
+  readonly camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 120);
   private readonly controls: OrbitControls;
   private transition: { from: Vector3; fromTarget: Vector3; startedAt: number } | undefined;
 

@@ -1,0 +1,87 @@
+import { DAYS_PER_YEAR, OPEN_END, dayOf, gardenDay, lastDayOf, yearOf } from './calendar';
+import type { GardenDay, MonthRange, Plant, Planting } from './types';
+
+/** Zeitraum, beide Tage einschließlich. */
+export interface Period {
+  readonly from: GardenDay;
+  readonly to: GardenDay;
+}
+
+export type Schedule = { readonly period: Period } | { readonly reason: string };
+
+const NO_LIMIT: Period = { from: -Infinity, to: Infinity };
+const LAST_FLOWERS = dayOf(30, 11);
+const MIDDLE_OF_MONTH = 15;
+
+/** Die Lücke rund um einen Tag: vom Ende der vorigen bis zum Anfang der nächsten Belegung. */
+export function gapAround(day: GardenDay, occupants: readonly Planting[]): Period | undefined {
+  let { from, to } = NO_LIMIT;
+  for (const occupant of occupants) {
+    if (occupant.to < day) from = Math.max(from, occupant.to + 1);
+    else if (occupant.from > day) to = Math.min(to, occupant.from - 1);
+    else return undefined;
+  }
+  return { from, to };
+}
+
+/**
+ * Bester Zeitraum für eine Pflanze im Jahr von `day`: ab Mitte des ersten Pflanzmonats, bei Bedarf früher
+ * oder später, aber immer innerhalb der Lücke und lang genug bis zur Ernte.
+ */
+export function schedulePlant(plant: Plant, day: GardenDay, gap: Period): Schedule {
+  const year = yearOf(day);
+  const months = plant.calendar.plantOut ?? plant.calendar.sow;
+  if (!months) return { reason: 'Für diese Pflanze fehlt die Pflanzzeit.' };
+
+  const window = startWindow(months, year);
+  const preferred = gardenDay(year, dayOf(MIDDLE_OF_MONTH, months[0]));
+  if (plant.perennial && Number.isFinite(gap.to)) {
+    return { reason: 'Eine Dauerkultur braucht einen Platz, der frei bleibt.' };
+  }
+  const latestStart = Math.min(window.to, latestStartBefore(plant, year, months, gap.to));
+  const earliestStart = Math.max(window.from, gap.from);
+  if (earliestStart > window.to) return { reason: 'Der Platz wird erst nach der Pflanzzeit frei.' };
+  if (earliestStart > latestStart) return { reason: 'Die Zeit reicht hier nicht bis zur Ernte.' };
+
+  const clampStart = (start: GardenDay): GardenDay => Math.min(Math.max(start, earliestStart), latestStart);
+  const periodFrom = (from: GardenDay): Period => ({
+    from,
+    to: Math.min(usualEnd(plant, from, year, months), gap.to),
+  });
+  const usual = periodFrom(clampStart(preferred));
+  // Wäre die Pflanze am betrachteten Tag schon abgeräumt, dann lieber erst ab diesem Tag.
+  const isOverByThen = usual.to < day;
+  return { period: isOverByThen && day <= latestStart ? periodFrom(clampStart(day)) : usual };
+}
+
+/** Wann der Platz normalerweise wieder frei wird. */
+function usualEnd(plant: Plant, from: GardenDay, year: number, months: MonthRange): GardenDay {
+  if (plant.perennial) return OPEN_END;
+  const { daysToHarvest, harvestDays } = plant.growth;
+  const seasonEnd = harvestEnd(plant, year, months);
+  return Math.max(from + daysToHarvest, Math.min(from + daysToHarvest + harvestDays, seasonEnd));
+}
+
+/** Spätester Beginn, bei dem es vor Ende der Lücke und der Erntezeit noch zur Ernte reicht. */
+function latestStartBefore(plant: Plant, year: number, months: MonthRange, gapEnd: GardenDay): GardenDay {
+  if (plant.perennial) return Infinity;
+  return Math.min(gapEnd, harvestEnd(plant, year, months)) - plant.growth.daysToHarvest;
+}
+
+function startWindow([first, last]: MonthRange, year: number): Period {
+  const wraps = last < first;
+  return {
+    from: gardenDay(year, dayOf(1, first)),
+    to: gardenDay(wraps ? year + 1 : year, lastDayOf(last)),
+  };
+}
+
+/** Ende der Erntezeit, die auf den ersten Pflanzmonat folgt. Reicht oft ins nächste Jahr. */
+function harvestEnd(plant: Plant, year: number, [firstMonth]: MonthRange): GardenDay {
+  const { harvest } = plant.calendar;
+  if (!harvest) return gardenDay(year, LAST_FLOWERS);
+  const [from, to] = harvest;
+  const startsNextYear = from < firstMonth;
+  const endsNextYear = startsNextYear || to < from;
+  return gardenDay(year, lastDayOf(to)) + (endsNextYear ? DAYS_PER_YEAR : 0);
+}

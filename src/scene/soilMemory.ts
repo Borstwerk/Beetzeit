@@ -9,14 +9,16 @@ import {
   PlaneGeometry,
   SRGBColorSpace,
 } from 'three';
+import type { SoilLayer } from '../domain/bedYear';
 import { familyOf, plantById } from '../domain/catalog';
 import type { RotationIssue } from '../domain/rotation';
 import type { Area, Bed, Planting } from '../domain/types';
 import { CELL, groundRect, intersection } from './layout';
 
 const LAYER_THICKNESS = 0.07;
-const LAYER_SPACING = 0.8;
 const PIXELS_PER_CELL = 160;
+/** Größere Bilder schaffen manche Handys nicht. */
+const MAX_TEXTURE_WIDTH = 2048;
 /**
  * Die Schichten werden flach von vorn gesehen. Gestreckte Schrift wirkt aus diesem Blickwinkel
  * wieder normal, wie bei Buchstaben auf der Fahrbahn.
@@ -30,6 +32,8 @@ interface Layer {
   readonly year: number;
   readonly group: Group;
   readonly top: MeshBasicMaterial;
+  /** Zeichnet die Schicht neu, mit dieser Pflanzung obenauf. */
+  readonly redraw: (topmost: Planting | undefined) => void;
 }
 
 /** Die Vorjahre als Erdschichten unter dem Beet. */
@@ -39,22 +43,19 @@ export class SoilMemory {
   readonly lift: number;
 
   private readonly layers: readonly Layer[];
+  /** Abstand der Schichten: Tiefe Beete brauchen mehr, sonst verdecken sie einander. */
+  private readonly spacing: number;
   private readonly columns = new Group();
   private amount = 0;
   private selection: { planting: Planting; issues: readonly RotationIssue[] } | undefined;
 
   constructor(
     private readonly bed: Bed,
-    history: readonly Planting[],
+    layers: readonly SoilLayer[],
   ) {
-    const years = [...new Set(history.map((planting) => planting.year))].sort((a, b) => a - b);
-    this.lift = years.length * LAYER_SPACING + 0.12;
-    this.layers = years.map((year) =>
-      this.createLayer(
-        year,
-        history.filter((planting) => planting.year === year),
-      ),
-    );
+    this.spacing = 0.21 + bed.rows * CELL * 0.47;
+    this.lift = layers.length * this.spacing + 0.3;
+    this.layers = layers.map((layer) => this.createLayer(layer));
     this.group.add(...this.layers.map((layer) => layer.group), this.columns);
     this.setAmount(0);
   }
@@ -64,16 +65,17 @@ export class SoilMemory {
     this.amount = amount;
     this.group.visible = amount > 0.002;
     this.layers.forEach((layer, index) => {
-      layer.group.position.y = 0.05 + amount * (index * LAYER_SPACING + 0.1) + (1 - amount) * index * 0.08;
+      layer.group.position.y = 0.05 + amount * (index * this.spacing + 0.1) + (1 - amount) * index * 0.08;
     });
     this.drawColumns();
   }
 
   select(planting: Planting | undefined, issues: readonly RotationIssue[]): void {
     this.selection = planting ? { planting, issues } : undefined;
-    const concerned = new Set(issues.map((issue) => issue.earlier.year));
     for (const layer of this.layers) {
-      const isDimmed = issues.length > 0 && !concerned.has(layer.year);
+      const issue = issues.find((candidate) => candidate.year === layer.year);
+      layer.redraw(issue?.earlier);
+      const isDimmed = issues.length > 0 && !issue;
       layer.top.color.set(isDimmed ? '#8d8a86' : '#ffffff');
     }
     this.drawColumns();
@@ -95,7 +97,7 @@ export class SoilMemory {
       return;
     }
     for (const issue of issues) {
-      const layer = this.layers.find((candidate) => candidate.year === issue.earlier.year);
+      const layer = this.layers.find((candidate) => candidate.year === issue.year);
       const area = intersection(planting.area, issue.earlier.area);
       if (!layer) continue;
       this.addColumn(area, topOf(layer), bedBottom, WARNING);
@@ -132,12 +134,13 @@ export class SoilMemory {
     }
   }
 
-  private createLayer(year: number, plantings: readonly Planting[]): Layer {
+  private createLayer({ year, plantings }: SoilLayer): Layer {
     const width = this.bed.cols * CELL;
     const depth = this.bed.rows * CELL;
     const side = new MeshStandardMaterial({ color: '#4d3626', roughness: 1 });
     // Ohne Licht und Schatten, damit Farben und Schrift überall gleich gut lesbar sind.
-    const top = new MeshBasicMaterial({ map: this.drawPlan(plantings), toneMapped: false });
+    const { texture, redraw } = this.createPlan(plantings);
+    const top = new MeshBasicMaterial({ map: texture, toneMapped: false });
     // Reihenfolge der Würfelseiten in three.js: rechts, links, oben, unten, vorn, hinten
     const slab = new Mesh(new BoxGeometry(width, LAYER_THICKNESS, depth), [
       side,
@@ -152,21 +155,31 @@ export class SoilMemory {
     sign.position.set(-width / 2 - 0.27, 0.02, depth / 2 - 0.02);
     const group = new Group();
     group.add(slab, sign);
-    return { year, group, top };
+    return { year, group, top, redraw };
   }
 
   /** Zeichnet, was in einem Jahr wo stand. Farbe = Pflanzenfamilie. */
-  private drawPlan(plantings: readonly Planting[]): CanvasTexture {
+  private createPlan(plantings: readonly Planting[]): Pick<Layer, 'redraw'> & { texture: CanvasTexture } {
+    const { cols, rows } = this.bed;
+    const scale = Math.min(1, MAX_TEXTURE_WIDTH / (cols * PIXELS_PER_CELL));
     const canvas = document.createElement('canvas');
-    canvas.width = this.bed.cols * PIXELS_PER_CELL;
-    canvas.height = this.bed.rows * PIXELS_PER_CELL;
+    canvas.width = Math.round(cols * PIXELS_PER_CELL * scale);
+    canvas.height = Math.round(rows * PIXELS_PER_CELL * scale);
     const context = canvas.getContext('2d');
-    if (context) {
+    const texture = toTexture(canvas);
+    // Standen mehrere Pflanzen nacheinander auf einer Stelle, liegt die mit der längsten Standzeit oben.
+    const byDuration = [...plantings].sort((a, b) => a.to - a.from - (b.to - b.from));
+    const redraw = (topmost: Planting | undefined): void => {
+      if (!context) return;
+      context.setTransform(scale, 0, 0, scale, 0, 0);
       context.fillStyle = '#6b4c38';
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      for (const planting of plantings) drawPatch(context, planting);
-    }
-    return toTexture(canvas);
+      context.fillRect(0, 0, cols * PIXELS_PER_CELL, rows * PIXELS_PER_CELL);
+      for (const planting of byDuration) drawPatch(context, planting);
+      if (topmost) drawPatch(context, topmost);
+      texture.needsUpdate = true;
+    };
+    redraw(undefined);
+    return { texture, redraw };
   }
 }
 

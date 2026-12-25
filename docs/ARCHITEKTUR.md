@@ -23,8 +23,17 @@ app     verbindet alles, hält den Zustand
 
 ## Entscheidungen
 
-**Der Zustand liegt an einer Stelle.** `Store` hält Tag, Ansicht und Auswahl. Regler, Seitenleiste und Szene werden
-daraus gezeichnet und melden Änderungen nur dorthin.
+**Der Zustand liegt an einer Stelle.** `Store` hält Garten, Tag, Ansicht und Auswahl. Regler, Seitenleiste und Szene
+werden daraus gezeichnet und melden Änderungen nur dorthin.
+
+**Der Garten ist unveränderlich.** Jede Änderung in `GardenEditor` erzeugt einen neuen Stand. Dadurch ist „Rückgängig“
+nur eine Liste früherer Stände, und die Szene erkennt am Vergleich, welche Pflanzungen sie neu bauen muss.
+
+**Ein Gartentag ist eine Zahl.** Tage werden über Jahre hinweg durchgezählt, mit 365 Tagen je Jahr. So lassen sich auch
+Kulturen vergleichen, die über den Winter stehen. Der 29. Februar zählt als 28.
+
+**Gespeichert wird lokal, gelesen wird misstrauisch.** Der Garten liegt als JSON im Browser. `gardenFile.ts` prüft beim
+Laden jedes Feld. Unlesbares wird beiseitegelegt und nicht überschrieben.
 
 **Pflanzen entstehen im Code.** 14 Wuchsformen decken den ganzen Katalog ab. Eine neue Pflanze braucht nur Daten, kein
 Modell. Das spart Ladezeit und Lizenzfragen.
@@ -40,7 +49,8 @@ läuft. `tests/parity.test.ts` vergleicht alle Nachbarschaften von dessen 41 Pfl
 
 ## Bekannte Grenzen
 
-- Der Garten ist fest eingebaut, es gibt noch kein Bearbeiten und kein Speichern.
+- Kein Abgleich zwischen Geräten, nur die Sicherungsdatei.
+- Terminvorschläge kennen den Kalender, aber weder Wetter noch Region.
 - Sonnenstand und Schatten gelten für 10 Uhr vormittags. Häuser und Bäume werden nicht berücksichtigt.
 - Wachstum folgt Richtwerten, nicht dem Wetter.
 - Beete aus Pflanzsteinen, wie sie der Pflanzplaner kennt, fehlen noch.

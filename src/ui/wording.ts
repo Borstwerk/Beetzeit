@@ -1,8 +1,9 @@
 import { plantById } from '../domain/catalog';
-import { formatDay } from '../domain/calendar';
+import { formatDayIn, yearOf } from '../domain/calendar';
+import { CELL_CM, isOpenEnded, plantCount } from '../domain/garden';
 import { firstHarvestDay, growthAt } from '../domain/growth';
 import type { SeasonEvent, SeasonEventKind } from '../domain/season';
-import type { DayOfYear, Evidence, Planting, RelationKind } from '../domain/types';
+import type { Area, Evidence, GardenDay, Planting, RelationKind } from '../domain/types';
 
 export const EVIDENCE_LABEL: Readonly<Record<Evidence, string>> = {
   proven: 'belegt',
@@ -30,27 +31,41 @@ export function eventText(event: SeasonEvent): string {
 }
 
 /** Was macht die Pflanze an diesem Tag? */
-export function phaseText(planting: Planting, day: DayOfYear): string {
+export function phaseText(planting: Planting, day: GardenDay): string {
   const plant = plantById(planting.plantId);
   const state = growthAt(plant, planting, day);
   if (!state) return day < planting.from ? 'Noch nicht im Beet.' : 'Schon abgeräumt.';
 
   const isCompanion = plant.category === 'companion';
   if (state.phase === 'growing') {
-    const harvest = firstHarvestDay(plant, planting);
+    const year = yearOf(day);
+    const harvest = firstHarvestDay(plant, planting, year) ?? firstHarvestDay(plant, planting, year + 1);
     if (harvest === undefined) return 'Wächst.';
     if (harvest <= day) return 'Erntezeit ist vorbei.';
     return isCompanion
-      ? `Blüht etwa ab ${formatDay(harvest)}.`
-      : `Erste Ernte etwa am ${formatDay(harvest)}.`;
+      ? `Blüht etwa ab ${formatDayIn(harvest, year)}.`
+      : `Erste Ernte etwa am ${formatDayIn(harvest, year)}.`;
   }
   if (state.phase === 'fading') return 'Geht zu Ende und macht bald Platz.';
   return isCompanion ? 'Steht in Blüte.' : 'Kann geerntet werden.';
 }
 
-export function standingText(planting: Planting): string {
-  if (plantById(planting.plantId).perennial) return 'Dauerkultur, bleibt das ganze Jahr stehen.';
-  return `Im Beet vom ${formatDay(planting.from)} bis ${formatDay(planting.to)}.`;
+/** Zeitraum im Beet. Jahreszahlen stehen nur dabei, wenn sie vom Bezugsjahr abweichen. */
+export function periodText(planting: Planting, year: number): string {
+  const from = formatDayIn(planting.from, year);
+  return isOpenEnded(planting.to)
+    ? `ab ${from}, bleibt stehen`
+    : `${from} bis ${formatDayIn(planting.to, year)}`;
+}
+
+export function countText(planting: Planting): string {
+  const count = plantCount(plantById(planting.plantId), planting.area);
+  return count === 1 ? '1 Pflanze' : `${count} Pflanzen`;
+}
+
+/** Fläche als „50 × 25 cm“. */
+export function sizeText({ w, h }: Pick<Area, 'w' | 'h'>): string {
+  return `${w * CELL_CM} × ${h * CELL_CM} cm`;
 }
 
 /** Name, bei mehreren gleichen Pflanzungen mit Nummer. */

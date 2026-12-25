@@ -1,0 +1,117 @@
+import { overlaps } from './area';
+import { OPEN_END, formatDayIn, yearOf } from './calendar';
+import { plantById } from './catalog';
+import { growTogether } from './neighbours';
+import type { Area, Bed, Garden, GardenDay, Plant, Planting } from './types';
+
+export const CELL_CM = 25;
+export const MAX_BED = { cols: 24, rows: 12 } as const;
+
+export const EMPTY_GARDEN: Garden = { beds: [], plantings: [] };
+
+export function addBed(garden: Garden, bed: Bed): Garden {
+  return { ...garden, beds: [...garden.beds, bed] };
+}
+
+export function replaceBed(garden: Garden, bed: Bed): Garden {
+  return { ...garden, beds: garden.beds.map((other) => (other.id === bed.id ? bed : other)) };
+}
+
+/** Entfernt das Beet samt allem, was je darin stand. */
+export function removeBed(garden: Garden, bedId: string): Garden {
+  return {
+    beds: garden.beds.filter((bed) => bed.id !== bedId),
+    plantings: garden.plantings.filter((planting) => planting.bedId !== bedId),
+  };
+}
+
+export function addPlanting(garden: Garden, planting: Planting): Garden {
+  return { ...garden, plantings: [...garden.plantings, planting] };
+}
+
+export function replacePlanting(garden: Garden, planting: Planting): Garden {
+  return {
+    ...garden,
+    plantings: garden.plantings.map((other) => (other.id === planting.id ? planting : other)),
+  };
+}
+
+export function removePlanting(garden: Garden, plantingId: string): Garden {
+  return { ...garden, plantings: garden.plantings.filter((planting) => planting.id !== plantingId) };
+}
+
+/** Warum die Pflanzung so nicht geht – oder `undefined`, wenn alles passt. */
+export function plantingProblem(garden: Garden, planting: Planting): string | undefined {
+  const bed = garden.beds.find((candidate) => candidate.id === planting.bedId);
+  const plant = plantById(planting.plantId);
+  if (!bed || !fitsInBed(bed, planting.area)) return `${plant.name} passt dort nicht ins Beet.`;
+  if (planting.to < planting.from) return 'Das Ende liegt vor dem Anfang.';
+
+  const side = sideOf(plant);
+  if (planting.area.w < side || planting.area.h < side) {
+    return `${plant.name} braucht mindestens ${side * CELL_CM} × ${side * CELL_CM} cm.`;
+  }
+  const blocker = occupantsOf(garden, planting.bedId, planting.area).find(
+    (other) => other.id !== planting.id && growTogether(planting, other),
+  );
+  return blocker && blockedText(blocker, yearOf(planting.from));
+}
+
+/**
+ * Dieselbe Pflanzung, ein Stück breiter oder schmaler (`w`) oder tiefer (`h`). Ist nach Osten oder Süden
+ * kein Platz, wächst sie in die andere Richtung. `undefined`, wenn es gar nicht geht.
+ */
+export function resizedPlanting(
+  garden: Garden,
+  planting: Planting,
+  side: 'w' | 'h',
+  direction: 1 | -1,
+): Planting | undefined {
+  const step = direction * sideOf(plantById(planting.plantId));
+  const start = side === 'w' ? 'x' : 'y';
+  const larger = { ...planting.area, [side]: planting.area[side] + step };
+  const shifted = { ...larger, [start]: larger[start] - step };
+  const candidates = direction === 1 ? [larger, shifted] : [larger];
+  return candidates
+    .map((area) => ({ ...planting, area }))
+    .find((candidate) => plantingProblem(garden, candidate) === undefined);
+}
+
+/** Warum ein Beet nicht auf diese Größe gebracht werden kann – oder `undefined`. */
+export function resizeProblem(garden: Garden, bed: Bed): string | undefined {
+  const outside = garden.plantings.find((p) => p.bedId === bed.id && !fitsInBed(bed, p.area));
+  return (
+    outside &&
+    `${plantById(outside.plantId).name} (${yearOf(outside.from)}) läge außerhalb. ` +
+      'Verschiebe oder entferne die Pflanze zuerst.'
+  );
+}
+
+export function occupantsOf(garden: Garden, bedId: string, area: Area): Planting[] {
+  return garden.plantings.filter((planting) => planting.bedId === bedId && overlaps(planting.area, area));
+}
+
+export function fitsInBed(bed: Bed, area: Area): boolean {
+  return area.x >= 0 && area.y >= 0 && area.x + area.w <= bed.cols && area.y + area.h <= bed.rows;
+}
+
+/** Kantenlänge in Feldern, die eine einzelne Pflanze mindestens braucht. */
+export function sideOf(plant: Plant): number {
+  return 'side' in plant.spacing ? plant.spacing.side : 1;
+}
+
+export function plantCount(plant: Plant, area: Area): number {
+  return 'side' in plant.spacing
+    ? Math.floor(area.w / plant.spacing.side) * Math.floor(area.h / plant.spacing.side)
+    : area.w * area.h * plant.spacing.perCell;
+}
+
+export function isOpenEnded(day: GardenDay): boolean {
+  return day >= OPEN_END;
+}
+
+function blockedText(blocker: Planting, year: number): string {
+  const { name } = plantById(blocker.plantId);
+  if (isOpenEnded(blocker.to)) return `Dort steht dauerhaft ${name}.`;
+  return `Dort steht ${name} vom ${formatDayIn(blocker.from, year)} bis ${formatDayIn(blocker.to, year)}.`;
+}

@@ -8,25 +8,27 @@ import {
   PlaneGeometry,
 } from 'three';
 import type { Bed } from '../domain/types';
-import { BED_HEIGHT, CELL, noise } from './layout';
+import { CELL, noise, soilLevel } from './layout';
 
 const PLANK_COUNT = 3;
 const PLANK_THICKNESS = 0.035;
 const POST = 0.06;
-/** Die Erde endet knapp unter der Brettkante. */
-export const SOIL_LEVEL = BED_HEIGHT - 0.04;
+/** So weit ragen die Bretter über die Erde. */
+const RIM = 0.04;
 
-/** Hochbeet aus Brettern, gefüllt mit Erde. */
+/** Hochbeet aus Brettern oder ein Beet am Boden, jeweils mit Erde. */
 export function createBedModel(bed: Bed): Group {
   const width = bed.cols * CELL;
   const depth = bed.rows * CELL;
   const group = new Group();
-  group.add(...createFrame(width, depth), ...createSoil(width, depth));
+  const level = soilLevel(bed);
+  group.add(...createSoil(width, depth, level));
+  if (bed.kind === 'raised') group.add(...createFrame(width, depth, level + RIM));
   return group;
 }
 
-function createFrame(width: number, depth: number): Mesh[] {
-  const plankHeight = BED_HEIGHT / PLANK_COUNT;
+function createFrame(width: number, depth: number, frameHeight: number): Mesh[] {
+  const plankHeight = frameHeight / PLANK_COUNT;
   const outerWidth = width + 2 * PLANK_THICKNESS;
   const planks = Array.from({ length: PLANK_COUNT }).flatMap((_, level) => {
     const y = plankHeight * (level + 0.5);
@@ -40,10 +42,10 @@ function createFrame(width: number, depth: number): Mesh[] {
     [-1, 1].map((sideZ) =>
       box(
         POST,
-        BED_HEIGHT + 0.03,
+        frameHeight + 0.03,
         POST,
         sideX * (width / 2 + PLANK_THICKNESS),
-        (BED_HEIGHT + 0.03) / 2,
+        (frameHeight + 0.03) / 2,
         sideZ * (depth / 2 + PLANK_THICKNESS),
         sideX + sideZ * 5,
       ),
@@ -61,25 +63,25 @@ function box(w: number, h: number, d: number, x: number, y: number, z: number, s
   return mesh;
 }
 
-function createSoil(width: number, depth: number): Mesh[] {
+function createSoil(width: number, depth: number, level: number): Mesh[] {
   const body = new Mesh(
-    new BoxGeometry(width, SOIL_LEVEL - 0.02, depth),
+    new BoxGeometry(width, level - 0.02, depth),
     new MeshStandardMaterial({ color: '#4d3626', roughness: 1 }),
   );
-  body.position.y = (SOIL_LEVEL - 0.02) / 2;
+  body.position.y = (level - 0.02) / 2;
 
   const surface = new Mesh(
     crumblySurface(width, depth),
     new MeshStandardMaterial({ vertexColors: true, roughness: 1 }),
   );
-  surface.position.y = SOIL_LEVEL;
+  surface.position.y = level;
   surface.receiveShadow = true;
   return [body, surface];
 }
 
 /** Erdoberfläche mit kleinen Unebenheiten und Farbunterschieden. */
 function crumblySurface(width: number, depth: number): PlaneGeometry {
-  const geometry = new PlaneGeometry(width, depth, 80, 50);
+  const geometry = new PlaneGeometry(width, depth, Math.round(width * 40), Math.round(depth * 40));
   geometry.rotateX(-Math.PI / 2);
   const position = geometry.getAttribute('position');
   const colors: number[] = [];

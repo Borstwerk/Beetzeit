@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest';
+import { OPEN_END, dayOf } from '../src/domain/calendar';
 import { plantById } from '../src/domain/catalog';
 import { firstHarvestDay, growthAt } from '../src/domain/growth';
-import { eventsBetween, seasonEvents } from '../src/domain/season';
+import { eventsBetween, seasonEvents, standsIn } from '../src/domain/season';
 import { sunPosition } from '../src/domain/sun';
-import { dayOf } from '../src/domain/calendar';
-import { aPlanting } from './builders';
+import { aPlanting, on } from './builders';
 
 describe('Wachstum', () => {
   const tomato = plantById('tomate');
-  const planting = aPlanting({ from: 137, to: 283 });
+  const planting = aPlanting();
 
   it('zeigt außerhalb der Standzeit nichts', () => {
-    expect(growthAt(tomato, planting, 136)).toBeUndefined();
-    expect(growthAt(tomato, planting, 284)).toBeUndefined();
+    expect(growthAt(tomato, planting, planting.from - 1)).toBeUndefined();
+    expect(growthAt(tomato, planting, planting.to + 1)).toBeUndefined();
   });
 
   it('wird mit der Zeit nie kleiner', () => {
@@ -26,37 +26,54 @@ describe('Wachstum', () => {
   });
 
   it('durchläuft Wachsen, Ernten und Vergehen', () => {
-    const phases = [140, 220, 283].map((day) => growthAt(tomato, planting, day)?.phase);
+    const phases = [on(20, 5), on(8, 8), planting.to].map((day) => growthAt(tomato, planting, day)?.phase);
     expect(phases).toEqual(['growing', 'harvest', 'fading']);
   });
 
-  it('lässt Dauerkulturen nach dem Kalender reifen, nicht nach dem Pflanztag', () => {
-    const strawberry = plantById('erdbeere');
-    const bed = aPlanting({ plantId: 'erdbeere', from: 1, to: 365 });
-    const ripeness = [80, dayOf(15, 6), dayOf(15, 9)].map((day) => growthAt(strawberry, bed, day)?.ripeness);
-    expect(ripeness).toEqual([0, 1, 0]);
+  it('kennt keine Ernte, wenn die Pflanze vorher weicht', () => {
+    expect(firstHarvestDay(tomato, planting, 2027)).toBe(planting.from + tomato.growth.daysToHarvest);
+    expect(firstHarvestDay(tomato, aPlanting({ to: on(30, 5) }), 2027)).toBeUndefined();
   });
 
-  it('kennt keine Ernte, wenn die Pflanze vorher weicht', () => {
-    expect(firstHarvestDay(tomato, planting)).toBe(137 + tomato.growth.daysToHarvest);
-    expect(firstHarvestDay(tomato, aPlanting({ from: 137, to: 150 }))).toBeUndefined();
+  it('erntet Knoblauch erst im Jahr nach dem Stecken', () => {
+    const garlic = aPlanting({ plantId: 'knoblauch', from: on(1, 10, 2026), to: on(20, 7) });
+    expect(firstHarvestDay(plantById('knoblauch'), garlic, 2026)).toBeUndefined();
+    expect(firstHarvestDay(plantById('knoblauch'), garlic, 2027)).toBeDefined();
+  });
+});
+
+describe('Dauerkulturen', () => {
+  const strawberry = plantById('erdbeere');
+  const planting = aPlanting({ plantId: 'erdbeere', from: on(20, 7, 2026), to: OPEN_END });
+
+  it('reifen nach dem Kalender, nicht nach dem Pflanztag', () => {
+    const days = [on(20, 3), on(15, 6), on(15, 9)];
+    expect(days.map((day) => growthAt(strawberry, planting, day)?.ripeness)).toEqual([0, 1, 0]);
+  });
+
+  it('tragen im Pflanzjahr nicht mehr, wenn die Erntezeit schon läuft', () => {
+    expect(firstHarvestDay(strawberry, planting, 2026)).toBeUndefined();
+    expect(growthAt(strawberry, planting, on(25, 7, 2026))?.phase).toBe('growing');
+    expect(firstHarvestDay(strawberry, planting, 2027)).toBe(on(15, 5));
+  });
+
+  it('werden in Folgejahren weder neu gepflanzt noch abgeräumt', () => {
+    expect(seasonEvents([planting], 2027).map((event) => event.kind)).toEqual(['harvest']);
+    expect(standsIn(planting, 2040)).toBe(true);
+    expect(standsIn(planting, 2025)).toBe(false);
   });
 });
 
 describe('Gartenjahr', () => {
   it('ordnet Säen, Ernten und Abräumen nach Datum', () => {
-    const events = seasonEvents([aPlanting({ plantId: 'radieschen', from: 80, to: 128 })]);
-    expect(events.map((e) => [e.kind, e.day])).toEqual([
-      ['sow', 80],
-      ['harvest', 110],
-      ['clear', 128],
+    const from = on(20, 3);
+    const events = seasonEvents([aPlanting({ plantId: 'radieschen', from, to: from + 48 })], 2027);
+    expect(events.map((event) => [event.kind, event.day - from])).toEqual([
+      ['sow', 0],
+      ['harvest', 30],
+      ['clear', 48],
     ]);
-    expect(eventsBetween(events, 100, 115)).toHaveLength(1);
-  });
-
-  it('lässt Dauerkulturen weder neu pflanzen noch abräumen', () => {
-    const events = seasonEvents([aPlanting({ plantId: 'erdbeere', from: 1, to: 365 })]);
-    expect(events.map((e) => e.kind)).toEqual(['harvest']);
+    expect(eventsBetween(events, from + 20, from + 35)).toHaveLength(1);
   });
 });
 

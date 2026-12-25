@@ -20,6 +20,12 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   return element;
 }
 
+/** Setzt den Fokus nach dem Neuzeichnen wieder auf dasselbe Bedienelement. */
+export function withFocusKey<T extends HTMLElement>(element: T, key: string): T {
+  element.dataset.focusKey = key;
+  return element;
+}
+
 export function button(label: string, className: string, onClick: () => void): HTMLButtonElement {
   return h('button', { class: className, attributes: { type: 'button' }, onClick }, label);
 }

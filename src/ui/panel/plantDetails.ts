@@ -1,0 +1,191 @@
+import { fromIsoDate, OPEN_END, toIsoDate } from '../../domain/calendar';
+import { familyOf, plantById, sourceById } from '../../domain/catalog';
+import { isOpenEnded, resizedPlanting } from '../../domain/garden';
+import { neighboursOf, type Neighbour } from '../../domain/neighbours';
+import { rotationIssues } from '../../domain/rotation';
+import type { Garden, Planting } from '../../domain/types';
+import { button, h, withFocusKey } from '../dom';
+import { EVIDENCE_LABEL, RELATION_LABEL, countText, periodText, plantingLabel, sizeText } from '../wording';
+import type { PanelActions, PanelState } from './panel';
+
+/** Alles zu einer Pflanzung: Stand, Bearbeiten, Boden und Nachbarn. */
+export function plantDetails(
+  actions: PanelActions,
+  { garden, bedYear, isMoving, canShowSoil }: PanelState,
+  planting: Planting,
+  phase: string,
+): HTMLElement[] {
+  const plant = plantById(planting.plantId);
+  const header = h(
+    'header',
+    { class: 'plant-header' },
+    button('Alle Pflanzen', 'plain-button', () => {
+      actions.onSelect(undefined);
+    }),
+    h('h2', {}, plantingLabel(planting, bedYear.plantings)),
+    h('p', { class: 'latin', attributes: { lang: 'la' } }, plant.latin),
+    h('p', {}, phase),
+    h('p', { class: 'quiet' }, `Im Beet: ${periodText(planting, bedYear.year)}`),
+    plant.tip && h('p', { class: 'quiet' }, plant.tip),
+  );
+  if (isMoving) return [header, movingSection(actions)];
+  return [
+    header,
+    soilSection(actions, planting, bedYear.allPlantings, canShowSoil),
+    neighbourSection(neighboursOf(planting, bedYear.allPlantings)),
+    editSection(actions, garden, planting),
+  ];
+}
+
+function movingSection(actions: PanelActions): HTMLElement {
+  return h(
+    'section',
+    {},
+    h(
+      'p',
+      { class: 'note note-good' },
+      'Tippe im Plan auf das Feld, an dem die linke obere Ecke liegen soll.',
+    ),
+    withFocusKey(
+      button('Doch nicht versetzen', 'plain-button spaced', () => {
+        actions.onMove(false);
+      }),
+      'move',
+    ),
+  );
+}
+
+function editSection(actions: PanelActions, garden: Garden, planting: Planting): HTMLElement {
+  return h(
+    'section',
+    {},
+    h('h2', {}, 'Ändern'),
+    h(
+      'div',
+      { class: 'field-row' },
+      dateField(actions, planting, 'from', 'Ins Beet'),
+      dateField(actions, planting, 'to', 'Abräumen'),
+    ),
+    h('p', { class: 'quiet spaced' }, `${sizeText(planting.area)}, ${countText(planting)}`),
+    h(
+      'div',
+      { class: 'button-row' },
+      ...(
+        [
+          ['w', -1, 'Schmaler'],
+          ['w', 1, 'Breiter'],
+          ['h', -1, 'Flacher'],
+          ['h', 1, 'Tiefer'],
+        ] as const
+      ).map(([side, direction, label]) => {
+        const resized = resizedPlanting(garden, planting, side, direction);
+        const element = button(label, 'plain-button', () => {
+          if (resized) actions.onChange(resized);
+        });
+        element.disabled = !resized;
+        return withFocusKey(element, label);
+      }),
+    ),
+    h(
+      'div',
+      { class: 'button-row' },
+      withFocusKey(
+        button('Versetzen', 'plain-button', () => {
+          actions.onMove(true);
+        }),
+        'move',
+      ),
+      button('Entfernen', 'plain-button danger', () => {
+        actions.onRemove(planting);
+      }),
+    ),
+  );
+}
+
+function dateField(
+  actions: PanelActions,
+  planting: Planting,
+  end: 'from' | 'to',
+  label: string,
+): HTMLElement {
+  const canStayOpen = end === 'to' && plantById(planting.plantId).perennial === true;
+  const shown = isOpenEnded(planting[end]) ? '' : toIsoDate(planting[end]);
+  const input = h('input', {
+    // Die Grenzen halten halb getippte Jahreszahlen wie 0002 heraus.
+    attributes: { type: 'date', value: shown, min: '1990-01-01', max: '2199-12-31' },
+  });
+  input.required = !canStayOpen;
+  input.addEventListener('change', () => {
+    if (!input.validity.valid) return;
+    const day = input.value === '' ? OPEN_END : fromIsoDate(input.value);
+    if (day === undefined || !actions.onChange({ ...planting, [end]: day })) input.value = shown;
+  });
+  return h(
+    'label',
+    { class: 'field' },
+    label,
+    withFocusKey(input, end),
+    canStayOpen && h('span', { class: 'hint' }, 'leer: bleibt stehen'),
+  );
+}
+
+function soilSection(
+  actions: PanelActions,
+  planting: Planting,
+  allPlantings: readonly Planting[],
+  canShowSoil: boolean,
+): HTMLElement {
+  const issues = rotationIssues(planting, allPlantings);
+  const family = familyOf(plantById(planting.plantId));
+  return h(
+    'section',
+    {},
+    h('h2', {}, 'Boden'),
+    ...issues.map((issue) =>
+      h('div', { class: 'note note-bad' }, h('p', {}, issue.text), sourceLine(issue.source)),
+    ),
+    issues.length === 0 &&
+      h(
+        'div',
+        { class: 'note note-good' },
+        h('p', {}, `Nach allem, was eingetragen ist, brauchen ${family.name} an dieser Stelle keine Pause.`),
+      ),
+    canShowSoil && button('Unter die Erde schauen', 'primary-button', actions.onShowSoil),
+  );
+}
+
+function neighbourSection(neighbours: readonly Neighbour[]): HTMLElement {
+  const unique = new Map(neighbours.map((neighbour) => [neighbour.planting.plantId, neighbour]));
+  return h(
+    'section',
+    {},
+    h('h2', {}, 'Nachbarn'),
+    ...[...unique.values()].map(({ planting, relation }) =>
+      h(
+        'div',
+        { class: `note ${relation.kind === 'good' ? 'note-good' : 'note-bad'}` },
+        h(
+          'p',
+          {},
+          h('strong', {}, plantById(planting.plantId).name),
+          `: ${RELATION_LABEL[relation.kind]}. ${relation.reason}`,
+        ),
+        sourceLine(relation.source, EVIDENCE_LABEL[relation.evidence]),
+      ),
+    ),
+    unique.size === 0 &&
+      h('p', { class: 'quiet' }, 'Zu den Nachbarn ist weder Gutes noch Schlechtes bekannt.'),
+  );
+}
+
+function sourceLine(sourceId: string, evidence = 'belegt'): HTMLElement {
+  const source = sourceById(sourceId);
+  return h(
+    'p',
+    { class: 'source' },
+    h('span', { class: 'tag' }, evidence),
+    source.url
+      ? h('a', { attributes: { href: source.url, target: '_blank', rel: 'noopener' } }, source.title)
+      : source.title,
+  );
+}
