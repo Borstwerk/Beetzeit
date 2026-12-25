@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EXAMPLE_GARDEN } from '../src/app/exampleGarden';
 import { GardenEditor, NOTHING_PICKED } from '../src/app/gardenEditor';
 import { Store } from '../src/app/state';
+import { yearOf } from '../src/domain/calendar';
 import { isDone } from '../src/domain/progress';
 import { GERMANY } from '../src/domain/region';
 import type { Garden } from '../src/domain/types';
@@ -58,8 +59,12 @@ describe('Garten bearbeiten', () => {
   });
 
   it('übernimmt einen Plan in einem Schritt', () => {
-    editor.applyPlan([aPlanting(), aPlanting({ plantId: 'mangold', area: { x: 4, y: 0, w: 1, h: 1 } })]);
+    editor.applyPlan(
+      [aPlanting(), aPlanting({ plantId: 'mangold', area: { x: 4, y: 0, w: 1, h: 1 } })],
+      2028,
+    );
     expect(store.state.garden.plantings).toHaveLength(2);
+    expect(yearOf(store.state.day)).toBe(2028);
     editor.undo();
     expect(store.state.garden.plantings).toEqual([]);
   });

@@ -6,8 +6,15 @@ import type { Bed, GardenDay, Planting } from '../../domain/types';
 import { bedPath } from '../bedDrawing';
 import { svg } from '../dom';
 
-/** Größter Platz für eine Zeichnung auf A4, in Millimetern. */
-const PAGE = { width: 178, height: 80 } as const;
+interface PictureStyle {
+  /** Mit Nummern, die zu einer Liste führen. */
+  readonly isNumbered: boolean;
+  /** Größte Breite in Millimetern. */
+  readonly width: number;
+}
+
+const ON_PAPER: PictureStyle = { isNumbered: true, width: 178 };
+const LARGEST_HEIGHT = 80;
 const LARGEST_CELL = 22;
 const FONT = 3.4;
 const LETTER_WIDTH = 0.54;
@@ -15,11 +22,16 @@ const LETTER_WIDTH = 0.54;
 const EDGE = 1;
 
 /**
- * Beet von oben im Maßstab. Jeder Punkt ist eine Pflanze. Die Nummer führt zur Liste darunter, der Name steht
- * dabei, wo er hineinpasst. Alle Maße in Millimetern auf dem Papier.
+ * Beet von oben im Maßstab. Jeder Punkt ist eine Pflanze. Der Name steht dabei, wo er hineinpasst. Auf Papier
+ * führt außerdem eine Nummer zur Liste darunter. Alle Maße in Millimetern auf dem Papier.
  */
-export function bedPicture(bed: Bed, numbered: readonly Planting[], day: GardenDay): SVGSVGElement {
-  const cell = Math.min(LARGEST_CELL, PAGE.width / bed.cols, PAGE.height / bed.rows);
+export function bedPicture(
+  bed: Bed,
+  plantings: readonly Planting[],
+  day: GardenDay,
+  { isNumbered, width: pageWidth }: PictureStyle = ON_PAPER,
+): SVGSVGElement {
+  const cell = Math.min(LARGEST_CELL, pageWidth / bed.cols, LARGEST_HEIGHT / bed.rows);
   // Runde Töpfe ragen über ihr Raster hinaus.
   const corners = bedOutline(bed).flat();
   const [xs, ys] = [corners.map(({ x }) => x * cell), corners.map(({ y }) => y * cell)];
@@ -38,13 +50,13 @@ export function bedPicture(bed: Bed, numbered: readonly Planting[], day: GardenD
       'aria-hidden': 'true',
     },
     ground,
-    ...numbered.flatMap((planting, index) =>
-      standsOn(planting, day) ? [patch(planting, index + 1, cell)] : [],
+    ...plantings.flatMap((planting, index) =>
+      standsOn(planting, day) ? [patch(planting, isNumbered ? `${index + 1}` : '', cell)] : [],
     ),
   );
 }
 
-function patch(planting: Planting, number: number, cell: number): SVGGElement {
+function patch(planting: Planting, number: string, cell: number): SVGGElement {
   const plant = plantById(planting.plantId);
   const { color } = familyOf(plant);
   const { x, y, w, h } = planting.area;
@@ -76,15 +88,16 @@ function patch(planting: Planting, number: number, cell: number): SVGGElement {
       'stroke-width': '0.5',
     }),
     ...dots,
-    ...label(`${number}`, shortName(plant), left + width / 2, labelY, width),
+    ...label(number, shortName(plant), left + width / 2, labelY, width),
   );
 }
 
 /** Schrift auf weißem Grund, damit sie auch auf einem Schwarz-Weiß-Drucker lesbar bleibt. */
 function label(number: string, name: string, x: number, y: number, space: number): SVGElement[] {
-  const full = `${number} ${name}`;
+  const full = `${number} ${name}`.trim();
   const widthOf = (text: string): number => text.length * FONT * LETTER_WIDTH + 1.6;
   const text = widthOf(full) <= space - 1.5 ? full : number;
+  if (!text) return [];
   const element = svg('text', {
     x: String(x),
     y: String(y + FONT * 0.35),

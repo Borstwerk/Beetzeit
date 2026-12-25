@@ -30,7 +30,7 @@ export function createPlanning(store: Store, editor: GardenEditor): () => void {
       },
     });
     if (!plan) return;
-    editor.applyPlan([...plan.wanted, ...plan.fillers]);
+    editor.applyPlan([...plan.wanted, ...plan.fillers], year);
     wishes = NO_WISHES;
   };
   return () => void open();

@@ -54,6 +54,12 @@ Gemüseerde statt vom Harken.
 gleich lange Reihen, große nach hinten. Es zählt nur das Gefäß, nicht was darin wächst. So wandert kein Topf, wenn sich
 der Plan ändert.
 
+**Das nächste Jahr ist ein Umzug, kein neuer Plan.** `nextYear.ts` übernimmt Pflanzen, Größe und Termine und sucht nur
+den Platz neu (`findFixedSpot` in `placement.ts`), über alle Beete hinweg. Wer zuerst wählt, nimmt anderen etwas weg.
+Deshalb probiert es mehrere Reihenfolgen und behält die, bei der am wenigsten fehlt, gemessen in Platz mal Zeit. Erst
+wenn eine Fläche nirgends hinpasst, wird sie geteilt oder später gesetzt. Müden Boden nimmt es nie, sondern sagt, was
+fehlt und ab wann es wieder geht. Töpfe bleiben, wie sie sind.
+
 **Gedruckt wird die Vorschau.** `ui/print` baut die Seiten als gewöhnliches HTML. Beim Drucken kommt eine Kopie davon
 neben die Anwendung, und das Stylesheet blendet alles andere aus. Denn ein Dialog lässt sich nicht über mehrere Seiten
 drucken. Eine PDF-Bibliothek ist dadurch unnötig: „Als PDF speichern“ kann jeder Browser selbst. Wie viele Bilder ein
@@ -132,6 +138,8 @@ der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZE
   Beetzeit dadurch eher zu viele Stück für einen kleinen Topf.
 - Wo die Töpfe auf der Terrasse stehen, bestimmt Beetzeit. Selbst umstellen lassen sie sich nicht, und welcher Topf
   welchem wirklich Licht nimmt, weiß Beetzeit deshalb nicht. Ratschläge zu Nachbarn gelten nur innerhalb eines Topfs.
+- Der Plan fürs nächste Jahr sieht nur ein Jahr voraus. In einem einzigen, ganz vollen Beet geht es nach zwei, drei
+  Jahren nicht mehr ohne Lücken auf. Die Termine übernimmt er so, wie sie im alten Jahr eingetragen waren.
 - Die Einkaufsliste nennt Samen nach Zahl der Pflanzen, nicht in Tüten. Wie viele Körner in einer Tüte sind, ist je
   nach Sorte und Hersteller verschieden. Die Erde für Töpfe ist für ganz leere Töpfe gerechnet.
 - Beete aus Pflanzsteinen lassen sich als Form aufmalen, aber nicht als solche auswählen.

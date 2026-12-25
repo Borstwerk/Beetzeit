@@ -1,10 +1,9 @@
-import { formatDay } from '../../domain/calendar';
 import { PLANTS, familyOf, plantById } from '../../domain/catalog';
-import { plantCount } from '../../domain/garden';
 import type { Plan } from '../../domain/planner';
 import type { Plant, PlantCategory, Planting } from '../../domain/types';
 import { button, h, swatch } from '../dom';
 import { openDialog } from './dialog';
+import { byPlant, listText, plantLine } from './planLines';
 
 export interface PlanWishes {
   readonly plantIds: readonly string[];
@@ -170,37 +169,6 @@ function planStep(plan: Plan, onBack: () => void, onAccept: (plan: Plan) => void
     h('p', { class: 'quiet' }, 'Was schon im Beet steht, bleibt. Du kannst danach alles einzeln ändern.'),
     h('div', { class: 'dialog-actions' }, button('Anders wählen', 'plain-button', onBack), accept),
   ];
-}
-
-/** Pflanzungen je Pflanze, in der Reihenfolge des ersten Auftretens und nach Datum sortiert. */
-function byPlant(plantings: readonly Planting[]): Planting[][] {
-  const byDate = [...plantings].sort((a, b) => a.from - b.from);
-  const ids = new Set(plantings.map(({ plantId }) => plantId));
-  return [...ids].map((id) => byDate.filter(({ plantId }) => plantId === id));
-}
-
-function plantLine(plantings: readonly Planting[]): HTMLElement {
-  const plant = plantById(plantings[0]?.plantId ?? '');
-  const count = plantings.reduce((sum, { area }) => sum + plantCount(plant, area), 0);
-  const days = [...new Set(plantings.map(({ from }) => formatDay(from)))];
-  const when =
-    days.length > 3
-      ? `${days.length}-mal nacheinander ab ${days[0] ?? ''} ins Beet`
-      : `am ${listText(days)} ins Beet`;
-  return h(
-    'li',
-    {},
-    swatch(familyOf(plant).color),
-    h('span', {}, h('strong', {}, plant.name), h('span', { class: 'quiet' }, `${countOf(count)}, ${when}`)),
-  );
-}
-
-function countOf(count: number): string {
-  return count === 1 ? '1 Pflanze' : `${count} Pflanzen`;
-}
-
-function listText(items: readonly string[]): string {
-  return items.length > 1 ? `${items.slice(0, -1).join(', ')} und ${items.at(-1) ?? ''}` : items.join('');
 }
 
 function fillerSection(fillers: readonly Planting[]): HTMLElement {

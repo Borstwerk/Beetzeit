@@ -16,6 +16,8 @@ import type { PanelActions, PanelState } from './panel';
 
 const NO_PLACE_YET =
   'Sag Beetzeit, wo dein Garten liegt. Dann passen die Termine zu deiner Gegend. Mehr musst du nicht einstellen.';
+const NEW_PLACES =
+  'Beetzeit übernimmt deine Pflanzen und sucht für jede einen Platz, an dem sich der Boden erholt hat.';
 
 /** Was sich mit dem gezeigten Tag ändert. */
 interface Today {
@@ -29,7 +31,7 @@ interface Today {
 /** Was steht im Beet, und was ist in nächster Zeit zu tun? */
 export function seasonOverview(
   actions: PanelActions,
-  { garden, group, bedYear, today, isExample, canFillBed, needsBackup, question }: PanelState,
+  { garden, group, bedYear, today, isExample, canFillBed, repeatInto, needsBackup, question }: PanelState,
   { present, overdue, upcoming, nature }: Today,
 ): HTMLElement[] {
   const { plantings, year } = bedYear;
@@ -41,6 +43,7 @@ export function seasonOverview(
   const place = regionSection(actions, bedYear.region, nature);
   return [
     ...(isExample ? [invitation(actions)] : []),
+    ...(repeatInto === year ? [repeatOffer(actions, repeatInto)] : []),
     ...(canFillBed && isUnplanned ? [planOffer(actions, chosen)] : []),
     // Der Ort ist die einzige Einstellung. Solange er fehlt, steht er oben, danach stört er nicht mehr.
     ...(isPlaceKnown ? [] : [place]),
@@ -52,6 +55,7 @@ export function seasonOverview(
     ...(question ? [questionSection(actions, question)] : []),
     presentSection(actions, group, present, `Gerade ${whereText(group)}`),
     ...(group.plantings.length ? [printSection(actions)] : []),
+    ...(repeatInto !== undefined && repeatInto > year ? [nextYearSection(actions, repeatInto)] : []),
     ...(isPlaceKnown ? [place] : []),
     ...(canFillBed && !isUnplanned
       ? [
@@ -156,6 +160,37 @@ function planOffer(actions: PanelActions, chosen: string | undefined): HTMLEleme
       `Wähle deine Lieblinge, und Beetzeit plant damit ${chosen ? `${chosen} für ` : ''}das ganze Jahr.`,
     ),
     button('Plan vorschlagen lassen', 'primary-button', actions.onFillBed),
+  );
+}
+
+function repeatOffer(actions: PanelActions, year: number): HTMLElement {
+  return h(
+    'section',
+    { class: 'invitation' },
+    h('h2', {}, `Wieder wie ${year - 1}?`),
+    h('p', {}, NEW_PLACES),
+    button(`${year} planen lassen`, 'primary-button', () => {
+      actions.onRepeatInto(year);
+    }),
+  );
+}
+
+function nextYearSection(actions: PanelActions, year: number): HTMLElement {
+  return h(
+    'section',
+    {},
+    h('h2', {}, `Schon an ${year} denken`),
+    h('p', {}, NEW_PLACES),
+    h(
+      'div',
+      { class: 'button-row' },
+      withFocusKey(
+        button(`${year} planen lassen`, 'plain-button', () => {
+          actions.onRepeatInto(year);
+        }),
+        'next-year',
+      ),
+    ),
   );
 }
 

@@ -2,7 +2,7 @@ import { overlaps } from './area';
 import { isSoil } from './bedShape';
 import { gardenDay, lastDayOf, yearOf } from './calendar';
 import { familyOf, plantById } from './catalog';
-import { fitsInBed, occupantsOf, sideIn, tooSmallText } from './garden';
+import { fitsInBed, occupantsOf, plantingProblem, sideIn, tooSmallText } from './garden';
 import { growTogether, neighboursOf } from './neighbours';
 import type { Region } from './region';
 import { soilIssues } from './rotation';
@@ -39,6 +39,7 @@ const WEIGHT = {
   sunlight: 2,
   snug: 2,
   reusedSoil: 1,
+  sameBed: 3,
   /** Je Monat, den es früher losgeht. */
   early: 2,
   /** Wenn die Ernte ganz wegfiele. Halbe Erntezeit zählt halb. */
@@ -53,8 +54,9 @@ const CROWDED = 'Neben den anderen Pflanzen ist nicht genug Platz oder Zeit.';
 const LAST_DAY = lastDayOf(12);
 
 /** Sucht den besten freien Platz samt Zeitraum, lieber groß als klein – oder nennt den Grund, warum es keinen gibt. */
-export function findSpot(request: SpotRequest): Spot | { readonly reason: string } {
-  const { bed, plant, minCells, maxCells, acceptsBadNeighbours } = request;
+export function findSpot(wanted: SpotRequest): Spot | { readonly reason: string } {
+  const { bed, plant, minCells, maxCells, acceptsBadNeighbours } = wanted;
+  const request = { ...wanted, garden: onlyBed(wanted.garden, bed) };
   const tooShallow = depthProblem(bed, plant);
   if (tooShallow) return { reason: tooShallow };
   const sizes = patches(bed, sideIn(bed, plant), minCells, maxCells);
@@ -73,6 +75,38 @@ export function findSpot(request: SpotRequest): Spot | { readonly reason: string
   return acceptsBadNeighbours
     ? fallback.spot
     : { reason: 'Frei ist nur noch Platz neben ungünstigen Nachbarn.' };
+}
+
+export interface FixedSpotRequest {
+  readonly garden: Garden;
+  /** Kommen infrage. Liegt der Platz im ersten, ist das ein kleiner Vorteil. */
+  readonly beds: readonly Bed[];
+  /** Art, Größe und Zeitraum stehen fest, gesucht ist nur der Platz. */
+  readonly planting: Planting;
+}
+
+/** Sucht für eine fertige Pflanzung den besten Platz, auch quer gedreht. Schlechte Nachbarn nur zur Not. */
+export function findFixedSpot({ garden, beds, planting }: FixedSpotRequest): Planting | undefined {
+  const { w, h } = planting.area;
+  const sizes = w === h ? [[w, h] as const] : [[w, h] as const, [h, w] as const];
+  const candidates = beds
+    .filter((bed) => !depthProblem(bed, plantById(planting.plantId)))
+    .flatMap((bed, index) => {
+      const inBed = onlyBed(garden, bed);
+      return sizes
+        .flatMap(([width, height]) => positions(bed, width, height))
+        .map((area) => ({ ...planting, bedId: bed.id, area }))
+        .filter((spot) => !plantingProblem(inBed, spot) && !soilProblem(spot, bed, inBed.plantings))
+        .map((spot) => rate(spot, bed, inBed.plantings))
+        .map((rated) => ({ ...rated, score: rated.score + (index === 0 ? WEIGHT.sameBed : 0) }));
+    });
+  const best = bestOf(candidates.filter(({ hasBadNeighbour }) => !hasBadNeighbour)) ?? bestOf(candidates);
+  return best && { ...planting, ...best.spot };
+}
+
+/** Andere Beete spielen bei der Platzsuche keine Rolle. Ohne sie geht es bei großen Gärten viel schneller. */
+function onlyBed(garden: Garden, bed: Bed): Garden {
+  return { beds: [bed], plantings: garden.plantings.filter(({ bedId }) => bedId === bed.id) };
 }
 
 /** Alle Rechtecke aus ganzen Pflanzen, die ins Beet passen, nach Größe gebündelt, die größten zuerst. */

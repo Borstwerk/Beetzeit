@@ -47,19 +47,19 @@ export class GardenEditor {
     this.announce(`${plantById(planting.plantId).name} gepflanzt.`, { undo: true });
   }
 
-  /** Übernimmt einen fertigen Plan als einen Schritt und zeigt das Beet im Sommer. */
-  applyPlan(drafts: readonly Planting[]): void {
-    const { garden, day, is3DAvailable } = this.store.state;
+  /** Übernimmt einen fertigen Plan als einen Schritt und zeigt das Beet im Sommer dieses Jahres. */
+  applyPlan(drafts: readonly Planting[], year: number): void {
+    const { garden, is3DAvailable } = this.store.state;
     const plantings = drafts.map((draft) => ({ ...draft, id: createId() }));
     this.commit(
       { ...garden, plantings: [...garden.plantings, ...plantings] },
       {
         selectedId: undefined,
-        day: gardenDay(yearOf(day), PLANNING_DAY),
+        day: gardenDay(year, PLANNING_DAY),
         view: is3DAvailable ? 'garden' : 'plan',
       },
     );
-    this.announce('Plan angelegt. Drück auf Abspielen und sieh dir das Jahr an.', { undo: true });
+    this.announce(`Plan für ${year} angelegt. Drück auf Abspielen und sieh dir das Jahr an.`, { undo: true });
   }
 
   /** Ändert Zeitraum oder Fläche. Gibt zurück, ob es geklappt hat. */

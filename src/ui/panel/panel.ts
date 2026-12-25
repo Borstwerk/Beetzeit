@@ -24,6 +24,8 @@ export interface PanelActions {
   readonly onPostponeBackup: () => void;
   readonly onFillBed: () => void;
   readonly onPrint: () => void;
+  /** Übernimmt den Plan des Vorjahrs in dieses Jahr. */
+  readonly onRepeatInto: (year: number) => void;
   readonly onChooseRegion: () => void;
   /** Der Nutzer hat gesehen, wonach die Frage zu dieser Jahreszeit fragt. */
   readonly onConfirmSeason: (season: NatureSeason) => void;
@@ -55,6 +57,8 @@ export interface PanelState {
   /** Seit der letzten Sicherungsdatei ist viel dazugekommen. */
   readonly needsBackup: boolean;
   readonly canFillBed: boolean;
+  /** Jahr, in das sich ein Plan übernehmen lässt: das gezeigte oder das danach. */
+  readonly repeatInto: number | undefined;
   /** Jahreszeit, nach der gerade gefragt werden kann. */
   readonly question: NatureSeason | undefined;
 }

@@ -25,6 +25,8 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
   Schritt für Schritt und ohne Fachwörter. Stückzahl und Abstand stammen aus deinem Beet.
 - **Abhaken, was erledigt ist.** Verpasste Aufgaben bleiben unter „Noch offen“ stehen, bis du sie abhakst. Dabei steht,
   ob es noch geht, bis wann, oder ob es zu spät ist. Mit einem Tipp verschiebst du die Aufgabe auf einen passenden Tag.
+- **Nächstes Jahr mit einem Tipp.** Beetzeit übernimmt deine Pflanzen und sucht für jede einen Platz, an dem sich der
+  Boden erholt hat, auch in einem anderen Beet. Vorher siehst du beide Sommer nebeneinander.
 - **Einkaufsliste, Kalender und Beetplan auf Papier.** Beetzeit zählt zusammen, was du bis wann brauchst: Samen, junge
   Pflanzen, Stäbe und Erde für die Töpfe. Dazu kommen alle Aufgaben des Jahres zum Abhaken und jedes Beet von oben.
 - **Das Gartenjahr als Film.** Zieh den Regler durch das Jahr oder drück auf Abspielen. Pflanzen keimen,
@@ -47,6 +49,8 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
 ![Balkonkasten mit Salat und Schnittlauch](docs/bilder/topf.jpg)
 
 ![Die Naturuhr: wo der Frühling früh und wo er spät kommt](docs/bilder/naturuhr.jpg)
+
+![Der Plan fürs nächste Jahr neben dem alten](docs/bilder/naechstes-jahr.jpg)
 
 ![Beetplan zum Ausdrucken](docs/bilder/drucken.jpg)
 

@@ -28,6 +28,7 @@ import { GardenEditor, NOTHING_PICKED } from './gardenEditor';
 import { createGardenMenu } from './gardenMenu';
 import { canPlanYear, createPlanning } from './planning';
 import { Playback } from './playback';
+import { createRepeating, yearToRepeatInto } from './repeating';
 import { createPrinting } from './printing';
 import { createRegionChoice, loadRegion } from './regionChoice';
 import { createReporting, loadReports, questionFor } from './reporting';
@@ -160,6 +161,7 @@ const panel = createPanel({
   },
   onFillBed: createPlanning(store, editor),
   onPrint: createPrinting(store),
+  onRepeatInto: createRepeating(store, editor),
   onChooseRegion: createRegionChoice(store, toast.show),
   onConfirmSeason: reporting.confirm,
   onForgetSeason: reporting.forgetLast,
@@ -264,6 +266,7 @@ function render(state: AppState): void {
     isExample: state.garden === EXAMPLE_GARDEN,
     needsBackup: needsBackup(state),
     question: questionFor(state, current.year),
+    repeatInto: yearToRepeatInto(state.garden, current.year),
     canFillBed: state.garden !== EXAMPLE_GARDEN && canPlanYear(current.year),
   });
   viewSwitch.update(view, is3DAvailable, gardenLabel(group));
