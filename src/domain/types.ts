@@ -223,6 +223,13 @@ export interface OwnTask {
 /** Was sonst noch im Garten steht oder liegt. */
 export type SiteThingKind = 'house' | 'shed' | 'tree' | 'hedge' | 'fence' | 'path';
 
+/** Obstbäume, deren Blüte, Ernte und Pflege Beetzeit kennt. */
+export type FruitTreeKind =
+  'apple' | 'pear' | 'sweetCherry' | 'sourCherry' | 'plum' | 'peach' | 'apricot' | 'quince' | 'walnut';
+
+/** Was an einem Obstbaum im Jahr zu tun ist, jede Arbeit höchstens einmal. */
+export type TreeWork = Extract<SeasonEventKind, 'cut' | 'feed' | 'harvest'>;
+
 export interface SiteThing {
   readonly id: string;
   readonly kind: SiteThingKind;
@@ -230,6 +237,10 @@ export interface SiteThing {
   readonly area: Area;
   /** Fehlt bei allem, was flach ist und keinen Schatten wirft. */
   readonly heightM?: number;
+  /** Nur bei Bäumen. Fehlt, wenn es kein Obstbaum ist. */
+  readonly fruit?: FruitTreeKind;
+  /** Was an diesem Obstbaum schon erledigt ist. */
+  readonly done?: readonly DoneMark[];
 }
 
 /** Der ganze Garten von oben, in Feldern zu 25 cm. Norden ist oben. */

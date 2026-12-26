@@ -13,6 +13,7 @@ import {
   resizeProblem,
 } from '../domain/garden';
 import { followCover } from '../domain/followCover';
+import { withTreeChoreDone } from '../domain/fruitTrees';
 import { withEntry, withoutEntry } from '../domain/journal';
 import type { Chore } from '../domain/chores';
 import { withOwnPlant, withoutOwnPlant } from '../domain/ownPlants';
@@ -95,6 +96,7 @@ export class GardenEditor {
   setDone(task: Chore, done: boolean): void {
     const { garden } = this.store.state;
     if (task.kind === 'own') this.commit(withOwnTask(garden, withOwnTaskDone(task, done)));
+    else if (task.kind === 'tree') this.commit(withTreeChoreDone(garden, task, done));
     else {
       const plantings = task.plantings.map((planting) => withDone(planting, task, done));
       this.commit(plantings.reduce(replacePlanting, garden));

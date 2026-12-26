@@ -1,8 +1,9 @@
 import { yearOf } from '../domain/calendar';
 import { catchUpFor } from '../domain/catchUp';
+import type { TreeChore } from '../domain/fruitTrees';
 import type { Task } from '../domain/season';
 import { regionInYear } from '../domain/seasonReports';
-import { openGuideDialog } from '../ui/dialogs/guideDialog';
+import { openGuideDialog, openTreeGuideDialog } from '../ui/dialogs/guideDialog';
 import { today } from './clock';
 import type { GardenEditor } from './gardenEditor';
 import type { Navigation } from './navigating';
@@ -13,7 +14,7 @@ export function createGuiding(
   store: Store,
   editor: GardenEditor,
   navigation: Navigation,
-): (task: Task) => void {
+): (task: Task | TreeChore) => void {
   const showGuide = async (task: Task): Promise<void> => {
     store.update({ isPlaying: false });
     const { garden, region, reports } = store.state;
@@ -29,5 +30,9 @@ export function createGuiding(
     if (answer === 'remove') editor.removePlantings(task.plantings);
     if (answer === 'show') navigation.selectOn(task.plantings[0].id, task.day);
   };
-  return (task) => void showGuide(task);
+  const showTreeGuide = async (chore: TreeChore): Promise<void> => {
+    store.update({ isPlaying: false });
+    await openTreeGuideDialog(chore, today());
+  };
+  return (task) => void (task.kind === 'tree' ? showTreeGuide(task) : showGuide(task));
 }

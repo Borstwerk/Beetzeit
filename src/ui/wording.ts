@@ -7,6 +7,8 @@ import { soilNeedOf } from '../domain/catalog/soilNeeds';
 import { firstHarvestDay, growthAt } from '../domain/growth';
 import { springShift, type Region } from '../domain/region';
 import type { Chore } from '../domain/chores';
+import { FRUIT_TREES } from '../domain/catalog/fruitTrees';
+import type { TreeChore } from '../domain/fruitTrees';
 import type {
   Area,
   Bed,
@@ -19,6 +21,7 @@ import type {
   Plant,
   PlantCalendar,
   Planting,
+  SiteThing,
   SiteThingKind,
   RelationKind,
   SeasonEventKind,
@@ -83,7 +86,14 @@ const TASK_TEXT: Readonly<Record<SeasonEventKind, (name: string) => string>> = {
 
 export function taskText(chore: Chore): string {
   if (chore.kind === 'own') return chore.task.text;
+  if (chore.kind === 'tree') return treeTaskText(chore);
   return TASK_TEXT[chore.kind](plantById(chore.plantings[0].plantId).name);
+}
+
+function treeTaskText({ work, trees }: TreeChore): string {
+  const { name, many, fruits } = FRUIT_TREES[trees[0].fruit];
+  if (work === 'harvest') return TASK_TEXT.harvest(fruits);
+  return TASK_TEXT[work](trees.length > 1 ? many : name);
 }
 
 /** Wie „jeden Samstag“ oder „jeden Monat am 15.“. Leer bei allem, was nur einmal vorkommt. */
@@ -193,6 +203,11 @@ export const THING_LABEL: Readonly<Record<SiteThingKind, string>> = {
   fence: 'Zaun oder Mauer',
   path: 'Weg oder Terrasse',
 };
+
+/** Bei Obstbäumen steht da, welcher es ist. */
+export function thingLabel({ kind, fruit }: Pick<SiteThing, 'kind' | 'fruit'>): string {
+  return fruit ? FRUIT_TREES[fruit].name : THING_LABEL[kind];
+}
 
 /** Die Sonne steht hierzulande erst gegen 12:20 Uhr am höchsten, im Sommer nach der Uhr eine Stunde später. */
 export function clockText(solarHour: number, day: GardenDay): string {

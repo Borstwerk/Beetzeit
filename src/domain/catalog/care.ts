@@ -1,19 +1,23 @@
 import { dayOf } from '../calendar';
 import type { CareKind, DayOfYear } from '../types';
 
-/** Was eine mehrjährige Pflanze jedes Jahr braucht, erklärt für Leute ohne Vorwissen. */
-export interface CareJob {
-  readonly kind: CareKind;
+/** Eine Arbeit, die jedes Jahr wiederkommt, erklärt für Leute ohne Vorwissen. */
+export interface YearlyJob {
   /** Ab wann, im deutschen Durchschnitt. */
   readonly start: DayOfYear;
   /** So viele Tage lang lohnt es sich noch. */
   readonly days: number;
-  /** Erst so viele Jahre nach dem Pflanzen nötig. */
-  readonly afterYears?: number;
   readonly needs: readonly string[];
   readonly steps: readonly string[];
   readonly caution?: string;
   readonly sources: readonly string[];
+}
+
+/** Was eine mehrjährige Pflanze im Beet jedes Jahr braucht. */
+export interface CareJob extends YearlyJob {
+  readonly kind: CareKind;
+  /** Erst so viele Jahre nach dem Pflanzen nötig. */
+  readonly afterYears?: number;
 }
 
 const HERB_SHEET = 'lwg-2166';

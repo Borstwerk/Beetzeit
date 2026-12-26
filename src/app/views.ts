@@ -94,6 +94,8 @@ function panelState(state: AppState, { group, current }: SceneBeds): PanelState 
   const isExample = garden === EXAMPLE_GARDEN;
   const siteBeds = (): PanelState['site'] => ({
     beds: garden.beds.map((bed) => ({ bed, sunHours: bedSunHours(garden, bed) })),
+    things: garden.site?.things ?? [],
+    region: current.region,
     hour,
   });
   return {

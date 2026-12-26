@@ -1,5 +1,5 @@
 import { overlaps } from './area';
-import type { Area, Bed, Garden, GardenSite, SiteThing, SiteThingKind } from './types';
+import type { Area, Bed, FruitTreeKind, Garden, GardenSite, SiteThing, SiteThingKind } from './types';
 
 /** Der ganze Garten von oben: Jedes Beet hat einen Platz, auch wenn noch niemand einen gewählt hat. */
 export interface GardenLayout {
@@ -84,6 +84,19 @@ export function areaOf({ beds, things }: GardenLayout, id: string): Area | undef
 
 export function withThings(layout: GardenLayout, things: readonly SiteThing[]): GardenLayout {
   return { ...layout, things };
+}
+
+/** Macht aus einem Baum eine andere Obstart. Was am alten erledigt war, gilt für den neuen nicht. */
+export function withFruit(thing: SiteThing, fruit: FruitTreeKind | undefined): SiteThing {
+  const { id, kind, area, heightM } = thing;
+  if (fruit === thing.fruit) return thing;
+  return {
+    id,
+    kind,
+    area,
+    ...(heightM === undefined ? {} : { heightM }),
+    ...(fruit === undefined ? {} : { fruit }),
+  };
 }
 
 /** Schiebt eine Fläche vom Rand zurück in den Garten, soweit sie hineinpasst. */

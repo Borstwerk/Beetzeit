@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { FAMILIES, PLANTS, RELATIONS } from '../src/domain/catalog';
 import type { CatchUp } from '../src/domain/catchUp';
 import { guideFor } from '../src/domain/guide';
+import { FRUIT_TREES } from '../src/domain/catalog/fruitTrees';
+import { partnerAdvice } from '../src/domain/fruitTrees';
+import type { FruitTreeKind } from '../src/domain/types';
 import { handlingOf } from '../src/domain/catalog/handling';
 import { SIGNS } from '../src/domain/catalog/troubles';
 import { wateringTexts } from '../src/ui/wateringText';
@@ -33,7 +36,18 @@ const COVERED = (['fleece', 'coldFrame', 'greenhouse'] as const).map((cover) => 
   cover,
 }));
 
+const FRUIT_KINDS = Object.keys(FRUIT_TREES) as FruitTreeKind[];
+
 const texts = [
+  ...FRUIT_KINDS.flatMap((kind) => {
+    const { hint, jobs } = FRUIT_TREES[kind];
+    const work = Object.values(jobs).flatMap(({ needs, steps, caution }) => [
+      ...needs,
+      ...steps,
+      caution ?? '',
+    ]);
+    return [hint ?? '', partnerAdvice([], kind) ?? '', ...work];
+  }),
   ...catchUps.flatMap((catchUp) => [catchUpNote(catchUp, today).text, catchUpAdvice(catchUp, today)]),
   ...PLANTS.flatMap(({ name, tip }) => [name, tip ?? '']),
   ...Object.values(FAMILIES).flatMap(({ name, breakText }) => [name, breakText]),

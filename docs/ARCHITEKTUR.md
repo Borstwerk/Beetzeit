@@ -153,8 +153,13 @@ verschwindet mit der Pflanzung. Was als verpasst gilt, entscheidet `progress.ts`
 Frist und Handgriffe, `care.ts` macht daraus Aufgaben wie jede andere. Verpasste Pflege verschwindet mit ihrer Frist von
 selbst, denn ein Strauch lässt sich nicht im Winter nachträglich im Frühling düngen. Eigene Aufgaben (`ownTasks.ts`)
 speichern nur den ersten Tag und die Wiederholung, die einzelnen Termine werden berechnet. Verpasst ist davon immer nur
-der letzte, damit sich nach dem Urlaub nichts stapelt. `Chore` fasst beides zusammen, darauf bauen Liste, Ausdruck und
+der letzte, damit sich nach dem Urlaub nichts stapelt. `Chore` (`chores.ts`) fasst alle Aufgaben zusammen, darauf bauen Liste, Ausdruck und
 Kalenderdatei.
+
+**Obstbäume stehen im Gartenplan, nicht im Beet.** Ein Baum im Plan (`SiteThing`) kann eine Obstart haben. Dann macht
+`fruitTrees.ts` aus dem Katalog die Arbeiten des Jahres, und die Haken stehen wie bei Pflanzungen am Baum selbst. Eine
+eigene Art Pflanzung wäre falsch: Ein Baum belegt keine Felder, hat keine Fruchtfolge und bleibt für immer. Im 3D-Bild
+blüht er zur mittleren Zeit in Deutschland, so wie sich auch das Laub nicht nach dem Ort richtet.
 
 **Der Garten kennt den Platz jedes Beets, muss es aber nicht.** `layoutOf` (`site.ts`) macht aus dem Garten immer eine
 vollständige Anordnung: Wo ein Platz fehlt oder nicht mehr passt, sucht es einen freien. Ein neues oder vergrößertes Beet

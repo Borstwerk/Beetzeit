@@ -32,9 +32,9 @@ Fertig, wenn sich für Nutzer nichts geändert hat und alle Prüfungen grün sin
 
 ### 3. Obstbäume
 
-- [ ] Apfel, Birne, Kirsche, Pflaume und weitere übliche Bäume mit Blüte, Ernte und Schnitt
-- [ ] Sie stehen im Gartenplan (`site.ts`), nicht im Beet, und werfen dort schon jetzt Schatten
-- [ ] Hinweis, wenn eine Sorte einen zweiten Baum zum Bestäuben braucht
+- [x] Apfel, Birne, Kirsche, Pflaume und weitere übliche Bäume mit Blüte, Ernte und Schnitt
+- [x] Sie stehen im Gartenplan (`site.ts`), nicht im Beet, und werfen dort schon jetzt Schatten
+- [x] Hinweis, wenn eine Sorte einen zweiten Baum zum Bestäuben braucht
 
 ### 4. Samenvorrat
 

@@ -25,6 +25,29 @@ const KEYFRAMES: readonly Keyframe[] = [
   { day: 366, amount: 0, color: '#a8602c' },
 ];
 
+const OPENING_DAYS = 4;
+/** So lange vor der Ernte sind die Früchte schon zu sehen, erst grün, dann farbig. */
+const RIPENING_DAYS = 50;
+
+/** Zeitspanne im Jahr. */
+interface Span {
+  readonly start: DayOfYear;
+  readonly days: number;
+}
+
+/** Anteil der offenen Blüten, von 0 bis 1. Sie gehen rasch auf und fallen ebenso rasch ab. */
+export function blossomAt(day: DayOfYear, { start, days }: Span): number {
+  const opened = (day - start) / OPENING_DAYS;
+  const left = (start + days + OPENING_DAYS - day) / OPENING_DAYS;
+  return Math.max(0, Math.min(1, opened, left));
+}
+
+/** Wie reif die Früchte sind, von 0 bis 1 – oder `undefined`, wenn keine am Baum hängen. */
+export function ripenessAt(day: DayOfYear, { start, days }: Span): number | undefined {
+  if (day < start - RIPENING_DAYS || day > start + days) return undefined;
+  return Math.min(1, (day - start + RIPENING_DAYS) / RIPENING_DAYS);
+}
+
 /** Laub eines gewöhnlichen Laubbaums: Austrieb im April, Farbe im Oktober, kahl ab Ende November. */
 export function foliageAt(day: DayOfYear): Foliage {
   const nextIndex = KEYFRAMES.findIndex((frame) => frame.day >= day);

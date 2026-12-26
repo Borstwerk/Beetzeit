@@ -2,16 +2,15 @@ import type { BedGroup } from '../../domain/bedGroup';
 import { formatDay, yearOf } from '../../domain/calendar';
 import { familyOf, plantById } from '../../domain/catalog';
 import { missedTasks, type Situation } from '../../domain/catchUp';
-import { bedIdsOf, type Chore } from '../../domain/chores';
+import { bedIdsOf, type Chore, type GardenChore } from '../../domain/chores';
 import { journalOf, latestFirst } from '../../domain/journal';
-import type { OwnChore } from '../../domain/ownTasks';
 import { isLocal, type CurrentSeason, type NatureSeason, type Region } from '../../domain/region';
 import { soilIssues } from '../../domain/rotation';
 import { tasksFrom, type SeasonEvent } from '../../domain/season';
 import { groundProblem } from '../../domain/soilDepth';
-import type { Garden, JournalEntry, Planting } from '../../domain/types';
+import type { Garden, GardenDay, JournalEntry, Planting } from '../../domain/types';
 import { button, h, swatch, withFocusKey } from '../dom';
-import { catchUpNote } from '../catchUpText';
+import { catchUpNote, treeCatchUp, type CatchUpNote } from '../catchUpText';
 import { natureColor } from '../natureColors';
 import { FRESH_SOIL_IN_POTS, harvestText, placeText, plantingLabel, springText, whereText } from '../wording';
 import { agenda } from './agenda';
@@ -29,8 +28,8 @@ interface Today {
   /** Verpasst und noch nicht abgehakt. */
   readonly overdue: readonly SeasonEvent[];
   readonly upcoming: readonly SeasonEvent[];
-  readonly ownOverdue: readonly OwnChore[];
-  readonly ownUpcoming: readonly OwnChore[];
+  readonly otherOverdue: readonly GardenChore[];
+  readonly otherUpcoming: readonly GardenChore[];
   readonly nature: CurrentSeason;
 }
 
@@ -53,10 +52,10 @@ export function seasonOverview(
     ...(canFillBed && isUnplanned ? [planOffer(actions, chosen)] : []),
     // Der Ort ist die einzige Einstellung. Solange er fehlt, steht er oben, danach stört er nicht mehr.
     ...(isPlaceKnown ? [] : [place]),
-    ...(chores.overdue.length + chores.ownOverdue.length > 0
+    ...(chores.overdue.length + chores.otherOverdue.length > 0
       ? [overdueSection(actions, chores, { garden, today, region: bedYear.region }, group)]
       : []),
-    ...(group.plantings.length + chores.ownUpcoming.length > 0
+    ...(group.plantings.length + chores.otherUpcoming.length > 0
       ? [upcomingSection(actions, chores, group, isExample)]
       : []),
     ...(needsBackup ? [backupSection(actions)] : []),
@@ -332,7 +331,7 @@ function questionSection(actions: PanelActions, season: NatureSeason): HTMLEleme
 
 function overdueSection(
   actions: PanelActions,
-  { overdue, ownOverdue }: Pick<Today, 'overdue' | 'ownOverdue'>,
+  { overdue, otherOverdue }: Pick<Today, 'overdue' | 'otherOverdue'>,
   situation: Situation,
   group: BedGroup,
 ): HTMLElement {
@@ -350,17 +349,21 @@ function overdueSection(
       { class: 'quiet' },
       'Hak ab, was du schon gemacht hast. Beim Rest steht, ob es noch geht. Tippe darauf, um mehr zu erfahren.',
     ),
-    agenda(actions, byDay([...missed, ...ownOverdue.map((task) => itemFor(task, group))]), group.year),
+    agenda(
+      actions,
+      byDay([...missed, ...otherOverdue.map((task) => overdueItem(task, situation.today, group))]),
+      group.year,
+    ),
   );
 }
 
 function upcomingSection(
   actions: PanelActions,
-  { upcoming, ownUpcoming }: Pick<Today, 'upcoming' | 'ownUpcoming'>,
+  { upcoming, otherUpcoming }: Pick<Today, 'upcoming' | 'otherUpcoming'>,
   group: BedGroup,
   isExample: boolean,
 ): HTMLElement {
-  const items = byDay([...tasksFrom(upcoming), ...ownUpcoming].map((task) => itemFor(task, group)));
+  const items = byDay([...tasksFrom(upcoming), ...otherUpcoming].map((task) => itemFor(task, group)));
   return h(
     'section',
     {},
@@ -382,10 +385,17 @@ function upcomingSection(
 interface PlacedTask {
   readonly task: Chore;
   readonly place: string;
+  readonly note?: CatchUpNote;
 }
 
 function itemFor(task: Chore, group: BedGroup): PlacedTask {
   return { task, place: placeText(bedIdsOf(task), group) };
+}
+
+/** Bei Bäumen steht dabei, wie lange es noch geht. Eigene Aufgaben kennt nur, wer sie eingetragen hat. */
+function overdueItem(task: GardenChore, today: GardenDay, group: BedGroup): PlacedTask {
+  const item = itemFor(task, group);
+  return task.kind === 'tree' ? { ...item, note: catchUpNote(treeCatchUp(task), today) } : item;
 }
 
 function byDay<T extends PlacedTask>(items: readonly T[]): T[] {

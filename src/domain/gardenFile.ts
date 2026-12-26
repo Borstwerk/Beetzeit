@@ -1,6 +1,7 @@
 import { toIsoDate, OPEN_END } from './calendar';
 import { SOIL, createGround, isSoil, type BedGround } from './bedShape';
 import { PLANTS } from './catalog';
+import { FRUIT_TREES } from './catalog/fruitTrees';
 import {
   GardenFileError,
   asCount,
@@ -25,6 +26,7 @@ import type {
   BedCover,
   BedKind,
   DoneMark,
+  FruitTreeKind,
   Garden,
   GardenSite,
   Harvest,
@@ -237,12 +239,13 @@ function readSite(entry: unknown): GardenSite {
 }
 
 function readThing(entry: unknown): SiteThing {
-  const { id, kind, area, heightM } = asRecord(entry);
+  const { id, kind, area, heightM, fruit, done } = asRecord(entry);
   const knownKind = (Object.keys(THING_KINDS) as SiteThingKind[]).find((candidate) => candidate === kind);
   if (!knownKind) throw damaged();
   const { heights } = THING_KINDS[knownKind];
   const height = heights.find((candidate) => candidate === heightM);
   if (heights.length > 0 && height === undefined) throw damaged();
+  if (fruit !== undefined && knownKind !== 'tree') throw damaged();
   const { x, y, w, h } = asRecord(area);
   return {
     id: asText(id),
@@ -254,7 +257,15 @@ function readThing(entry: unknown): SiteThing {
       h: asCount(h, MAX_SITE),
     },
     ...(height === undefined ? {} : { heightM: height }),
+    ...(fruit === undefined ? {} : { fruit: asFruitTree(fruit) }),
+    ...(done === undefined ? {} : { done: asList(done).map(readDoneMark) }),
   };
+}
+
+function asFruitTree(value: unknown): FruitTreeKind {
+  const known = (Object.keys(FRUIT_TREES) as FruitTreeKind[]).find((candidate) => candidate === value);
+  if (!known) throw damaged();
+  return known;
 }
 
 function readOwnPlant(entry: unknown): OwnPlant {

@@ -38,6 +38,8 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
   vorn. Die Anleitung sagt, wann du lüften oder das Vlies abnehmen musst.
 - **Pflege für alles, was jahrelang steht.** Beetzeit sagt dir, wann du Beeren und Kräuter schneidest, düngst oder vor
   Frost schützt, und erklärt es Schritt für Schritt, mit Quelle.
+- **Obstbäume.** Sag im Gartenplan, dass der Baum ein Apfelbaum ist. Dann blüht er im Bild, trägt Früchte, und du
+  erfährst, wann er geschnitten, gedüngt und geerntet wird und ob er einen zweiten Baum in der Nähe braucht.
 - **Eigene Aufgaben.** Trag ein, woran du denken willst, einmal oder jede Woche, zum Beispiel „jeden Samstag gießen“.
   Sie stehen in derselben Liste und lassen sich genauso abhaken.
 - **Einkaufsliste, Kalender und Beetplan auf Papier.** Beetzeit zählt zusammen, was du bis wann brauchst: Samen, junge

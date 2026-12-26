@@ -21,6 +21,25 @@ test('Haus und Baum bleiben, wo sie eingezeichnet wurden', async ({ garden }) =>
   expect(await positionOf(garden, 'Baum')).toEqual(moved);
 });
 
+test('ein Apfelbaum bringt seine Aufgaben mit', async ({ garden }) => {
+  await garden.createBed('Testbeet');
+  await openSitePlan(garden);
+  await garden.pressInDialog('Baum');
+  await garden.dialog.getByLabel('Was für ein Baum?').selectOption({ label: 'Apfelbaum' });
+  await expect(thing(garden, 'Apfelbaum')).toBeVisible();
+  await expect(garden.dialog).toContainText('Ein Apfelbaum allein trägt meist keine Früchte.');
+  await garden.pressInDialog('Übernehmen');
+  await expect(garden.page.getByText('Blüht etwa ab 24. April.')).toBeVisible();
+
+  await garden.reload();
+  await garden.touch(garden.page.getByRole('button', { name: /^Apfelbaum düngen/ }));
+  await expect(garden.dialog).toContainText('4 Liter Kompost');
+  await garden.pressInDialog('Alles klar');
+  const box = garden.page.getByRole('checkbox', { name: 'Erledigt: Apfelbaum düngen' });
+  await garden.touch(box);
+  await expect(box).toHaveCount(0);
+});
+
 async function openSitePlan(garden: GardenPage): Promise<void> {
   await garden.press('Mein Garten');
   await garden.pressInDialog('Beete, Haus und Bäume anordnen');

@@ -69,6 +69,33 @@ verpasste Arbeit noch gezeigt wird, sind geschätzt, ebenso Mengen in Händen vo
 früher zum Schnitt im Winter. Das Merkblatt empfiehlt die Zeit nach der Ernte, danach richtet es sich jetzt. Bei der
 Heidelbeere steht der Schnitt nicht als Aufgabe da, weil er nur alle vier bis fünf Jahre nötig ist.
 
+## Wie gut die Obstbäume belegt sind
+
+Die Daten stehen in `src/domain/catalog/fruitTrees.ts`. Gemessene Werte sind Mittel der Jahre 2016 bis 2023 aus den
+[Beobachtungen des Deutschen Wetterdienstes](https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/fruit/)
+(CC BY 4.0), ohne zweifelhafte Meldungen. Für jedes Jahr zählt der mittlere Tag aller Orte.
+
+| Baum         | Blüte                      | Ernte                                                         |
+| ------------ | -------------------------- | ------------------------------------------------------------- |
+| Apfel        | gemessen                   | gemessen: frühe ab 31. Juli, späte ab 3. Oktober, Mitte davon |
+| Birne        | gemessen                   | gemessen: frühe ab 27. August, späte ab 20. September         |
+| Süßkirsche   | gemessen                   | gemessen                                                      |
+| Sauerkirsche | gemessen                   | gemessen                                                      |
+| Pflaume      | geschätzt wie Süßkirsche   | Merkblatt 3160, dazu Messwerte bis 1991                       |
+| Pfirsich     | geschätzt                  | Merkblatt 3160: Anfang bis Mitte August                       |
+| Aprikose     | Gartenjournal: März, April | Gartenjournal: Juli, August                                   |
+| Quitte       | Merkblatt 3154             | Merkblatt 3154                                                |
+| Walnuss      | Merkblatt 3191             | Merkblatt 3191                                                |
+
+- **Zweiter Baum:** Merkblatt „Bestäubung im Obstgarten“ der bayerischen Obst- und Gartenbauvereine.
+- **Schnitt:** Infoschrift 3164 der Bayerischen und „Schnitt von Apfelbäumen“ der Sächsischen Gartenakademie. Apfel und
+  Birne im Spätwinter, Kirsche und Pflaume gleich nach der Ernte. Bei Pfirsich und Aprikose gibt es nur Ratgeberseiten.
+- **Düngen:** Merkblatt 3201. Die Mengen sind die Mitte der dort genannten Spannen. Für Pfirsich und Aprikose gelten die
+  Werte für Kirsche und Zwetschge, das ist eine Annahme.
+- **Geschätzt** sind der genaue Tag für Schnitt und Düngung und wie lange eine Arbeit noch gezeigt wird.
+
+Welche Sorte im Garten steht, weiß Beetzeit nicht. Deshalb erklärt die Anleitung, woran man reife Früchte erkennt.
+
 ## Wie gut die Hilfe bei Problemen belegt ist
 
 Die Ursachen in `troubles.ts` stützen sich vor allem auf zwei Merkblätter der Bayerischen Gartenakademie zu

@@ -1,6 +1,7 @@
 import { formatDayIn, yearOf } from '../domain/calendar';
 import { plantById } from '../domain/catalog';
 import type { CatchUp } from '../domain/catchUp';
+import type { TreeChore } from '../domain/fruitTrees';
 import type { GardenDay, Planting } from '../domain/types';
 
 /** Kurzer Hinweis neben einer verpassten Aufgabe. */
@@ -14,6 +15,11 @@ export function catchUpNote(catchUp: CatchUp, today: GardenDay): CatchUpNote {
     text: shortText(catchUp, today),
     isTooLate: catchUp.kind === 'tooLate' || catchUp.kind === 'harvestOver',
   };
+}
+
+/** Am Baum ist nichts im Weg: Es geht, bis die Zeit vorbei ist. */
+export function treeCatchUp({ work, until }: TreeChore): CatchUp {
+  return { kind: work === 'harvest' ? 'harvest' : 'care', until };
 }
 
 function shortText(catchUp: CatchUp, today: GardenDay): string {

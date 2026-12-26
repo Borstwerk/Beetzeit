@@ -1,4 +1,5 @@
 import { Group, type Camera, type Object3D } from 'three';
+import { FRUIT_TREES } from '../../domain/catalog/fruitTrees';
 import type { GardenLayout } from '../../domain/site';
 import type { Area, DayOfYear, SiteThing } from '../../domain/types';
 import type { Arrangement, Place } from '../arrangement';
@@ -79,11 +80,11 @@ export class SiteModel {
   }
 }
 
-function createModel({ kind, area, heightM = 0 }: SiteThing): SeasonalModel {
+function createModel({ kind, area, heightM = 0, fruit }: SiteThing): SeasonalModel {
   const extent = { width: area.w * CELL, depth: area.h * CELL, height: heightM };
   switch (kind) {
     case 'tree':
-      return createTree(extent);
+      return createTree(extent, fruit && FRUIT_TREES[fruit]);
     case 'house':
       return { object: createBuilding(extent, HOUSE) };
     case 'shed':

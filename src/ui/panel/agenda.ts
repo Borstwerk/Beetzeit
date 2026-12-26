@@ -1,5 +1,5 @@
 import { formatDayIn } from '../../domain/calendar';
-import { isChoreDone, type Chore } from '../../domain/chores';
+import { choreId, isChoreDone, type Chore } from '../../domain/chores';
 import type { CatchUpNote } from '../catchUpText';
 import { button, h, withFocusKey } from '../dom';
 import { taskText } from '../wording';
@@ -23,7 +23,7 @@ export function agenda(
     'ul',
     { class: 'agenda' },
     ...items.map(({ task, note, place }) => {
-      const key = [task.day, task.kind, task.kind === 'own' ? task.task.id : task.plantings[0].id].join('|');
+      const key = `${task.day}|${choreId(task)}`;
       const row = button('', 'agenda-task', () => {
         onOpenTask(task);
       });

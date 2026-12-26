@@ -7,6 +7,7 @@ import {
   placeProblem,
   siteSizeProblem,
   withArea,
+  withFruit,
   withNewThing,
   withThings,
   type GardenLayout,
@@ -159,11 +160,17 @@ export class SiteEditor {
 
   private detailsOf(thing: SiteThing): HTMLElement[] {
     const { id } = thing;
-    return thingDetails(thing, {
+    return thingDetails(thing, this.layout.things, {
       onResize: (size) => this.reshape(id, () => size),
       onChangeHeight: (heightM) => {
         this.setThings((other) => (other.id === id ? { ...other, heightM } : other));
         this.draw();
+      },
+      onChangeFruit: (fruit) => {
+        this.setThings((other) => (other.id === id ? withFruit(other, fruit) : other));
+        this.draw();
+        this.showDetails();
+        this.details.querySelector('select')?.focus();
       },
       onTurn: () => {
         if (this.reshape(id, ({ w, h: height }) => ({ w: height, h: w }))) this.showDetails();

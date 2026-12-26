@@ -290,4 +290,49 @@ export const SOURCES: Readonly<Record<string, Source>> = {
     title: '„Spargel düngen“, Gartenjournal',
     url: 'https://www.gartenjournal.net/spargel-duengen',
   },
+  'lwg-3164': {
+    title: 'Infoschrift 3164 „Winterschnitt bei Apfelbäumen“, Bayerische Gartenakademie, 2014',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/winterschnitt_apfel_infoschrift_3164.pdf',
+  },
+  'lwg-3162': {
+    title: 'Merkblatt 3162 „Apfelsorten für den Haus- und Kleingarten“, Bayerische Gartenakademie',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/apfelsorten__hausgarten_3162.pdf',
+  },
+  'lwg-3152': {
+    title: 'Infoschrift 3152 „Birnensorten für den Garten“, Bayerische Gartenakademie, 2016',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/infoschrift_birne_3152.pdf',
+  },
+  'lwg-3154': {
+    title: 'Infoschrift 3154 „Die Quitte“, Bayerische Gartenakademie',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/3154_info_bf.pdf',
+  },
+  'lwg-3160': {
+    title: 'Infoschrift 3160 „Empfehlenswerte Steinobst-Sorten“, Bayerische Gartenakademie, 2016',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/steinobstsorten_infoschrift_3160.pdf',
+  },
+  'lwg-3191': {
+    title: 'Merkblatt 3191 „Echte Walnuss“, Bayerische Gartenakademie, 2016',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/3191-echte_walnuss.pdf',
+  },
+  'sachsen-apfelschnitt': {
+    title: '„Schnitt von Apfelbäumen“, Sächsische Gartenakademie',
+    url: 'https://publikationen.sachsen.de/bdb/artikel/41193/documents/62866',
+  },
+  'blgl-obstbluete': {
+    title:
+      'Merkblatt „Bestäubung im Obstgarten“, Bayerischer Landesverband für Gartenbau und Landespflege, 2005',
+    url: 'https://www.garten-traunstein.de/wp-content/uploads/2023/04/MB_Bestaeubung_im_Obstgarten.pdf',
+  },
+  'dwd-obst': {
+    title: 'Pflanzenbeobachtungen an Obstbäumen, Deutscher Wetterdienst, CC BY 4.0',
+    url: 'https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/fruit/',
+  },
+  'gartenjournal-pfirsich': {
+    title: 'Ratgeber „Pfirsichbaum richtig schneiden“, Gartenjournal',
+    url: 'https://www.gartenjournal.net/pfirsichbaum-schneiden',
+  },
+  'gartenjournal-aprikose': {
+    title: 'Ratgeber „Aprikosenbaum“, Gartenjournal',
+    url: 'https://www.gartenjournal.net/aprikosenbaum',
+  },
 };
