@@ -48,6 +48,11 @@ Zeichnung läuft `bedOutline.ts` am Rand der Felder entlang, Rundes wird dabei w
 hat, wird nicht gespeichert, sondern am Raster erkannt. Rechteckige Beete kommen ohne Raster aus, ältere Sicherungen
 bleiben dadurch lesbar.
 
+**Eingetragen wird, was der Zollstock zeigt.** `bedMeasures.ts` rundet das Gemessene auf Felder, der Dialog sagt dazu,
+womit der Plan rechnet. Teilen Steinreihen das Beet, gewinnt die benachbarte Feldzahl, bei der alle Stücke gleich groß
+sind: 506 cm werden dann 21 Felder statt 20. Das gemessene Maß (`measuredCm`) wird nur gespeichert, wenn es von den
+Feldern abweicht, und ist reine Anzeige. Alle Regeln rechnen mit Feldern.
+
 **Pflanzsteine sind eine Zahl, kein zweites Raster.** Gespeichert wird nur, in wie viele Felder sie die Erde teilen
 (`stoneFields`). Wo sie liegen, rechnet `plantingStones.ts` aus der Beetform aus: am Rand und in Reihen quer zur
 längeren Seite. Ändert sich Größe oder Form, stimmen sie deshalb von selbst. Eine Pflanzung liegt ganz im Stein oder

@@ -1,9 +1,11 @@
-import { CELL_CM } from '../../domain/garden';
+import { MEASURE_LIMITS, measuredField, measuresOf, parseMeasure } from '../../domain/bedMeasures';
 import { DEEP_ENOUGH_CM, SHALLOW_DEPTHS } from '../../domain/soilDepth';
-import type { Bed, BedCover, BedKind, ShallowDepth } from '../../domain/types';
+import type { Bed, BedCover, BedKind, BedMeasures, ShallowDepth } from '../../domain/types';
 import { h } from '../dom';
+import { measuresText } from '../wording';
 import { choices, field, selectOf } from './formParts';
 
+const NO_MEASURE = `Trag hier ein Maß zwischen ${MEASURE_LIMITS.min} und ${MEASURE_LIMITS.max} cm ein.`;
 const KIND_LABEL: Readonly<Record<BedKind, string>> = {
   raised: 'Hochbeet',
   ground: 'Beet am Boden',
@@ -30,8 +32,6 @@ const COVER_HINT: Readonly<Record<BedCover, string>> = {
   greenhouse: `Salat und Radieschen dürfen etwa vier Wochen früher hinein, Tomaten drei. ${WARMTH_LOVERS}`,
 };
 
-type Size = Pick<Bed, 'cols' | 'rows'>;
-
 interface KindField {
   readonly element: HTMLElement;
   readonly value: () => BedKind;
@@ -55,30 +55,56 @@ export function createKindField(initial: BedKind, onChange: (kind: BedKind) => v
 
 interface SizeFields {
   readonly element: HTMLElement;
-  readonly show: (size: Size) => void;
+  readonly value: () => BedMeasures;
+  readonly show: (measures: BedMeasures) => void;
+  /** Sagt dazu, womit der Plan rechnet, wenn das gemessene Maß nicht genau auf die Felder passt. */
+  readonly explain: (planned: Pick<Bed, 'cols' | 'rows'>) => void;
 }
 
-/** Breite und Länge in Zentimetern. */
-export function createSizeFields(initial: Size, limits: Size, onResize: (size: Size) => void): SizeFields {
-  const width = sizeInput(initial.cols, limits.cols);
-  const length = sizeInput(initial.rows, limits.rows);
+/** Breite und Länge, so wie gemessen. */
+export function createSizeFields(initial: BedMeasures, onChange: () => void): SizeFields {
+  let measures = initial;
+  const width = measureInput(initial.width);
+  const length = measureInput(initial.length);
+  const hint = h('p', { class: 'hint', attributes: { role: 'status' } });
   for (const input of [width, length]) {
     input.addEventListener('input', () => {
+      const entered = { width: parseMeasure(width.value), length: parseMeasure(length.value) };
+      input.setCustomValidity(parseMeasure(input.value) === undefined ? NO_MEASURE : '');
       // Beim Tippen steht zwischendurch auch Unfertiges im Feld.
-      if (!width.validity.valid || !length.validity.valid) return;
-      onResize({ cols: Number(width.value) / CELL_CM, rows: Number(length.value) / CELL_CM });
+      if (entered.width === undefined || entered.length === undefined) return;
+      measures = { width: entered.width, length: entered.length };
+      onChange();
     });
   }
   return {
     element: h(
       'div',
-      { class: 'field-row' },
-      field('Breite in cm (West nach Ost)', width),
-      field('Länge in cm (Nord nach Süd)', length),
+      { class: 'size-fields' },
+      h(
+        'div',
+        { class: 'field-row' },
+        field('Breite in cm (West nach Ost)', width),
+        field('Länge in cm (Nord nach Süd)', length),
+      ),
+      hint,
     ),
-    show: ({ cols, rows }) => {
-      width.value = String(cols * CELL_CM);
-      length.value = String(rows * CELL_CM);
+    value: () => measures,
+    show: (next) => {
+      measures = next;
+      for (const [input, cm] of [
+        [width, next.width],
+        [length, next.length],
+      ] as const) {
+        input.value = String(cm);
+        input.setCustomValidity('');
+      }
+    },
+    explain: (planned) => {
+      const isExact = measuredField(measures, planned).measuredCm === undefined;
+      hint.textContent = isExact
+        ? ''
+        : `Der Plan besteht aus Feldern von 25 cm und rechnet hier mit ${measuresText(measuresOf(planned))}.`;
     },
   };
 }
@@ -136,17 +162,8 @@ export function createCoverField(initial: BedCover | undefined): CoverField {
   return { element: field('Schützt etwas das Beet vor Kälte?', select, hint), value };
 }
 
-function sizeInput(cells: number, maxCells: number): HTMLInputElement {
-  const input = h('input', {
-    attributes: {
-      type: 'number',
-      inputmode: 'numeric',
-      min: String(CELL_CM),
-      max: String(maxCells * CELL_CM),
-      step: String(CELL_CM),
-      value: String(cells * CELL_CM),
-    },
-  });
+function measureInput(cm: number): HTMLInputElement {
+  const input = h('input', { attributes: { inputmode: 'decimal', value: String(cm), autocomplete: 'off' } });
   input.required = true;
   return input;
 }

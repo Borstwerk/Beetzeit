@@ -95,6 +95,12 @@ function stoneDepth({ stoneKind }: Pick<Bed, 'stoneKind'>): number {
   return stoneKind === undefined || stoneKind === 'divided' ? 1 : 2;
 }
 
+/** Teilen die Reihen quer durchs Beet es in gleich große Stücke? Ohne solche Reihen gibt es nichts zu teilen. */
+export function areStoneRowsEven(ground: StoneGround): boolean {
+  const { stoneFields = 1 } = ground;
+  return (Math.max(ground.cols, ground.rows) - stoneDepth(ground)) % stoneFields === 0;
+}
+
 /** Bleibt zwischen den Steinen überall Erde? */
 export function hasRoomForStones(ground: StoneGround): boolean {
   const rows = crossRows(ground);

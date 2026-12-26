@@ -108,6 +108,8 @@ So geht das Veröffentlichen, in dieser Reihenfolge:
 
 ## Schon erledigt
 
+- [x] Beete mit krummen Maßen wie 154 × 506 cm anlegen. Vorher nahm der Dialog nur 25er-Schritte an, aufgefallen beim
+      ersten Testen (26. Dezember 2026)
 - [x] Fünf Sorten Pflanzsteine: schmal, mit Strebe wie eine 8, groß, rund und halbrund (26. Dezember 2026)
 - [x] Hochbeete mit Rand aus Pflanzsteinen, ringsum und mit Reihen quer durchs Beet (26. Dezember 2026)
 

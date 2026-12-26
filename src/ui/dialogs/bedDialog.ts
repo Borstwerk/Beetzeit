@@ -1,7 +1,7 @@
 import type { BedGround } from '../../domain/bedShape';
-import { MAX_BED } from '../../domain/garden';
+import { gridFor, measuredField, measuresOf } from '../../domain/bedMeasures';
 import { hasRoomForStones } from '../../domain/plantingStones';
-import type { Bed, BedKind } from '../../domain/types';
+import type { Bed, BedKind, BedMeasures } from '../../domain/types';
 import { button, h } from '../dom';
 import { createCoverField, createDepthField, createKindField, createSizeFields } from './bedFields';
 import { openDialog } from './dialog';
@@ -76,16 +76,11 @@ function createBedFields(bed: Bed | undefined): BedFields {
   });
   const depth = createDepthField(initial.depthCm);
   const cover = createCoverField(initial.cover);
-  const shape = createShapeEditor(groundOf(initial));
-  const size = createSizeFields(initial, MAX_BED, shape.resize);
-  const edge = createEdgeSelect(initial, () => {
-    shape.showStones(edge.stones);
-  });
-  const chosenStones = (): StoneBorder => (kind.value() === 'raised' ? edge.stones : {});
+  const { size, edge, shape, stones, fit } = createGroundFields(initial, kind.value);
   const applySize = (chosen: BedSize): void => {
-    size.show(chosen);
+    size.show(measuresOf(chosen));
     depth.show(chosen.depthCm);
-    shape.resize(chosen);
+    fit();
   };
   const potSizes = createPotSizes(applySize);
   const showKind = (): void => {
@@ -95,7 +90,7 @@ function createBedFields(bed: Bed | undefined): BedFields {
     depth.element.hidden = chosen === 'ground';
     cover.element.hidden = chosen === 'pot';
     edge.element.hidden = chosen !== 'raised';
-    shape.showStones(chosenStones());
+    fit();
     depth.explainFor(chosen);
   };
   showKind();
@@ -106,7 +101,7 @@ function createBedFields(bed: Bed | undefined): BedFields {
       kind.element,
       potSizes,
       size.element,
-      h('p', { class: 'quiet' }, 'In Schritten von 25 cm. Die Himmelsrichtung bestimmt Licht und Schatten.'),
+      h('p', { class: 'quiet' }, 'Die Himmelsrichtung bestimmt Licht und Schatten.'),
       edge.element,
       depth.element,
       cover.element,
@@ -117,11 +112,36 @@ function createBedFields(bed: Bed | undefined): BedFields {
         name: nameInput.value.trim(),
         kind: kind.value(),
         ground: shape.ground,
+        measures: size.value(),
         depthCm: depth.value(),
-        stones: chosenStones(),
+        stones: stones(),
         cover: cover.value(),
       }),
   };
+}
+
+interface GroundFields {
+  readonly size: ReturnType<typeof createSizeFields>;
+  readonly edge: ReturnType<typeof createEdgeSelect>;
+  readonly shape: ReturnType<typeof createShapeEditor>;
+  readonly stones: () => StoneBorder;
+  /** Bringt die gezeichnete Form auf die Maße und den Rand, die gerade eingetragen sind. */
+  readonly fit: () => void;
+}
+
+/** Maße, Rand und Form gehören zusammen: Aus Maß und Steinreihen folgt, wie viele Felder das Beet hat. */
+function createGroundFields(initial: BedDetails, kind: () => BedKind): GroundFields {
+  const fit = (): void => {
+    const grid = gridFor(size.value(), stones());
+    if (grid.cols !== shape.ground.cols || grid.rows !== shape.ground.rows) shape.resize(grid);
+    shape.showStones(stones());
+    size.explain(grid);
+  };
+  const shape = createShapeEditor(groundOf(initial));
+  const size = createSizeFields(measuresOf(initial), fit);
+  const edge = createEdgeSelect(initial, fit);
+  const stones = (): StoneBorder => (kind() === 'raised' ? edge.stones : {});
+  return { size, edge, shape, stones, fit };
 }
 
 function groundOf({ cols, rows, soil }: BedDetails): BedGround {
@@ -132,18 +152,20 @@ interface Entered {
   readonly name: string;
   readonly kind: BedKind;
   readonly ground: BedGround;
+  readonly measures: BedMeasures;
   readonly depthCm: Bed['depthCm'] | undefined;
   readonly stones: StoneBorder;
   readonly cover: Bed['cover'] | undefined;
 }
 
 /** Lässt weg, was zu dieser Art von Beet nicht passt. */
-function detailsOf({ name, kind, ground, depthCm, stones, cover }: Entered): BedDetails {
+function detailsOf({ name, kind, ground, measures, depthCm, stones, cover }: Entered): BedDetails {
   const { cols, rows } = ground;
   return {
     name: name || DEFAULT_NAME[kind],
     kind,
     ...(kind === 'pot' ? { cols, rows } : ground),
+    ...measuredField(measures, ground),
     ...(depthCm && kind !== 'ground' ? { depthCm } : {}),
     ...stones,
     ...(cover && kind !== 'pot' ? { cover } : {}),

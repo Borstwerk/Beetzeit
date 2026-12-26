@@ -155,6 +155,12 @@ export type StoneFields = 1 | 2 | 3 | 4;
 /** Pflanzsteine, die anders aussehen als der schmale, eckige mit einer Öffnung. `divided` hat innen eine Strebe. */
 export type StoneKind = 'divided' | 'large' | 'round' | 'halfRound';
 
+/** Außenmaße in Zentimetern, wie nachgemessen: Breite von West nach Ost, Länge von Nord nach Süd. */
+export interface BedMeasures {
+  readonly width: number;
+  readonly length: number;
+}
+
 export interface Bed {
   readonly id: string;
   readonly name: string;
@@ -166,6 +172,8 @@ export interface Bed {
    * rechteckigen Beeten.
    */
   readonly soil?: readonly string[];
+  /** Fehlt, wenn die Felder genau aufgehen. Geplant wird immer mit den Feldern. */
+  readonly measuredCm?: BedMeasures;
   /** Wie tief die Erde ist. Fehlt, wenn sie für alles reicht. */
   readonly depthCm?: ShallowDepth;
   /** Fehlt, wenn der Rand nicht aus Pflanzsteinen besteht. */

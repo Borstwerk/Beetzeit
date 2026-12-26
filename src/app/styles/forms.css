@@ -34,6 +34,19 @@
   gap: 12px;
 }
 
+.size-fields {
+  display: grid;
+  gap: 6px;
+}
+
+.size-fields .hint {
+  margin: 0;
+}
+
+.size-fields .hint:empty {
+  display: none;
+}
+
 .hint {
   font-size: 0.84rem;
   font-weight: 400;

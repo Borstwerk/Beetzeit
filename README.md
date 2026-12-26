@@ -31,7 +31,7 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
 ### Dein Garten, wie er wirklich ist
 
 - **Jede Form.** Hochbeet oder Beet am Boden, bis 6 × 6 Meter: Rechteck, L, U, rund oder mit Weg in der Mitte. Passt
-  nichts davon, malst du dein Beet auf.
+  nichts davon, malst du dein Beet auf. Die Maße trägst du ein, wie du sie misst.
 - **Rand aus Pflanzsteinen.** Fünf Sorten stehen zur Wahl. In die Steine kommen Kräuter, Salat und Blumen, alles Größere
   wächst daneben.
 - **Töpfe und Balkon.** Du gibst an, wie tief die Erde ist, und Beetzeit schlägt nur vor, was darin wächst. Alle Töpfe

@@ -1,6 +1,7 @@
 import { plantById, kindOf } from '../domain/catalog';
 import { formatDay, formatDayIn, formatMonths, toDate, weekdayName, yearOf } from '../domain/calendar';
 import { countedText } from '../domain/countedText';
+import { measuresOf } from '../domain/bedMeasures';
 import type { BedGroup } from '../domain/bedGroup';
 import { recognizeShape, type BedShape } from '../domain/bedShape';
 import { CELL_CM, isOpenEnded, plantCount } from '../domain/garden';
@@ -13,6 +14,7 @@ import type { TreeChore } from '../domain/fruitTrees';
 import type {
   Area,
   Bed,
+  BedMeasures,
   BedCover,
   Evidence,
   Garden,
@@ -190,6 +192,11 @@ export function sizeText({ w, h }: Pick<Area, 'w' | 'h'>): string {
   return `${w * CELL_CM} × ${h * CELL_CM} cm`;
 }
 
+/** Maße als „154 × 506 cm“. */
+export function measuresText({ width, length }: BedMeasures): string {
+  return `${width} × ${length} cm`;
+}
+
 export function soilNeedText(plant: Plant): string {
   return `Erde: mindestens etwa ${soilNeedOf(kindOf(plant)).cm} cm tief`;
 }
@@ -236,7 +243,7 @@ const COVER_LABEL: Readonly<Record<BedCover, string>> = {
 export function bedText(bed: Bed): string {
   const { shape } = recognizeShape(bed) ?? {};
   return [
-    sizeText({ w: bed.cols, h: bed.rows }),
+    measuresText(measuresOf(bed)),
     ...(bed.kind === 'pot' ? ['Topf'] : []),
     ...(bed.soil ? [shape ? SHAPE_LABEL[shape] : 'eigene Form'] : []),
     ...(bed.stoneFields ? ['Rand aus Pflanzsteinen'] : []),

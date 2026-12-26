@@ -1,10 +1,20 @@
 import { SOIL, createGround, isSoil, type BedGround } from '../bedShape';
 import { FRUIT_TREES } from '../catalog/fruitTrees';
+import { MEASURE_LIMITS } from '../bedMeasures';
 import { MAX_BED } from '../garden';
 import { STONE_FIELDS, STONE_KINDS } from '../plantingStones';
 import { MAX_THINGS, THING_KINDS, isInside } from '../site';
 import { SHALLOW_DEPTHS } from '../soilDepth';
-import type { Bed, BedCover, BedKind, FruitTreeKind, GardenSite, SiteThing, SiteThingKind } from '../types';
+import type {
+  Bed,
+  BedCover,
+  BedKind,
+  BedMeasures,
+  FruitTreeKind,
+  GardenSite,
+  SiteThing,
+  SiteThingKind,
+} from '../types';
 import { readDoneMarks } from './doneMarks';
 import {
   MAX_NAME_LENGTH,
@@ -26,17 +36,25 @@ const SITE_THING_KINDS = Object.keys(THING_KINDS) as SiteThingKind[];
 const MAX_SITE = 400;
 
 export function readBed(entry: unknown): Bed {
-  const { id, name, kind, cols, rows, soil, depthCm, stoneFields, stoneKind, cover } = asRecord(entry);
+  const { id, name, kind, cols, rows, soil, measuredCm, depthCm, stoneFields, stoneKind, cover } =
+    asRecord(entry);
   return {
     id: asText(id),
     name: asText(name).slice(0, MAX_NAME_LENGTH),
     kind: asOneOf(kind, BED_KINDS),
     ...readGround({ cols: asCount(cols, MAX_BED.cols), rows: asCount(rows, MAX_BED.rows) }, soil),
+    ...optional('measuredCm', measuredCm, readMeasures),
     ...optional('depthCm', depthCm, (value) => asOneOf(value, SHALLOW_DEPTHS)),
     ...optional('stoneFields', stoneFields, (value) => asOneOf(value, STONE_FIELDS)),
     ...optional('stoneKind', stoneKind, (value) => asOneOf(value, STONE_KINDS)),
     ...optional('cover', cover, (value) => asOneOf(value, BED_COVERS)),
   };
+}
+
+function readMeasures(entry: unknown): BedMeasures {
+  const { width, length } = asRecord(entry);
+  const { min, max } = MEASURE_LIMITS;
+  return { width: asCount(width, max, min), length: asCount(length, max, min) };
 }
 
 function readGround(size: Pick<Bed, 'cols' | 'rows'>, entry: unknown): BedGround {
