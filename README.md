@@ -4,86 +4,88 @@
 
 Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verlässt das Gerät nicht.
 
-**[Beetzeit.zip herunterladen](https://github.com/Borstwerk/Beetzeit/releases/latest/download/Beetzeit.zip)**, entpacken,
-`Beetzeit.html` doppelklicken, fertig.
+**[Beetzeit.zip herunterladen](https://github.com/Borstwerk/Beetzeit/releases/latest/download/Beetzeit.zip)**,
+entpacken, `Beetzeit.html` doppelklicken, fertig.
 
 > **Stand: in Entwicklung.** Alles, was hier steht, funktioniert. Ausprobiert haben es aber erst wenige Leute. Klappt
-> etwas nicht oder ist etwas unverständlich, [sag bitte Bescheid](https://github.com/Borstwerk/Beetzeit/issues/new/choose).
+> etwas nicht oder ist etwas unverständlich, [sag bitte
+> Bescheid](https://github.com/Borstwerk/Beetzeit/issues/new/choose).
 
 ![Das Beet im August](docs/bilder/beet.jpg)
 
 ## Was es kann
 
-- **Zeig mir, wie es geht.** Eine kurze Führung erklärt in fünf Schritten, was wo zu finden ist. Du kannst sie jederzeit
-  beenden und mittendrin alles ausprobieren.
-- **Eigene Beete.** Hochbeet oder Beet am Boden, bis 6 × 6 Meter. Tippe auf eine freie Stelle, und du bekommst
-  passende Pflanzen mit fertigem Zeitraum vorgeschlagen, gute Nachbarn zuerst.
-- **Jede Form.** Rechteck, L, U, rund oder mit Weg in der Mitte. Passt nichts davon, malst du dein Beet mit Maus oder
-  Finger auf. Der Planer hält sich daran: Gepflanzt wird nur, wo Erde ist, und über einen Weg hinweg gibt es keine
-  Nachbarn.
-- **Rand aus Pflanzsteinen.** Ist dein Hochbeet aus hohlen Pflanzsteinen gebaut, plant Beetzeit sie mit ein: ringsum und
-  auf Wunsch mit Reihen quer durchs Beet. Fünf Sorten stehen zur Wahl: schmal mit einer Öffnung oder mit Strebe wie eine
-  8, groß und eckig, rund und halbrund. In die Steine kommen Kräuter, Salat und Blumen, alles Größere wächst daneben.
-- **Töpfe und flache Erde.** Auch Balkonkasten, Eimer und Kübel lassen sich bepflanzen. Du gibst an, wie tief die Erde
-  ist, und Beetzeit schlägt nur vor, was darin wächst: im 15-cm-Kasten Salat und Radieschen, aber keine Tomate.
-- **Der ganze Balkon in einem Bild.** Mehrere Töpfe stehen zusammen auf einer Terrasse, jeder mit seinem Namen. Tippe
-  einen an, um ihn zu bepflanzen. Die Aufgabenliste gilt für alle zusammen und nennt den Topf dazu.
-- **Der ganze Garten mit Licht und Schatten.** Zeichne Haus, Bäume, Hecken und Wege von oben ein. Beetzeit zeigt alles
-  in 3D und rechnet aus, wie viele Stunden Sonne jedes Beet bekommt. Ins schattige Beet kommen dann Vorschläge wie
-  Salat und Mangold, keine Tomaten.
+### Planen ohne Vorwissen
+
 - **Fertiger Plan.** Tippe an, was du gern isst. Beetzeit sucht für alles Platz und Zeit, sät Schnelles in Sätzen nach
   und füllt auf Wunsch die Lücken. Was nicht hineinpasst, wird mit Grund genannt.
-- **Ideen für ein ganzes Beet.** Naschbeet für Kinder, Kräuter für den Balkon, jeden Tag Salat: Such dir etwas aus, und
-  Beetzeit verteilt die Pflanzen in deinem Beet. Ein fertiges Beet lässt sich auch kopieren.
-- **Anleitung zu jeder Aufgabe.** Tippe auf „Kopfsalat auspflanzen“, und du liest, was du brauchst und wie es geht,
-  Schritt für Schritt und ohne Fachwörter. Stückzahl und Abstand stammen aus deinem Beet.
-- **Abhaken, was erledigt ist.** Verpasste Aufgaben bleiben unter „Noch offen“ stehen, bis du sie abhakst. Dabei steht,
-  ob es noch geht, bis wann, oder ob es zu spät ist. Mit einem Tipp verschiebst du die Aufgabe auf einen passenden Tag.
-- **Hilfe, wenn etwas nicht stimmt.** Gelbe Blätter, Löcher, weißer Belag? Du tippst an, was du siehst, und liest,
-  woran es liegt und was jetzt hilft. Beim Gießen rechnet Beetzeit aus, wie viele Kannen dein Beet braucht.
+- **Vorschläge für jede freie Stelle.** Tippe ins Beet, und du siehst, was dort passt, gute Nachbarn zuerst.
+- **Ideen für ein ganzes Beet.** Naschbeet für Kinder, Kräuter für den Balkon, jeden Tag Salat: aussuchen, fertig. Ein
+  fertiges Beet lässt sich auch kopieren.
 - **Nächstes Jahr mit einem Tipp.** Beetzeit übernimmt deine Pflanzen und sucht für jede einen Platz, an dem sich der
-  Boden erholt hat, auch in einem anderen Beet. Vorher siehst du beide Sommer nebeneinander.
-- **Früher anfangen mit Vlies, Frühbeet oder Gewächshaus.** Du sagst, was dein Beet schützt, und die Termine rücken nach
-  vorn. Die Anleitung sagt, wann du lüften oder das Vlies abnehmen musst.
-- **Pflege für alles, was jahrelang steht.** Beetzeit sagt dir, wann du Beeren und Kräuter schneidest, düngst oder vor
-  Frost schützt, und erklärt es Schritt für Schritt, mit Quelle.
-- **Obstbäume.** Sag im Gartenplan, dass der Baum ein Apfelbaum ist. Dann blüht er im Bild, trägt Früchte, und du
-  erfährst, wann er geschnitten, gedüngt und geerntet wird und ob er einen zweiten Baum in der Nähe braucht.
-- **Eigene Aufgaben.** Trag ein, woran du denken willst, einmal oder jede Woche, zum Beispiel „jeden Samstag gießen“.
-  Sie stehen in derselben Liste und lassen sich genauso abhaken.
-- **Einkaufsliste, Kalender und Beetplan auf Papier.** Beetzeit zählt zusammen, was du bis wann brauchst: Samen, junge
-  Pflanzen, Stäbe und Erde für die Töpfe. Dazu kommen alle Aufgaben des Jahres zum Abhaken und jedes Beet von oben.
-- **Samenvorrat.** Trag ein, welche Samen noch im Schrank liegen. Beetzeit sagt, ob sie noch gut sind, wie du ältere
-  testest, und zieht sie von der Einkaufsliste ab.
-- **Bekannte Sorten.** Rund 50 Sorten von Tomate, Kartoffel, Möhre, Salat, Kohl, Bohne, Gurke und Paprika, jede in einem
-  Satz erklärt. Wer die Sorte nicht kennt, lässt sie weg.
-- **Eigene Sorten und Pflanzen.** Fehlt deine Lieblingstomate, legst du sie an: Name eintippen, ähnlichste Pflanze
-  wählen, fertig. Wer mag, übernimmt Höhe, Monate und Abstand von der Samentüte.
-- **Der Garten lebt.** Im Frühling fliegen Bienen zu den Blüten, im Sommer perlen Tropfen von den Blättern, im Herbst
-  fällt das Laub, im Winter schneit es. Sträucher werden dann wirklich kahl. Abschalten geht auch.
-- **Das Gartenjahr als Film.** Zieh den Regler durch das Jahr oder drück auf Abspielen. Pflanzen keimen,
-  wachsen, reifen und machen Platz für die nächsten. Licht und Schatten folgen dem Sonnenstand.
-- **Bild zum Zeigen.** Beet oder Garten in 3D als Bilddatei speichern, mit Name und Datum darunter.
-- **Die Naturuhr.** An der Küste kommt der Frühling später als am Rhein. Einmal den Ort wählen, vom Dorf bis zur
-  Großstadt, dann passen die Termine zur Gegend. Vorwissen braucht es keines. Grundlage sind Beobachtungen des Deutschen
-  Wetterdienstes an rund 1.100 Orten.
-- **Warnung vor Frost, wenn du willst.** Beetzeit sagt dir rechtzeitig, welche Pflanzen du abdecken musst, und wann Regen
-  das Gießen übernimmt. Ab Werk ist das aus, denn dafür fragt es einen Wetterdienst im Internet. Was dabei
-  hinausgeht, steht vor dem Einschalten da.
-- **Das Bodengedächtnis.** Das Beet hebt sich an, darunter liegen die Vorjahre als Erdschichten. So wird sichtbar,
-  warum Tomaten nicht dorthin sollten, wo vor zwei Jahren Kartoffeln standen.
-- **Ehrliche Hinweise.** Bei Nachbarschaften steht dabei, ob sie belegt, Erfahrung oder umstritten sind, mit Quelle.
-- **Erinnerungen ohne Konto.** Die Aufgaben gibt es als Datei für den eigenen Kalender, jede mit Ort und Anleitung.
-- **Tagebuch mit Fotos und Ernte.** Aufschreiben, was war, Fotos dazu, und Beetzeit zählt zusammen, was jede Pflanze im
-  Jahr gebracht hat.
-- **Dein Garten bleibt deiner.** Gespeichert wird im Browser, dazu gibt es eine Sicherungsdatei. Ist viel
-  dazugekommen, erinnert Beetzeit ans Sichern. Jede Änderung lässt sich rückgängig machen.
-- **151 Pflanzen im Katalog.** Gemüse, Kräuter, Blumen und Beerensträucher. 145 sind mit Fachquellen abgeglichen, etwa
-  der Bayerischen Gartenakademie. Was belegt ist und was Richtwert bleibt, steht in [docs/PFLANZENDATEN.md](docs/PFLANZENDATEN.md).
+  Boden erholt hat, auch in einem anderen Beet.
+- **Zeig mir, wie es geht.** Eine kurze Führung erklärt in fünf Schritten, was wo zu finden ist.
 
-![Dasselbe Beet im Mai, August, Oktober und Dezember](docs/bilder/jahreszeiten.jpg)
+![Pflanzvorschläge für eine freie Stelle](docs/bilder/plan.jpg)
+
+### Dein Garten, wie er wirklich ist
+
+- **Jede Form.** Hochbeet oder Beet am Boden, bis 6 × 6 Meter: Rechteck, L, U, rund oder mit Weg in der Mitte. Passt
+  nichts davon, malst du dein Beet auf.
+- **Rand aus Pflanzsteinen.** Fünf Sorten stehen zur Wahl. In die Steine kommen Kräuter, Salat und Blumen, alles Größere
+  wächst daneben.
+- **Töpfe und Balkon.** Du gibst an, wie tief die Erde ist, und Beetzeit schlägt nur vor, was darin wächst. Alle Töpfe
+  stehen zusammen in einem Bild.
+- **Licht und Schatten.** Zeichne Haus, Bäume, Hecken und Wege ein. Beetzeit rechnet aus, wie viele Stunden Sonne jedes
+  Beet bekommt, und schlägt Passendes vor.
+- **Obstbäume.** Sag im Gartenplan, dass der Baum ein Apfelbaum ist. Dann blüht und trägt er im Bild, und du erfährst,
+  wann er geschnitten, gedüngt und geerntet wird.
+- **Vlies, Frühbeet oder Gewächshaus.** Du sagst, was dein Beet schützt, und die Termine rücken nach vorn.
 
 ![Der ganze Garten mit Haus, Apfelbaum, Weg und Hecke](docs/bilder/garten.jpg)
+
+### Wissen, was zu tun ist
+
+- **Anleitung zu jeder Aufgabe.** Schritt für Schritt und ohne Fachwörter. Stückzahl und Abstand stammen aus deinem
+  Beet.
+- **Abhaken, was erledigt ist.** Bei Verpasstem steht, ob es noch geht, bis wann, oder ob es zu spät ist. Eigene
+  Aufgaben wie „jeden Samstag gießen“ stehen in derselben Liste.
+- **Hilfe, wenn etwas nicht stimmt.** Gelbe Blätter, Löcher, weißer Belag? Du tippst an, was du siehst, und liest, woran
+  es liegt und was jetzt hilft.
+- **Pflege und Gießen.** Beetzeit sagt, wann Beeren und Kräuter geschnitten, gedüngt oder vor Frost geschützt werden und
+  wie viele Kannen Wasser dein Beet braucht.
+- **Einkaufsliste, Kalender und Papier.** Beetzeit zählt zusammen, was du bis wann brauchst, und zieht ab, was noch an
+  Samen im Schrank liegt. Alle Aufgaben gibt es zum Ausdrucken und als Datei für den eigenen Kalender.
+- **Warnung vor Frost, wenn du willst.** Ab Werk ist sie aus, denn dafür fragt Beetzeit einen Wetterdienst im Internet.
+  Was dabei hinausgeht, steht vor dem Einschalten da.
+
+![Anleitung: Stangenbohnen ernten](docs/bilder/anleitung.jpg)
+
+### Das Jahr sehen
+
+- **Das Gartenjahr als Film.** Zieh den Regler durch das Jahr: Pflanzen keimen, wachsen, reifen und machen Platz für die
+  nächsten. Im Frühling fliegen Bienen, im Herbst fällt das Laub, im Winter schneit es.
+- **Das Bodengedächtnis.** Das Beet hebt sich an, darunter liegen die Vorjahre als Erdschichten. So wird sichtbar, warum
+  Tomaten nicht dorthin sollten, wo vor zwei Jahren Kartoffeln standen.
+- **Die Naturuhr.** An der Küste kommt der Frühling später als am Rhein. Einmal den Ort wählen, dann passen die Termine
+  zur Gegend. Grundlage sind Beobachtungen des Deutschen Wetterdienstes an rund 1.100 Orten.
+- **Tagebuch und Bilder.** Aufschreiben, was war, mit Fotos und Ernte. Dein Beet in 3D lässt sich als Bild speichern.
+
+![Das Bodengedächtnis](docs/bilder/boden.jpg)
+
+### Ehrlich und deins
+
+- **151 Pflanzen, dazu rund 50 bekannte Sorten.** 145 Pflanzen sind mit Fachquellen abgeglichen, etwa der Bayerischen
+  Gartenakademie. Was belegt ist und was Richtwert bleibt, steht in [docs/PFLANZENDATEN.md](docs/PFLANZENDATEN.md).
+  Fehlt deine Lieblingstomate, legst du sie selbst an.
+- **Hinweise mit Quelle.** Bei Nachbarschaften steht dabei, ob sie belegt, Erfahrung oder umstritten sind.
+- **Dein Garten bleibt deiner.** Gespeichert wird im Browser, dazu gibt es eine Sicherungsdatei. Jede Änderung lässt
+  sich rückgängig machen.
+
+<details>
+<summary><strong>Mehr Bilder</strong></summary>
+
+![Dasselbe Beet im Mai, August, Oktober und Dezember](docs/bilder/jahreszeiten.jpg)
 
 ![Der Garten von oben beim Einzeichnen, dunkle Stellen haben weniger Sonne](docs/bilder/garten-von-oben.jpg)
 
@@ -103,24 +105,21 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
 
 ![Beetplan zum Ausdrucken](docs/bilder/drucken.jpg)
 
-![Anleitung: Stangenbohnen ernten](docs/bilder/anleitung.jpg)
-
-![Das Bodengedächtnis](docs/bilder/boden.jpg)
-
-![Pflanzvorschläge für eine freie Stelle](docs/bilder/plan.jpg)
+</details>
 
 ## Benutzen
 
-[`Beetzeit.zip`](https://github.com/Borstwerk/Beetzeit/releases/latest/download/Beetzeit.zip) entpacken und `Beetzeit.html` doppelklicken. Mehr braucht es nicht: keine Installation, kein Internet, nur
-einen aktuellen Browser. Wer mag, öffnet Beetzeit im eigenen WLAN auch auf dem Handy: `Handy.cmd` im ZIP zeigt unter
-Windows die Adresse dafür an. Alles Weitere steht in der [Anleitung](tools/zip/Anleitung.txt), die im ZIP liegt.
+[`Beetzeit.zip`](https://github.com/Borstwerk/Beetzeit/releases/latest/download/Beetzeit.zip) entpacken und
+`Beetzeit.html` doppelklicken. Mehr braucht es nicht: keine Installation, kein Internet, nur einen aktuellen Browser.
+Wer mag, öffnet Beetzeit im eigenen WLAN auch auf dem Handy: `Handy.cmd` im ZIP zeigt unter Windows die Adresse dafür
+an. Alles Weitere steht in der [Anleitung](tools/zip/Anleitung.txt), die im ZIP liegt.
 
 ## Entwickeln
 
 Voraussetzung: [Node.js](https://nodejs.org) ab Version 22.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -137,7 +136,26 @@ Die Browsertests brauchen einmalig `npx playwright install chromium`.
 ## Aufbau
 
 TypeScript und [three.js](https://threejs.org), kein weiteres Framework. Die Pflanzen sind keine fertigen 3D-Modelle,
-sie werden aus Wuchsform, Höhe und Breite berechnet. Mehr in [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md).
+sie werden aus Wuchsform, Höhe und Breite berechnet.
+
+Die Regeln des Gartens (`src/domain`) wissen nichts von Browser und 3D, Oberfläche und 3D-Bild nichts voneinander. Warum
+etwas so gebaut ist und wo die Grenzen liegen, steht in [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md).
+
+## Mit KI gebaut
+
+Den Code von Beetzeit hat eine KI geschrieben, [Claude Code](https://claude.com/claude-code). Was gebaut wird und wie es
+sich anfühlen soll, entscheidet ein Mensch. Beetzeit soll zeigen, dass dabei lesbarer Code herauskommt, wenn die Regeln
+klar sind und nachgeprüft werden:
+
+- **Feste Regeln.** [CLAUDE.md](CLAUDE.md) sagt, was gilt: verständliche Sprache, belegte Pflanzendaten, neue
+  Abhängigkeiten nur nach Rückfrage.
+- **Ein Skill zum Aufräumen.** [`refactoring`](.claude/skills/refactoring/SKILL.md) verlangt vor jedem Umbau einen
+  belegten Nutzen und danach den Nachweis, dass sich nichts verändert hat.
+- **Was sich prüfen lässt, prüft der Computer.** Schichten, Länge der Funktionen und Typen kontrolliert `npm run check`,
+  dazu Regeln und Pflanzendaten mit über 2.200 Tests. Auf GitHub wird die fertige Seite außerdem in Chromium, Firefox
+  und WebKit bedient.
+- **Entscheidungen zum Nachlesen.** [Architektur](docs/ARCHITEKTUR.md), [Quellen](docs/PFLANZENDATEN.md) und
+  [Planung](docs/PLANUNG.md) wachsen mit dem Code, bekannte Schwächen eingeschlossen.
 
 ## Lizenz
 

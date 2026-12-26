@@ -1,8 +1,8 @@
 # Pflanzendaten
 
 Der Katalog umfasst 151 Pflanzen aus 26 Familien. 145 davon sind mit Fachquellen abgeglichen, vor allem mit Merkblättern
-der Bayerischen und der Sächsischen Gartenakademie, der Gartenakademie Rheinland-Pfalz und des Bundesinformationszentrums
-Landwirtschaft. Die Quellen stehen bei jeder Pflanze in der Seitenleiste.
+der Bayerischen und der Sächsischen Gartenakademie, der Gartenakademie Rheinland-Pfalz und des
+Bundesinformationszentrums Landwirtschaft. Die Quellen stehen bei jeder Pflanze in der Seitenleiste.
 
 ## Was belegt ist
 
@@ -72,7 +72,8 @@ Heidelbeere steht der Schnitt nicht als Aufgabe da, weil er nur alle vier bis f�
 ## Wie gut die Obstbäume belegt sind
 
 Die Daten stehen in `src/domain/catalog/fruitTrees.ts`. Gemessene Werte sind Mittel der Jahre 2016 bis 2023 aus den
-[Beobachtungen des Deutschen Wetterdienstes](https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/fruit/)
+[Beobachtungen des Deutschen
+Wetterdienstes](https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/fruit/)
 (CC BY 4.0), ohne zweifelhafte Meldungen. Für jedes Jahr zählt der mittlere Tag aller Orte.
 
 | Baum         | Blüte                      | Ernte                                                         |
@@ -118,15 +119,17 @@ Test.
 ## Wie gut die Sorten belegt sind
 
 Name und Beschreibung der Gemüsesorten stammen aus dem Merkblatt 2103 „Gemüsesorten für den Freizeitgärtner“ der
-[Bayerischen Gartenakademie](https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/2103.pdf) von 2016. Harzfeuer und
-Matina fehlen dort und kommen aus der Übersicht von [Plantura](https://www.plantura.garden/gemuese/tomatensorten/tomatensorten-uebersicht).
-„Früh reif“ steht nur im Text: Tage nennt das Merkblatt nicht, also rechnet Beetzeit mit denen der Pflanze.
+[Bayerischen Gartenakademie](https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/2103.pdf) von 2016. Harzfeuer
+und Matina fehlen dort und kommen aus der Übersicht von
+[Plantura](https://www.plantura.garden/gemuese/tomatensorten/tomatensorten-uebersicht). „Früh reif“ steht nur im Text:
+Tage nennt das Merkblatt nicht, also rechnet Beetzeit mit denen der Pflanze.
 
 Bei Kartoffeln gibt es mehr: Reifezeit und Kocheigenschaft nennt der
 [Kartoffel-Ratgeber](https://kartoffel-ratgeber.de/daten-kartoffelsorten.html), nach eigener Angabe abgeglichen mit der
 Sortenliste 2024 des Bundessortenamts. Diese selbst war beim Eintragen nicht abrufbar. Die Erntemonate je Reifezeit
-stehen in der [Broschüre des Freistaats Sachsen](https://publikationen.sachsen.de/bdb/artikel/13766/documents/38377). Die Tage
-bis zur Ernte (90, 110 und 130) sind die kürzesten Werte bei [Hausgarten.net](https://www.hausgarten.net/kartoffelsorten-in-deutschland/).
+stehen in der [Broschüre des Freistaats Sachsen](https://publikationen.sachsen.de/bdb/artikel/13766/documents/38377).
+Die Tage bis zur Ernte (90, 110 und 130) sind die kürzesten Werte bei
+[Hausgarten.net](https://www.hausgarten.net/kartoffelsorten-in-deutschland/).
 
 Die Farbtöne im Bild sind nach der Beschreibung gewählt, nicht gemessen.
 
@@ -152,24 +155,24 @@ Die Werte stehen in `src/domain/cover.ts`:
 | Gewächshaus, ungeheizt |         28 Tage eher |          21 Tage eher | 15. April                     |
 
 Die Bayerische Gartenakademie nennt für Vlies eine bis drei Wochen Vorsprung, für kleine Gewächshäuser Salat, Kohlrabi
-und Radieschen ab Anfang März. Tomaten ab Mitte April im ungeheizten Folienhaus stammen aus einer
-[Auswertung der Sächsischen Landesanstalt für Landwirtschaft](https://publikationen.sachsen.de/bdb/artikel/13886/documents/16237)
-für Betriebe mit doppelter Folie. Alles dazwischen ist geschätzt, vor allem die Werte fürs Frühbeet. Vor März beginnt nichts
+und Radieschen ab Anfang März. Tomaten ab Mitte April im ungeheizten Folienhaus stammen aus einer [Auswertung der
+Sächsischen Landesanstalt für Landwirtschaft](https://publikationen.sachsen.de/bdb/artikel/13886/documents/16237) für
+Betriebe mit doppelter Folie. Alles dazwischen ist geschätzt, vor allem die Werte fürs Frühbeet. Vor März beginnt nichts
 früher als im Freien. Kürbisgewächse bekommen keinen Vorsprung, weil ihnen schon kühle Nächte schaden. Dass ein Schutz
 auch die Ernte im Herbst verlängert, rechnet Beetzeit nicht mit.
 
 ## Wie gut die Frostwarnung belegt ist
 
 Gewarnt wird ab 3 Grad Lufttemperatur. In klaren, windstillen Nächten ist Frost am Boden laut
-[daswetter.com](https://www.daswetter.com/nachrichten/pflanzen/bodenfrost-plusgrade-in-der-vorhersage-frost-im-beet.html) schon bei
-drei bis fünf Grad möglich. Der kleinere Wert vermeidet Fehlalarme. Ob die Nacht klar wird, prüft Beetzeit nicht, deshalb
-steht dort „kann“. Dieselbe Quelle nennt das Abdecken mit Vlies und den Platz an der Hauswand für Töpfe.
+[daswetter.com](https://www.daswetter.com/nachrichten/pflanzen/bodenfrost-plusgrade-in-der-vorhersage-frost-im-beet.html)
+schon bei drei bis fünf Grad möglich. Der kleinere Wert vermeidet Fehlalarme. Ob die Nacht klar wird, prüft Beetzeit
+nicht, deshalb steht dort „kann“. Dieselbe Quelle nennt das Abdecken mit Vlies und den Platz an der Hauswand für Töpfe.
 
-Welche Pflanzen keinen Frost vertragen, steht in `src/domain/catalog/frostTender.ts`. Genannt fanden wir Tomaten, Paprika,
-Gurken, Zucchini, Bohnen, Auberginen, Chili, Kürbis und Basilikum, dazu Zinnie, Tagetes, Dahlie und Sonnenblume, in
-allgemeinen Ratgebern, nicht in einem amtlichen Merkblatt. **Alles andere in der Liste ist eingeschätzt**, meist
-weil es erst ab Mitte Mai hinausdarf und vor dem Winter abgeerntet ist. Ein Schutz über dem Beet gilt nur bei Plusgraden
-als ausreichend, auch das ist eine Einschätzung.
+Welche Pflanzen keinen Frost vertragen, steht in `src/domain/catalog/frostTender.ts`. Genannt fanden wir Tomaten,
+Paprika, Gurken, Zucchini, Bohnen, Auberginen, Chili, Kürbis und Basilikum, dazu Zinnie, Tagetes, Dahlie und
+Sonnenblume, in allgemeinen Ratgebern, nicht in einem amtlichen Merkblatt. **Alles andere in der Liste ist
+eingeschätzt**, meist weil es erst ab Mitte Mai hinausdarf und vor dem Winter abgeerntet ist. Ein Schutz über dem Beet
+gilt nur bei Plusgraden als ausreichend, auch das ist eine Einschätzung.
 
 Regen ersetzt das Gießen ab 15 Litern je Quadratmeter an zwei Tagen. Das ist die Menge, die Beetzeit auch zum Gießen
 empfiehlt.
@@ -184,19 +187,21 @@ Die Listen stehen in `src/domain/catalog/lightNeeds.ts`. Gezählt wird direkte S
 |       4 | Wurzelgemüse, Kohl, Bohnen, Erbsen, Rhabarber, Erdbeere, mehrere Küchenkräuter    |
 |       6 | alles andere, vor allem Tomate, Gurke, Paprika, Kürbis und Mittelmeerkräuter      |
 
-Grundlage sind die [Universität von Kalifornien](https://ucanr.edu/site/uc-master-gardeners-placer-county/article/growing-vegetables-less-6-hours-sun),
-die [Iowa State University](https://yardandgarden.extension.iastate.edu/how-to/growing-edible-plants-shady-areas),
+Grundlage sind die [Universität von
+Kalifornien](https://ucanr.edu/site/uc-master-gardeners-placer-county/article/growing-vegetables-less-6-hours-sun), die
+[Iowa State University](https://yardandgarden.extension.iastate.edu/how-to/growing-edible-plants-shady-areas),
 [ÖKO-TEST](https://www.oekotest.de/bauen-wohnen/Verschattete-Beete-Diese-beliebten-Pflanzen-gedeihen-auch-im-Schatten_14673_1.html)
 mit Angaben des Bundeszentrums für Landwirtschaft und das
-[Gartenjournal](https://www.gartenjournal.net/gemuesegarten-schatten). Kopfkohl, Rüben und einige Blattgemüse nennt keine
-der Quellen einzeln, sie sind nach ihren nächsten Verwandten eingeordnet.
+[Gartenjournal](https://www.gartenjournal.net/gemuesegarten-schatten). Kopfkohl, Rüben und einige Blattgemüse nennt
+keine der Quellen einzeln, sie sind nach ihren nächsten Verwandten eingeordnet.
 
-Die Werte sind Untergrenzen für eine lohnende Ernte. Mit weniger Sonne wächst alles langsamer, das rechnet Beetzeit nicht
-mit. Unter Bäumen fehlen außerdem oft Wasser und Nährstoffe.
+Die Werte sind Untergrenzen für eine lohnende Ernte. Mit weniger Sonne wächst alles langsamer, das rechnet Beetzeit
+nicht mit. Unter Bäumen fehlen außerdem oft Wasser und Nährstoffe.
 
 ## Wie geprüft wird
 
-`tests/referenceValues.ts` enthält die Werte aus den Quellen. `tests/referenceValues.test.ts` vergleicht den Katalog damit:
+`tests/referenceValues.ts` enthält die Werte aus den Quellen. `tests/referenceValues.test.ts` vergleicht den Katalog
+damit:
 
 - **Monate** müssen in dem liegen, was mindestens eine Quelle nennt.
 - **Platz je Pflanze** darf höchstens um den Faktor 2 abweichen. Das 25-cm-Raster lässt keine genaueren Werte zu.
@@ -215,8 +220,8 @@ Wer einen Wert ändert, ändert ihn also zusammen mit seinem Beleg.
 - **Erdtiefe:** Für Buschbohnen reichen laut Cornell 15 cm, die Universität von Kalifornien nennt 41 bis 46. Der Katalog
   rechnet mit 30. Bei Möhren sind es 20 gegen 30 cm, hier gilt der größere Wert. Kopfsalat kommt laut Cornell mit 10 cm
   aus, andere nennen bis zu 30, der Katalog 15.
-- **Licht:** Die Iowa State University hält Salbei und Erdbeeren im lichten Schatten für möglich, laut ÖKO-TEST will Salbei
-  Sonne, und Erdbeeren brauchen mehr Licht als anderes Beerenobst. Der Katalog gibt Salbei 6 Stunden, Erdbeeren 4.
+- **Licht:** Die Iowa State University hält Salbei und Erdbeeren im lichten Schatten für möglich, laut ÖKO-TEST will
+  Salbei Sonne, und Erdbeeren brauchen mehr Licht als anderes Beerenobst. Der Katalog gibt Salbei 6 Stunden, Erdbeeren 4.
 - **Tomaten im Eimer:** Nach den Tiefentabellen brauchen Tomaten 40 cm. Die Universität Maryland hält für
   kleine Sorten 23 bis 25 cm für genug. Deshalb rechnet der Katalog bei Cocktailtomaten mit 30 cm, bei großen mit 40.
 

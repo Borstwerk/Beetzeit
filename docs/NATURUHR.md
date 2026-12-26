@@ -1,7 +1,7 @@
 # Naturuhr
 
-Gärtner richten sich seit jeher nach der Natur: Blüht die Forsythie, ist der Boden so weit. Die Phänologie teilt das Jahr
-danach in zehn Jahreszeiten. Jede beginnt mit einer Zeigerpflanze, von der Haselblüte im Vorfrühling bis zum
+Gärtner richten sich seit jeher nach der Natur: Blüht die Forsythie, ist der Boden so weit. Die Phänologie teilt das
+Jahr danach in zehn Jahreszeiten. Jede beginnt mit einer Zeigerpflanze, von der Haselblüte im Vorfrühling bis zum
 Laubfall der Eiche im Winter.
 
 ## Woher die Termine kommen

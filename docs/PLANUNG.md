@@ -87,11 +87,11 @@ Dienstes schon verbraucht. Kostenlos ist er nur ohne Werbung und Verkauf.
 
 - [ ] Leute ohne Vorwissen probieren das ZIP aus, Stolperstellen beheben
 - [x] Firefox und WebKit, die Technik hinter Safari, laufen auf GitHub durch dieselben Browsertests
-- [ ] Beobachten: WebKit meldete auf GitHub zweimal „ResizeObserver loop completed with undelivered notifications“, jedes
-      Mal im ersten Test. Seitdem passt sich das 3D-Bild erst nach der Messung an. Gezielt auslösen ließ sich die Meldung
-      auch vorher nicht, der Erfolg ist also nicht bewiesen. Sichtbar ist davon nichts
+- [ ] Beobachten: WebKit meldete auf GitHub zweimal „ResizeObserver loop completed with undelivered notifications“,
+      jedes Mal im ersten Test. Seitdem passt sich das 3D-Bild erst nach der Messung an. Gezielt auslösen ließ sich die
+      Meldung auch vorher nicht, der Erfolg ist also nicht bewiesen. Sichtbar ist davon nichts
 - [ ] Ein echtes Safari, ein echtes Handy, ein echter Drucker und ein langsamer Rechner
-- [ ] Letzte Durchsicht des Codes und der Beschreibung
+- [x] Letzte Durchsicht des Codes und der Beschreibung (26. Dezember 2026)
 - [x] Historie auf Passwörter, Mailadressen und fremde Pfade geprüft: nichts gefunden
 - [x] Vorbereitet: Link zum Herunterladen, Formulare für Fehler und Ideen, `version.yml` baut das ZIP zu jedem Tag
 - [ ] Repo öffentlich machen und das ZIP zum Herunterladen anbieten. **Nur, wenn der Eigentümer es ausdrücklich sagt**
@@ -117,5 +117,5 @@ Pflanzen per Foto erkennen, KI-Chat und Community. Sie bräuchten einen Server, 
 
 ## Verglichen mit
 
-GrowVeg, Fryd, Rootivo, Gartenjournal-Gartenplaner, Seedtime, Planter, Gardify, Gardenize, Plotabit und Beetplaner, nach den
-Angaben der Hersteller vom Dezember 2026.
+GrowVeg, Fryd, Rootivo, Gartenjournal-Gartenplaner, Seedtime, Planter, Gardify, Gardenize, Plotabit und Beetplaner, nach
+den Angaben der Hersteller vom Dezember 2026.
