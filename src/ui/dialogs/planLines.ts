@@ -3,6 +3,7 @@ import { familyOf, plantById } from '../../domain/catalog';
 import { plantCount } from '../../domain/garden';
 import type { Planting } from '../../domain/types';
 import { h, swatch } from '../dom';
+import { plantsText } from '../wording';
 
 /** Pflanzungen je Pflanze, in der Reihenfolge des ersten Auftretens und nach Datum sortiert. */
 export function byPlant(plantings: readonly Planting[]): Planting[][] {
@@ -27,13 +28,9 @@ export function plantLine(plantings: readonly Planting[], extra = ''): HTMLEleme
       'span',
       {},
       h('strong', {}, plant.name),
-      h('span', { class: 'quiet' }, `${countOf(count)}, ${when}${extra}`),
+      h('span', { class: 'quiet' }, `${plantsText(count)}, ${when}${extra}`),
     ),
   );
-}
-
-export function countOf(count: number): string {
-  return count === 1 ? '1 Pflanze' : `${count} Pflanzen`;
 }
 
 export function listText(items: readonly string[]): string {

@@ -7,6 +7,7 @@ import { dayOfYear, lastDayOf, monthName } from './calendar';
 import { CELL_CM, plantCount } from './garden';
 import { FROST_SENSITIVE_FROM } from './region';
 import type { Task } from './season';
+import { countedText } from './countedText';
 import type { Bed, BedCover, Plant, Planting, Spacing } from './types';
 
 /** Eine Aufgabe, Schritt für Schritt erklärt für Leute ohne Vorwissen. */
@@ -146,16 +147,18 @@ function startNeeds(start: Start, count: number, { calendar }: Plant): string[] 
   switch (start.kind) {
     case 'seed':
       return [
-        start.method === 'scatter' ? 'eine Tüte Samen' : `Samen für ${countOf(count, 'Pflanze', 'Pflanzen')}`,
+        start.method === 'scatter'
+          ? 'eine Tüte Samen'
+          : `Samen für ${countedText(count, 'Pflanze', 'Pflanzen')}`,
       ];
     case 'piece':
-      return [countOf(count, start.one, start.many), 'eine kleine Schaufel'];
+      return [countedText(count, start.one, start.many), 'eine kleine Schaufel'];
     case 'seedling': {
       const { indoors } = calendar;
       const origin = indoors
         ? `gekauft oder ab ${monthName(indoors[0])} selbst auf der Fensterbank gezogen`
         : 'aus der Gärtnerei';
-      return [`${countOf(count, 'junge Pflanze', 'junge Pflanzen')}, ${origin}`, 'eine kleine Schaufel'];
+      return [`${countedText(count, 'junge Pflanze', 'junge Pflanzen')}, ${origin}`, 'eine kleine Schaufel'];
     }
   }
 }
@@ -245,8 +248,4 @@ function depthText([min, max]: readonly [number, number]): string {
 
 function number(value: number): string {
   return value.toLocaleString('de-DE');
-}
-
-function countOf(count: number, one: string, many: string): string {
-  return `${count} ${count === 1 ? one : many}`;
 }

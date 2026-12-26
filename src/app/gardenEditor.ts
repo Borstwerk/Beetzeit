@@ -35,7 +35,8 @@ import type {
   SeedPacket,
 } from '../domain/types';
 import { withSeedPacket, withoutSeedPacket } from '../domain/seeds';
-import { countedText, taskText } from '../ui/wording';
+import { countedText } from '../domain/countedText';
+import { taskText } from '../ui/wording';
 import { today } from './clock';
 import { EXAMPLE_GARDEN, EXAMPLE_YEAR } from './exampleGarden';
 import { createId } from './id';

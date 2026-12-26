@@ -11,7 +11,7 @@ import {
   writeReports,
   type SeasonReport,
 } from '../domain/seasonReports';
-import { countedText } from '../ui/wording';
+import { countedText } from '../domain/countedText';
 import { readSetting, writeSetting } from './browserStorage';
 import type { Announce, GardenEditor } from './gardenEditor';
 import type { AppState, Store } from './state';

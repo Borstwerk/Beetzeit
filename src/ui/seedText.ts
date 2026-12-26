@@ -1,12 +1,10 @@
 import { seedLifeOf, seedState, type SeedState } from '../domain/seeds';
 import type { SeedPacket } from '../domain/types';
-import { countedText } from './wording';
+import { plantsText } from './wording';
 
 /** Von wann die Samen sind und wie weit sie reichen. */
 export function packetText({ year, plants }: SeedPacket): string {
-  return plants === undefined
-    ? `von ${year}`
-    : `von ${year}, für ${countedText(plants, 'Pflanze', 'Pflanzen')}`;
+  return plants === undefined ? `von ${year}` : `von ${year}, für ${plantsText(plants)}`;
 }
 
 /** Ob die Samen noch zu gebrauchen sind. */

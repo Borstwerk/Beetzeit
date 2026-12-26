@@ -6,7 +6,8 @@ import { LATITUDE } from '../../domain/shade';
 import { sunPosition } from '../../domain/sun';
 import type { Bed, FruitTreeKind, SiteThing } from '../../domain/types';
 import { button, h, withFocusKey } from '../dom';
-import { clockText, countedText, sunText } from '../wording';
+import { countedText } from '../../domain/countedText';
+import { clockText, sunText } from '../wording';
 import type { PanelActions } from './panel';
 
 /** Der ganze Garten auf einen Blick. */

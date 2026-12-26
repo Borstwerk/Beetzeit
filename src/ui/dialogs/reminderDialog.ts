@@ -1,7 +1,7 @@
 import type { ReminderHour } from '../../domain/calendarFile';
 import { workOf, type Chore } from '../../domain/chores';
 import { button, h } from '../dom';
-import { countedText } from '../wording';
+import { countedText } from '../../domain/countedText';
 import { openDialog } from './dialog';
 import { checkbox, choices, closeButton, dialogActions, field, selectOf } from './formParts';
 

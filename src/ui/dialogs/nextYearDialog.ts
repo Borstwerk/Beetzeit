@@ -7,7 +7,8 @@ import { button, h } from '../dom';
 import { bedPicture } from '../print/bedPicture';
 import { openDialog } from './dialog';
 import { dialogActions } from './formParts';
-import { byPlant, countOf, listText, plantLine } from './planLines';
+import { plantsText } from '../wording';
+import { byPlant, listText, plantLine } from './planLines';
 
 /** Im Hochsommer steht das meiste im Beet. */
 const PICTURE_DAY = dayOf(1, 7);
@@ -103,7 +104,7 @@ function leftOutSection(leftOut: readonly LeftOutPlanting[]): HTMLElement {
       return h(
         'p',
         { class: 'note note-bad' },
-        h('strong', {}, `${plantById(plantId).name}, ${countOf(count)}`),
+        h('strong', {}, `${plantById(plantId).name}, ${plantsText(count)}`),
         `: ${same[0]?.reason ?? ''}`,
       );
     }),

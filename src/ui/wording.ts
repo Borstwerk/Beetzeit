@@ -1,5 +1,6 @@
 import { plantById, kindOf } from '../domain/catalog';
 import { formatDay, formatDayIn, formatMonths, toDate, weekdayName, yearOf } from '../domain/calendar';
+import { countedText } from '../domain/countedText';
 import type { BedGroup } from '../domain/bedGroup';
 import { recognizeShape, type BedShape } from '../domain/bedShape';
 import { CELL_CM, isOpenEnded, plantCount } from '../domain/garden';
@@ -143,8 +144,11 @@ export function periodText(planting: Planting, year: number): string {
 }
 
 export function countText(planting: Planting): string {
-  const count = plantCount(plantById(planting.plantId), planting.area);
-  return count === 1 ? '1 Pflanze' : `${count} Pflanzen`;
+  return plantsText(plantCount(plantById(planting.plantId), planting.area));
+}
+
+export function plantsText(count: number): string {
+  return countedText(count, 'Pflanze', 'Pflanzen');
 }
 
 /** Wie „Rund um Lahr kommt der Frühling meist 8 Tage früher als im deutschen Durchschnitt.“ */
@@ -160,10 +164,6 @@ export function harvestText({ amount, unit }: Harvest): string {
   if (unit === 'piece') return `${amount.toLocaleString('de-DE')} Stück`;
   if (amount < 1000) return `${amount} g`;
   return `${(amount / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 })} kg`;
-}
-
-export function countedText(count: number, one: string, many: string): string {
-  return `${count} ${count === 1 ? one : many}`;
 }
 
 /** Anbauzeiten als Zeilen wie „Säen: März bis April“. */
@@ -182,8 +182,7 @@ export function calendarText({ indoors, sow, sowAgain, plantOut, harvest }: Plan
 
 export function spacingText(spacing: Spacing): string {
   if ('side' in spacing) return `Platz: 1 Pflanze auf ${sizeText({ w: spacing.side, h: spacing.side })}`;
-  const plants = spacing.perCell === 1 ? '1 Pflanze' : `${spacing.perCell} Pflanzen`;
-  return `Platz: ${plants} auf ${sizeText({ w: 1, h: 1 })}`;
+  return `Platz: ${plantsText(spacing.perCell)} auf ${sizeText({ w: 1, h: 1 })}`;
 }
 
 /** Fläche als „50 × 25 cm“. */

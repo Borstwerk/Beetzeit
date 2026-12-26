@@ -1,7 +1,8 @@
 import { plantById } from '../../domain/catalog';
 import type { Bed, OwnPlant } from '../../domain/types';
 import { button, h } from '../dom';
-import { bedText, countedText } from '../wording';
+import { countedText } from '../../domain/countedText';
+import { bedText } from '../wording';
 import { openDialog } from './dialog';
 import { checkbox, closeButton, dialogActions } from './formParts';
 

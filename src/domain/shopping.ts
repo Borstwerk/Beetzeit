@@ -1,6 +1,7 @@
 import { isRoundPot } from './bedOutline';
 import { soilCells } from './bedShape';
 import { plantById, kindOf } from './catalog';
+import { countedText } from './countedText';
 import { handlingOf } from './catalog/handling';
 import { catchUpFor, type Situation } from './catchUp';
 import { yearOf } from './calendar';
@@ -83,11 +84,11 @@ function itemsFor(purchase: Purchase, packets: readonly SeedPacket[]): ShoppingI
   const item = { kind: start.kind, what: plant.name, day };
   switch (start.kind) {
     case 'seedling': {
-      const amount = count === 1 ? '1 junge Pflanze' : `${count} junge Pflanzen`;
+      const amount = countedText(count, 'junge Pflanze', 'junge Pflanzen');
       return [{ ...item, amount, ...growingYourself(plant, day, packets) }];
     }
     case 'piece':
-      return [{ ...item, amount: `${count} ${count === 1 ? start.one : start.many}` }];
+      return [{ ...item, amount: countedText(count, start.one, start.many) }];
     case 'seed':
       return seedItems(purchase, start.method === 'scatter', packets);
   }
@@ -111,7 +112,7 @@ function seedItems(purchase: Purchase, isScattered: boolean, packets: readonly S
   const count = countOf(purchase);
   const { covered, needsTest } = seedSupply(packets, { plantId: plant.id, count, year: yearOf(day) });
   const amountFor = (plants: number): string => {
-    if (!isScattered) return `für ${plants} ${plants === 1 ? 'Pflanze' : 'Pflanzen'}`;
+    if (!isScattered) return `für ${countedText(plants, 'Pflanze', 'Pflanzen')}`;
     const cells = plantings.reduce((sum, { area }) => sum + area.w * area.h, 0);
     const squareMetres = Math.max(0.1, (cells * (CELL_CM / 100) ** 2 * plants) / count);
     return `für ${rounded(squareMetres)} m²`;

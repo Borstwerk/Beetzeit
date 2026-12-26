@@ -1,23 +1,26 @@
+import { countedText } from '../domain/countedText';
 import type { Bed, Plant } from '../domain/types';
 import { LITRES_PER_SQUARE_METRE, type WateringPlan, type WateringSeason } from '../domain/watering';
 
 const CAN_LITRES = 10;
 
+type Rhythm = Readonly<Record<WateringSeason, string>>;
+
 /** Wie oft, im Beet. Die Angaben für den Sommer stammen aus dem Biogarten-Leitfaden. */
-const BED_RHYTHM: Readonly<Record<WateringSeason, string>> = {
+const BED_RHYTHM: Rhythm = {
   summer:
     'Bei großer Hitze alle zwei Tage, bei normalem Sommerwetter etwa alle fünf Tage. Hat es kräftig geregnet, setz aus.',
   mild: 'Jetzt reicht meist der Regen. Gieß, was du frisch gesät oder gepflanzt hast, und alles andere erst nach einer trockenen Woche.',
   winter: 'Im Winter musst du nicht gießen. Die Erde ist feucht genug.',
 };
-const POT_RHYTHM: Readonly<Record<WateringSeason, string>> = {
+const POT_RHYTHM: Rhythm = {
   summer: 'Fühl jeden Tag nach. An heißen Tagen brauchen Töpfe oft täglich Wasser.',
   mild: 'Fühl alle paar Tage nach und gieß, sobald die Erde oben trocken ist.',
   winter:
     'Gieß nur an frostfreien Tagen ein wenig, wenn die Erde ganz trocken ist und noch etwas darin wächst.',
 };
 /** Ins Gewächshaus kommt kein Regen, dort zählt wie im Topf nur das Nachfühlen. */
-const GREENHOUSE_RHYTHM: Readonly<Record<WateringSeason, string>> = {
+const GREENHOUSE_RHYTHM: Rhythm = {
   ...POT_RHYTHM,
   summer:
     'Fühl jeden zweiten Tag nach. Hier regnet es nicht hinein, darum kommt alles Wasser von dir. Lüfte nach dem Gießen, dann trocknen die Blätter schnell.',
@@ -58,7 +61,7 @@ export function wateringTexts(
   const { season, thirsty, frugal } = plan;
   return {
     check: CHECK[isPot ? 'pot' : 'bed'],
-    rhythm: (isPot ? POT_RHYTHM : cover === 'greenhouse' ? GREENHOUSE_RHYTHM : BED_RHYTHM)[season],
+    rhythm: rhythmFor(kind, cover)[season],
     amount: isPot || season === 'winter' ? undefined : amountText(plan),
     how: isPot ? HOW_IN_POT : HOW_IN_BED,
     stones: stoneFields && season !== 'winter' ? STONES_DRY_FAST : undefined,
@@ -70,12 +73,17 @@ export function wateringTexts(
   };
 }
 
+function rhythmFor(kind: Bed['kind'], cover: Bed['cover']): Rhythm {
+  if (kind === 'pot') return POT_RHYTHM;
+  return cover === 'greenhouse' ? GREENHOUSE_RHYTHM : BED_RHYTHM;
+}
+
 function amountText({ litres, isPlanted }: WateringPlan): string {
   const cans = Math.max(1, Math.round(litres / CAN_LITRES));
   const cansText =
     litres < CAN_LITRES
       ? 'eine nicht ganz volle Gießkanne'
-      : `${cans} große ${cans === 1 ? 'Gießkanne' : 'Gießkannen'}`;
+      : countedText(cans, 'große Gießkanne', 'große Gießkannen');
   const place = isPlanted ? 'Was hier gerade wächst, braucht' : 'Das ganze Beet braucht';
   return `${place} auf einmal etwa ${litres} Liter, also ${cansText}. Das sind ${LITRES_PER_SQUARE_METRE} Liter auf jeden Quadratmeter. Weniger kommt gar nicht bei den Wurzeln an.`;
 }
