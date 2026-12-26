@@ -2,6 +2,8 @@
 
 .field {
   display: grid;
+  /* Ein Datumsfeld würde sonst auf dem Handy über das Feld daneben ragen. */
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 4px;
   min-width: 0;
