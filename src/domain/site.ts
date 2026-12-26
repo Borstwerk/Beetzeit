@@ -9,6 +9,8 @@ export interface GardenLayout {
   readonly things: readonly SiteThing[];
 }
 
+type SiteSize = Pick<GardenLayout, 'cols' | 'rows'>;
+
 export interface PlacedBed {
   readonly bed: Bed;
   readonly area: Area;
@@ -45,26 +47,43 @@ export const THING_KINDS: Readonly<Record<SiteThingKind, ThingKind>> = {
 export function layoutOf({ beds, site }: Pick<Garden, 'beds' | 'site'>): GardenLayout {
   const things = site?.things ?? [];
   const solids = things.filter(({ kind }) => THING_KINDS[kind].isSolid).map(({ area }) => area);
-  const size = { cols: site?.cols ?? USUAL_SITE.cols, rows: site?.rows ?? USUAL_SITE.rows };
-  const placed = new Map<Bed, Area>();
+  const chosen = site ? chosenPlaces(beds, site, solids) : [];
+  const missing = beds.filter((bed) => !chosen.some((placed) => placed.bed === bed));
+  const { size, placed } = placeMissing(missing, site ?? USUAL_SITE, chosen, solids);
+  return { ...size, beds: inOrder(site ? placed : centred(size, placed), beds), things };
+}
+
+/** Beete an ihrem gewählten Platz, sofern er noch passt und frei ist. */
+function chosenPlaces(beds: readonly Bed[], site: GardenSite, solids: readonly Area[]): PlacedBed[] {
+  const placed: PlacedBed[] = [];
   for (const bed of beds) {
-    const place = site?.places[bed.id];
+    const place = site.places[bed.id];
     const area = place && { ...place, w: bed.cols, h: bed.rows };
-    if (area && isInside(size, area) && isFree(area, [...solids, ...placed.values()])) placed.set(bed, area);
+    const taken = [...solids, ...placed.map((other) => other.area)];
+    if (area && isInside(site, area) && isFree(area, taken)) placed.push({ bed, area });
   }
+  return placed;
+}
+
+/** Sucht für jedes übrige Beet einen freien Platz und macht den Garten dafür so groß wie nötig. */
+function placeMissing(
+  beds: readonly Bed[],
+  { cols, rows }: SiteSize,
+  chosen: readonly PlacedBed[],
+  solids: readonly Area[],
+): { readonly size: SiteSize; readonly placed: readonly PlacedBed[] } {
+  const placed = [...chosen];
+  let size = { cols, rows };
   for (const bed of beds) {
-    if (placed.has(bed)) continue;
-    const spot = freeSpot(size, { w: bed.cols, h: bed.rows }, [...solids, ...placed.values()]);
-    size.cols = Math.max(size.cols, spot.x + spot.w + WALKWAY);
-    size.rows = Math.max(size.rows, spot.y + spot.h + WALKWAY);
-    placed.set(bed, spot);
+    const taken = [...solids, ...placed.map(({ area }) => area)];
+    const area = freeSpot(size, { w: bed.cols, h: bed.rows }, taken);
+    size = {
+      cols: Math.max(size.cols, area.x + area.w + WALKWAY),
+      rows: Math.max(size.rows, area.y + area.h + WALKWAY),
+    };
+    placed.push({ bed, area });
   }
-  const areas = [...placed].map(([bed, area]) => ({ bed, area }));
-  return {
-    ...size,
-    beds: inOrder(site ? areas : centred(size, areas), beds),
-    things,
-  };
+  return { size, placed };
 }
 
 /** So lässt sich eine Anordnung speichern. */
@@ -100,7 +119,7 @@ export function withFruit(thing: SiteThing, fruit: FruitTreeKind | undefined): S
 }
 
 /** Schiebt eine Fläche vom Rand zurück in den Garten, soweit sie hineinpasst. */
-export function keptInside({ cols, rows }: Pick<GardenLayout, 'cols' | 'rows'>, area: Area): Area {
+export function keptInside({ cols, rows }: SiteSize, area: Area): Area {
   const within = (start: number, limit: number): number => Math.max(0, Math.min(start, limit));
   return { ...area, x: within(area.x, cols - area.w), y: within(area.y, rows - area.h) };
 }
@@ -124,10 +143,7 @@ export function placeProblem(layout: GardenLayout, id: string, area: Area): stri
 }
 
 /** Warum der Garten nicht so klein sein kann – oder `undefined`. */
-export function siteSizeProblem(
-  layout: GardenLayout,
-  size: { cols: number; rows: number },
-): string | undefined {
+export function siteSizeProblem(layout: GardenLayout, size: SiteSize): string | undefined {
   const isOutside = [...layout.beds, ...layout.things].some(({ area }) => !isInside(size, area));
   return isOutside ? 'So klein geht es nicht, am Rand steht noch etwas.' : undefined;
 }
@@ -182,7 +198,7 @@ function solidItems({ beds, things }: GardenLayout): { readonly id: string; read
   ];
 }
 
-export function isInside({ cols, rows }: Pick<GardenLayout, 'cols' | 'rows'>, { x, y, w, h }: Area): boolean {
+export function isInside({ cols, rows }: SiteSize, { x, y, w, h }: Area): boolean {
   return x >= 0 && y >= 0 && x + w <= cols && y + h <= rows;
 }
 
@@ -193,7 +209,7 @@ function isFree(area: Area, taken: readonly Area[]): boolean {
 type Size = Pick<Area, 'w' | 'h'>;
 
 /** Sucht reihenweise von Nordwesten, mit etwas Abstand zu allem. Unterhalb ist immer Platz. */
-function freeSpot(size: { cols: number; rows: number }, wanted: Size, taken: readonly Area[]): Area {
+function freeSpot(size: SiteSize, wanted: Size, taken: readonly Area[]): Area {
   const spacious = taken.map(withWalkway);
   for (let growth = 0; ; growth += GROWTH_STEP) {
     const site = {
@@ -205,7 +221,7 @@ function freeSpot(size: { cols: number; rows: number }, wanted: Size, taken: rea
   }
 }
 
-function positions(site: { cols: number; rows: number }, { w, h }: Size, margin: number): Area[] {
+function positions(site: SiteSize, { w, h }: Size, margin: number): Area[] {
   const across = Math.max(0, site.cols - w - 2 * margin + 1);
   const down = Math.max(0, site.rows - h - 2 * margin + 1);
   return Array.from({ length: across * down }, (_, i) => ({
@@ -216,7 +232,7 @@ function positions(site: { cols: number; rows: number }, { w, h }: Size, margin:
   }));
 }
 
-function centred(size: { cols: number; rows: number }, placed: readonly PlacedBed[]): PlacedBed[] {
+function centred(size: SiteSize, placed: readonly PlacedBed[]): PlacedBed[] {
   const right = Math.max(0, ...placed.map(({ area }) => area.x + area.w));
   const bottom = Math.max(0, ...placed.map(({ area }) => area.y + area.h));
   const dx = Math.floor((size.cols - WALKWAY - right) / 2);
