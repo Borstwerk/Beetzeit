@@ -103,18 +103,16 @@ Dienstes schon verbraucht. Kostenlos ist er nur ohne Werbung und Verkauf.
 - [x] Letzte Durchsicht des Codes und der Beschreibung (26. Dezember 2026)
 - [x] Historie auf Passwörter, Mailadressen und fremde Pfade geprüft: nichts gefunden
 - [x] Vorbereitet: Link zum Herunterladen, Formulare für Fehler und Ideen, `version.yml` baut das ZIP zu jedem Tag
-- [ ] Repo öffentlich machen und das ZIP zum Herunterladen anbieten. **Nur, wenn der Eigentümer es ausdrücklich sagt**
+- [x] Repo öffentlich, Version 0.1.0 steht zum Herunterladen bereit (26. Dezember 2026)
 - [ ] Eine eigene Webseite kommt frühestens danach. Sie braucht Impressum und Datenschutzerklärung
 
-So geht das Veröffentlichen, in dieser Reihenfolge:
+So kommt eine neue Version heraus. **Nur, wenn der Eigentümer es ausdrücklich sagt**:
 
-1. Auf `main` einen Tag wie `v0.1.0` setzen, passend zur Version in `package.json`. GitHub baut das ZIP und legt unter
+1. Version in `package.json` hochzählen und auf `main` einen Tag dazu setzen, etwa `v0.2.0`. GitHub baut das ZIP und legt unter
    „Releases“ einen Entwurf an, den nur Mitarbeitende sehen. Ist der Entwurf veraltet, den Tag auf den neuen Stand
    setzen: Dann tauscht GitHub das ZIP darin aus. Eine veröffentlichte Version bleibt immer, wie sie ist.
 2. Das ZIP aus dem Entwurf herunterladen und einmal starten.
-3. Das Repo unter „Settings“ öffentlich stellen. Damit ist auch die ganze Historie zu sehen.
-4. Den Entwurf veröffentlichen. Erst danach führt der Link im README zum ZIP.
-5. In `CLAUDE.md` den Satz „Das Repo ist privat“ streichen.
+3. Den Entwurf veröffentlichen. Der Link im README führt immer zur neuesten veröffentlichten Version.
 
 ## Schon erledigt
 

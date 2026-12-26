@@ -31,4 +31,5 @@ Beetplaner als einzelne HTML-Datei, die ohne Installation, Konto und Internet l�
 - Optik: normale 3D-Pflanzen auf einer Grasplatte, Hintergrund in der Farbe der Jahreszeit. Ein gezeichneter Look wurde
   ausprobiert und verworfen.
 - Wer Verhalten ändert, passt README, Architektur und Planung im selben Commit an.
-- Das Repo ist privat. Nichts veröffentlichen, solange der Eigentümer es nicht ausdrücklich sagt.
+- Das Repo ist öffentlich, samt Historie. Nichts Persönliches hineinschreiben: keine Namen, Adressen oder Pfade. Eine neue
+  Version gibt nur der Eigentümer frei.

@@ -117,7 +117,7 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
 [`Beetzeit.zip`](https://github.com/Borstwerk/Beetzeit/releases/latest/download/Beetzeit.zip) entpacken und
 `Beetzeit.html` doppelklicken. Mehr braucht es nicht: keine Installation, kein Internet, nur einen aktuellen Browser.
 Wer mag, öffnet Beetzeit im eigenen WLAN auch auf dem Handy: `Handy.cmd` im ZIP zeigt unter Windows die Adresse dafür
-an. Alles Weitere steht in der [Anleitung](tools/zip/Anleitung.txt), die im ZIP liegt.
+an. Das ist noch wenig erprobt. Alles Weitere steht in der [Anleitung](tools/zip/Anleitung.txt), die im ZIP liegt.
 
 ## Entwickeln
 
