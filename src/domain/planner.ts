@@ -1,7 +1,7 @@
 import { soilCells } from './bedShape';
 import { plantById } from './catalog';
 import { sideIn } from './garden';
-import { neighboursOf } from './neighbours';
+import { countUnhappy } from './neighbours';
 import { findSpot } from './placement';
 import type { Region } from './region';
 import type { Bed, Garden, GardenDay, Plant, Planting } from './types';
@@ -87,10 +87,7 @@ function placeWishes(request: PlanRequest): Placed {
 
 /** Ein Wunsch, der fehlt, wiegt schwerer als alle ungünstigen Nachbarn zusammen. */
 function countFlaws({ plantings, leftOut }: Placed): number {
-  const unhappy = plantings.filter((planting) =>
-    neighboursOf(planting, plantings).some(({ relation }) => relation.kind === 'bad'),
-  );
-  return leftOut.length * (plantings.length + 1) + unhappy.length;
+  return leftOut.length * (plantings.length + 1) + countUnhappy(plantings);
 }
 
 /** Zuerst kommt, was am längsten steht und am meisten Platz braucht. Kleines passt später dazwischen. */

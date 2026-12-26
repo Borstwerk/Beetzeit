@@ -1,7 +1,7 @@
 import { DAYS_PER_YEAR, yearOf } from './calendar';
 import { familyOf, plantById } from './catalog';
 import { plantCount, sideIn } from './garden';
-import { neighboursOf } from './neighbours';
+import { countUnhappy } from './neighbours';
 import { findFixedSpot, findSpot } from './placement';
 import type { Region } from './region';
 import { earliestStart } from './schedule';
@@ -74,10 +74,7 @@ export function planNextYear(request: NextYearRequest): NextYearPlan {
 /** Was fehlt, wiegt schwerer als alle ungünstigen Nachbarn zusammen. */
 function flawsOf({ plantings, leftOut }: Attempt): number {
   const missing = leftOut.reduce((sum, { planting }) => sum + weightOf(planting), 0);
-  const unhappy = plantings.filter((planting) =>
-    neighboursOf(planting, plantings).some(({ relation }) => relation.kind === 'bad'),
-  );
-  return missing * (plantings.length + 1) + unhappy.length;
+  return missing * (plantings.length + 1) + countUnhappy(plantings);
 }
 
 function placeAll(wanted: readonly Planting[], request: NextYearRequest): Attempt {
@@ -97,36 +94,58 @@ function placeAll(wanted: readonly Planting[], request: NextYearRequest): Attemp
   return { plantings, leftOut };
 }
 
+/** Was von einer Pflanzung untergekommen ist und warum der Rest nicht. */
+interface Placed {
+  readonly placed: readonly Planting[];
+  readonly reason: string;
+}
+
 /** Am liebsten unverändert, sonst geteilt oder etwas später. */
-function placeAgain(
-  planting: Planting,
-  { garden, today, region }: NextYearRequest,
-): { readonly placed: readonly Planting[]; readonly reason: string } {
-  const [home, ...others] = bedsFor(planting, garden.beds);
-  if (!home) return { placed: [], reason: 'Das Beet gibt es nicht mehr.' };
-  const { plantId, bedId, area, from, to } = planting;
-  const later: Planting = {
-    id: `naechstes-${planting.id}`,
+function placeAgain(planting: Planting, request: NextYearRequest): Placed {
+  const beds = bedsFor(planting, request.garden.beds);
+  if (beds.length === 0) return { placed: [], reason: 'Das Beet gibt es nicht mehr.' };
+  const later = oneYearLater(planting);
+  const same = placeUnchanged(later, beds, request);
+  return same ? { placed: [same], reason: '' } : placeInParts(later, beds, request);
+}
+
+function oneYearLater({ id, bedId, plantId, area, from, to }: Planting): Planting {
+  return {
+    id: `naechstes-${id}`,
     bedId,
     plantId,
     area,
     from: from + DAYS_PER_YEAR,
     to: to + DAYS_PER_YEAR,
   };
-  const isInTime = later.from >= today;
-  const plant = plantById(plantId);
+}
+
+/** Gleiche Größe und gleiche Zeit, nur der Platz ist neu. */
+function placeUnchanged(
+  planting: Planting,
+  [home, ...others]: readonly Bed[],
+  { garden, today, region }: NextYearRequest,
+): Planting | undefined {
+  if (!home || planting.from < today) return undefined;
+  const plant = plantById(planting.plantId);
   // Was im Gewächshaus früh losgeht, darf zum selben Termin nicht ins Freie. Und niemand zieht in den Schatten.
   const suits = (bed: Bed): boolean =>
-    later.from >= earliestStart(plant, yearOf(later.from), { region, cover: bed.cover }) &&
+    planting.from >= earliestStart(plant, yearOf(planting.from), { region, cover: bed.cover }) &&
     !lightProblem(garden, bed, plant);
-  const sameTimeBeds = [home, ...others.filter(suits)];
-  const same = isInTime ? findFixedSpot({ garden, beds: sameTimeBeds, planting: later }) : undefined;
-  if (same) return { placed: [same], reason: '' };
+  return findFixedSpot({ garden, beds: [home, ...others.filter(suits)], planting });
+}
 
+/** Verteilt die Pflanzung auf freie Stellen, bis nichts mehr fehlt oder nichts mehr passt. */
+function placeInParts(
+  planting: Planting,
+  beds: readonly Bed[],
+  { garden, today, region }: NextYearRequest,
+): Placed {
+  const plant = plantById(planting.plantId);
   const placed: Planting[] = [];
   let missing = cellsOf(planting);
   let reason = '';
-  for (const bed of [home, ...others]) {
+  for (const bed of beds) {
     const smallest = Math.max(sideIn(bed, plant) ** 2, Math.ceil(cellsOf(planting) * SMALLEST_SHARE));
     while (missing >= smallest) {
       const spot = findSpot({
@@ -134,7 +153,7 @@ function placeAgain(
         bed,
         region,
         plant,
-        from: Math.max(later.from, today),
+        from: Math.max(planting.from, today),
         minCells: smallest,
         maxCells: missing,
         prefersEarly: true,
@@ -145,8 +164,8 @@ function placeAgain(
         reason ||= spot.reason;
         break;
       }
-      placed.push({ ...spot, id: `${later.id}-${placed.length}` });
-      missing -= spot.area.w * spot.area.h;
+      placed.push({ ...spot, id: `${planting.id}-${placed.length}` });
+      missing -= cellsOf(spot);
     }
   }
   return { placed, reason };
@@ -159,7 +178,7 @@ function bedsFor({ bedId }: Planting, beds: readonly Bed[]): Bed[] {
   return home.kind === 'pot' ? [home] : [home, ...beds.filter((bed) => bed !== home && bed.kind !== 'pot')];
 }
 
-function cellsOf({ area }: Planting): number {
+function cellsOf({ area }: Pick<Planting, 'area'>): number {
   return area.w * area.h;
 }
 

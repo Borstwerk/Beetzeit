@@ -20,6 +20,13 @@ export function neighboursOf(planting: Planting, all: readonly Planting[]): Neig
   });
 }
 
+/** Wie viele neben einer Pflanze stehen, die ihnen schadet. */
+export function countUnhappy(plantings: readonly Planting[]): number {
+  const isUnhappy = (planting: Planting): boolean =>
+    neighboursOf(planting, plantings).some(({ relation }) => relation.kind === 'bad');
+  return plantings.filter(isUnhappy).length;
+}
+
 export function growTogether(a: Pick<Planting, 'from' | 'to'>, b: Pick<Planting, 'from' | 'to'>): boolean {
   return a.from <= b.to && b.from <= a.to;
 }
