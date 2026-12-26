@@ -9,6 +9,13 @@ const COLD_NIGHTS = {
     precipitation_sum: [12, 8, 0, 0],
   },
 };
+const MILD_AUTUMN = {
+  daily: {
+    time: ['2027-10-05', '2027-10-06', '2027-10-07', '2027-10-08'],
+    temperature_2m_min: [9, 8, 7, 8],
+    precipitation_sum: [0, 0, 0, 0],
+  },
+};
 
 test('nach dem Einschalten warnt das Wetter vor Frost und nennt Regen', async ({ garden }) => {
   const asked: string[] = [];
@@ -35,6 +42,22 @@ test('nach dem Einschalten warnt das Wetter vor Frost und nennt Regen', async ({
   await garden.reload();
   await expect(garden.page.getByRole('button', { name: 'Vor Frost warnen lassen' })).toBeVisible();
   expect(asked).toHaveLength(2);
+});
+
+test('im Herbst ist die Warnung zu sehen, obwohl schon das nächste Jahr offen ist', async ({ garden }) => {
+  await garden.page.clock.setFixedTime(new Date('2027-10-05T10:00:00'));
+  await garden.page.route(SERVICE, (route) =>
+    route.fulfill({ json: MILD_AUTUMN, headers: { 'Access-Control-Allow-Origin': '*' } }),
+  );
+  await garden.reload();
+  await garden.createBed('Testbeet');
+  await garden.reload();
+  await expect(garden.page.locator('.year')).toHaveText('2028');
+
+  await choosePlace(garden);
+  await garden.press('Vor Frost warnen lassen');
+  await garden.pressInDialog('Einschalten');
+  await expect(garden.page.getByText('In den nächsten Tagen ist kein Frost angesagt.')).toBeVisible();
 });
 
 test('ohne Antwort vom Wetterdienst geht alles andere weiter', async ({ garden }) => {

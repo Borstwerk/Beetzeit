@@ -24,6 +24,16 @@ function Get-HomeAddress {
   }
 }
 
+# In öffentlichen Netzen lässt die Firewall das Handy meist nicht durch. Windows ordnet auch manches Heimnetz so ein.
+function Test-PublicNetwork([string]$Address) {
+  try {
+    $card = Get-NetIPAddress -IPAddress $Address
+    return (Get-NetConnectionProfile -InterfaceIndex $card.InterfaceIndex).NetworkCategory -eq 'Public'
+  } catch {
+    return $false
+  }
+}
+
 # Nimmt den ersten freien Anschluss.
 function Start-Listener([int]$First) {
   foreach ($port in $First..($First + $PortsToTry - 1)) {
@@ -86,6 +96,10 @@ Write-Host ''
 Write-Host "    http://${address}:$($listener.LocalEndpoint.Port)" -ForegroundColor Green
 Write-Host ''
 Write-Host 'Das Handy muss im selben WLAN sein. Fragt Windows nach dem Netzwerk, erlaube private Netzwerke.'
+Write-Host 'Kommt auf dem Handy nichts an, hilft Anleitung.txt ganz unten weiter.'
+if (Test-PublicNetwork $address) {
+  Write-Host 'Windows hält dieses WLAN für öffentlich. Dann kommt das Handy oft nicht durch.' -ForegroundColor Yellow
+}
 Write-Host 'Lass dieses Fenster offen. Schließt du es, ist Beetzeit auf dem Handy nicht mehr erreichbar.'
 
 $pageBytes = [System.IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $Page).ProviderPath)

@@ -42,7 +42,8 @@ export function seasonOverview(
   const place = regionSection(actions, region, nature, weather);
   return onlyShown(
     !state.hasOwnBed && invitation(actions),
-    weather && year === yearOf(today) && weatherSection(weather, garden, today),
+    // Gilt für heute, auch wenn im Herbst schon das nächste Jahr zu sehen ist.
+    weather && weatherSection(weather, garden, today),
     repeatInto === year && repeatOffer(actions, repeatInto),
     canFillBed && isUnplanned && planOffer(actions, chosen),
     // Der Ort ist die einzige Einstellung. Solange er fehlt, steht er oben, danach stört er nicht mehr.

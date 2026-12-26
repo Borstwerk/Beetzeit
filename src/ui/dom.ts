@@ -55,3 +55,10 @@ export function swatch(color: string): HTMLElement {
   element.style.backgroundColor = color;
   return element;
 }
+
+/** Wartet, bis die letzte Änderung wirklich zu sehen ist, etwa vor langem Rechnen. */
+export function nextPaint(): Promise<void> {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => setTimeout(resolve));
+  });
+}
