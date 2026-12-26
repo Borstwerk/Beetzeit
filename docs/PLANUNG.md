@@ -77,15 +77,17 @@ Dienstes schon verbraucht. Kostenlos ist er nur ohne Werbung und Verkauf.
 ### 9. Handy
 
 - [x] Freiwilliger Zusatz: Beetzeit im heimischen WLAN auf dem Handy öffnen. Zum Starten am PC darf er nie nötig sein
-- [ ] `Handy.cmd` auf einem echten Windows ausprobieren. Geprüft ist bisher nur das Skript darin, mit PowerShell 7 unter
-      Linux
+- [x] `Handy.cmd` aus dem fertigen ZIP unter Windows starten und Beetzeit abrufen, bei jeder Prüfung auf GitHub
+- [ ] Einmal zu Hause: `Handy.cmd` starten und Beetzeit auf einem echten Handy im WLAN öffnen. Ob Windows dabei nach dem
+      Netzwerk fragt und die Anleitung dazu verständlich ist, zeigt sich nur dort
 - [x] Lange, schmale Beete im Plan vergrößern: Bei 1,50 × 5,25 m sind die Felder auf dem Handy nur rund 11 px groß und
       schwer zu treffen
 
 ### 10. Veröffentlichen
 
 - [ ] Leute ohne Vorwissen probieren das ZIP aus, Stolperstellen beheben
-- [ ] Firefox, Safari, ein echtes Handy, ein echter Drucker und ein langsamer Rechner
+- [x] Firefox und WebKit, die Technik hinter Safari, laufen auf GitHub durch dieselben Browsertests
+- [ ] Ein echtes Safari, ein echtes Handy, ein echter Drucker und ein langsamer Rechner
 - [ ] Letzte Durchsicht des Codes und der Beschreibung
 - [x] Historie auf Passwörter, Mailadressen und fremde Pfade geprüft: nichts gefunden
 - [x] Vorbereitet: Link zum Herunterladen, Formulare für Fehler und Ideen, `version.yml` baut das ZIP zu jedem Tag

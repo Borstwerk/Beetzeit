@@ -236,6 +236,9 @@ einem Doppelklick, und bedient sie mit Maus, Finger und Tastatur. `gardenPage.ts
 jeden Test scheitern, bei dem ein Fehler in der Konsole steht oder etwas aus dem Netz geladen wird. Nur der Test zum Wetter stellt dessen Antwort nach. Bei 375 px darf nichts
 über den Rand ragen. Die 3D-Bilder selbst werden nicht verglichen, sie sehen je nach Grafikkarte etwas anders aus.
 
+Auf GitHub laufen dieselben Tests auch in Firefox und WebKit (`playwright.andere.config.ts`), und das fertige ZIP wird unter
+Windows entpackt und mit `Handy.cmd` gestartet (`tests/windows`).
+
 **Der Katalog wird gegen seine Quellen getestet.** Die Werte aus den Merkblättern liegen als Tabelle bei den Tests. Weicht
 der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZENDATEN.md).
 

@@ -15,7 +15,16 @@ export default defineConfig({
   use: { ...config.use, actionTimeout: 15_000 },
   expect: { timeout: 15_000 },
   projects: [
-    { name: 'firefox', use: { browserName: 'firefox', headless: false, launchOptions: { firefoxUserPrefs: WITH_3D }, ...LARGE }, testIgnore: '**/narrow.spec.ts' },
+    {
+      name: 'firefox',
+      use: {
+        browserName: 'firefox',
+        headless: false,
+        launchOptions: { firefoxUserPrefs: WITH_3D },
+        ...LARGE,
+      },
+      testIgnore: '**/narrow.spec.ts',
+    },
     { name: 'webkit', use: { browserName: 'webkit', ...LARGE }, testIgnore: '**/narrow.spec.ts' },
     { name: 'webkit-handy', use: { browserName: 'webkit', ...PHONE } },
   ],
