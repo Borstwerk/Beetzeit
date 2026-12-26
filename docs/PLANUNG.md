@@ -87,7 +87,19 @@ Dienstes schon verbraucht. Kostenlos ist er nur ohne Werbung und Verkauf.
 - [ ] Leute ohne Vorwissen probieren das ZIP aus, Stolperstellen beheben
 - [ ] Firefox, Safari, ein echtes Handy, ein echter Drucker und ein langsamer Rechner
 - [ ] Letzte Durchsicht des Codes und der Beschreibung
+- [x] Historie auf Passwörter, Mailadressen und fremde Pfade geprüft: nichts gefunden
+- [x] Vorbereitet: Link zum Herunterladen, Formulare für Fehler und Ideen, `version.yml` baut das ZIP zu jedem Tag
 - [ ] Repo öffentlich machen und das ZIP zum Herunterladen anbieten. **Nur, wenn der Eigentümer es ausdrücklich sagt**
+- [ ] Eine eigene Webseite kommt frühestens danach. Sie braucht Impressum und Datenschutzerklärung
+
+So geht das Veröffentlichen, in dieser Reihenfolge:
+
+1. Auf `main` einen Tag wie `v0.1.0` setzen, passend zur Version in `package.json`. GitHub baut das ZIP und legt unter
+   „Releases“ einen Entwurf an, den nur Mitarbeitende sehen.
+2. Das ZIP aus dem Entwurf herunterladen und einmal starten.
+3. Das Repo unter „Settings“ öffentlich stellen. Damit ist auch die ganze Historie zu sehen.
+4. Den Entwurf veröffentlichen. Erst danach führt der Link im README zum ZIP.
+5. In `CLAUDE.md` den Satz „Das Repo ist privat“ streichen.
 
 ## Schon erledigt
 
@@ -100,5 +112,5 @@ Pflanzen per Foto erkennen, KI-Chat und Community. Sie bräuchten einen Server, 
 
 ## Verglichen mit
 
-GrowVeg, Fryd, Gartenjournal-Gartenplaner, Seedtime, Planter, Gardify, Gardenize, Plotabit und Beetplaner, nach den
+GrowVeg, Fryd, Rootivo, Gartenjournal-Gartenplaner, Seedtime, Planter, Gardify, Gardenize, Plotabit und Beetplaner, nach den
 Angaben der Hersteller vom Dezember 2026.
