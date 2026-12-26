@@ -36,9 +36,10 @@ interface Today {
 /** Was steht im Beet, und was ist in nächster Zeit zu tun? */
 export function seasonOverview(
   actions: PanelActions,
-  { garden, group, bedYear, today, isExample, canFillBed, repeatInto, needsBackup, question }: PanelState,
+  state: PanelState,
   { present, nature, ...chores }: Today,
 ): HTMLElement[] {
+  const { garden, group, bedYear, today, isExample, canFillBed, repeatInto, needsBackup, question } = state;
   const { plantings, year } = bedYear;
   // Aufgaben gelten für alles im Bild, das Bepflanzen nur für den gewählten Topf.
   const chosen = group.members.length > 1 ? `„${bedYear.bed.name}“` : undefined;
@@ -63,7 +64,7 @@ export function seasonOverview(
     presentSection(actions, group, present, `Gerade ${whereText(group)}`),
     ...(group.plantings.length ? [helpSection(actions)] : []),
     ...(isExample ? [] : [journalSection(actions, garden)]),
-    ...(group.plantings.length ? [printSection(actions)] : []),
+    ...(group.plantings.length ? [printSection(actions, state.canSavePicture)] : []),
     ...(repeatInto !== undefined && repeatInto > year ? [nextYearSection(actions, repeatInto)] : []),
     ...(isPlaceKnown ? [place] : []),
     ...(canFillBed && !isUnplanned
@@ -252,7 +253,7 @@ function entrySummary({ day, plantId, harvest, text }: JournalEntry): string {
   return short ? `${title}: ${short}` : `${title}: ein Foto`;
 }
 
-function printSection(actions: PanelActions): HTMLElement {
+function printSection(actions: PanelActions, canSavePicture: boolean): HTMLElement {
   return h(
     'section',
     {},
@@ -263,6 +264,8 @@ function printSection(actions: PanelActions): HTMLElement {
       { class: 'button-row' },
       withFocusKey(button('Einkaufen und Drucken', 'plain-button', actions.onPrint), 'print'),
       withFocusKey(button('Termine in den Kalender', 'plain-button', actions.onRemind), 'remind'),
+      canSavePicture &&
+        withFocusKey(button('Bild speichern', 'plain-button', actions.onSavePicture), 'picture'),
     ),
   );
 }

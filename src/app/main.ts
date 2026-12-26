@@ -11,6 +11,7 @@ import { GardenEditor } from './gardenEditor';
 import { createNavigation } from './navigating';
 import { openingState } from './openingState';
 import { PhotoStore } from './photoStore';
+import type { TakePicture } from './pictureSaving';
 import { connectPlayback } from './playback';
 import { connectSaving, loadGarden } from './saving';
 import { startScene } from './sceneHost';
@@ -26,7 +27,14 @@ const toast = createToast(() => {
 });
 const editor = new GardenEditor(store, toast.show);
 const navigation = createNavigation(store, editor);
-const flows = createFlows(store, editor, navigation, photos, toast.show);
+// Die 3D-Ansicht lädt erst nach der Oberfläche.
+let takePicture: TakePicture = () => undefined;
+const flows = createFlows(store, editor, {
+  navigation,
+  photos,
+  announce: toast.show,
+  takePicture: () => takePicture(),
+});
 const viewBeds = createBedsView();
 const views = createViews(editor, navigation, flows, toast.element);
 document.querySelector('#app')?.append(...views.elements);
@@ -45,4 +53,4 @@ if (loaded.garden) {
   });
 }
 views.render(store.state, viewBeds(store.state));
-void startScene({ store, container: views.canvasHost, viewBeds, navigation });
+takePicture = (await startScene({ store, container: views.canvasHost, viewBeds, navigation })) ?? takePicture;

@@ -82,6 +82,7 @@ function seasonContent(
       'season',
       state.isExample,
       state.canFillBed,
+      state.canSavePicture,
       state.needsBackup,
       nature.start,
       state.question?.name,

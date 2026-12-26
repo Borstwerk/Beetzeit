@@ -11,7 +11,10 @@ import { USUAL_POT, createPotSizes, type BedSize } from './potSizes';
 import { createShapeEditor, hasSoil } from './shapeEditor';
 
 type BedDetails = Omit<Bed, 'id'>;
-type BedDialogResult = { readonly kind: 'save'; readonly details: BedDetails } | { readonly kind: 'remove' };
+type BedDialogResult =
+  | { readonly kind: 'save'; readonly details: BedDetails }
+  | { readonly kind: 'copy' }
+  | { readonly kind: 'remove' };
 
 const NEW_BED: BedDetails = { name: '', kind: 'raised', cols: 8, rows: 4 };
 const DEFAULT_NAME: Readonly<Record<BedKind, string>> = {
@@ -33,6 +36,9 @@ export function openBedDialog(
       problem.textContent = groundProblem(details) ?? findProblem(details) ?? '';
       if (!problem.textContent) close({ kind: 'save', details });
     };
+    const copy = button('Beet kopieren', 'plain-button', () => {
+      close({ kind: 'copy' });
+    });
     const remove = button('Beet löschen', 'plain-button danger', () => {
       close({ kind: 'remove' });
     });
@@ -43,6 +49,7 @@ export function openBedDialog(
         problem,
         dialogActions(
           bed && remove,
+          bed && copy,
           closeButton('Abbrechen', close),
           submitButton(bed ? 'Übernehmen' : 'Anlegen'),
         ),

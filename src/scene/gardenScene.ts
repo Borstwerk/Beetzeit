@@ -158,6 +158,20 @@ export class GardenScene {
     this.requestRender();
   }
 
+  /** Das Bild, wie es gerade zu sehen ist, ohne die Ränder hinter den Bedienfeldern. */
+  takePicture(): HTMLCanvasElement {
+    const canvas = this.renderer.domElement;
+    const { left, right, top, bottom } = coveredEdges(this.options.container);
+    const scale = this.renderer.getPixelRatio();
+    const picture = document.createElement('canvas');
+    picture.width = canvas.width - Math.round((left + right) * scale);
+    picture.height = canvas.height - Math.round((top + bottom) * scale);
+    // Der Browser verwirft das Gezeichnete bald wieder. Deshalb direkt vor dem Kopieren noch einmal zeichnen.
+    this.renderer.render(this.scene, this.rig.camera);
+    picture.getContext('2d')?.drawImage(canvas, -Math.round(left * scale), -Math.round(top * scale));
+    return picture;
+  }
+
   /** Passt Rasen, Boden und Licht an das an, was darauf steht. */
   private fitSurroundings(): void {
     const { stands } = this;

@@ -50,9 +50,9 @@ Fertig, wenn sich für Nutzer nichts geändert hat und alle Prüfungen grün sin
 
 ### 6. Beet-Ideen, Kopieren, Teilen
 
-- [ ] Fertige Ideen zum Übernehmen, zum Beispiel Naschbeet für Kinder oder Kräuter für den Balkon
-- [ ] Beet samt Bepflanzung kopieren
-- [ ] Bild von Beet oder Garten speichern
+- [x] Fertige Ideen zum Übernehmen, zum Beispiel Naschbeet für Kinder oder Kräuter für den Balkon
+- [x] Beet samt Bepflanzung kopieren
+- [x] Bild von Beet oder Garten speichern
 
 ### 7. Frostwarnung und Regen
 

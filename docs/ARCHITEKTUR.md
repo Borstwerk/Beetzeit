@@ -143,6 +143,17 @@ Punkte. Der Planer probiert zusammenhängende und verteilte Flächen und nimmt d
 Wünsche Platz haben und sich vertragen. Gleiche Wünsche ergeben immer den gleichen Plan. Die Tests prüfen die Regeln an
 vielen Beeten statt an einem festen Ergebnis.
 
+**Eine Beet-Idee ist nur eine Wunschliste.** `catalog/bedIdeas.ts` nennt Pflanzen, keine Plätze. Verteilt werden sie vom
+Planer, deshalb passt jede Idee in jede Beetform. Die Auswahl ist unsere eigene. Ein Test prüft, dass jede Idee in ein
+übliches Beet passt und sich darin verträgt.
+
+**Ein kopiertes Beet hat keine Vergangenheit.** `copyBed.ts` übernimmt, was in diesem Jahr oder später wächst. Frühere
+Jahre bleiben beim alten Beet, sonst warnte die Fruchtfolge vor Pflanzen, die dort nie standen.
+
+**Das gespeicherte Bild kommt aus der Szene, die Karte darum aus `app`.** `GardenScene.takePicture` zeichnet noch einmal
+und schneidet weg, was hinter den Bedienfeldern liegt. `pictureSaving.ts` legt die Farbe der Jahreszeit dahinter und
+schreibt Name und Datum darunter.
+
 **Die Naturuhr rechnet mit Beobachtungen, nicht mit Wetter.** Der Deutsche Wetterdienst sammelt, wann an welchem Ort
 Hasel, Forsythie oder Apfel blühen. Mehr dazu in [NATURUHR.md](NATURUHR.md). Der Katalog nennt Monate für ganz
 Deutschland, `region.ts` verschiebt sie um die Tage, die ein Ort vor- oder nachgeht. „Deutschland“ ist dabei selbst eine

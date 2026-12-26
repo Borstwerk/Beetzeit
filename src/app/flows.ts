@@ -11,6 +11,7 @@ import type { Navigation } from './navigating';
 import { createOwnPlanting } from './ownPlanting';
 import { createOwnTasks } from './ownTasking';
 import type { PhotoStore } from './photoStore';
+import { createPictureSaving, type TakePicture } from './pictureSaving';
 import { createPlanning } from './planning';
 import { createPrinting } from './printing';
 import { createRegionChoice } from './regionChoice';
@@ -28,13 +29,19 @@ export interface Flows {
   readonly panelActions: PanelActions;
 }
 
+/** Was die Abläufe außer dem Garten brauchen. */
+interface Surroundings {
+  readonly navigation: Navigation;
+  readonly photos: PhotoStore;
+  readonly announce: Announce;
+  readonly takePicture: TakePicture;
+}
+
 /** Stellt alle Abläufe zusammen und verbindet sie mit den Knöpfen, die sie starten. */
 export function createFlows(
   store: Store,
   editor: GardenEditor,
-  navigation: Navigation,
-  photos: PhotoStore,
-  announce: Announce,
+  { navigation, photos, announce, takePicture }: Surroundings,
 ): Flows {
   const beds = createBedManaging(store, editor);
   const backups = createBackingUp(store, editor, photos, announce);
@@ -76,6 +83,7 @@ export function createFlows(
       onFillBed: createPlanning(store, editor),
       onRepeatInto: createRepeating(store, editor),
       onPrint: createPrinting(store),
+      onSavePicture: createPictureSaving(store, takePicture, announce),
       onRemind: createReminding(store, announce),
       onWriteEntry: journaling.write,
       onOpenJournal: journaling.open,

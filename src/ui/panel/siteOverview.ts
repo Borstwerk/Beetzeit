@@ -22,7 +22,7 @@ export const SHADOW_HOURS = { min: 6, max: 19, usual: 10 } as const;
 
 /** Wo es sonnig ist, wie der Schatten wandert und wo sich das ändern lässt. */
 export function siteOverview(
-  actions: Pick<PanelActions, 'onArrangeGarden' | 'onSelectBed' | 'onChangeHour'>,
+  actions: Pick<PanelActions, 'onArrangeGarden' | 'onSelectBed' | 'onChangeHour' | 'onSavePicture'>,
   { beds, things, region, hour }: SiteState,
   day: number,
 ): HTMLElement[] {
@@ -39,13 +39,18 @@ export function siteOverview(
           ? 'Tippe im Bild auf ein Beet, dann siehst du es aus der Nähe. Zieh daneben, um den Garten zu drehen.'
           : 'Trag Haus, Bäume und Hecken ein. Dann rechnet Beetzeit aus, wie viel Sonne jedes Beet bekommt, und schlägt nur Passendes vor.',
       ),
-      withFocusKey(
-        button(
-          knowsShade ? 'Garten ändern' : 'Garten einzeichnen',
-          knowsShade ? 'plain-button' : 'primary-button',
-          actions.onArrangeGarden,
+      h(
+        'div',
+        { class: 'button-row' },
+        withFocusKey(
+          button(
+            knowsShade ? 'Garten ändern' : 'Garten einzeichnen',
+            knowsShade ? 'plain-button' : 'primary-button',
+            actions.onArrangeGarden,
+          ),
+          'arrange',
         ),
-        'arrange',
+        withFocusKey(button('Bild speichern', 'plain-button', actions.onSavePicture), 'picture'),
       ),
     ),
     shadowSection(actions, hour, day),

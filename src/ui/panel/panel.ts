@@ -27,6 +27,8 @@ export interface PanelActions {
   readonly onPostponeBackup: () => void;
   readonly onFillBed: () => void;
   readonly onPrint: () => void;
+  /** Das 3D-Bild als Datei ausgeben. */
+  readonly onSavePicture: () => void;
   /** Termine für den eigenen Kalender ausgeben. */
   readonly onRemind: () => void;
   /** Neuer Tagebucheintrag, auf Wunsch zu einer Pflanzung. */
@@ -70,6 +72,8 @@ export interface PanelState {
   /** Nur, wenn der ganze Garten zu sehen ist. */
   readonly site: SiteState | undefined;
   readonly canShowSoil: boolean;
+  /** Nur, solange ein 3D-Bild zu sehen ist. */
+  readonly canSavePicture: boolean;
   readonly isExample: boolean;
   /** Seit der letzten Sicherungsdatei ist viel dazugekommen. */
   readonly needsBackup: boolean;

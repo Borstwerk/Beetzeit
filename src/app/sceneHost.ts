@@ -1,6 +1,7 @@
 import { LATITUDE } from '../domain/shade';
 import type { SceneBeds } from '../scene/bedStands';
 import type { Navigation } from './navigating';
+import type { TakePicture } from './pictureSaving';
 import type { AppState, Store } from './state';
 
 /** Vormittagslicht: hoch genug für den ganzen Sommer, mit sichtbaren Schatten. */
@@ -18,13 +19,16 @@ function hourOf({ view, hour }: AppState): number {
   return view === 'site' ? hour : SHADOW_HOUR;
 }
 
-/** Lädt die 3D-Ansicht nach. Gelingt das nicht, bleibt der Plan als vollwertige Ansicht. */
+/**
+ * Lädt die 3D-Ansicht nach und gibt zurück, wie man sie abfotografiert. Gelingt das nicht, bleibt der Plan als
+ * vollwertige Ansicht.
+ */
 export async function startScene({
   store,
   container,
   viewBeds,
   navigation,
-}: SceneHostOptions): Promise<void> {
+}: SceneHostOptions): Promise<TakePicture | undefined> {
   try {
     const [{ GardenScene }] = await Promise.all([
       import('../scene/gardenScene'),
@@ -72,8 +76,10 @@ export async function startScene({
         scene.setView(state.view === 'soil' ? 'soil' : 'garden');
       }
     });
+    return () => scene.takePicture();
   } catch (error) {
     console.error('3D-Ansicht nicht verfügbar', error);
     store.update({ view: 'plan', is3DAvailable: false });
+    return undefined;
   }
 }

@@ -26,6 +26,8 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
   Salat und Mangold, keine Tomaten.
 - **Fertiger Plan.** Tippe an, was du gern isst. Beetzeit sucht für alles Platz und Zeit, sät Schnelles in Sätzen nach
   und füllt auf Wunsch die Lücken. Was nicht hineinpasst, wird mit Grund genannt.
+- **Ideen für ein ganzes Beet.** Naschbeet für Kinder, Kräuter für den Balkon, jeden Tag Salat: Such dir etwas aus, und
+  Beetzeit verteilt die Pflanzen in deinem Beet. Ein fertiges Beet lässt sich auch kopieren.
 - **Anleitung zu jeder Aufgabe.** Tippe auf „Kopfsalat auspflanzen“, und du liest, was du brauchst und wie es geht,
   Schritt für Schritt und ohne Fachwörter. Stückzahl und Abstand stammen aus deinem Beet.
 - **Abhaken, was erledigt ist.** Verpasste Aufgaben bleiben unter „Noch offen“ stehen, bis du sie abhakst. Dabei steht,
@@ -54,6 +56,7 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
   fällt das Laub, im Winter schneit es. Sträucher werden dann wirklich kahl. Abschalten geht auch.
 - **Das Gartenjahr als Film.** Zieh den Regler durch das Jahr oder drück auf Abspielen. Pflanzen keimen,
   wachsen, reifen und machen Platz für die nächsten. Licht und Schatten folgen dem Sonnenstand.
+- **Bild zum Zeigen.** Beet oder Garten in 3D als Bilddatei speichern, mit Name und Datum darunter.
 - **Die Naturuhr.** An der Küste kommt der Frühling später als am Rhein. Einmal den Ort wählen, vom Dorf bis zur
   Großstadt, dann passen die Termine zur Gegend. Vorwissen braucht es keines. Grundlage sind Beobachtungen des Deutschen
   Wetterdienstes an rund 1.100 Orten.

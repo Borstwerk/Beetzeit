@@ -12,6 +12,7 @@ import {
   replacePlanting,
   resizeProblem,
 } from '../domain/garden';
+import { withCopiedBed } from '../domain/copyBed';
 import { followCover } from '../domain/followCover';
 import { withTreeChoreDone } from '../domain/fruitTrees';
 import { withEntry, withoutEntry } from '../domain/journal';
@@ -185,6 +186,14 @@ export class GardenEditor {
     }
     const count = countedText(moves.length, 'geplanter Termin passt', 'geplante Termine passen');
     this.announce(`Geändert. ${count} jetzt zum neuen Schutz.`, { undo: true });
+  }
+
+  /** Stellt ein gleiches Beet daneben, mit allem, was darin wächst. */
+  copyBed(bed: Bed): void {
+    const { garden, region } = this.store.state;
+    const copy = { ...bed, id: createId(), name: unusedName(bed.name, garden.beds) };
+    this.commit(withCopiedBed({ garden, bed, copy, today: today(), region, createId }), { bedId: copy.id });
+    this.announce(`„${copy.name}“ angelegt, bepflanzt wie „${bed.name}“.`, { undo: true });
   }
 
   removeBed(bed: Bed): void {
