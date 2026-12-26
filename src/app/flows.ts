@@ -9,6 +9,7 @@ import { createHelping } from './helping';
 import { createJournaling } from './journaling';
 import type { Navigation } from './navigating';
 import { createOwnPlanting } from './ownPlanting';
+import { createOwnTasks } from './ownTasking';
 import type { PhotoStore } from './photoStore';
 import { createPlanning } from './planning';
 import { createPrinting } from './printing';
@@ -39,6 +40,8 @@ export function createFlows(
   const arrangeGarden = createArranging(store, editor);
   const journaling = createJournaling(store, editor, photos, announce);
   const helping = createHelping(store);
+  const ownTasks = createOwnTasks(store, editor);
+  const showGuide = createGuiding(store, editor, navigation);
   const reporting = createReporting(store, editor, announce);
 
   return {
@@ -56,7 +59,11 @@ export function createFlows(
       onChangeHour: (hour) => {
         store.update({ hour });
       },
-      onShowGuide: createGuiding(store, editor, navigation),
+      onOpenTask: (task) => {
+        if (task.kind === 'own') ownTasks.edit(task);
+        else showGuide(task);
+      },
+      onOpenOwnTasks: ownTasks.open,
       ...editing(editor),
       onCreatePlant: ownPlants.create,
       onNewBed: beds.create,

@@ -2,7 +2,9 @@ import type { BedGroup } from '../../domain/bedGroup';
 import { formatDay, yearOf } from '../../domain/calendar';
 import { familyOf, plantById } from '../../domain/catalog';
 import { missedTasks, type Situation } from '../../domain/catchUp';
+import { bedIdsOf, type Chore } from '../../domain/chores';
 import { journalOf, latestFirst } from '../../domain/journal';
+import type { OwnChore } from '../../domain/ownTasks';
 import { isLocal, type CurrentSeason, type NatureSeason, type Region } from '../../domain/region';
 import { soilIssues } from '../../domain/rotation';
 import { tasksFrom, type SeasonEvent } from '../../domain/season';
@@ -27,6 +29,8 @@ interface Today {
   /** Verpasst und noch nicht abgehakt. */
   readonly overdue: readonly SeasonEvent[];
   readonly upcoming: readonly SeasonEvent[];
+  readonly ownOverdue: readonly OwnChore[];
+  readonly ownUpcoming: readonly OwnChore[];
   readonly nature: CurrentSeason;
 }
 
@@ -34,7 +38,7 @@ interface Today {
 export function seasonOverview(
   actions: PanelActions,
   { garden, group, bedYear, today, isExample, canFillBed, repeatInto, needsBackup, question }: PanelState,
-  { present, overdue, upcoming, nature }: Today,
+  { present, nature, ...chores }: Today,
 ): HTMLElement[] {
   const { plantings, year } = bedYear;
   // Aufgaben gelten für alles im Bild, das Bepflanzen nur für den gewählten Topf.
@@ -49,10 +53,12 @@ export function seasonOverview(
     ...(canFillBed && isUnplanned ? [planOffer(actions, chosen)] : []),
     // Der Ort ist die einzige Einstellung. Solange er fehlt, steht er oben, danach stört er nicht mehr.
     ...(isPlaceKnown ? [] : [place]),
-    ...(overdue.length
-      ? [overdueSection(actions, overdue, { garden, today, region: bedYear.region }, group)]
+    ...(chores.overdue.length + chores.ownOverdue.length > 0
+      ? [overdueSection(actions, chores, { garden, today, region: bedYear.region }, group)]
       : []),
-    ...(group.plantings.length ? [upcomingSection(actions, upcoming, group)] : []),
+    ...(group.plantings.length + chores.ownUpcoming.length > 0
+      ? [upcomingSection(actions, chores, group, isExample)]
+      : []),
     ...(needsBackup ? [backupSection(actions)] : []),
     ...(question ? [questionSection(actions, question)] : []),
     presentSection(actions, group, present, `Gerade ${whereText(group)}`),
@@ -326,10 +332,15 @@ function questionSection(actions: PanelActions, season: NatureSeason): HTMLEleme
 
 function overdueSection(
   actions: PanelActions,
-  events: readonly SeasonEvent[],
+  { overdue, ownOverdue }: Pick<Today, 'overdue' | 'ownOverdue'>,
   situation: Situation,
   group: BedGroup,
 ): HTMLElement {
+  const missed = missedTasks(overdue, situation).map(({ catchUp, ...task }) => ({
+    task,
+    note: catchUpNote(catchUp, situation.today),
+    place: placeText(bedIdsOf(task), group),
+  }));
   return h(
     'section',
     { class: 'overdue' },
@@ -339,33 +350,46 @@ function overdueSection(
       { class: 'quiet' },
       'Hak ab, was du schon gemacht hast. Beim Rest steht, ob es noch geht. Tippe darauf, um mehr zu erfahren.',
     ),
-    agenda(
-      actions,
-      missedTasks(events, situation).map((task) => ({
-        ...task,
-        note: catchUpNote(task.catchUp, situation.today),
-        place: placeText(task.plantings, group),
-      })),
-      group.year,
-    ),
+    agenda(actions, byDay([...missed, ...ownOverdue.map((task) => itemFor(task, group))]), group.year),
   );
 }
 
 function upcomingSection(
   actions: PanelActions,
-  events: readonly SeasonEvent[],
+  { upcoming, ownUpcoming }: Pick<Today, 'upcoming' | 'ownUpcoming'>,
   group: BedGroup,
+  isExample: boolean,
 ): HTMLElement {
-  const tasks = tasksFrom(events).map((task) => ({ ...task, place: placeText(task.plantings, group) }));
+  const items = byDay([...tasksFrom(upcoming), ...ownUpcoming].map((task) => itemFor(task, group)));
   return h(
     'section',
     {},
     h('h2', {}, 'In den nächsten zwei Wochen'),
-    events.length > 0 && h('p', { class: 'quiet' }, 'Tippe auf eine Aufgabe, dann siehst du, wie es geht.'),
-    events.length > 0
-      ? agenda(actions, tasks, group.year)
+    items.length > 0 && h('p', { class: 'quiet' }, 'Tippe auf eine Aufgabe, dann siehst du, wie es geht.'),
+    items.length > 0
+      ? agenda(actions, items, group.year)
       : h('p', { class: 'quiet' }, 'Nichts zu tun. Deine Pflanzen arbeiten für dich.'),
+    // Was jemand am Beispiel einträgt, ginge mit dem ersten eigenen Beet verloren.
+    !isExample &&
+      h(
+        'div',
+        { class: 'button-row' },
+        withFocusKey(button('Eigene Aufgaben', 'plain-button', actions.onOpenOwnTasks), 'own-tasks'),
+      ),
   );
+}
+
+interface PlacedTask {
+  readonly task: Chore;
+  readonly place: string;
+}
+
+function itemFor(task: Chore, group: BedGroup): PlacedTask {
+  return { task, place: placeText(bedIdsOf(task), group) };
+}
+
+function byDay<T extends PlacedTask>(items: readonly T[]): T[] {
+  return items.toSorted((a, b) => a.task.day - b.task.day);
 }
 
 function presentSection(
@@ -400,7 +424,7 @@ function plantButton(actions: PanelActions, group: BedGroup, planting: Planting)
     home !== undefined &&
     (soilIssues(home.bed, planting, home.allPlantings).length > 0 ||
       groundProblem(home.bed, plantById(planting.plantId), planting.area) !== undefined);
-  const place = placeText([planting], group);
+  const place = placeText([planting.bedId], group);
   const element = button('', 'plant-button', () => {
     actions.onSelect(planting.id);
   });

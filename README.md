@@ -36,6 +36,10 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
   Boden erholt hat, auch in einem anderen Beet. Vorher siehst du beide Sommer nebeneinander.
 - **Früher anfangen mit Vlies, Frühbeet oder Gewächshaus.** Du sagst, was dein Beet schützt, und die Termine rücken nach
   vorn. Die Anleitung sagt, wann du lüften oder das Vlies abnehmen musst.
+- **Pflege für alles, was jahrelang steht.** Beetzeit sagt dir, wann du Beeren und Kräuter schneidest, düngst oder vor
+  Frost schützt, und erklärt es Schritt für Schritt, mit Quelle.
+- **Eigene Aufgaben.** Trag ein, woran du denken willst, einmal oder jede Woche, zum Beispiel „jeden Samstag gießen“.
+  Sie stehen in derselben Liste und lassen sich genauso abhaken.
 - **Einkaufsliste, Kalender und Beetplan auf Papier.** Beetzeit zählt zusammen, was du bis wann brauchst: Samen, junge
   Pflanzen, Stäbe und Erde für die Töpfe. Dazu kommen alle Aufgaben des Jahres zum Abhaken und jedes Beet von oben.
 - **Eigene Sorten und Pflanzen.** Fehlt deine Lieblingstomate, legst du sie an: Name eintippen, ähnlichste Pflanze

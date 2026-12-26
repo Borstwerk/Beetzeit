@@ -1,5 +1,6 @@
 import { plantById, kindOf } from './catalog';
 import { handlingOf, type PlantingDepth, type Start } from './catalog/handling';
+import { careJobFor } from './care';
 import { COVER_HELPS_UNTIL, firstStartMonth } from './cover';
 import { dayOfYear, lastDayOf, monthName } from './calendar';
 import { CELL_CM, plantCount } from './garden';
@@ -70,6 +71,9 @@ const DEPTH_STEP: Readonly<Record<PlantingDepth, string>> = {
     'Setz sie in eine 15 bis 20 cm tiefe Rille und bedeck nur die Wurzeln mit Erde. Schieb später nach und nach Erde an die Stangen, dann werden sie lang und weiß.',
 };
 
+/** Nur für den Fall, dass eine Pflanze eine Arbeit bekommt, die der Katalog nicht mehr kennt. */
+const NO_GUIDE: Guide = { needs: [], steps: [], sources: [] };
+
 export function guideFor(
   { kind, plantings }: Pick<Task, 'kind' | 'plantings'>,
   place: Pick<Bed, 'kind' | 'cover'> = { kind: 'ground' },
@@ -86,6 +90,10 @@ export function guideFor(
     }
     case 'clear':
       return clearGuide(plant, place.kind === 'pot');
+    case 'cut':
+    case 'feed':
+    case 'protect':
+      return careJobFor(plantings[0], kind) ?? NO_GUIDE;
   }
 }
 

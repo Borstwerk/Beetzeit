@@ -1,3 +1,4 @@
+import { overdueOwnChores, ownChoresBetween, ownTasksFor } from '../../domain/ownTasks';
 import { overdueEvents } from '../../domain/progress';
 import { natureSeasonAt } from '../../domain/region';
 import { eventsBetween, standsOn } from '../../domain/season';
@@ -68,8 +69,17 @@ function seasonContent(
   const { allPlantings, events, region } = state.group;
   const upcoming = eventsBetween(events, day, day + LOOK_AHEAD_DAYS);
   const overdue = overdueEvents(allPlantings, Math.min(day, state.today), state.today, region);
+  const own = ownTasksFor(
+    state.garden,
+    state.group.members.map(({ bed }) => bed),
+  );
+  const ownUpcoming = ownChoresBetween(own, day, day + LOOK_AHEAD_DAYS);
+  const ownOverdue = overdueOwnChores(own, Math.min(day, state.today), state.today);
   const nature = natureSeasonAt(region, day);
-  const tasks = [...overdue, ...upcoming].map((event) => `${event.day}${event.planting.id}`);
+  const tasks = [
+    ...[...overdue, ...upcoming].map((event) => `${event.day}${event.planting.id}`),
+    ...[...ownOverdue, ...ownUpcoming].map((chore) => `${chore.day}${chore.task.id}`),
+  ];
   return {
     key: keyOf(
       'season',
@@ -80,10 +90,11 @@ function seasonContent(
       state.question?.name,
       idsOf(present),
       state.today,
-      overdue.length,
+      overdue.length + ownOverdue.length,
       tasks.join(),
     ),
-    render: () => seasonOverview(actions, state, { present, overdue, upcoming, nature }),
+    render: () =>
+      seasonOverview(actions, state, { present, overdue, upcoming, ownOverdue, ownUpcoming, nature }),
   };
 }
 

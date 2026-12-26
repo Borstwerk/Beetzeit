@@ -14,7 +14,9 @@ import {
 } from '../domain/garden';
 import { followCover } from '../domain/followCover';
 import { withEntry, withoutEntry } from '../domain/journal';
+import type { Chore } from '../domain/chores';
 import { withOwnPlant, withoutOwnPlant } from '../domain/ownPlants';
+import { withOwnTask, withOwnTaskDone, withoutOwnTask } from '../domain/ownTasks';
 import { withDone, withNewDates, withPastDone } from '../domain/progress';
 import type { Task } from '../domain/season';
 import { regionInYear } from '../domain/seasonReports';
@@ -26,6 +28,7 @@ import type {
   GardenSite,
   JournalEntry,
   OwnPlant,
+  OwnTask,
   Planting,
 } from '../domain/types';
 import { countedText, taskText } from '../ui/wording';
@@ -89,9 +92,13 @@ export class GardenEditor {
   }
 
   /** Hakt eine Aufgabe ab, bei mehreren gleichen Pflanzungen für alle zusammen. */
-  setDone(task: Task, done: boolean): void {
-    const plantings = task.plantings.map((planting) => withDone(planting, task, done));
-    this.commit(plantings.reduce(replacePlanting, this.store.state.garden));
+  setDone(task: Chore, done: boolean): void {
+    const { garden } = this.store.state;
+    if (task.kind === 'own') this.commit(withOwnTask(garden, withOwnTaskDone(task, done)));
+    else {
+      const plantings = task.plantings.map((planting) => withDone(planting, task, done));
+      this.commit(plantings.reduce(replacePlanting, garden));
+    }
     if (done) this.announce(`Erledigt: ${taskText(task)}.`, { undo: true });
   }
 
@@ -223,6 +230,18 @@ export class GardenEditor {
   removeEntry(entry: JournalEntry): void {
     this.commit(withoutEntry(this.store.state.garden, entry.id));
     this.announce('Eintrag gelöscht.', { undo: true });
+  }
+
+  /** Legt eine eigene Aufgabe an oder ersetzt sie. */
+  saveOwnTask(task: OwnTask): void {
+    this.commit(withOwnTask(this.store.state.garden, task));
+    const first = formatDayIn(task.day, yearOf(today()));
+    this.announce(`Gespeichert, zum ersten Mal am ${first}.`, { undo: true });
+  }
+
+  removeOwnTask({ id }: OwnTask): void {
+    this.commit(withoutOwnTask(this.store.state.garden, id));
+    this.announce('Aufgabe gelöscht.', { undo: true });
   }
 
   /** Legt eine eigene Pflanze an oder ersetzt eine. Die gewählte Stelle im Beet bleibt gewählt. */

@@ -13,6 +13,7 @@ import {
   requireUnique,
 } from './fileFields';
 import { journalOf } from './journal';
+import { ownTasksOf } from './ownTasks';
 import { ownPlantsOf, withOwnPlant } from './ownPlants';
 import { MAX_BED, fitsInBed, isOpenEnded } from './garden';
 import { STONE_FIELDS } from './plantingStones';
@@ -30,7 +31,9 @@ import type {
   JournalEntry,
   MonthRange,
   OwnPlant,
+  OwnTask,
   Planting,
+  Repeat,
   SeasonEventKind,
   ShallowDepth,
   StoneFields,
@@ -44,7 +47,17 @@ const VERSION = 1;
 const MAX_NAME_LENGTH = 60;
 const BED_COVERS: readonly BedCover[] = ['fleece', 'coldFrame', 'greenhouse'];
 const BED_KINDS: readonly BedKind[] = ['raised', 'ground', 'pot'];
-const TASK_KINDS: readonly SeasonEventKind[] = ['sow', 'plantOut', 'harvest', 'bloom', 'clear'];
+const TASK_KINDS: readonly SeasonEventKind[] = [
+  'sow',
+  'plantOut',
+  'harvest',
+  'bloom',
+  'clear',
+  'cut',
+  'feed',
+  'protect',
+];
+const REPEATS: readonly Repeat[] = ['weekly', 'everyTwoWeeks', 'monthly', 'yearly'];
 /** Großzügiger als im Editor, denn für viele Beete wächst der Garten von selbst. */
 const MAX_SITE = 400;
 const LAST_YEAR = 9999;
@@ -56,6 +69,7 @@ const COLOR = /^#[0-9a-f]{6}$/;
 const MAX_HEIGHT_CM = 500;
 const MAX_DAYS_TO_HARVEST = 400;
 const MAX_NOTE_LENGTH = 500;
+const MAX_TASK_LENGTH = 120;
 const MAX_PER_CELL = 36;
 const MAX_SIDE = 6;
 const catalogIds: ReadonlySet<string> = new Set(PLANTS.map((plant) => plant.id));
@@ -68,6 +82,7 @@ export function writeGarden(garden: Garden, photos?: Photos): string {
   const { beds, plantings } = garden;
   const journal = journalOf(garden);
   const ownPlants = ownPlantsOf(garden);
+  const ownTasks = ownTasksOf(garden);
   const { site } = garden;
   const file = {
     format: FORMAT,
@@ -83,6 +98,7 @@ export function writeGarden(garden: Garden, photos?: Photos): string {
     ...(journal.length > 0
       ? { journal: journal.map((entry) => ({ ...entry, day: toIsoDate(entry.day) })) }
       : {}),
+    ...(ownTasks.length > 0 ? { ownTasks: ownTasks.map(writeOwnTask) } : {}),
     ...(photos && Object.keys(photos).length > 0 ? { photos } : {}),
   };
   return JSON.stringify(file, null, 1);
@@ -109,10 +125,46 @@ export function readGarden(text: string): Garden {
     plantings,
     ...(file.site === undefined ? {} : { site: readSite(file.site) }),
   });
-  if (file.journal === undefined) return garden;
-  const journal = asList(file.journal).map((entry) => readJournalEntry(entry, bedsById, known));
-  requireUnique(journal);
-  return { ...garden, journal };
+  const journal = readOptional(file.journal, (entry) => readJournalEntry(entry, bedsById, known));
+  const ownTasks = readOptional(file.ownTasks, (entry) => readOwnTask(entry, bedsById));
+  return { ...garden, ...(journal ? { journal } : {}), ...(ownTasks ? { ownTasks } : {}) };
+}
+
+/** Liste, die in Sicherungen älterer Versionen fehlt. */
+function readOptional<T extends { readonly id: string }>(
+  list: unknown,
+  read: (entry: unknown) => T,
+): T[] | undefined {
+  if (list === undefined) return undefined;
+  const entries = asList(list).map(read);
+  requireUnique(entries);
+  return entries;
+}
+
+function writeOwnTask(task: OwnTask): object {
+  const { day, until, doneDays, ...rest } = task;
+  return {
+    ...rest,
+    day: toIsoDate(day),
+    ...(until === undefined ? {} : { until: toIsoDate(until) }),
+    ...(doneDays === undefined ? {} : { doneDays: doneDays.map(toIsoDate) }),
+  };
+}
+
+function readOwnTask(entry: unknown, beds: ReadonlyMap<string, Bed>): OwnTask {
+  const { id, text, day, repeat, until, bedId, doneDays } = asRecord(entry);
+  const knownRepeat = REPEATS.find((candidate) => candidate === repeat);
+  if (repeat !== undefined && !knownRepeat) throw damaged();
+  if (bedId !== undefined && !beds.has(asText(bedId))) throw damaged();
+  return {
+    id: asText(id),
+    text: asText(text).slice(0, MAX_TASK_LENGTH),
+    day: asDay(day),
+    ...(knownRepeat ? { repeat: knownRepeat } : {}),
+    ...(until === undefined ? {} : { until: asDay(until) }),
+    ...(bedId === undefined ? {} : { bedId: asText(bedId) }),
+    ...(doneDays === undefined ? {} : { doneDays: asList(doneDays).map(asDay) }),
+  };
 }
 
 /** Die Fotos aus einer Sicherungsdatei. */

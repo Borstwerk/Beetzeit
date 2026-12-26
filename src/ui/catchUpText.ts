@@ -24,6 +24,8 @@ function shortText(catchUp: CatchUp, today: GardenDay): string {
       return catchUp.until === today ? 'Geht nur noch heute' : `Geht noch bis ${date(catchUp.until)}`;
     case 'tooLate':
       return 'Zu spät für dieses Jahr';
+    case 'care':
+      return `Geht noch bis etwa ${date(catchUp.until)}`;
     case 'harvest':
       return `Geht noch bis etwa ${date(catchUp.until)}`;
     case 'harvestOver':
@@ -54,6 +56,8 @@ export function catchUpAdvice(catchUp: CatchUp, today: GardenDay): string {
         : 'Dafür ist es dieses Jahr zu spät.';
       return `${reason} ${ALREADY_THERE} Sonst nimm die Pflanze aus dem Plan. Dann ist der Platz frei für etwas anderes.`;
     }
+    case 'care':
+      return `Das lohnt sich noch bis etwa ${date(catchUp.until)}. Danach lass es, nächstes Jahr ist wieder Gelegenheit.`;
     case 'harvest':
       return `Du kannst noch bis etwa ${date(catchUp.until)} ernten. Sieh bald nach, ob schon etwas reif ist.`;
     case 'harvestOver':

@@ -26,9 +26,9 @@ Fertig, wenn sich für Nutzer nichts geändert hat und alle Prüfungen grün sin
 
 ### 2. Pflege und eigene Aufgaben
 
-- [ ] Pflege für Mehrjähriges: schneiden, düngen, vor Frost schützen, mit Anleitung ohne Fachwörter und mit Quelle
-- [ ] Eigene Aufgaben, einmalig oder wiederkehrend, zum Beispiel „jeden Samstag gießen“
-- [ ] Beides erscheint in der Aufgabenliste, im Ausdruck und in der Kalenderdatei und lässt sich abhaken
+- [x] Pflege für Mehrjähriges: schneiden, düngen, vor Frost schützen, mit Anleitung ohne Fachwörter und mit Quelle
+- [x] Eigene Aufgaben, einmalig oder wiederkehrend, zum Beispiel „jeden Samstag gießen“
+- [x] Beides erscheint in der Aufgabenliste, im Ausdruck und in der Kalenderdatei und lässt sich abhaken
 
 ### 3. Obstbäume
 

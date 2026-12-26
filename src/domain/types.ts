@@ -164,7 +164,10 @@ export interface Bed {
   readonly cover?: BedCover;
 }
 
-export type SeasonEventKind = 'sow' | 'plantOut' | 'harvest' | 'bloom' | 'clear';
+/** Pflege für Pflanzen, die jahrelang stehen bleiben: schneiden, düngen, vor Frost schützen. */
+export type CareKind = 'cut' | 'feed' | 'protect';
+
+export type SeasonEventKind = 'sow' | 'plantOut' | 'harvest' | 'bloom' | 'clear' | CareKind;
 
 /** Eine abgehakte Aufgabe. Das Jahr zählt mit, weil Erdbeeren jedes Jahr zu ernten sind. */
 export interface DoneMark {
@@ -200,6 +203,23 @@ export interface JournalEntry {
   readonly photoIds?: readonly string[];
 }
 
+/** Wie oft eine eigene Aufgabe wiederkommt. Fehlt die Angabe, dann nie. */
+export type Repeat = 'weekly' | 'everyTwoWeeks' | 'monthly' | 'yearly';
+
+/** Selbst eingetragene Aufgabe, etwa „jeden Samstag gießen“. */
+export interface OwnTask {
+  readonly id: string;
+  readonly text: string;
+  /** Beim ersten Mal. Danach richten sich auch Wochentag und Datum der Wiederholungen. */
+  readonly day: GardenDay;
+  readonly repeat?: Repeat;
+  /** Letzter möglicher Tag. Fehlt, wenn die Wiederholung kein Ende hat. */
+  readonly until?: GardenDay;
+  /** Fehlt, wenn die Aufgabe den ganzen Garten betrifft. */
+  readonly bedId?: string;
+  readonly doneDays?: readonly GardenDay[];
+}
+
 /** Was sonst noch im Garten steht oder liegt. */
 export type SiteThingKind = 'house' | 'shed' | 'tree' | 'hedge' | 'fence' | 'path';
 
@@ -231,4 +251,6 @@ export interface Garden {
   readonly ownPlants?: readonly OwnPlant[];
   /** Fehlt, solange nichts geschrieben ist. */
   readonly journal?: readonly JournalEntry[];
+  /** Fehlt, solange keine eingetragen ist. */
+  readonly ownTasks?: readonly OwnTask[];
 }

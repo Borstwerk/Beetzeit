@@ -1,4 +1,5 @@
 import { yearOf } from './calendar';
+import { careJobFor, isCare } from './care';
 import type { Region } from './region';
 import { seasonEvents, startKind, type SeasonEvent } from './season';
 import type { GardenDay, Planting, SeasonEventKind } from './types';
@@ -10,6 +11,10 @@ const STEP: Readonly<Record<SeasonEventKind, number>> = {
   bloom: 1,
   harvest: 1,
   clear: 2,
+  // Pflege kommt jedes Jahr wieder und sagt nichts über Pflanzen und Ernten.
+  cut: 0,
+  feed: 0,
+  protect: 0,
 };
 
 export function isDone(planting: Planting, kind: SeasonEventKind, year: number): boolean {
@@ -73,10 +78,17 @@ function isStillOpen({ day, kind, planting }: SeasonEvent, today: GardenDay): bo
   const year = yearOf(day);
   if (kind === 'bloom' || isDone(planting, kind, year)) return false;
   if (kind === 'clear') return true;
+  if (isCare(kind)) return isCareWorthwhile({ day, kind, planting }, today);
   const isLaterStepDone = planting.done?.some((mark) => STEP[mark.kind] > STEP[kind] && mark.year >= year);
   // Ist die Zeit im Beet vorbei, bleibt nur noch das Abräumen.
   if (isLaterStepDone || planting.to < today) return false;
   return kind !== 'harvest' || (year === yearOf(today) && !isStartOpen(planting, today));
+}
+
+/** Pflege verfällt, wenn ihre Zeit vorbei ist. Nächstes Jahr steht sie wieder an. */
+function isCareWorthwhile({ day, kind, planting }: SeasonEvent, today: GardenDay): boolean {
+  const days = careJobFor(planting, kind)?.days ?? 0;
+  return planting.to >= today && today <= day + days && !isStartOpen(planting, today);
 }
 
 /** Solange offen ist, ob die Pflanze überhaupt im Beet steht, fragt niemand nach der Ernte. */

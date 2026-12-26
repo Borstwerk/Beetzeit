@@ -1,4 +1,5 @@
 import { plantById } from './catalog';
+import { careIn } from './care';
 import { DAYS_PER_YEAR, gardenDay, yearOf } from './calendar';
 import { firstHarvestDay } from './growth';
 import type { Region } from './region';
@@ -65,5 +66,6 @@ function eventsOf(planting: Planting, year: number, region: Region): SeasonEvent
   if (harvest !== undefined) {
     events.push({ day: harvest, kind: plant.category === 'companion' ? 'bloom' : 'harvest', planting });
   }
-  return events;
+  const care = careIn(planting, year, region).map(({ day, job }) => ({ day, kind: job.kind, planting }));
+  return [...events, ...care];
 }

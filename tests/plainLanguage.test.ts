@@ -22,6 +22,7 @@ const catchUps: readonly CatchUp[] = [
   { kind: 'tooLate', nextUp },
   { kind: 'harvest', until: on(30, 6) },
   { kind: 'harvestOver' },
+  { kind: 'care', until: on(1, 7) },
   { kind: 'clear' },
   { kind: 'clear', nextUp },
   { kind: 'clear', nextUp: aPlanting() },
@@ -58,7 +59,7 @@ const texts = [
   ),
   ...PLANTS.flatMap(({ id }) =>
     ([{ kind: 'ground' }, { kind: 'pot' }, ...COVERED] as const).flatMap((place) =>
-      (['sow', 'plantOut', 'harvest', 'clear'] as const).flatMap((kind) => {
+      (['sow', 'plantOut', 'harvest', 'clear', 'cut', 'feed', 'protect'] as const).flatMap((kind) => {
         const plantings = [aPlanting({ plantId: id })] as const;
         const { needs, steps, caution } = guideFor({ kind, plantings }, place);
         return [...needs, ...steps, caution ?? ''];

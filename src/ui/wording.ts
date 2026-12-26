@@ -1,12 +1,12 @@
 import { plantById, kindOf } from '../domain/catalog';
-import { formatDayIn, formatMonths, toDate, yearOf } from '../domain/calendar';
+import { formatDay, formatDayIn, formatMonths, toDate, weekdayName, yearOf } from '../domain/calendar';
 import type { BedGroup } from '../domain/bedGroup';
 import { recognizeShape, type BedShape } from '../domain/bedShape';
 import { CELL_CM, isOpenEnded, plantCount } from '../domain/garden';
 import { soilNeedOf } from '../domain/catalog/soilNeeds';
 import { firstHarvestDay, growthAt } from '../domain/growth';
 import { springShift, type Region } from '../domain/region';
-import type { Task } from '../domain/season';
+import type { Chore } from '../domain/chores';
 import type {
   Area,
   Bed,
@@ -15,6 +15,7 @@ import type {
   Garden,
   GardenDay,
   Harvest,
+  OwnTask,
   Plant,
   PlantCalendar,
   Planting,
@@ -49,7 +50,6 @@ export const SHAPE_LABEL: Readonly<Record<BedShape, string>> = {
 export const FRESH_SOIL_IN_POTS =
   'Füll den Topf jedes Jahr mit frischer Erde. Dann braucht hier keine Pflanze eine Pause.';
 
-/** Name der 3D-Ansicht. */
 /** Was aus der Nähe zu sehen ist: ein Beet oder alle Töpfe. */
 export function gardenLabel({ kind }: Bed, { beds }: Pick<Garden, 'beds'>): string {
   if (kind !== 'pot') return 'Beet';
@@ -62,10 +62,10 @@ export function whereText({ members }: BedGroup): string {
 }
 
 /** In welchen Töpfen etwas zu tun ist. Steht nur ein Beet im Bild, ist das klar und bleibt leer. */
-export function placeText(plantings: readonly Planting[], { members }: BedGroup): string {
+export function placeText(bedIds: readonly string[], { members }: BedGroup): string {
   if (members.length < 2) return '';
   return members
-    .filter(({ bed }) => plantings.some(({ bedId }) => bedId === bed.id))
+    .filter(({ bed }) => bedIds.includes(bed.id))
     .map(({ bed }) => bed.name)
     .join(', ');
 }
@@ -76,10 +76,29 @@ const TASK_TEXT: Readonly<Record<SeasonEventKind, (name: string) => string>> = {
   harvest: (name) => `${name} ernten`,
   bloom: (name) => `${name} blüht`,
   clear: (name) => `${name} abräumen`,
+  cut: (name) => `${name} schneiden`,
+  feed: (name) => `${name} düngen`,
+  protect: (name) => `${name} vor Frost schützen`,
 };
 
-export function taskText({ kind, plantings }: Task): string {
-  return TASK_TEXT[kind](plantById(plantings[0].plantId).name);
+export function taskText(chore: Chore): string {
+  if (chore.kind === 'own') return chore.task.text;
+  return TASK_TEXT[chore.kind](plantById(chore.plantings[0].plantId).name);
+}
+
+/** Wie „jeden Samstag“ oder „jeden Monat am 15.“. Leer bei allem, was nur einmal vorkommt. */
+export function repeatText({ day, repeat }: Pick<OwnTask, 'day' | 'repeat'>): string {
+  if (!repeat) return '';
+  switch (repeat) {
+    case 'weekly':
+      return `jeden ${weekdayName(day)}`;
+    case 'everyTwoWeeks':
+      return `jeden zweiten ${weekdayName(day)}`;
+    case 'monthly':
+      return `jeden Monat am ${toDate(day).day}.`;
+    case 'yearly':
+      return `jedes Jahr am ${formatDay(day)}`;
+  }
 }
 
 /** Was macht die Pflanze an diesem Tag? */

@@ -25,7 +25,7 @@ describe('Was zusammen im Bild steht', () => {
     expect(group.members.map(({ bed }) => bed)).toEqual([BED]);
     expect(group.plantings).toEqual([inBed]);
     expect(gardenLabel(BED, garden)).toBe('Beet');
-    expect(placeText([inBed], group)).toBe('');
+    expect(placeText([inBed.bedId], group)).toBe('');
   });
 
   it('hat eine gemeinsame Aufgabenliste nach Datum, mit dem Namen des Topfs', () => {
@@ -33,7 +33,7 @@ describe('Was zusammen im Bild steht', () => {
     const days = group.events.map(({ day }) => day);
     expect(days).toEqual([...days].sort((a, b) => a - b));
     expect(new Set(group.events.map(({ planting }) => planting))).toEqual(new Set([inBucket, inBox]));
-    expect(placeText([inBox], group)).toBe('Balkonkasten');
-    expect(placeText([inBucket, inBox], group)).toBe('Eimer, Balkonkasten');
+    expect(placeText([inBox.bedId], group)).toBe('Balkonkasten');
+    expect(placeText([inBucket.bedId, inBox.bedId], group)).toBe('Eimer, Balkonkasten');
   });
 });

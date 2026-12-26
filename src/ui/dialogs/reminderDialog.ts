@@ -1,20 +1,21 @@
 import type { ReminderHour } from '../../domain/calendarFile';
-import type { Task } from '../../domain/season';
-import type { SeasonEventKind } from '../../domain/types';
+import type { Chore } from '../../domain/chores';
 import { button, h } from '../dom';
 import { countedText } from '../wording';
 import { openDialog } from './dialog';
 import { checkbox, choices, closeButton, dialogActions, field, selectOf } from './formParts';
 
 interface ReminderChoice {
-  readonly tasks: readonly Task[];
+  readonly tasks: readonly Chore[];
   readonly reminder: ReminderHour;
 }
 
-const GROUPS: readonly { readonly label: string; readonly kinds: readonly SeasonEventKind[] }[] = [
+const GROUPS: readonly { readonly label: string; readonly kinds: readonly Chore['kind'][] }[] = [
   { label: 'Säen und Pflanzen', kinds: ['sow', 'plantOut'] },
   { label: 'Ernten', kinds: ['harvest'] },
+  { label: 'Schneiden, Düngen und Frostschutz', kinds: ['cut', 'feed', 'protect'] },
   { label: 'Abräumen', kinds: ['clear'] },
+  { label: 'Eigene Aufgaben', kinds: ['own'] },
 ];
 
 const REMINDERS: readonly { readonly label: string; readonly hour: ReminderHour }[] = [
@@ -45,15 +46,18 @@ const HOW_TO = [
 /** Welche Aufgaben sollen in den eigenen Kalender, und wann soll er erinnern? */
 export function openReminderDialog(
   year: number,
-  tasks: readonly Task[],
+  tasks: readonly Chore[],
 ): Promise<ReminderChoice | undefined> {
   return openDialog<ReminderChoice>(`Termine ${year} für deinen Kalender`, (close) => {
-    const groups = GROUPS.map((group) => ({ ...group, input: checkbox(true) }));
+    // Wonach niemand fragen kann, das steht auch nicht zur Wahl.
+    const groups = GROUPS.filter(({ kinds }) => tasks.some(({ kind }) => kinds.includes(kind))).map(
+      (group) => ({ ...group, input: checkbox(true) }),
+    );
     const reminder = selectOf(
       REMINDERS.map(({ label, hour }) => ({ value: String(hour), label })),
       String(DEFAULT_HOUR),
     );
-    const chosenTasks = (): Task[] => {
+    const chosenTasks = (): Chore[] => {
       const kinds = groups.filter(({ input }) => input.checked).flatMap((group) => group.kinds);
       return tasks.filter(({ kind }) => kinds.includes(kind));
     };
@@ -71,7 +75,7 @@ export function openReminderDialog(
 
     return [
       h('p', {}, tasks.length > 0 ? INTRODUCTION : nothingLeftText(year)),
-      choices('Woran willst du denken?', groups),
+      ...(groups.length > 0 ? [choices('Woran willst du denken?', groups)] : []),
       field('Wann soll er erinnern?', reminder),
       howToSection(),
       h('p', { class: 'quiet' }, OWN_CALENDAR_ADVICE),

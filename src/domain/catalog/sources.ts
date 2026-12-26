@@ -257,4 +257,37 @@ export const SOURCES: Readonly<Record<string, Source>> = {
     url: 'https://www.gartenjournal.net/fruehbeet-anlegen',
   },
   praxis: { title: 'Erfahrungswerte aus verbreiteten Gartentabellen, Wirkung nicht nachgewiesen' },
+  'lwg-3165': {
+    title: 'Infoschrift 3165 „Schnitt des Beerenobstes: Johannisbeere“, Bayerische Gartenakademie, 2014',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/schnitt_johannisbeere_infoschrift_3165.pdf',
+  },
+  'lwg-3167': {
+    title: 'Infoschrift 3167 „Schnitt des Beerenobstes: Stachelbeere“, Bayerische Gartenakademie, 2017',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/3167-schnitt_stachelbeere.pdf',
+  },
+  'lwg-3168': {
+    title: 'Infoschrift 3168 „Schnitt des Beerenobstes: Himbeere“, Bayerische Gartenakademie, 2014',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/schnitt_beerenobst_himbeere_infoschrift.pdf',
+  },
+  'lwg-3171': {
+    title: 'Infoschrift 3171 „Schnitt des Beerenobstes: Brombeere“, Bayerische Gartenakademie, 2017',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/brombeere_schnitt_3171.pdf',
+  },
+  'lwg-3201': {
+    title:
+      'Merkblatt 3201 „Hinweise zur Düngung von Obstgehölzen im Garten“, Bayerische Gartenakademie, 2015',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/3201-duengung_obstgehoelze.pdf',
+  },
+  'sachsen-lavendel': {
+    title: 'Gartentipp „Lavendel, ein Stück Provence im eigenen Garten“, Sächsische Gartenakademie, 2016',
+    url: 'https://www.gartenakademie.sachsen.de/download/Lavendel_ein_Stueck_Provence_im_eigenen_Garten.pdf',
+  },
+  'gartenjournal-spargel': {
+    title: '„Spargel“, Gartenjournal',
+    url: 'https://www.gartenjournal.net/gemuese/blattgemuese/spargel',
+  },
+  'gartenjournal-spargel-duengen': {
+    title: '„Spargel düngen“, Gartenjournal',
+    url: 'https://www.gartenjournal.net/spargel-duengen',
+  },
 };

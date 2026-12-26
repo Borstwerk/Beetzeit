@@ -1,5 +1,6 @@
 import { overlaps } from './area';
 import { withoutBed } from './journal';
+import { withoutTasksFor } from './ownTasks';
 import { isSoil } from './bedShape';
 import { OPEN_END, formatDayIn, yearOf } from './calendar';
 import { plantById } from './catalog';
@@ -25,7 +26,9 @@ export function replaceBed(garden: Garden, bed: Bed): Garden {
 /** Entfernt das Beet samt allem, was je darin stand. Tagebucheinträge bleiben, nur ohne das Beet. */
 export function removeBed(garden: Garden, bedId: string): Garden {
   return {
+    ...garden,
     ...withoutBed(garden, bedId),
+    ...withoutTasksFor(garden, bedId),
     beds: garden.beds.filter((bed) => bed.id !== bedId),
     plantings: garden.plantings.filter((planting) => planting.bedId !== bedId),
   };

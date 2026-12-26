@@ -1,7 +1,7 @@
 import type { BedGroup } from '../../domain/bedGroup';
 import type { BedYear } from '../../domain/bedYear';
 import type { NatureSeason } from '../../domain/region';
-import type { Task } from '../../domain/season';
+import type { Chore } from '../../domain/chores';
 import type { Area, Garden, GardenDay, Planting } from '../../domain/types';
 import { h } from '../dom';
 import { contentFor } from './panelContent';
@@ -10,9 +10,11 @@ import type { SiteState } from './siteOverview';
 
 export interface PanelActions {
   readonly onSelect: (plantingId: string | undefined) => void;
-  /** Erklären, wie eine Aufgabe geht. */
-  readonly onShowGuide: (task: Task) => void;
-  readonly onSetDone: (task: Task, done: boolean) => void;
+  /** Erklären, wie eine Aufgabe geht. Eigene Aufgaben lassen sich dabei ändern. */
+  readonly onOpenTask: (task: Chore) => void;
+  readonly onSetDone: (task: Chore, done: boolean) => void;
+  /** Eigene Aufgaben ansehen, eintragen und ändern. */
+  readonly onOpenOwnTasks: () => void;
   readonly onShowSoil: () => void;
   /** Den Garten von oben zum Anordnen öffnen. */
   readonly onArrangeGarden: () => void;

@@ -15,6 +15,17 @@ export const MONTH_NAMES = [
   'Dezember',
 ] as const;
 
+const WEEKDAY_NAMES = [
+  'Sonntag',
+  'Montag',
+  'Dienstag',
+  'Mittwoch',
+  'Donnerstag',
+  'Freitag',
+  'Samstag',
+] as const;
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as const;
 export const DAYS_PER_YEAR = 365;
 
@@ -69,6 +80,35 @@ export function fromIsoDate(text: string): GardenDay | undefined {
   const longest = month === 2 ? 29 : (DAYS_IN_MONTH[month - 1] ?? 0);
   if (day > longest) return undefined;
   return gardenDay(year, Math.min(dayOf(day, month), lastDayOf(month)));
+}
+
+/**
+ * Derselbe Wochentag alle `weeks` Wochen, vom ersten Tag bis höchstens `last`. Gezählt wird in echten Tagen,
+ * denn ein Gartenjahr kennt keinen 29. Februar und der Samstag soll auch nach einem Schaltjahr einer bleiben.
+ */
+export function nextWeeks(first: GardenDay, weeks: number, last: GardenDay): GardenDay[] {
+  const days: GardenDay[] = [];
+  const start = realDate(first).getTime();
+  for (let day = first, count = 1; day <= last; count++) {
+    days.push(day);
+    const next = new Date(start + count * weeks * 7 * MS_PER_DAY);
+    day = gardenDay(
+      next.getUTCFullYear(),
+      // Der 29. Februar zählt als 28.
+      Math.min(dayOf(next.getUTCDate(), next.getUTCMonth() + 1), lastDayOf(next.getUTCMonth() + 1)),
+    );
+  }
+  return days;
+}
+
+/** „Samstag“ */
+export function weekdayName(day: GardenDay): string {
+  return WEEKDAY_NAMES[realDate(day).getUTCDay()] ?? '';
+}
+
+function realDate(day: GardenDay): Date {
+  const date = toDate(day);
+  return new Date(Date.UTC(date.year, date.month - 1, date.day));
 }
 
 export function monthName(month: number): string {

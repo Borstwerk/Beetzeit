@@ -25,6 +25,7 @@ test('Tagebuch, Drucken und Termine passen auf das Handy', async ({ garden }) =>
 
   await expectDialogFits(garden, 'Ins Tagebuch schreiben', 'Ernte oder Notiz eintragen');
   await garden.press('Alle Pflanzen');
+  await expectDialogFits(garden, 'Neue Aufgabe', 'Eigene Aufgaben');
   await expectDialogFits(garden, 'Einkaufen und Drucken 2027', 'Einkaufen und Drucken');
   await expectDialogFits(garden, 'Termine 2027 für deinen Kalender', 'Termine in den Kalender');
 });

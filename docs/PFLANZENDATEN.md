@@ -53,6 +53,22 @@ Die Anleitungen haben eigene Quellen in `src/domain/catalog/handling.ts`. Sie si
 
 Eine Quelle unter einer Anleitung heißt nicht, dass sie jeden einzelnen Satz stützt.
 
+## Wie gut die Pflege belegt ist
+
+Schneiden, Düngen und Frostschutz stehen mit eigenen Quellen in `src/domain/catalog/care.ts`, für 23 mehrjährige
+Pflanzen:
+
+- **Beeren:** Merkblätter 3163, 3165, 3167, 3168, 3171, 3182 und 3201 der Bayerischen Gartenakademie.
+- **Kräuter:** Merkblatt 2166 der Bayerischen Gartenakademie zum Düngen, „Der Pillnitzer Kräutergarten“ und ein
+  Gartentipp der Sächsischen Gartenakademie zu Schnitt und Frostschutz.
+- **Rhabarber:** Infoschrift der Bayerischen Gartenakademie.
+- **Grünspargel:** nur Ratgeberseiten von Gartenjournal. Ein Merkblatt dazu ließ sich nicht finden.
+
+Die Merkblätter nennen meist nur Monat oder Anlass wie „nach der Ernte“. Der genaue Tag und die Frist, in der eine
+verpasste Arbeit noch gezeigt wird, sind geschätzt, ebenso Mengen in Händen voll. Zur Roten Johannisbeere riet Beetzeit
+früher zum Schnitt im Winter. Das Merkblatt empfiehlt die Zeit nach der Ernte, danach richtet es sich jetzt. Bei der
+Heidelbeere steht der Schnitt nicht als Aufgabe da, weil er nur alle vier bis fünf Jahre nötig ist.
+
 ## Wie gut die Hilfe bei Problemen belegt ist
 
 Die Ursachen in `troubles.ts` stützen sich vor allem auf zwei Merkblätter der Bayerischen Gartenakademie zu

@@ -12,11 +12,16 @@ import { dialogActions } from './formParts';
 
 const START_TIMING = (day: string): string => `Geplant für den ${day}. Ein paar Tage später ist auch gut.`;
 
+const CARE_TIMING = (day: string): string => `Etwa ab dem ${day}. Auf ein paar Tage kommt es nicht an.`;
+
 /** Termine sind Richtwerte. Was am Ende zählt, steht gleich daneben. */
 const TIMING: Readonly<Record<SeasonEventKind, (day: string) => string>> = {
   sow: START_TIMING,
   plantOut: START_TIMING,
   harvest: (day) => `Etwa ab dem ${day}. Entscheidend ist, wie die Pflanze aussieht.`,
+  cut: CARE_TIMING,
+  feed: CARE_TIMING,
+  protect: CARE_TIMING,
   bloom: (day) => `Etwa ab dem ${day}.`,
   clear: (day) =>
     `Geplant für den ${day}. Trägt die Pflanze noch gut, lass sie stehen, bis du den Platz brauchst.`,

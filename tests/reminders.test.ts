@@ -4,7 +4,7 @@ import { writeCalendar } from '../src/domain/calendarFile';
 import { GERMANY } from '../src/domain/region';
 import { openTasks } from '../src/domain/yearPlan';
 import { calendarEntry } from '../src/ui/reminderText';
-import { BED, aPlanting, on } from './builders';
+import { BED, aGarden, aPlanting, on } from './builders';
 
 const WRITTEN_AT = new Date('2027-02-10T11:22:33.456Z');
 const ENTRY = { id: 'a', day: on(17, 5), title: 'Tomate auspflanzen', description: 'Im Beet' };
@@ -16,7 +16,8 @@ describe('Offene Aufgaben', () => {
   const plantings = [aPlanting({ done: [{ kind: 'plantOut', year: 2027 }] })];
 
   it('lassen Vergangenes und Abgehaktes weg', () => {
-    const kinds = (day: number) => openTasks(plantings, 2027, GERMANY, day).map(({ kind }) => kind);
+    const kinds = (day: number) =>
+      openTasks(aGarden(...plantings), 2027, GERMANY, day).map(({ kind }) => kind);
     expect(kinds(on(1, 1))).toEqual(['harvest', 'clear']);
     expect(kinds(on(1, 10))).toEqual(['clear']);
     expect(kinds(on(1, 12))).toEqual([]);
@@ -40,7 +41,7 @@ describe('Kalenderdatei', () => {
   });
 
   it('hält für jede Aufgabe des Beispielgartens die Zeilenlänge ein und vergibt jede Kennung einmal', () => {
-    const tasks = openTasks(EXAMPLE_GARDEN.plantings, EXAMPLE_YEAR, GERMANY, on(1, 1, EXAMPLE_YEAR));
+    const tasks = openTasks(EXAMPLE_GARDEN, EXAMPLE_YEAR, GERMANY, on(1, 1, EXAMPLE_YEAR));
     const entries = tasks.map((task) => calendarEntry(task, EXAMPLE_GARDEN.beds));
     const file = writeCalendar(entries, 9, WRITTEN_AT);
     const sizes = file.split('\r\n').map((line) => new TextEncoder().encode(line).length);

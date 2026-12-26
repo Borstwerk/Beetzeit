@@ -1,21 +1,22 @@
-import { formatDay, formatDayIn, monthName, toDate, yearOf } from '../../domain/calendar';
+import { formatDay, formatDayIn, monthName, toDate } from '../../domain/calendar';
 import { plantById } from '../../domain/catalog';
 import { distanceCm } from '../../domain/guide';
 import { plantCount } from '../../domain/garden';
-import { isDone } from '../../domain/progress';
+import { bedIdsOf, isChoreDone, type Chore } from '../../domain/chores';
 import type { Region } from '../../domain/region';
-import { standsIn, type Task } from '../../domain/season';
+import { standsIn } from '../../domain/season';
 import type { ShoppingItem, ShoppingKind } from '../../domain/shopping';
-import type { Bed, Planting } from '../../domain/types';
+import type { Bed, Garden, Planting } from '../../domain/types';
 import { pictureDays, tasksByMonth } from '../../domain/yearPlan';
 import { h } from '../dom';
-import { bedText, periodText, taskText } from '../wording';
+import { bedText, periodText, repeatText, taskText } from '../wording';
 import { bedPicture } from './bedPicture';
 
 /** Was auf die Seiten kommt. */
 export interface PrintContent {
+  /** Die ausgewählten Beete. */
   readonly beds: readonly Bed[];
-  readonly plantings: readonly Planting[];
+  readonly garden: Garden;
   readonly year: number;
   readonly region: Region;
   readonly shopping: readonly ShoppingItem[];
@@ -34,9 +35,9 @@ const SHOPPING_HINT: Partial<Readonly<Record<ShoppingKind, string>>> = {
 };
 
 /** Jedes Beet von oben, zu jeder Zeit im Jahr, in der etwas anderes darin steht. */
-export function bedSheets({ beds, plantings, year }: PrintContent): HTMLElement[] {
+export function bedSheets({ beds, garden, year }: PrintContent): HTMLElement[] {
   return beds.flatMap((bed) => {
-    const own = plantings
+    const own = garden.plantings
       .filter((planting) => planting.bedId === bed.id && standsIn(planting, year))
       .sort((a, b) => a.from - b.from);
     if (own.length === 0) return [];
@@ -75,9 +76,8 @@ function plantRow(planting: Planting, number: number, year: number): string[] {
 }
 
 /** Alle Aufgaben des Jahres zum Abhaken. */
-export function calendarSheet({ beds, plantings, year, region }: PrintContent): HTMLElement[] {
-  const own = plantings.filter(({ bedId }) => beds.some(({ id }) => id === bedId));
-  const months = tasksByMonth(own, year, region);
+export function calendarSheet({ beds, garden, year, region }: PrintContent): HTMLElement[] {
+  const months = tasksByMonth(garden, beds, year, region);
   if (months.length === 0) return [];
   return [
     h(
@@ -105,18 +105,19 @@ export function calendarSheet({ beds, plantings, year, region }: PrintContent): 
   ];
 }
 
-function taskRow(task: Task, beds: readonly Bed[]): HTMLElement {
-  const isFinished = task.plantings.every((planting) => isDone(planting, task.kind, yearOf(task.day)));
-  const places = beds.filter(({ id }) => task.plantings.some(({ bedId }) => bedId === id));
+function taskRow(task: Chore, beds: readonly Bed[]): HTMLElement {
+  const places = beds.filter(({ id }) => bedIdsOf(task).includes(id));
+  const repeat = task.kind === 'own' && repeatText(task.task);
   return h(
     'li',
     {},
-    checkBox(isFinished),
+    checkBox(isChoreDone(task)),
     h('span', { class: 'print-day' }, `${toDate(task.day).day}.`),
     h(
       'span',
       {},
       taskText(task),
+      repeat && `, ${repeat}`,
       beds.length > 1 && h('span', { class: 'print-hint' }, ` ${places.map(({ name }) => name).join(', ')}`),
     ),
   );

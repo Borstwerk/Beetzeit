@@ -51,7 +51,7 @@ export function plantDetails(
   const situation = { garden, today, region: bedYear.region };
   const tasks = tasksFrom(bedYear.events.filter((event) => event.planting.id === planting.id)).map((task) => {
     const catchUp = catchUpFor(task, situation);
-    return { ...task, note: catchUp && catchUpNote(catchUp, today) };
+    return { task, note: catchUp && catchUpNote(catchUp, today) };
   });
   return [
     header,
