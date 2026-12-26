@@ -3,7 +3,7 @@ import { plantById } from '../../domain/catalog';
 import type { Plan } from '../../domain/planner';
 import type { HarvestSeasonId } from '../../domain/harvestSeasons';
 import type { Plant, Planting } from '../../domain/types';
-import { button, h } from '../dom';
+import { button, h, onlyShown } from '../dom';
 import { openDialog } from './dialog';
 import { dialogActions } from './formParts';
 import { byPlant, listText, plantLine } from './planLines';
@@ -12,6 +12,8 @@ import { wishStep, type PlanWishes } from './planWishes';
 interface PlanDialogOptions {
   readonly bedName: string;
   readonly year: number;
+  /** Der neue Plan ersetzt den bisherigen, statt ihn zu ergänzen. */
+  readonly isReplanning: boolean;
   /** Alles, was zur Wahl steht. */
   readonly plants: readonly Plant[];
   /** Auswahl vom letzten Mal. */
@@ -23,9 +25,13 @@ interface PlanDialogOptions {
   readonly onWish: (wishes: PlanWishes) => void;
 }
 
+const REPLACES =
+  'Dein bisheriger Plan verschwindet erst, wenn du am Ende auf „So anlegen“ tippst. Was schon in der Erde ist, bleibt stehen.';
+
 /** Fragt nach Lieblingspflanzen und zeigt den Plan dazu. Ergebnis ist der Plan, der angelegt werden soll. */
 export function openPlanDialog(options: PlanDialogOptions): Promise<Plan | undefined> {
-  return openDialog(`${options.bedName} ${options.year} füllen`, (close) => {
+  const { bedName, year, isReplanning } = options;
+  return openDialog(`${bedName} ${year} ${isReplanning ? 'neu planen' : 'füllen'}`, (close) => {
     const step = h('div', { class: 'plan-step', attributes: { tabindex: '-1' } });
     const cancel = (): void => {
       close();
@@ -45,14 +51,19 @@ export function openPlanDialog(options: PlanDialogOptions): Promise<Plan | undef
       const goBack = (): void => {
         showWishes(wishes);
       };
-      showStep(planStep(plan, goBack, close));
+      showStep(planStep(plan, isReplanning, goBack, close));
     };
     showWishes(options.wishes);
-    return [step];
+    return onlyShown(isReplanning && h('p', { class: 'note note-good' }, REPLACES), step);
   });
 }
 
-function planStep(plan: Plan, onBack: () => void, onAccept: (plan: Plan) => void): HTMLElement[] {
+function planStep(
+  plan: Plan,
+  isReplanning: boolean,
+  onBack: () => void,
+  onAccept: (plan: Plan) => void,
+): HTMLElement[] {
   const { wanted, fillers, leftOut } = plan;
   const isEmpty = wanted.length + fillers.length === 0;
   const accept = button('So anlegen', 'primary-button', () => {
@@ -72,7 +83,12 @@ function planStep(plan: Plan, onBack: () => void, onAccept: (plan: Plan) => void
     ...(isEmpty ? [h('p', {}, 'In diesem Jahr passt hier nichts mehr ins Beet.')] : []),
     ...(fillers.length > 0 ? [fillerSection(fillers)] : []),
     ...(leftOut.length > 0 ? [leftOutSection(leftOut)] : []),
-    h('p', { class: 'quiet' }, 'Was schon im Beet steht, bleibt. Du kannst danach alles einzeln ändern.'),
+    h(
+      'p',
+      { class: 'quiet' },
+      !isReplanning && 'Was schon im Beet steht, bleibt. ',
+      'Du kannst danach alles einzeln ändern.',
+    ),
     dialogActions(button('Anders wählen', 'plain-button', onBack), accept),
   ];
 }

@@ -83,7 +83,7 @@ export function createFlows(
       onPostponeBackup: () => {
         store.update({ unsecuredChanges: 0 });
       },
-      onFillBed: createPlanning(store, editor),
+      ...createPlanning(store, editor),
       onRepeatInto: createRepeating(store, editor),
       onPrint: createPrinting(store),
       onSavePicture: createPictureSaving(store, takePicture, announce),

@@ -168,6 +168,10 @@ Ernte beginnen kann. `schedule.ts` rechnet von dort um die übliche Dauer bis zu
 Pflanzzeit des Katalogs. Was dann nicht reif würde, blendet die Auswahl aus. Der Wunsch gilt nur für die gewählten
 Pflanzen: Davor und danach füllt der Planer die Lücken wie immer, damit kein Beet monatelang leer steht.
 
+**Neu geplant wird nur, was noch nicht in der Erde ist.** `replan.ts` nimmt aus dem gezeigten Jahr alles heraus, dessen
+Beginn nicht vorbei und nicht abgehakt ist. Der Planer rechnet, als gäbe es diese Pflanzungen nicht. Entfernt werden sie
+erst zusammen mit dem neuen Plan, in einem Schritt.
+
 **Ein kopiertes Beet hat keine Vergangenheit.** `copyBed.ts` übernimmt, was in diesem Jahr oder später wächst. Frühere
 Jahre bleiben beim alten Beet, sonst warnte die Fruchtfolge vor Pflanzen, die dort nie standen.
 

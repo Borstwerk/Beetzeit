@@ -35,8 +35,30 @@ export function planOffer(actions: PanelActions, chosen: string | undefined): HT
 }
 
 /** Für ein Beet, in dem schon etwas geplant ist. */
-export function fillSection(actions: PanelActions, chosen = 'Freie Stellen'): HTMLElement {
-  return h('div', {}, button(`${chosen} füllen lassen`, 'plain-button', actions.onFillBed));
+export function changePlanSection(
+  actions: PanelActions,
+  {
+    year,
+    chosen,
+    canReplan,
+  }: { readonly year: number; readonly chosen?: string | undefined; readonly canReplan: boolean },
+): HTMLElement {
+  return h(
+    'section',
+    {},
+    h('h2', {}, `Plan für ${year} ändern`),
+    h('p', {}, 'Tippe eine Pflanze an, um sie zu versetzen, zu entfernen oder ihren Termin zu ändern.'),
+    h(
+      'div',
+      { class: 'button-row' },
+      withFocusKey(
+        button(`${chosen ?? 'Freie Stellen'} füllen lassen`, 'plain-button', actions.onFillBed),
+        'fill',
+      ),
+      canReplan &&
+        withFocusKey(button(`${chosen ?? 'Beet'} neu planen`, 'plain-button', actions.onReplanBed), 'replan'),
+    ),
+  );
 }
 
 export function repeatOffer(actions: PanelActions, year: number): HTMLElement {

@@ -19,6 +19,7 @@ import { withEntry, withoutEntry } from '../domain/journal';
 import type { Chore } from '../domain/chores';
 import { withOwnPlant, withoutOwnPlant } from '../domain/ownPlants';
 import { withOwnTask, withOwnTaskDone, withoutOwnTask } from '../domain/ownTasks';
+import { withoutAll } from '../domain/replan';
 import { withDone, withNewDates, withPastDone } from '../domain/progress';
 import type { Task } from '../domain/season';
 import { regionInYear } from '../domain/seasonReports';
@@ -67,12 +68,15 @@ export class GardenEditor {
     this.announce(`${plantById(planting.plantId).name} gepflanzt.`, { undo: true });
   }
 
-  /** Übernimmt einen fertigen Plan als einen Schritt und zeigt das Beet im Sommer dieses Jahres. */
-  applyPlan(drafts: readonly Planting[], year: number): void {
+  /**
+   * Übernimmt einen fertigen Plan als einen Schritt und zeigt das Beet im Sommer dieses Jahres. `replaced` ist der
+   * bisherige Plan, der dafür verschwindet.
+   */
+  applyPlan(drafts: readonly Planting[], year: number, replaced: readonly Planting[] = []): void {
     const { garden, is3DAvailable } = this.store.state;
     const plantings = drafts.map((draft) => ({ ...draft, id: createId() }));
     this.commit(
-      { ...garden, plantings: [...garden.plantings, ...plantings] },
+      { ...garden, plantings: [...withoutAll(garden.plantings, replaced), ...plantings] },
       {
         selectedId: undefined,
         day: gardenDay(year, PLANNING_DAY),

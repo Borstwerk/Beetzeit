@@ -34,6 +34,32 @@ test('ein Beet lässt sich nach der Erntezeit füllen', async ({ garden }) => {
   expect(await garden.tiles.count()).toBeGreaterThan(0);
 });
 
+test('ein geplantes Beet lässt sich neu planen, und Abbrechen ändert nichts', async ({ garden }) => {
+  const planWith = async (idea: RegExp): Promise<void> => {
+    await garden.dialog.getByText('Keine Idee? Such dir eine aus').click();
+    await garden.dialog.getByRole('button', { name: idea }).click();
+    await garden.pressInDialog('Plan vorschlagen');
+  };
+  const tomatoes = garden.tiles.filter({ hasText: 'Tomate' });
+  await garden.createBed('Testbeet');
+  await garden.press('Plan vorschlagen lassen');
+  await planWith(/Sommerbeet/);
+  await garden.pressInDialog('So anlegen');
+  await garden.press('Plan');
+  const planted = await garden.tiles.count();
+
+  await garden.press('Beet neu planen');
+  await garden.pressInDialog('Abbrechen');
+  await expect(garden.tiles).toHaveCount(planted);
+  await garden.press('Beet neu planen');
+  await planWith(/Winterbeet/);
+  await garden.pressInDialog('So anlegen');
+  await garden.press('Plan');
+  await expect(tomatoes).toHaveCount(0);
+  await garden.page.getByRole('button', { name: 'Rückgängig' }).first().click();
+  await expect(garden.tiles).toHaveCount(planted);
+});
+
 test('das 3D-Bild lässt sich als Datei speichern', async ({ garden }) => {
   await garden.createBed('Beet: links/rechts');
   await garden.press('Plan');

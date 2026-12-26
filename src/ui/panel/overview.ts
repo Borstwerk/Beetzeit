@@ -6,7 +6,7 @@ import { whereText } from '../wording';
 import { helpSection, journalSection, printSection } from './helperSections';
 import {
   backupSection,
-  fillSection,
+  changePlanSection,
   invitation,
   nextYearSection,
   planOffer,
@@ -31,7 +31,18 @@ export function seasonOverview(
   state: PanelState,
   { present, nature, ...chores }: Today,
 ): HTMLElement[] {
-  const { garden, group, bedYear, today, weather, isExample, canFillBed, repeatInto, question } = state;
+  const {
+    garden,
+    group,
+    bedYear,
+    today,
+    weather,
+    isExample,
+    canFillBed,
+    canReplanBed,
+    repeatInto,
+    question,
+  } = state;
   const { plantings, year, region } = bedYear;
   // Aufgaben gelten für alles im Bild, das Bepflanzen nur für den gewählten Topf.
   const chosen = group.members.length > 1 ? `„${bedYear.bed.name}“` : undefined;
@@ -54,11 +65,11 @@ export function seasonOverview(
     state.needsBackup && backupSection(actions),
     question && questionSection(actions, question),
     presentSection(actions, group, present, `Gerade ${whereText(group)}`),
+    canFillBed && !isUnplanned && changePlanSection(actions, { year, chosen, canReplan: canReplanBed }),
     isPlanted && helpSection(actions, state.hasOwnBed),
     !isExample && journalSection(actions, garden),
     isPlanted && printSection(actions, state.canSavePicture),
     repeatInto !== undefined && repeatInto > year && nextYearSection(actions, repeatInto),
     isPlaceKnown && place,
-    canFillBed && !isUnplanned && fillSection(actions, chosen),
   );
 }

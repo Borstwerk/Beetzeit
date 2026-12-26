@@ -14,6 +14,7 @@ import { EXAMPLE_GARDEN, showsOnlyExample } from './exampleGarden';
 import type { Flows } from './flows';
 import type { GardenEditor } from './gardenEditor';
 import type { Navigation } from './navigating';
+import { onlyPlanned } from '../domain/replan';
 import { canPlanYear } from './planning';
 import { yearToRepeatInto } from './repeating';
 import { questionFor } from './reporting';
@@ -118,5 +119,6 @@ function panelState(state: AppState, { group, current }: SceneBeds): PanelState 
     question: isExample ? undefined : questionFor(state, current.year),
     repeatInto: yearToRepeatInto(garden, current.year),
     canFillBed: !isExample && canPlanYear(current.year),
+    canReplanBed: !isExample && onlyPlanned(garden, current.bed.id, current.year, today()).length > 0,
   };
 }

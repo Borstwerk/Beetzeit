@@ -25,6 +25,8 @@ export function openDialog<Result>(
     });
     document.body.append(dialog);
     dialog.showModal();
+    // Der Browser rollt sonst bis zum ersten Bedienelement, und auf dem Handy fehlt die Überschrift.
+    dialog.scrollTop = 0;
   });
 }
 

@@ -2,24 +2,34 @@ import { gardenDay, yearOf } from '../domain/calendar';
 import { HARVEST_SEASONS, harvestPeriod, ripensDuring } from '../domain/harvestSeasons';
 import { plantsFor } from '../domain/ownPlants';
 import { planBed } from '../domain/planner';
+import { onlyPlanned, withoutAll } from '../domain/replan';
 import { regionInYear } from '../domain/seasonReports';
 import type { Period } from '../domain/schedule';
 import { openPlanDialog } from '../ui/dialogs/planDialog';
 import type { PlanWishes } from '../ui/dialogs/planWishes';
+import type { PanelActions } from '../ui/panel/panel';
 import type { GardenEditor } from './gardenEditor';
 import { currentBed, type Store } from './state';
 import { today } from './clock';
 
 const NO_WISHES: PlanWishes = { plantIds: [], fillGaps: true };
 
-/** Lässt Lieblingspflanzen wählen und füllt damit das gezeigte Beet im gezeigten Jahr. */
-export function createPlanning(store: Store, editor: GardenEditor): () => void {
+/** Lässt Lieblingspflanzen wählen und plant damit das gezeigte Beet im gezeigten Jahr. */
+export function createPlanning(
+  store: Store,
+  editor: GardenEditor,
+): Pick<PanelActions, 'onFillBed' | 'onReplanBed'> {
   let wishes = NO_WISHES;
 
-  const open = async (): Promise<void> => {
-    const { garden, day, reports } = store.state;
+  const open = async (isReplanning: boolean): Promise<void> => {
+    const { day, reports } = store.state;
     const bed = currentBed(store.state);
     const year = yearOf(day);
+    const replaced = isReplanning ? onlyPlanned(store.state.garden, bed.id, year, today()) : [];
+    const garden = {
+      ...store.state.garden,
+      plantings: withoutAll(store.state.garden.plantings, replaced),
+    };
     const region = regionInYear(store.state.region, reports, year);
     // Im laufenden Jahr lässt sich nichts mehr für gestern planen.
     const from = Math.max(gardenDay(year, 1), today());
@@ -33,6 +43,7 @@ export function createPlanning(store: Store, editor: GardenEditor): () => void {
     const plan = await openPlanDialog({
       bedName: bed.name,
       year,
+      isReplanning,
       plants,
       wishes: { ...wishes, plantIds },
       ripensIn: (plant, season) => {
@@ -46,10 +57,13 @@ export function createPlanning(store: Store, editor: GardenEditor): () => void {
       },
     });
     if (!plan) return;
-    editor.applyPlan([...plan.wanted, ...plan.fillers], year);
+    editor.applyPlan([...plan.wanted, ...plan.fillers], year, replaced);
     wishes = NO_WISHES;
   };
-  return () => void open();
+  return {
+    onFillBed: () => void open(false),
+    onReplanBed: () => void open(true),
+  };
 }
 
 /** Vergangene Jahre lassen sich nachtragen, aber nicht mehr planen. */

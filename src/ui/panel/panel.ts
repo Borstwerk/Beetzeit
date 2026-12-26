@@ -29,6 +29,8 @@ export interface PanelActions {
   /** Später noch einmal ans Sichern erinnern. */
   readonly onPostponeBackup: () => void;
   readonly onFillBed: () => void;
+  /** Verwirft den Plan für das gezeigte Jahr und macht einen neuen. */
+  readonly onReplanBed: () => void;
   readonly onPrint: () => void;
   /** Das 3D-Bild als Datei ausgeben. */
   readonly onSavePicture: () => void;
@@ -87,6 +89,8 @@ export interface PanelState {
   /** Seit der letzten Sicherungsdatei ist viel dazugekommen. */
   readonly needsBackup: boolean;
   readonly canFillBed: boolean;
+  /** Es gibt einen Plan, von dem noch nicht alles in der Erde ist. */
+  readonly canReplanBed: boolean;
   /** Jahr, in das sich ein Plan übernehmen lässt: das gezeigte oder das danach. */
   readonly repeatInto: number | undefined;
   /** Jahreszeit, nach der gerade gefragt werden kann. */

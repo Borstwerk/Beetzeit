@@ -21,7 +21,7 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
   und füllt auf Wunsch die Lücken. Was nicht hineinpasst, wird mit Grund genannt.
 - **Vorschläge für jede freie Stelle.** Tippe ins Beet, und du siehst, was dort passt, gute Nachbarn zuerst.
 - **Ideen für ein ganzes Beet.** Naschbeet für Kinder, Pizzabeet, Teegarten oder Vorratskeller: aussuchen, fertig. Ein
-  fertiges Beet kopierst du mit einem Tipp.
+  fertiges Beet kopierst du mit einem Tipp. Gefällt dir der Plan nicht mehr, planst du das Beet einfach neu.
 - **Ernten, wann du willst.** Ein Beet für den Frühling, eins für den Sommer, eins für den Winter: Sag, wann du ernten
   möchtest, und Beetzeit zeigt nur, was dann reif wird.
 - **Nächstes Jahr mit einem Tipp.** Beetzeit übernimmt deine Pflanzen und sucht für jede einen Platz, an dem sich der

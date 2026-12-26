@@ -90,6 +90,15 @@ describe('Garten bearbeiten', () => {
     expect(store.state.garden.plantings).toEqual([]);
   });
 
+  it('ersetzt einen Plan in einem Schritt, der sich zurücknehmen lässt', () => {
+    const [kept, old] = [aPlanting(), aPlanting({ area: { x: 4, y: 0, w: 2, h: 2 } })];
+    open(aGarden(kept, old));
+    editor.applyPlan([aPlanting({ plantId: 'paprika', area: old.area })], 2027, [old]);
+    expect(store.state.garden.plantings.map(({ plantId }) => plantId)).toEqual(['tomate', 'paprika']);
+    editor.undo();
+    expect(store.state.garden.plantings).toEqual([kept, old]);
+  });
+
   it('lehnt Unmögliches ab und sagt warum', () => {
     editor.plant(aPlanting());
     const { garden } = store.state;
