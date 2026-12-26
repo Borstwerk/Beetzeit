@@ -107,7 +107,8 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
 ## Benutzen
 
 `Beetzeit.zip` entpacken und `Beetzeit.html` doppelklicken. Mehr braucht es nicht: keine Installation, kein Internet, nur
-einen aktuellen Browser. Alles Weitere steht in der [Anleitung](tools/zip/Anleitung.txt), die im ZIP liegt.
+einen aktuellen Browser. Wer mag, öffnet Beetzeit im eigenen WLAN auch auf dem Handy: `Handy.cmd` im ZIP zeigt unter
+Windows die Adresse dafür an. Alles Weitere steht in der [Anleitung](tools/zip/Anleitung.txt), die im ZIP liegt.
 
 ## Entwickeln
 

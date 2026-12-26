@@ -10,6 +10,7 @@ import { connectAreaDragging, spanning } from './areaDragging';
 import { bedDrawing } from './bedDrawing';
 import { button, h } from './dom';
 import { cellUnder, handleArrowKeys, keepOneCellReachable, type GridCell } from './gridKeys';
+import { createPanning } from './planPanning';
 import { plantingLabel } from './wording';
 
 interface PlanViewOptions {
@@ -37,7 +38,7 @@ export class PlanView {
   private readonly drag: { readonly isActive: () => boolean };
 
   constructor(private readonly options: PlanViewOptions) {
-    this.element = h('div', { class: 'plan' }, this.grid);
+    this.element = h('div', { class: 'plan' }, ...createPanning(this.grid));
     this.drag = connectAreaDragging(this.grid, {
       cellOf: (target) => this.cells.find((cell) => cell.element === target),
       cellAt: (event) => this.state && cellUnder(this.grid, this.state.bedYear.bed, event),
@@ -72,8 +73,8 @@ export class PlanView {
 
   private drawBed(bed: Bed): void {
     this.grid.setAttribute('aria-label', `${bed.name} von oben, Norden ist oben`);
-    this.grid.style.setProperty('--cols', String(bed.cols));
-    this.grid.style.setProperty('--rows', String(bed.rows));
+    this.element.style.setProperty('--cols', String(bed.cols));
+    this.element.style.setProperty('--rows', String(bed.rows));
     this.cells = soilCells(bed).map(({ x, y }) => this.createCell(bed, x, y));
   }
 

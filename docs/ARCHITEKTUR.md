@@ -104,6 +104,13 @@ bekommt nur einen Hinweis: Der Garten draußen ist, wie er ist. Fehlt die Angabe
 lassen. Browser verweigern einer Seite von der Festplatte aber, Programmteile nachzuladen. `tools/singleFile.ts` packt
 deshalb Programm, Schriften und Ortsdaten in `Beetzeit.html`, gut 2 MB groß.
 
+**Der Weg aufs Handy ist ein Zusatz.** `tools/zip/handy.ps1` zeigt im eigenen WLAN genau eine Datei, Beetzeit selbst. Vom
+Garten weiß es nichts, der kommt als Sicherungsdatei aufs Handy. PowerShell bringt jedes Windows mit, es muss also nichts
+installiert werden. Am Computer braucht das niemand.
+
+**Auf dem Handy ist jedes Feld im Plan mindestens 30 px groß.** Lange Beete machen die Bühne höher, breite bekommen Knöpfe zum
+Verschieben (`planPanning.ts`), weil der Finger im Beet schon Flächen aufzieht.
+
 **Die Bedienung liegt über dem Bild.** Auf großen Bildschirmen füllt die Szene das ganze Fenster, Regler und
 Seitenleiste schweben als Karten darüber. Wie viel sie verdecken, steht nur im Stylesheet, als Innenabstand von
 `.canvas-host`. `CameraRig` bekommt daraus die freie Fläche, `framing.ts` rückt den Garten hinein. Den Farbton der Jahreszeit setzt
@@ -234,7 +241,8 @@ der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZE
   entscheidet am Ende das Kalenderprogramm.
 - Fotos im Format der iPhones (HEIC) kann nur Safari lesen. Andere Browser sagen das und bitten um JPG oder PNG.
 - Kein Abgleich zwischen Geräten, nur die Sicherungsdatei. Der Garten gehört zu dem Browser, in dem er angelegt wurde.
-- Gedacht für PC und Laptop. Auf dem Handy lässt sich eine HTML-Datei nur umständlich öffnen.
+- Gedacht für PC und Laptop. Aufs Handy kommt Beetzeit nur über das eigene WLAN, solange der Computer läuft, und bisher
+  nur mit Windows. Ändert sich die Adresse des Computers, hält der Browser des Handys das für eine neue Seite.
 - Terminvorschläge kennen das langjährige Mittel der Region, aber nicht das Wetter dieses Jahres. Der Deutsche
   Wetterdienst erlaubt Browsern keinen direkten Abruf, dafür bräuchte es einen Server oder einen täglichen Lauf. Nur wer die
   freiwillige Frage beantwortet, bekommt Termine für das laufende Jahr.

@@ -2,11 +2,13 @@
 
 .plan {
   position: absolute;
+  grid-area: 1 / 1;
   inset: 0;
   display: none;
   place-items: center;
   padding: 108px 16px 76px;
   container-type: size;
+  --smallest-cell: 0px;
   background: var(--backdrop);
 }
 
@@ -30,11 +32,47 @@
   visibility: hidden;
 }
 
+/* Auf schmalen Bildschirmen bleibt jedes Feld groß genug für den Finger. Lange Beete machen die Bühne höher, breite
+   lassen sich verschieben. */
+@media (max-width: 899px) {
+  .plan {
+    --smallest-cell: 30px;
+    gap: 14px;
+    align-content: center;
+  }
+
+  .stage[data-view='plan'] .plan {
+    position: relative;
+    min-height: calc(var(--smallest-cell) * var(--rows) + 250px);
+  }
+
+  .plan-frame {
+    /* Der gezeichnete Rand ragt über die Felder hinaus und soll nicht abgeschnitten werden. */
+    max-width: calc(100% + 16px);
+    margin: -8px;
+    padding: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+
+.plan-panning {
+  display: flex;
+  gap: 8px;
+}
+
+.plan-panning[hidden] {
+  display: none;
+}
+
 .plan-grid {
   display: grid;
   grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--cols), minmax(0, 1fr));
   /* Ein kleiner Topf soll nicht den ganzen Platz füllen. */
-  width: min(100cqw, 100cqh * var(--cols) / var(--rows), 160px * var(--cols), 820px);
+  width: max(
+    min(100cqw, 100cqh * var(--cols) / var(--rows), 160px * var(--cols), 820px),
+    var(--smallest-cell) * var(--cols)
+  );
   aspect-ratio: var(--cols) / var(--rows);
 }
 

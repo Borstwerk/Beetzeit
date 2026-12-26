@@ -1,8 +1,10 @@
 /* Kurze Meldung mit „Rückgängig“. */
 
 .toast {
-  position: absolute;
-  bottom: 68px;
+  /* Auch wer in der Leiste weiter unten steht, soll die Meldung sehen. */
+  position: fixed;
+  z-index: 2;
+  bottom: calc(var(--timeline) + 12px);
   left: 50%;
   display: flex;
   align-items: center;
@@ -18,6 +20,7 @@
 
 @media (min-width: 900px) {
   .toast {
+    position: absolute;
     bottom: var(--below);
     left: var(--middle);
     max-width: calc(100% - var(--beside) - 2 * var(--gap));

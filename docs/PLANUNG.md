@@ -76,8 +76,10 @@ Dienstes schon verbraucht. Kostenlos ist er nur ohne Werbung und Verkauf.
 
 ### 9. Handy
 
-- [ ] Freiwilliger Zusatz: Beetzeit im heimischen WLAN auf dem Handy öffnen. Zum Starten am PC darf er nie nötig sein
-- [ ] Lange, schmale Beete im Plan vergrößern: Bei 1,50 × 5,25 m sind die Felder auf dem Handy nur rund 11 px groß und
+- [x] Freiwilliger Zusatz: Beetzeit im heimischen WLAN auf dem Handy öffnen. Zum Starten am PC darf er nie nötig sein
+- [ ] `Handy.cmd` auf einem echten Windows ausprobieren. Geprüft ist bisher nur das Skript darin, mit PowerShell 7 unter
+      Linux
+- [x] Lange, schmale Beete im Plan vergrößern: Bei 1,50 × 5,25 m sind die Felder auf dem Handy nur rund 11 px groß und
       schwer zu treffen
 
 ### 10. Veröffentlichen

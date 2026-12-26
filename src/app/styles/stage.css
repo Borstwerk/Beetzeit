@@ -3,7 +3,9 @@
 .stage {
   grid-area: stage;
   position: relative;
-  overflow: hidden;
+  display: grid;
+  /* `hidden` hielte den Umschalter bei langen Beeten fest, statt ihn mitlaufen zu lassen. */
+  overflow: clip;
   background: var(--backdrop);
 }
 
@@ -63,11 +65,13 @@
 }
 
 .view-switch {
-  position: absolute;
-  bottom: 12px;
-  left: 50%;
-  translate: -50%;
+  position: sticky;
+  bottom: calc(var(--timeline) + 12px);
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: center;
   display: flex;
+  margin-bottom: 12px;
   padding: 4px;
   border-radius: 99px;
   background: var(--surface);
@@ -94,8 +98,11 @@
   }
 
   .view-switch {
+    position: absolute;
     bottom: var(--below);
     left: var(--middle);
+    margin: 0;
+    translate: -50%;
   }
 }
 
