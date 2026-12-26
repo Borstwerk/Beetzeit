@@ -1,0 +1,62 @@
+/* Knöpfe. */
+
+.plant-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.plant-button,
+.plain-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--surface-tint);
+}
+
+.plain-button {
+  font-weight: 600;
+}
+
+.plant-button:hover,
+.plain-button:hover:enabled {
+  background: color-mix(in srgb, var(--leaf) 14%, var(--surface));
+}
+
+.primary-button {
+  min-height: 46px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--leaf);
+  color: #fff;
+  font-weight: 600;
+}
+
+.primary-button:hover {
+  background: var(--leaf-light);
+}
+
+.danger {
+  color: var(--bad);
+}
+
+.panel .primary-button {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.spaced {
+  margin-top: 10px;
+}

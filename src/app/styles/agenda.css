@@ -1,0 +1,99 @@
+/* Aufgabenliste zum Abhaken. */
+
+.agenda {
+  margin-top: 10px;
+}
+
+.agenda li {
+  display: flex;
+  border-top: 1px solid var(--line);
+}
+
+.agenda-check {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: 40px;
+  cursor: pointer;
+}
+
+.agenda-check input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  border: 2px solid var(--field-line);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.agenda-check input:checked {
+  border-color: var(--leaf);
+  background: var(--leaf)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 10.5 3.4 3.4L15 7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* Mit erzwungenen Farben fehlt das Häkchen, dann übernimmt der Browser. */
+@media (forced-colors: active) {
+  .agenda-check input {
+    appearance: auto;
+  }
+}
+
+.agenda-check:has(:checked) + .agenda-task {
+  color: var(--ink-soft);
+}
+
+.agenda-check:has(:checked) + .agenda-task .agenda-text {
+  text-decoration: line-through;
+}
+
+.agenda-task {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.agenda-task::after {
+  content: '›';
+  grid-area: 1 / 2 / span 3;
+  padding: 0 6px;
+  font-size: 1.3rem;
+  color: var(--ink-soft);
+}
+
+.agenda-text {
+  font-weight: 600;
+}
+
+.agenda-task:hover {
+  background: var(--surface-tint);
+}
+
+.agenda-day {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.agenda-place {
+  display: block;
+  font-weight: 400;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.agenda-note {
+  font-size: 0.9rem;
+  color: var(--leaf);
+}
+
+.agenda-note.is-too-late {
+  color: var(--bad);
+}

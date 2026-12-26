@@ -13,7 +13,7 @@ Liste erledigt ist und die Code-Qualität stimmt.
 
 ### 1. Code aufräumen
 
-- [ ] `src/app/styles.css` (über 2.000 Zeilen) nach Bausteinen aufteilen
+- [x] Stylesheet (über 2.000 Zeilen) nach Bausteinen aufteilen, liegt jetzt in `src/app/styles`
 - [ ] Zu lange Funktionen zerlegen, Richtwert höchstens 60 Zeilen: `siteDialog.ts`, `shapeEditor.ts`, `bedDialog.ts`,
       `planView.ts`, `gardenDialog.ts`, `gardenMenu.ts`, `ownPlantDialog.ts`, `regionDialog.ts`, `entryDialog.ts`,
       `reminderDialog.ts`, `panel.ts`, `printDialog.ts`

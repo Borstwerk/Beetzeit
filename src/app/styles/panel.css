@@ -1,0 +1,67 @@
+/* Seitenleiste. */
+
+.panel {
+  grid-area: panel;
+  display: grid;
+  align-content: start;
+  gap: 32px;
+  padding: 18px 20px 28px;
+  background: var(--surface);
+  line-height: 1.5;
+}
+
+/* Kopf und Seitenleiste bilden zusammen eine Karte. */
+@media (min-width: 900px) {
+  .panel {
+    z-index: 1;
+    border-radius: 0 0 24px 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .panel {
+    overflow-y: auto;
+  }
+}
+
+.panel h2 {
+  margin-bottom: 8px;
+  font: 700 1.3rem/1.2 var(--display);
+  letter-spacing: -0.01em;
+}
+
+.plant-header h2 {
+  margin: 14px 0 0;
+  font-size: 1.9rem;
+}
+
+.latin {
+  margin-bottom: 8px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.invitation {
+  padding: 16px 18px 18px;
+  border-radius: 18px;
+  background: color-mix(in oklab, var(--season) 18%, var(--surface));
+}
+
+.invitation .plain-button {
+  background: var(--surface);
+}
+
+.invitation > .plain-button {
+  margin-top: 10px;
+}
+
+.hour-slider {
+  width: 100%;
+  margin-top: 8px;
+  accent-color: var(--leaf);
+}
+
+.site-intro {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}

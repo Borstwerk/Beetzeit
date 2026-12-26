@@ -1,0 +1,39 @@
+/* Kurze Meldung mit „Rückgängig“. */
+
+.toast {
+  position: absolute;
+  bottom: 68px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 12px 16px;
+  translate: -50%;
+  border-radius: 18px;
+  background: var(--ink);
+  color: #fff;
+}
+
+@media (min-width: 900px) {
+  .toast {
+    bottom: var(--below);
+    left: var(--middle);
+    max-width: calc(100% - var(--beside) - 2 * var(--gap));
+  }
+}
+
+.toast:empty {
+  /* Bleibt im Dokument, damit Vorlesehilfen die nächste Meldung bemerken. */
+  padding: 0;
+}
+
+.toast-button {
+  min-height: 32px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--sun);
+  font-weight: 600;
+}

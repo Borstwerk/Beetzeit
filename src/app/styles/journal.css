@@ -1,0 +1,73 @@
+/* Tagebuch. */
+
+.journal-year {
+  display: grid;
+  gap: 10px;
+}
+
+.journal > li {
+  display: grid;
+  gap: 6px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.journal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.journal-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.journal-photos {
+  display: grid;
+  gap: 8px;
+}
+
+.journal-photos img {
+  width: 100%;
+  max-height: 60svh;
+  border-radius: 8px;
+  object-fit: contain;
+  object-position: left;
+}
+
+.harvest-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+}
+
+.harvest-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.photo-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.photo-list:not(:empty) {
+  margin-bottom: 10px;
+}
+
+.photo-list li {
+  display: grid;
+  gap: 4px;
+}
+
+.photo-list img {
+  width: 130px;
+  height: 100px;
+  border-radius: 8px;
+  background: var(--surface-tint);
+  object-fit: cover;
+}

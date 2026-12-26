@@ -1,0 +1,30 @@
+/* Wo Kopf, Bühne, Jahresregler und Seitenleiste stehen. */
+
+#app {
+  display: grid;
+  grid-template:
+    'masthead' auto
+    'stage' minmax(320px, 56svh)
+    'timeline' auto
+    'panel' auto
+    / minmax(0, 1fr);
+}
+
+@media (min-width: 900px) {
+  :root {
+    --gap: 20px;
+    --sidebar: 372px;
+    --timeline: 134px;
+  }
+
+  #app {
+    height: 100svh;
+    padding: var(--gap);
+    column-gap: var(--gap);
+    grid-template:
+      '. masthead' auto
+      '. panel' minmax(0, 1fr)
+      'timeline panel' var(--timeline)
+      / minmax(0, 1fr) var(--sidebar);
+  }
+}

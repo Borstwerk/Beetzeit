@@ -18,7 +18,7 @@ app     verbindet alles, hält den Zustand
 | `src/domain` | Katalog, Nachbarschaft, Fruchtfolge, Wachstum, Gartenjahr, Sonnenstand, Naturuhr, Planer |
 | `src/scene`  | Beet, Gartenstück, Kamera, Bodenschichten und die berechneten Pflanzenmodelle            |
 | `src/ui`     | Bausteine der Oberfläche. Texte landen nie als HTML im Dokument                          |
-| `src/app`    | Zustand, Wiedergabe, Beispielgarten, Start                                               |
+| `src/app`    | Zustand, Wiedergabe, Beispielgarten, Start, Stylesheets                                  |
 | `src/data`   | Berechnete Ortsdaten, erst beim Wählen eines Orts ausgelesen                             |
 | `tools`      | Berechnet die Ortsdaten und packt das ZIP zum Weitergeben                                |
 | `tests`      | Regeln, Katalog, Wachstum, Beispielgarten und Abgleich mit dem Pflanzplaner              |

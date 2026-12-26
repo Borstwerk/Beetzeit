@@ -1,0 +1,157 @@
+/* Jahresregler mit den Balken der Pflanzungen. */
+
+.timeline {
+  grid-area: timeline;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px 10px;
+  border-block: 1px solid var(--line);
+  background: var(--surface);
+}
+
+/* Quer gehaltene Handys sind zu niedrig, um den Regler stehen zu lassen. */
+@media (max-height: 500px) {
+  .timeline {
+    position: static;
+  }
+}
+
+@media (min-width: 900px) {
+  .timeline {
+    padding: 0 22px 0 18px;
+    border: 0;
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+  }
+}
+
+.play-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--leaf);
+}
+
+.play-button:hover {
+  background: var(--leaf-light);
+}
+
+.play-button::before {
+  content: '';
+  width: 16px;
+  height: 20px;
+  background: #fff;
+  clip-path: polygon(12% 0, 100% 50%, 12% 100%);
+}
+
+.play-button[data-playing='true']::before {
+  clip-path: polygon(0 0, 34% 0, 34% 100%, 66% 100%, 66% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.timeline-body {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Der Griff ist 24px breit, deshalb beginnt die Zeitachse 12px vom Rand. */
+.timeline-months,
+.nature-band,
+.timeline-track {
+  position: relative;
+  margin-inline: 12px;
+}
+
+.timeline-months {
+  height: 20px;
+  font-weight: 600;
+  font-size: 0.82rem;
+  line-height: 1;
+  color: var(--ink-soft);
+}
+
+.timeline-months > span {
+  position: absolute;
+}
+
+.month-rest {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .month-rest {
+    display: inline;
+  }
+}
+
+.nature-band {
+  height: 12px;
+  margin-bottom: 8px;
+  border-radius: 99px;
+}
+
+.timeline-track {
+  /* Feste Höhe, damit Beet und Plan beim Pflanzen nicht springen. */
+  --lane-height: min(5px, 48px / var(--lanes));
+  height: 50px;
+  margin-bottom: 18px;
+}
+
+.timeline-bar {
+  position: absolute;
+  top: calc(var(--lane) * var(--lane-height));
+  height: max(2px, var(--lane-height) - 1.5px);
+  border-radius: 2px;
+  opacity: 0.38;
+}
+
+.timeline-bar.is-active {
+  opacity: 1;
+}
+
+.timeline-bar.is-selected {
+  opacity: 1;
+  outline: 2px solid var(--ink);
+}
+
+.timeline-slider {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: ew-resize;
+}
+
+.timeline-slider::-webkit-slider-runnable-track {
+  height: 100%;
+}
+
+.timeline-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 100%;
+  background:
+    radial-gradient(circle at 50% calc(100% - 9px), var(--leaf) 8px, transparent 8.5px),
+    linear-gradient(var(--leaf), var(--leaf)) center / 3px 100% no-repeat;
+}
+
+.timeline-slider::-moz-range-thumb {
+  width: 24px;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(circle at 50% calc(100% - 9px), var(--leaf) 8px, transparent 8.5px),
+    linear-gradient(var(--leaf), var(--leaf)) center / 3px 100% no-repeat;
+}

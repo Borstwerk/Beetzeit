@@ -1,7 +1,7 @@
 import '@fontsource/figtree/latin-400.css';
 import '@fontsource/figtree/latin-600.css';
 import '@fontsource/gabarito/latin-700.css';
-import './styles.css';
+import './styles/index.css';
 import { bedGroup, bedsShownWith, type BedGroup } from '../domain/bedGroup';
 import type { BedYear } from '../domain/bedYear';
 import { catchUpFor } from '../domain/catchUp';
