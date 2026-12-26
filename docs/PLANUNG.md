@@ -87,6 +87,9 @@ Dienstes schon verbraucht. Kostenlos ist er nur ohne Werbung und Verkauf.
 
 - [ ] Leute ohne Vorwissen probieren das ZIP aus, Stolperstellen beheben
 - [x] Firefox und WebKit, die Technik hinter Safari, laufen auf GitHub durch dieselben Browsertests
+- [ ] Beobachten: WebKit meldete auf GitHub zweimal „ResizeObserver loop completed with undelivered notifications“, jedes
+      Mal im ersten Test. Seitdem passt sich das 3D-Bild erst nach der Messung an. Gezielt auslösen ließ sich die Meldung
+      auch vorher nicht, der Erfolg ist also nicht bewiesen. Sichtbar ist davon nichts
 - [ ] Ein echtes Safari, ein echtes Handy, ein echter Drucker und ein langsamer Rechner
 - [ ] Letzte Durchsicht des Codes und der Beschreibung
 - [x] Historie auf Passwörter, Mailadressen und fremde Pfade geprüft: nichts gefunden
