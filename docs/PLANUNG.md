@@ -63,7 +63,10 @@ Fertig, wenn sich für Nutzer nichts geändert hat und alle Prüfungen grün sin
 - [x] Ohne Internet funktioniert alles andere weiter
 - [x] Quellenangabe (CC BY 4.0): Die [Lizenzseite](https://open-meteo.com/en/licence) verlangt einen Verweis neben den
       Daten, einen Link zur Lizenz und den Hinweis auf Änderungen. Alle drei stehen unter der Vorhersage
-- [ ] Einmal am eigenen Rechner einschalten und nachsehen, ob die echte Vorhersage erscheint
+- [x] Einmal am eigenen Rechner einschalten und nachsehen, ob die echte Vorhersage erscheint: am 26. Dezember 2026 in
+      Edge und Chrome unter Windows geprüft, mit Berlin (kein Frost) und Oberstdorf (Frostwarnung)
+- [x] Die Wetterkarte steht auch ab Oktober da, wenn Beetzeit schon das nächste Gartenjahr öffnet. Vorher blieb die
+      Warnung vor dem ersten Herbstfrost verborgen
 
 Ein Abruf mit `Origin: null`, wie ihn eine lokal geöffnete Seite sendet, wurde am 26. Dezember 2026 erlaubt. Die Tests
 stellen die Antwort nach, wie die Dokumentation sie beschreibt: Aus der Entwicklungsumgebung war das Tageslimit des
@@ -78,8 +81,10 @@ Dienstes schon verbraucht. Kostenlos ist er nur ohne Werbung und Verkauf.
 
 - [x] Freiwilliger Zusatz: Beetzeit im heimischen WLAN auf dem Handy öffnen. Zum Starten am PC darf er nie nötig sein
 - [x] `Handy.cmd` aus dem fertigen ZIP unter Windows starten und Beetzeit abrufen, bei jeder Prüfung auf GitHub
-- [ ] Einmal zu Hause: `Handy.cmd` starten und Beetzeit auf einem echten Handy im WLAN öffnen. Ob Windows dabei nach dem
-      Netzwerk fragt und die Anleitung dazu verständlich ist, zeigt sich nur dort
+- [ ] Einmal zu Hause: `Handy.cmd` starten und Beetzeit auf einem echten Handy im WLAN öffnen. Ein erster Versuch im
+      Dezember 2026 schlug fehl: Am Computer war die Seite unter der Adresse da, auf dem Handy nicht. Vermutlich sperrte
+      die Firewall das Handy aus, denn Windows führte das Heimnetz als öffentlich. Geprüft ist das nicht
+- [x] `Handy.cmd` sagt jetzt, wenn Windows das WLAN für öffentlich hält, und die Anleitung erklärt, was dann hilft
 - [x] Lange, schmale Beete im Plan vergrößern: Bei 1,50 × 5,25 m sind die Felder auf dem Handy nur rund 11 px groß und
       schwer zu treffen
 
@@ -90,7 +95,11 @@ Dienstes schon verbraucht. Kostenlos ist er nur ohne Werbung und Verkauf.
 - [ ] Beobachten: WebKit meldete auf GitHub zweimal „ResizeObserver loop completed with undelivered notifications“,
       jedes Mal im ersten Test. Seitdem passt sich das 3D-Bild erst nach der Messung an. Gezielt auslösen ließ sich die
       Meldung auch vorher nicht, der Erfolg ist also nicht bewiesen. Sichtbar ist davon nichts
-- [ ] Ein echtes Safari, ein echtes Handy, ein echter Drucker und ein langsamer Rechner
+- [x] Langsamer Rechner, nachgestellt mit sechsfach gebremstem Prozessor in Chrome und Edge: Beetzeit ist nach rund einer
+      Sekunde bedienbar. Der fertige Plan braucht 0,4 Sekunden für 200 × 100 cm, 1 Sekunde für 150 × 525 cm und
+      8 Sekunden für 6 × 6 Meter. So lange steht „Beetzeit plant …“ auf dem Knopf
+- [x] Ausdruck als PDF angesehen: Einkaufsliste, Kalender und Beetplan füllen vier Seiten, nichts ist abgeschnitten
+- [ ] Ein echtes Safari, ein echtes Handy und ein echter Drucker
 - [x] Letzte Durchsicht des Codes und der Beschreibung (26. Dezember 2026)
 - [x] Historie auf Passwörter, Mailadressen und fremde Pfade geprüft: nichts gefunden
 - [x] Vorbereitet: Link zum Herunterladen, Formulare für Fehler und Ideen, `version.yml` baut das ZIP zu jedem Tag

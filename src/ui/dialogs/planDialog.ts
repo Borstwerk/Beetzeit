@@ -2,7 +2,7 @@ import { familyOf, plantById } from '../../domain/catalog';
 import { BED_IDEAS, type BedIdea } from '../../domain/catalog/bedIdeas';
 import type { Plan } from '../../domain/planner';
 import type { Plant, PlantCategory, Planting } from '../../domain/types';
-import { button, h, swatch } from '../dom';
+import { button, h, nextPaint, swatch } from '../dom';
 import { openDialog } from './dialog';
 import { checkbox, closeButton, dialogActions, submitButton } from './formParts';
 import { byPlant, listText, plantLine } from './planLines';
@@ -96,17 +96,6 @@ function wishStep(
     showChoice();
   });
   const groups = chipGroups(chips);
-  const search = h('input', {
-    class: 'search',
-    attributes: { type: 'search', placeholder: 'Pflanze suchen', 'aria-label': 'Pflanze suchen' },
-  });
-  search.addEventListener('input', () => {
-    const wanted = search.value.trim().toLocaleLowerCase('de');
-    for (const { plant, element } of chips) {
-      element.hidden = !plant.name.toLocaleLowerCase('de').includes(wanted);
-    }
-    for (const group of groups) group.hidden = !group.querySelector('.chip:not([hidden])');
-  });
   const gaps = h('input', { attributes: { type: 'checkbox' } });
   gaps.checked = fillGaps;
   gaps.addEventListener('change', showChoice);
@@ -117,7 +106,7 @@ function wishStep(
     { class: 'form', attributes: { method: 'dialog' } },
     h('p', {}, 'Was isst du gern? Beetzeit sucht für alles den passenden Platz und die richtige Zeit.'),
     ideas,
-    search,
+    chipSearch(chips, groups),
     h('div', { class: 'chip-groups' }, ...groups),
     status,
     h('label', { class: 'check' }, gaps, 'Lücken mit Salat, Spinat und Pflanzen für den Boden füllen'),
@@ -125,7 +114,13 @@ function wishStep(
   );
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    onDone({ plantIds: chosen().map(({ plant }) => plant.id), fillGaps: gaps.checked });
+    submit.disabled = true;
+    submit.textContent = 'Beetzeit plant …';
+    // Große Beete brauchen auf langsamen Rechnern einige Sekunden, und so lange steht die Seite still.
+    void nextPaint().then(() => {
+      if (form.isConnected)
+        onDone({ plantIds: chosen().map(({ plant }) => plant.id), fillGaps: gaps.checked });
+    });
   });
   return [form];
 }
@@ -140,6 +135,22 @@ function plantChip(plant: Plant, isChosen: boolean): Chip {
   const input = checkbox(isChosen);
   const element = h('label', { class: 'chip' }, input, swatch(familyOf(plant).color), plant.name);
   return { plant, input, element };
+}
+
+/** Blendet aus, was nicht zum Gesuchten passt. */
+function chipSearch(chips: readonly Chip[], groups: readonly HTMLElement[]): HTMLElement {
+  const search = h('input', {
+    class: 'search',
+    attributes: { type: 'search', placeholder: 'Pflanze suchen', 'aria-label': 'Pflanze suchen' },
+  });
+  search.addEventListener('input', () => {
+    const wanted = search.value.trim().toLocaleLowerCase('de');
+    for (const { plant, element } of chips) {
+      element.hidden = !plant.name.toLocaleLowerCase('de').includes(wanted);
+    }
+    for (const group of groups) group.hidden = !group.querySelector('.chip:not([hidden])');
+  });
+  return search;
 }
 
 /** Fertige Zusammenstellungen. Ein Tipp ersetzt die Auswahl, ändern lässt sie sich danach trotzdem. */

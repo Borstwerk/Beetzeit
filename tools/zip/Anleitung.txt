@@ -45,6 +45,14 @@ Sichere deinen Garten vorher als Datei. Öffne danach das neue Beetzeit,
 geh auf "Mein Garten" und lade die Sicherung.
 
 WENN ETWAS NICHT GEHT
+- Auf dem Handy erscheint nichts: Schau zuerst, ob beide im selben WLAN
+  sind und das Handy nicht über mobile Daten surft, auch nicht über das
+  Gäste-WLAN. Hält Windows dein Zuhause für ein öffentliches Netz, lässt
+  es das Handy nicht durch. Öffne "Einstellungen", "Netzwerk und
+  Internet", dann die Eigenschaften deiner Verbindung, und wähle
+  "Privates Netzwerk". Mach das nur zu Hause. Auch ein Virenschutz mit
+  eigener Firewall kann das Handy aussperren. Klappt es damit nicht,
+  bleib am Computer: Dort fehlt dir nichts.
 - Es öffnet sich ein anderes Programm: Klick "Beetzeit.html" mit der
   rechten Maustaste an, wähle "Öffnen mit" und dann deinen Browser.
 - Das Beet erscheint nicht in 3D: Aktualisiere deinen Browser. Die
