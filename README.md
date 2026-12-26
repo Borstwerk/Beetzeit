@@ -141,22 +141,6 @@ sie werden aus Wuchsform, Höhe und Breite berechnet.
 Die Regeln des Gartens (`src/domain`) wissen nichts von Browser und 3D, Oberfläche und 3D-Bild nichts voneinander. Warum
 etwas so gebaut ist und wo die Grenzen liegen, steht in [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md).
 
-## Mit KI gebaut
-
-Den Code von Beetzeit hat eine KI geschrieben, [Claude Code](https://claude.com/claude-code). Was gebaut wird und wie es
-sich anfühlen soll, entscheidet ein Mensch. Beetzeit soll zeigen, dass dabei lesbarer Code herauskommt, wenn die Regeln
-klar sind und nachgeprüft werden:
-
-- **Feste Regeln.** [CLAUDE.md](CLAUDE.md) sagt, was gilt: verständliche Sprache, belegte Pflanzendaten, neue
-  Abhängigkeiten nur nach Rückfrage.
-- **Ein Skill zum Aufräumen.** [`refactoring`](.claude/skills/refactoring/SKILL.md) verlangt vor jedem Umbau einen
-  belegten Nutzen und danach den Nachweis, dass sich nichts verändert hat.
-- **Was sich prüfen lässt, prüft der Computer.** Schichten, Länge der Funktionen und Typen kontrolliert `npm run check`,
-  dazu Regeln und Pflanzendaten mit über 2.200 Tests. Auf GitHub wird die fertige Seite außerdem in Chromium, Firefox
-  und WebKit bedient.
-- **Entscheidungen zum Nachlesen.** [Architektur](docs/ARCHITEKTUR.md), [Quellen](docs/PFLANZENDATEN.md) und
-  [Planung](docs/PLANUNG.md) wachsen mit dem Code, bekannte Schwächen eingeschlossen.
-
 ## Lizenz
 
 [MIT](LICENSE). Die Ortsdaten der Naturuhr sind aus Beobachtungen des
