@@ -81,7 +81,8 @@ export class GardenScene {
       const canPickCells = this.view === 'garden';
       options.onPick(pick(rayThrough(event, canvas, this.rig.camera), this.stands, canPickCells));
     });
-    new ResizeObserver(this.onResize).observe(container);
+    // Erst im nächsten Bild: Wer mitten in der Messung etwas ändert, bekommt von Safari einen Fehler gemeldet.
+    new ResizeObserver(() => requestAnimationFrame(this.onResize)).observe(container);
     this.setDay(day);
   }
 
