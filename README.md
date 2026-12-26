@@ -10,6 +10,8 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
 
 ## Was es kann
 
+- **Zeig mir, wie es geht.** Eine kurze Führung erklärt in fünf Schritten, was wo zu finden ist. Du kannst sie jederzeit
+  beenden und mittendrin alles ausprobieren.
 - **Eigene Beete.** Hochbeet oder Beet am Boden, bis 6 × 6 Meter. Tippe auf eine freie Stelle, und du bekommst
   passende Pflanzen mit fertigem Zeitraum vorgeschlagen, gute Nachbarn zuerst.
 - **Jede Form.** Rechteck, L, U, rund oder mit Weg in der Mitte. Passt nichts davon, malst du dein Beet mit Maus oder

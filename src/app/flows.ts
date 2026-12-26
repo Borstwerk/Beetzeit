@@ -20,6 +20,7 @@ import { createRepeating } from './repeating';
 import { createReporting } from './reporting';
 import { createSeedKeeping } from './seedKeeping';
 import type { Store } from './state';
+import { createTouring } from './touring';
 import { createVarietyChoosing } from './varietyChoosing';
 import { createWeatherSwitch } from './weatherReporting';
 
@@ -76,6 +77,7 @@ export function createFlows(
       onCreatePlant: ownPlants.create,
       onChooseVariety: createVarietyChoosing(store, editor),
       onNewBed: beds.create,
+      onTour: createTouring(store, navigation, beds.create),
       onArrangeGarden: arrangeGarden,
       onBackUp: backups.backUp,
       onPostponeBackup: () => {

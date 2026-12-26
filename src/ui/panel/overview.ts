@@ -50,7 +50,7 @@ export function seasonOverview(
   const isPlaceKnown = isLocal(bedYear.region);
   const place = regionSection(actions, bedYear.region, nature, state.weather);
   return [
-    ...(isExample ? [invitation(actions)] : []),
+    ...(state.hasOwnBed ? [] : [invitation(actions)]),
     ...(state.weather && year === yearOf(today) ? weatherSection(state.weather, garden, today) : []),
     ...(repeatInto === year ? [repeatOffer(actions, repeatInto)] : []),
     ...(canFillBed && isUnplanned ? [planOffer(actions, chosen)] : []),
@@ -65,7 +65,7 @@ export function seasonOverview(
     ...(needsBackup ? [backupSection(actions)] : []),
     ...(question ? [questionSection(actions, question)] : []),
     presentSection(actions, group, present, `Gerade ${whereText(group)}`),
-    ...(group.plantings.length ? [helpSection(actions)] : []),
+    ...(group.plantings.length ? [helpSection(actions, state.hasOwnBed)] : []),
     ...(isExample ? [] : [journalSection(actions, garden)]),
     ...(group.plantings.length ? [printSection(actions, state.canSavePicture)] : []),
     ...(repeatInto !== undefined && repeatInto > year ? [nextYearSection(actions, repeatInto)] : []),
@@ -159,6 +159,7 @@ function invitation(actions: PanelActions): HTMLElement {
       'Probier es aus, oder leg gleich dein eigenes Beet an. Beetzeit füllt es auf Wunsch fürs ganze Jahr. Ohne Konto, kostenlos.',
     ),
     button('Eigenes Beet anlegen', 'primary-button', actions.onNewBed),
+    withFocusKey(button('Zeig mir, wie es geht', 'plain-button', actions.onTour), 'tour'),
   );
 }
 
@@ -207,7 +208,7 @@ function nextYearSection(actions: PanelActions, year: number): HTMLElement {
   );
 }
 
-function helpSection(actions: PanelActions): HTMLElement {
+function helpSection(actions: PanelActions, hasOwnBed: boolean): HTMLElement {
   return h(
     'section',
     {},
@@ -223,6 +224,8 @@ function helpSection(actions: PanelActions): HTMLElement {
         'find-cause',
       ),
       withFocusKey(button('Richtig gießen', 'plain-button', actions.onExplainWatering), 'watering'),
+      // Davor steht die Führung schon oben bei der Einladung.
+      hasOwnBed && withFocusKey(button('Beetzeit kennenlernen', 'plain-button', actions.onTour), 'tour'),
     ),
   );
 }

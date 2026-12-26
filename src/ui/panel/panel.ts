@@ -23,6 +23,8 @@ export interface PanelActions {
   /** Uhrzeit für Licht und Schatten. */
   readonly onChangeHour: (hour: number) => void;
   readonly onNewBed: () => void;
+  /** Zeigt nacheinander, was wo zu finden ist. */
+  readonly onTour: () => void;
   readonly onBackUp: () => void;
   /** Später noch einmal ans Sichern erinnern. */
   readonly onPostponeBackup: () => void;
@@ -77,7 +79,9 @@ export interface PanelState {
   readonly canShowSoil: boolean;
   /** Nur, solange ein 3D-Bild zu sehen ist. */
   readonly canSavePicture: boolean;
+  /** Das unveränderte Beispiel. */
   readonly isExample: boolean;
+  readonly hasOwnBed: boolean;
   /** Fehlt im Beispiel, denn dort steht nichts wirklich draußen. */
   readonly weather: WeatherReport | undefined;
   /** Seit der letzten Sicherungsdatei ist viel dazugekommen. */

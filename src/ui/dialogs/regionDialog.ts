@@ -197,7 +197,7 @@ function sourceNote([first = 0, last = 0]: readonly number[]): HTMLElement {
     externalLink(DWD_URL, 'Deutscher Wetterdienst'),
     ', eigene Auswertung. Ortsnamen: ',
     externalLink(GEONAMES_URL, 'GeoNames'),
-    '. Beides CC BY 4.0. Der gewählte Ort bleibt in diesem Browser.',
+    '. Beides CC BY 4.0. Der gewählte Ort bleibt in diesem Browser, solange du dich nicht vor Frost warnen lässt.',
   );
 }
 

@@ -71,8 +71,8 @@ Dienstes schon verbraucht. Kostenlos ist er nur ohne Werbung und Verkauf.
 
 ### 8. Hilfe beim ersten Start
 
-- [ ] Kurze Führung für Leute ohne Vorwissen, jederzeit abzubrechen
-- [ ] Alle Wege noch einmal mit den Augen von jemandem durchgehen, der Beetzeit nicht kennt
+- [x] Kurze Führung für Leute ohne Vorwissen, jederzeit abzubrechen
+- [x] Alle Wege noch einmal mit den Augen von jemandem durchgehen, der Beetzeit nicht kennt
 
 ### 9. Handy
 

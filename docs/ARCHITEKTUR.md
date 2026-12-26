@@ -163,6 +163,11 @@ Region ohne Abweichung, deshalb braucht es nirgends einen Sonderfall.
 drei Zeitpunkte im Frühling stellt Beetzeit eine freiwillige Frage wie „Blühen die Apfelbäume schon weiß und rosa?“. Ein
 Ja stellt die Naturuhr für dieses Jahr nach (`seasonReports.ts`) und rückt Geplantes mit (`followNature.ts`).
 
+**Die Führung ist ein Angebot und sperrt nichts.** Sie startet nur auf Wunsch. `ui/tour.ts` zeigt eine Karte neben dem,
+was sie erklärt, `touring.ts` kennt die Schritte. Die Seite bleibt bedienbar, denn man lernt beim Ausprobieren. Aus demselben
+Grund bleibt die Einladung zum eigenen Beet stehen, solange nur das Beispiel da ist, auch wenn darin schon etwas geändert
+wurde.
+
 **Anleitungen entstehen aus Bausteinen.** `catalog/handling.ts` hält je Pflanze fest, womit sie anfängt, wie tief sie in
 die Erde kommt und woran man die Reife erkennt. `guide.ts` macht daraus mit Fläche und Datum der eigenen Pflanzung die
 Schritte. So stehen die üblichen Handgriffe nur einmal im Code.

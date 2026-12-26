@@ -103,3 +103,8 @@ export const EXAMPLE_GARDEN: Garden = withPastTreeChoresDone(
   today(),
   GERMANY,
 );
+
+/** Auch wer im Beispiel schon etwas ausprobiert hat, hat noch kein eigenes Beet. Umbenannt gilt es als eigenes. */
+export function showsOnlyExample({ beds }: Garden): boolean {
+  return beds.every(({ id, name }) => id === BED.id && name === BED.name);
+}

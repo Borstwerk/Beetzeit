@@ -10,7 +10,7 @@ import { gardenLabel } from '../ui/wording';
 import { needsBackup } from './backupReminder';
 import type { SceneBeds } from '../scene/bedStands';
 import { today } from './clock';
-import { EXAMPLE_GARDEN } from './exampleGarden';
+import { EXAMPLE_GARDEN, showsOnlyExample } from './exampleGarden';
 import type { Flows } from './flows';
 import type { GardenEditor } from './gardenEditor';
 import type { Navigation } from './navigating';
@@ -112,9 +112,10 @@ function panelState(state: AppState, { group, current }: SceneBeds): PanelState 
     canShowSoil: is3DAvailable && view !== 'soil' && current.soilLayers.length > 0,
     canSavePicture: is3DAvailable && view !== 'plan',
     isExample,
+    hasOwnBed: !showsOnlyExample(garden),
     weather: isExample ? undefined : state.weather,
     needsBackup: needsBackup(state),
-    question: questionFor(state, current.year),
+    question: isExample ? undefined : questionFor(state, current.year),
     repeatInto: yearToRepeatInto(garden, current.year),
     canFillBed: !isExample && canPlanYear(current.year),
   };
