@@ -121,7 +121,7 @@ function connectGuess(
 
 function nameInput(name: string): HTMLInputElement {
   const input = h('input', {
-    attributes: { value: name, maxlength: '60', placeholder: 'zum Beispiel Harzfeuer' },
+    attributes: { value: name, maxlength: '60', placeholder: 'zum Beispiel Omas Tomate' },
   });
   input.required = true;
   return input;

@@ -46,6 +46,8 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
   Pflanzen, Stäbe und Erde für die Töpfe. Dazu kommen alle Aufgaben des Jahres zum Abhaken und jedes Beet von oben.
 - **Samenvorrat.** Trag ein, welche Samen noch im Schrank liegen. Beetzeit sagt, ob sie noch gut sind, wie du ältere
   testest, und zieht sie von der Einkaufsliste ab.
+- **Bekannte Sorten.** Rund 50 Sorten von Tomate, Kartoffel, Möhre, Salat, Kohl, Bohne, Gurke und Paprika, jede in einem
+  Satz erklärt. Wer die Sorte nicht kennt, lässt sie weg.
 - **Eigene Sorten und Pflanzen.** Fehlt deine Lieblingstomate, legst du sie an: Name eintippen, ähnlichste Pflanze
   wählen, fertig. Wer mag, übernimmt Höhe, Monate und Abstand von der Samentüte.
 - **Der Garten lebt.** Im Frühling fliegen Bienen zu den Blüten, im Sommer perlen Tropfen von den Blättern, im Herbst

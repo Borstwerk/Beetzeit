@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FAMILIES, PLANTS, RELATIONS } from '../src/domain/catalog';
+import { FAMILIES, PLANTS, RELATIONS, VARIETIES } from '../src/domain/catalog';
 import type { CatchUp } from '../src/domain/catchUp';
 import { guideFor } from '../src/domain/guide';
 import { FRUIT_TREES } from '../src/domain/catalog/fruitTrees';
@@ -41,6 +41,7 @@ const FRUIT_KINDS = Object.keys(FRUIT_TREES) as FruitTreeKind[];
 
 const texts = [
   SEED_TEST,
+  ...VARIETIES.flatMap(({ name, about }) => [name, about]),
   ...FRUIT_KINDS.flatMap((kind) => {
     const { hint, jobs } = FRUIT_TREES[kind];
     const work = Object.values(jobs).flatMap(({ needs, steps, caution }) => [

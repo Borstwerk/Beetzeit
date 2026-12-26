@@ -19,6 +19,7 @@ import { createRepeating } from './repeating';
 import { createReporting } from './reporting';
 import { createSeedKeeping } from './seedKeeping';
 import type { Store } from './state';
+import { createVarietyChoosing } from './varietyChoosing';
 
 export interface Flows {
   /** „Mein Garten“ im Kopf der Seite. */
@@ -65,6 +66,7 @@ export function createFlows(
       onOpenOwnTasks: ownTasks.open,
       ...editing(editor),
       onCreatePlant: ownPlants.create,
+      onChooseVariety: createVarietyChoosing(store, editor),
       onNewBed: beds.create,
       onArrangeGarden: arrangeGarden,
       onBackUp: backups.backUp,

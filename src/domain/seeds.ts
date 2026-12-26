@@ -1,7 +1,7 @@
 import { kindOf, plantById } from './catalog';
 import { handlingOf } from './catalog/handling';
 import { SEED_LIFE } from './catalog/seedLife';
-import { plantsFor } from './ownPlants';
+import { plantsAndVarietiesFor } from './ownPlants';
 import type { Garden, Plant, SeedLife, SeedPacket } from './types';
 
 /** `test`: Ein Teil geht wohl noch auf. Vor dem Säen ausprobieren. */
@@ -39,7 +39,7 @@ export function growsFromSeed(plant: Plant): boolean {
 
 /** Alles, wovon es Samen gibt, Eigenes zuerst. */
 export function seedPlantsFor(garden: Garden): Plant[] {
-  return plantsFor(garden).filter(growsFromSeed);
+  return plantsAndVarietiesFor(garden).filter(growsFromSeed);
 }
 
 export function seedLifeOf(plantId: string): SeedLife | undefined {
@@ -62,14 +62,19 @@ export interface SeedSupply {
   readonly needsTest: boolean;
 }
 
-/** Nimmt zuerst frische Samen, dann ältere. Zu alte zählen nicht mehr. */
+/**
+ * Nimmt zuerst frische Samen, dann ältere. Zu alte zählen nicht mehr. Ist im Beet keine Sorte genannt, passt
+ * jede.
+ */
 export function seedSupply(
   packets: readonly SeedPacket[],
   { plantId, count, year }: { readonly plantId: string; readonly count: number; readonly year: number },
 ): SeedSupply {
+  const isFor = (packet: SeedPacket): boolean =>
+    packet.plantId === plantId || kindOf(plantById(packet.plantId)) === plantId;
   const amountIn = (state: SeedState): number =>
     packets
-      .filter((packet) => packet.plantId === plantId && seedState(packet, year) === state)
+      .filter((packet) => isFor(packet) && seedState(packet, year) === state)
       .reduce((sum, { plants = Infinity }) => sum + plants, 0);
   const fresh = Math.min(count, amountIn('good'));
   const covered = Math.min(count, fresh + amountIn('test'));

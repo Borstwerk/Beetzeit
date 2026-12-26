@@ -115,6 +115,21 @@ Bohne, Inkarnatklee (für den Boden), Adzukibohne, Spargelbohne, Kichererbse, Pe
 Sauerampfer, Pimpinelle, Neuseeländer Spinat, Eiskraut, Malabarspinat. Bei ihnen rät Beetzeit ab dem zweiten Jahr zum
 Test.
 
+## Wie gut die Sorten belegt sind
+
+Name und Beschreibung der Gemüsesorten stammen aus dem Merkblatt 2103 „Gemüsesorten für den Freizeitgärtner“ der
+[Bayerischen Gartenakademie](https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/2103.pdf) von 2016. Harzfeuer und
+Matina fehlen dort und kommen aus der Übersicht von [Plantura](https://www.plantura.garden/gemuese/tomatensorten/tomatensorten-uebersicht).
+„Früh reif“ steht nur im Text: Tage nennt das Merkblatt nicht, also rechnet Beetzeit mit denen der Pflanze.
+
+Bei Kartoffeln gibt es mehr: Reifezeit und Kocheigenschaft nennt der
+[Kartoffel-Ratgeber](https://kartoffel-ratgeber.de/daten-kartoffelsorten.html), nach eigener Angabe abgeglichen mit der
+Sortenliste 2024 des Bundessortenamts. Diese selbst war beim Eintragen nicht abrufbar. Die Erntemonate je Reifezeit
+stehen in der [Broschüre des Freistaats Sachsen](https://publikationen.sachsen.de/bdb/artikel/13766/documents/38377). Die Tage
+bis zur Ernte (90, 110 und 130) sind die kürzesten Werte bei [Hausgarten.net](https://www.hausgarten.net/kartoffelsorten-in-deutschland/).
+
+Die Farbtöne im Bild sind nach der Beschreibung gewählt, nicht gemessen.
+
 ## Wie gut die Hilfe bei Problemen belegt ist
 
 Die Ursachen in `troubles.ts` stützen sich vor allem auf zwei Merkblätter der Bayerischen Gartenakademie zu

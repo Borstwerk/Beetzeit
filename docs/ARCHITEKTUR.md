@@ -112,6 +112,11 @@ Seitenleiste schweben als Karten darüber. Wie viel sie verdecken, steht nur im 
 **Pflanzen entstehen im Code.** 16 Wuchsformen decken den ganzen Katalog ab. Eine neue Pflanze braucht nur Daten, kein
 Modell. Das spart Ladezeit und Lizenzfragen.
 
+**Bekannte Sorten drängen sich nicht auf.** Sie sind wie eigene Pflanzen Abweichungen von einer Katalogpflanze
+(`catalog/varieties.ts`, zusammengesetzt von `derivePlant.ts`). In der Pflanzenliste erscheinen sie erst beim Suchen und
+im Planer gar nicht, denn wer sie nicht kennt, soll nicht zwischen acht Tomaten wählen müssen. Jede Pflanzung lässt sich
+später auf eine Sorte umstellen.
+
 **Eine eigene Pflanze ist eine Katalogpflanze mit Abweichungen.** Gespeichert wird nur, was anders ist als bei der
 Grundlage (`ownPlants.ts`). Daraus entsteht eine vollständige Pflanze, die Vorschläge, Planer und 3D-Bild wie jede andere
 behandeln. Nachbarn, Handgriffe und Erdtiefe schlägt `kindOf` bei der Grundlage nach. Wer sie ändert, erzeugt eine neue
@@ -231,6 +236,8 @@ der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZE
   und welcher Topf welchem Licht nimmt, rechnet Beetzeit nicht aus. Ratschläge zu Nachbarn gelten nur innerhalb eines Topfs.
 - Der Plan fürs nächste Jahr sieht nur ein Jahr voraus. In einem einzigen, ganz vollen Beet geht es nach zwei, drei
   Jahren nicht mehr ohne Lücken auf. Die Termine übernimmt er so, wie sie im alten Jahr eingetragen waren.
+- Sorten unterscheiden sich im 3D-Bild nur in der Farbe von Frucht, Blüte oder Kopf. Eine Tüte Samen einer Sorte zählt
+  auf der Einkaufsliste auch für Pflanzungen ohne Sorte. Steht beides im Beet, wird sie zweimal angerechnet.
 - Die Einkaufsliste nennt Samen nach Zahl der Pflanzen, nicht in Tüten. Wie viele Körner in einer Tüte sind, ist je
   nach Sorte und Hersteller verschieden. Die Erde für Töpfe ist für ganz leere Töpfe gerechnet.
 - Beete aus Pflanzsteinen lassen sich als Form aufmalen, aber nicht als solche auswählen.

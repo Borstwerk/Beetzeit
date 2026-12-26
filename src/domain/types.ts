@@ -51,7 +51,7 @@ export interface PlantCalendar {
 export interface Plant {
   readonly id: string;
   readonly name: string;
-  /** Nur bei eigenen Pflanzen: die Pflanze aus dem Katalog, von der alles Übrige stammt. */
+  /** Nur bei Sorten und eigenen Pflanzen: die Pflanze aus dem Katalog, von der alles Übrige stammt. */
   readonly basedOn?: string;
   readonly latin: string;
   readonly family: string;
@@ -100,6 +100,13 @@ export interface OwnPlant {
   /** Farbe von Frucht oder Blüte. */
   readonly color?: string;
   readonly note?: string;
+}
+
+/** Bekannte Sorte aus dem Katalog. */
+export interface Variety extends Omit<OwnPlant, 'note'> {
+  /** Was sie von anderen unterscheidet. */
+  readonly about: string;
+  readonly sources: readonly string[];
 }
 
 export interface PlantFamily {

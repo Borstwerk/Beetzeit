@@ -48,6 +48,8 @@ export interface PanelActions {
   /** Gibt zurück, ob die Änderung möglich war. */
   readonly onChange: (planting: Planting) => boolean;
   readonly onRemove: (planting: Planting) => void;
+  /** Fragt, welche Sorte im Beet steht. */
+  readonly onChooseVariety: (planting: Planting) => void;
   readonly onMove: (isMoving: boolean) => void;
 }
 

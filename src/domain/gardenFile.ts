@@ -1,6 +1,6 @@
 import { toIsoDate, OPEN_END } from './calendar';
 import { SOIL, createGround, isSoil, type BedGround } from './bedShape';
-import { PLANTS } from './catalog';
+import { PLANTS, VARIETIES } from './catalog';
 import { FRUIT_TREES } from './catalog/fruitTrees';
 import {
   GardenFileError,
@@ -77,7 +77,8 @@ const MAX_TASK_LENGTH = 120;
 const MAX_SEED_PLANTS = 100_000;
 const MAX_PER_CELL = 36;
 const MAX_SIDE = 6;
-const catalogIds: ReadonlySet<string> = new Set(PLANTS.map((plant) => plant.id));
+const plantIds: ReadonlySet<string> = new Set(PLANTS.map(({ id }) => id));
+const catalogIds: ReadonlySet<string> = new Set([...plantIds, ...VARIETIES.map(({ id }) => id)]);
 
 /** Fotos nach Kennung, jedes als `data:`-Adresse. */
 export type Photos = Readonly<Record<string, string>>;
@@ -297,7 +298,7 @@ function readOwnPlant(entry: unknown): OwnPlant {
   return {
     id,
     name: asText(raw.name).slice(0, MAX_NAME_LENGTH),
-    basedOn: asPlantId(raw.basedOn, catalogIds),
+    basedOn: asPlantId(raw.basedOn, plantIds),
     ...(raw.heightCm === undefined ? {} : { heightCm: asCount(raw.heightCm, MAX_HEIGHT_CM) }),
     ...(raw.spacing === undefined ? {} : { spacing: readSpacing(raw.spacing) }),
     ...(raw.start === undefined ? {} : { start: readMonths(raw.start) }),

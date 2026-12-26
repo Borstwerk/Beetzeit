@@ -347,4 +347,20 @@ export const SOURCES: Readonly<Record<string, Source>> = {
     title: '„Kann ich Samen vom Vorjahr noch verwenden?“, Öko-Test',
     url: 'https://www.oekotest.de/bauen-wohnen/Keimprobe-Kann-ich-Samen-vom-Vorjahr-noch-verwenden_13595_1.html',
   },
+  'lwg-2103': {
+    title: 'Merkblatt 2103 „Gemüsesorten für den Freizeitgärtner“, Bayerische Gartenakademie, 2016',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/2103.pdf',
+  },
+  'plantura-tomaten': {
+    title: 'Ratgeber „Tomatensorten: Die 60 besten Sorten“, Plantura',
+    url: 'https://www.plantura.garden/gemuese/tomatensorten/tomatensorten-uebersicht',
+  },
+  'kartoffel-ratgeber': {
+    title: '„Kartoffelsorten-Datenbank“, Kartoffel-Ratgeber, nach der Sortenliste 2024 des Bundessortenamts',
+    url: 'https://kartoffel-ratgeber.de/daten-kartoffelsorten.html',
+  },
+  'sachsen-kartoffeln': {
+    title: 'Broschüre „Kartoffeln – Anbau im Haus- und Kleingarten“, Freistaat Sachsen',
+    url: 'https://publikationen.sachsen.de/bdb/artikel/13766/documents/38377',
+  },
 };

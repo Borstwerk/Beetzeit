@@ -44,9 +44,9 @@ Fertig, wenn sich für Nutzer nichts geändert hat und alle Prüfungen grün sin
 
 ### 5. Bekannte Sorten
 
-- [ ] Kleine, gute Auswahl für deutsche Gärten, vor allem Tomate, Kartoffel, Möhre, Salat, Kohl, Bohne, Gurke, Paprika
-- [ ] Sorten erben alles von ihrer Pflanze und geben nur Abweichungen an, wie bei den eigenen Pflanzen (`ownPlants.ts`)
-- [ ] Werte nur mit Quelle, keine erfundenen Angaben
+- [x] Kleine, gute Auswahl für deutsche Gärten, vor allem Tomate, Kartoffel, Möhre, Salat, Kohl, Bohne, Gurke, Paprika
+- [x] Sorten erben alles von ihrer Pflanze und geben nur Abweichungen an, wie bei den eigenen Pflanzen (`ownPlants.ts`)
+- [x] Werte nur mit Quelle, keine erfundenen Angaben
 
 ### 6. Beet-Ideen, Kopieren, Teilen
 

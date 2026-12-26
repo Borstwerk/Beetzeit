@@ -1,5 +1,6 @@
 import { gardenDay } from './calendar';
-import { PLANTS, learnPlant, plantById, shortName } from './catalog';
+import { PLANTS, VARIETIES, learnPlant, plantById, shortName } from './catalog';
+import { derivePlant } from './catalog/derivePlant';
 import { journalOf } from './journal';
 import { GERMANY } from './region';
 import { schedulePlant } from './schedule';
@@ -11,45 +12,27 @@ export function ownPlantsOf({ ownPlants }: Garden): readonly OwnPlant[] {
   return ownPlants ?? [];
 }
 
-/** Alles, was in diesem Garten zur Wahl steht, Eigenes zuerst. */
+/** Alles, was in diesem Garten zur Wahl steht, Eigenes zuerst. Bekannte Sorten sind nicht dabei. */
 export function plantsFor(garden: Garden): Plant[] {
   return [...ownPlantsOf(garden).map(({ id }) => plantById(id)), ...PLANTS];
 }
 
+/** Dasselbe samt aller bekannten Sorten. */
+export function plantsAndVarietiesFor(garden: Garden): Plant[] {
+  return [...plantsFor(garden), ...VARIETIES.map(({ id }) => plantById(id))];
+}
+
 /** Die vollständige Pflanze: Was nicht selbst eingetragen ist, kommt von der Grundlage. */
 export function completePlant(own: OwnPlant): Plant {
-  const base = plantById(own.basedOn);
-  const { sow, sowAgain, plantOut, ...otherMonths } = base.calendar;
-  const usualStart = {
-    ...(sow ? { sow } : {}),
-    ...(sowAgain ? { sowAgain } : {}),
-    ...(plantOut ? { plantOut } : {}),
-  };
-  const start = own.start && (plantOut ? { plantOut: own.start } : { sow: own.start });
-  const tip = own.note ?? base.tip;
-  return {
-    ...base,
-    id: own.id,
-    name: own.name,
-    basedOn: base.id,
-    relationsLike: base.relationsLike ?? base.id,
-    spacing: own.spacing ?? base.spacing,
-    calendar: { ...otherMonths, ...(start ?? usualStart), ...(own.harvest ? { harvest: own.harvest } : {}) },
-    growth: {
-      ...base.growth,
-      ...(own.heightCm ? { heightCm: own.heightCm } : {}),
-      ...(own.daysToHarvest ? { daysToHarvest: own.daysToHarvest } : {}),
-      ...(own.color ? { accent: own.color } : {}),
-    },
-    ...(tip ? { tip } : {}),
-  };
+  return derivePlant(plantById(own.basedOn), own);
 }
 
 /** Warum es mit diesen Angaben nicht geht – oder `undefined`. */
 export function ownPlantProblem(garden: Garden, own: OwnPlant): string | undefined {
   const isSame = ({ id, name }: Plant): boolean =>
     id !== own.id && name.toLocaleLowerCase('de') === own.name.toLocaleLowerCase('de');
-  if (plantsFor(garden).some(isSame)) return `„${own.name}“ gibt es schon. Nimm einen anderen Namen.`;
+  if (plantsAndVarietiesFor(garden).some(isSame))
+    return `„${own.name}“ gibt es schon. Nimm einen anderen Namen.`;
   const wholeYear = { from: -Infinity, to: Infinity };
   const schedule = schedulePlant(completePlant(own), gardenDay(ANY_YEAR, 1), wholeYear, { region: GERMANY });
   return 'reason' in schedule
