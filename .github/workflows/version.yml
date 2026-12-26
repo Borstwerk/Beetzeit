@@ -1,0 +1,26 @@
+name: Version bauen
+
+# Ein Tag wie v0.1.0 baut das ZIP und legt einen Entwurf an. Sichtbar wird er erst, wenn ihn jemand von Hand freigibt.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  entwurf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run zip
+      - run: gh release create "$TAG" dist/Beetzeit.zip --draft --verify-tag --title "Beetzeit ${TAG#v}" --notes-file .github/versionstext.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}

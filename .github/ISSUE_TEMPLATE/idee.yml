@@ -1,0 +1,12 @@
+name: Idee
+description: Was dir in Beetzeit fehlt
+body:
+  - type: textarea
+    id: idee
+    attributes:
+      label: Was möchtest du mit Beetzeit tun, das noch nicht geht?
+      description: >-
+        Beetzeit bleibt kostenlos und läuft ohne Konto und ohne eigenen Server. Fotoerkennung, KI und Community gehören
+        deshalb nicht dazu.
+    validations:
+      required: true

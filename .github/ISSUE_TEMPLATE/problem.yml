@@ -1,0 +1,24 @@
+name: Etwas klappt nicht
+description: Ein Fehler, eine unverständliche Stelle oder eine falsche Angabe zu einer Pflanze
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Danke, dass du dir die Zeit nimmst! Was du hier schreibst, kann jeder lesen. Häng deshalb keine Sicherung deines
+        Gartens an, wenn darin Fotos oder Persönliches aus dem Tagebuch stehen.
+  - type: textarea
+    id: was
+    attributes:
+      label: Was ist passiert, und was hättest du erwartet?
+      description: Am besten Schritt für Schritt. Ein Bild vom Bildschirm hilft sehr.
+    validations:
+      required: true
+  - type: input
+    id: geraet
+    attributes:
+      label: Welches Gerät und welcher Browser?
+      placeholder: zum Beispiel Laptop mit Windows 11, Firefox
+  - type: input
+    id: version
+    attributes:
+      label: Wann hast du Beetzeit heruntergeladen?

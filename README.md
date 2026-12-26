@@ -4,7 +4,11 @@
 
 Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verlässt das Gerät nicht.
 
-> **Stand: in Entwicklung.** Eigene Beete lassen sich anlegen, von Hand oder automatisch bepflanzen und speichern.
+**[Beetzeit.zip herunterladen](https://github.com/Borstwerk/Beetzeit/releases/latest/download/Beetzeit.zip)**, entpacken,
+`Beetzeit.html` doppelklicken, fertig.
+
+> **Stand: in Entwicklung.** Alles, was hier steht, funktioniert. Ausprobiert haben es aber erst wenige Leute. Klappt
+> etwas nicht oder ist etwas unverständlich, [sag bitte Bescheid](https://github.com/Borstwerk/Beetzeit/issues/new/choose).
 
 ![Das Beet im August](docs/bilder/beet.jpg)
 
@@ -74,8 +78,8 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
   Jahr gebracht hat.
 - **Dein Garten bleibt deiner.** Gespeichert wird im Browser, dazu gibt es eine Sicherungsdatei. Ist viel
   dazugekommen, erinnert Beetzeit ans Sichern. Jede Änderung lässt sich rückgängig machen.
-- **151 Pflanzen im Katalog.** Gemüse, Kräuter, Blumen und Beerensträucher. 145 sind mit Fachquellen abgeglichen, etwa der Bayerischen Gartenakademie. Was belegt ist
-  und was Richtwert bleibt, steht in [docs/PFLANZENDATEN.md](docs/PFLANZENDATEN.md).
+- **151 Pflanzen im Katalog.** Gemüse, Kräuter, Blumen und Beerensträucher. 145 sind mit Fachquellen abgeglichen, etwa
+  der Bayerischen Gartenakademie. Was belegt ist und was Richtwert bleibt, steht in [docs/PFLANZENDATEN.md](docs/PFLANZENDATEN.md).
 
 ![Dasselbe Beet im Mai, August, Oktober und Dezember](docs/bilder/jahreszeiten.jpg)
 
@@ -107,7 +111,7 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
 
 ## Benutzen
 
-`Beetzeit.zip` entpacken und `Beetzeit.html` doppelklicken. Mehr braucht es nicht: keine Installation, kein Internet, nur
+[`Beetzeit.zip`](https://github.com/Borstwerk/Beetzeit/releases/latest/download/Beetzeit.zip) entpacken und `Beetzeit.html` doppelklicken. Mehr braucht es nicht: keine Installation, kein Internet, nur
 einen aktuellen Browser. Wer mag, öffnet Beetzeit im eigenen WLAN auch auf dem Handy: `Handy.cmd` im ZIP zeigt unter
 Windows die Adresse dafür an. Alles Weitere steht in der [Anleitung](tools/zip/Anleitung.txt), die im ZIP liegt.
 

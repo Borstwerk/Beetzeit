@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -21,3 +22,36 @@ jobs:
       - run: npm run check
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
+      - run: npm run zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zip
+          path: dist/Beetzeit.zip
+          retention-days: 7
+
+  andere-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps firefox webkit
+      - run: npm run build
+      - run: npx playwright test --config playwright.andere.config.ts
+
+  # Den Zusatz fürs Handy gibt es nur für Windows, also muss er dort laufen, so wie er im ZIP liegt.
+  windows:
+    needs: pruefen
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: zip
+      - run: tests/windows/phone.ps1 -Zip Beetzeit.zip
+        shell: powershell

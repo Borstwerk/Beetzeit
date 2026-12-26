@@ -17,6 +17,13 @@ const LICENSES = [
   ['Schrift Figtree', 'node_modules/@fontsource/figtree/LICENSE'],
   ['Schrift Gabarito', 'node_modules/@fontsource/gabarito/LICENSE'],
 ];
+const DATA_SOURCES = `Daten
+=====
+
+Die Termine je Ort sind aus Beobachtungen des Deutschen Wetterdienstes berechnet (https://opendata.dwd.de/), die
+Ortsnamen stammen von GeoNames (https://www.geonames.org/) und sind gekürzt. Schaltest du die Wetterwarnung ein, kommt
+die Vorhersage von Open-Meteo (https://open-meteo.com/).
+Alles unter CC BY 4.0: https://creativecommons.org/licenses/by/4.0/deed.de`;
 
 async function main() {
   const licenses = await Promise.all(
@@ -26,7 +33,7 @@ async function main() {
     Beetzeit: {
       'Beetzeit.html': strToU8(await readText('dist/Beetzeit.html')),
       'Anleitung.txt': strToU8(forNotepad(await readText('tools/zip/Anleitung.txt'))),
-      'Lizenzen.txt': strToU8(forNotepad(licenses.join('\n\n'))),
+      'Lizenzen.txt': strToU8(forNotepad([...licenses, DATA_SOURCES].join('\n\n'))),
       'Handy.cmd': strToU8(withWindowsLines(await readText('tools/zip/Handy.cmd'))),
       Technik: { 'handy.ps1': strToU8(forNotepad(await readText('tools/zip/handy.ps1'))) },
     },
