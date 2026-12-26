@@ -1,7 +1,7 @@
 import type { Bed } from '../domain/types';
 import { button, h } from './dom';
 
-export interface MastheadActions {
+interface MastheadActions {
   readonly onSelectBed: (bedId: string) => void;
   readonly onChangeYear: (step: 1 | -1) => void;
   readonly onUndo: () => void;
@@ -18,7 +18,7 @@ export interface MastheadState {
   readonly notice: string;
 }
 
-export interface Masthead {
+interface Masthead {
   readonly element: HTMLElement;
   update(state: MastheadState): void;
 }

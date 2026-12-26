@@ -35,7 +35,7 @@ export function withoutBed(garden: Garden, bedId: string): Pick<Garden, 'journal
   };
 }
 
-export interface PlantHarvest {
+interface PlantHarvest {
   readonly plantId: string;
   /** Gewogenes und Gezähltes lässt sich nicht zusammenrechnen, deshalb höchstens eine Angabe je Einheit. */
   readonly harvests: readonly Harvest[];

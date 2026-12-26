@@ -1,5 +1,5 @@
 /** Wie viel Erde eine Pflanze unter sich braucht. */
-export interface SoilNeed {
+interface SoilNeed {
   readonly cm: number;
   /** Leer: Richtwert ohne Beleg. */
   readonly sources: readonly string[];

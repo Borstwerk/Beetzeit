@@ -14,7 +14,7 @@ export type Start =
   | { readonly kind: 'piece'; readonly one: string; readonly many: string; readonly step: string };
 
 /** Woran sich eine Pflanze festhält. */
-export interface Support {
+interface Support {
   readonly need: string;
   readonly step: string;
   /** Wie es auf der Einkaufsliste heißt. */
@@ -23,7 +23,7 @@ export interface Support {
 }
 
 /** Handgriffe für Leute, die noch nie gegärtnert haben. */
-export interface Handling {
+interface Handling {
   readonly start: Start;
   /** Was außer Pflanze, Schaufel und Gießkanne nötig ist, mit dem Handgriff dazu. */
   readonly support?: Support;

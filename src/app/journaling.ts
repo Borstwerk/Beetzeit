@@ -10,7 +10,7 @@ import { importPhoto } from './photoImport';
 import type { PhotoStore } from './photoStore';
 import type { Store } from './state';
 
-export interface Journaling {
+interface Journaling {
   /** Neuer Eintrag, auf Wunsch gleich zu einer Pflanze. */
   readonly write: (planting?: Planting) => void;
   readonly open: () => void;

@@ -2,7 +2,7 @@ import { CanvasTexture, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace }
 
 export const SIGN_FONT = 'Gabarito, sans-serif';
 
-export interface SignColors {
+interface SignColors {
   readonly plate: string;
   readonly ink: string;
 }

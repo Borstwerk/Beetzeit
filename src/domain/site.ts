@@ -22,7 +22,7 @@ const USUAL_SITE = { cols: 32, rows: 24 } as const;
 const WALKWAY = 2;
 const GROWTH_STEP = 8;
 
-export interface ThingKind {
+interface ThingKind {
   /** Größe beim Einfügen, in Feldern. */
   readonly w: number;
   readonly h: number;

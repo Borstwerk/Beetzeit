@@ -2,7 +2,7 @@ import type { StoneFields } from '../../domain/types';
 import { STONE_FIELDS } from '../../domain/plantingStones';
 import { h } from '../dom';
 
-export interface EdgeSelect {
+interface EdgeSelect {
   readonly element: HTMLElement;
   /** `undefined` ohne Pflanzsteine. */
   readonly stoneFields: StoneFields | undefined;

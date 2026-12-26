@@ -8,13 +8,13 @@ export interface Town {
 }
 
 /** So stehen Orte in der Datei: „Worpswede;Osterholz-Scharmbeck:31“, die Zahl nennt die Einwohner in Tausend. */
-export interface TownGroup {
+interface TownGroup {
   readonly district: string;
   readonly station: string;
   readonly towns: string;
 }
 
-export type TownSearch = (query: string, limit: number) => Town[];
+type TownSearch = (query: string, limit: number) => Town[];
 
 interface SearchEntry {
   readonly town: Town;

@@ -10,7 +10,7 @@ const VIEWS: readonly { id: View; label: string }[] = [
   { id: 'plan', label: 'Plan' },
 ];
 
-export interface ViewSwitch {
+interface ViewSwitch {
   readonly element: HTMLElement;
   /** `gardenLabel` nennt, was in 3D zu sehen ist: ein Beet, ein Topf oder mehrere. */
   update(view: View, is3DAvailable: boolean, gardenLabel: string): void;

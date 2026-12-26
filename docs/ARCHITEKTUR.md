@@ -28,6 +28,10 @@ app     verbindet alles, hält den Zustand
 **Der Zustand liegt an einer Stelle.** `Store` hält Garten, Tag, Ansicht und Auswahl. Regler, Seitenleiste und Szene
 werden daraus gezeichnet und melden Änderungen nur dorthin.
 
+**`main.ts` verbindet nur.** `openingState.ts` liest, womit die Seite aufgeht. `navigating.ts` ändert, was zu sehen und
+gewählt ist, `gardenEditor.ts` den Garten selbst. `flows.ts` stellt die Abläufe mit Dialogen zusammen, `views.ts` zeichnet
+die Oberfläche aus dem Zustand.
+
 **Der Garten ist unveränderlich.** Jede Änderung in `GardenEditor` erzeugt einen neuen Stand. Dadurch ist „Rückgängig“
 nur eine Liste früherer Stände, und die Szene erkennt am Vergleich, welche Pflanzungen sie neu bauen muss.
 
@@ -56,7 +60,8 @@ Gemüseerde statt vom Harken.
 
 **Töpfe stehen zusammen, Beete für sich.** `bedGroup.ts` sagt, was gemeinsam im Bild steht. Danach richten sich
 3D-Ansicht, Zeitleiste und Aufgaben, der Plan zeigt nur den gewählten Topf. In der Szene ist jedes Gefäß ein eigener
-`BedStand`, ein einzelnes Beet ist darum nur eine Gruppe mit einem Mitglied. `arrangement.ts` verteilt die Töpfe auf
+`BedStand`, ein einzelnes Beet ist darum nur eine Gruppe mit einem Mitglied. `bedStands.ts` stellt sie auf, `GardenScene`
+kümmert sich um Kamera, Licht und Boden. `arrangement.ts` verteilt die Töpfe auf
 gleich lange Reihen, große nach hinten. Es zählt nur das Gefäß, nicht was darin wächst. So wandert kein Topf, wenn sich
 der Plan ändert.
 
@@ -95,7 +100,7 @@ deshalb Programm, Schriften und Ortsdaten in `Beetzeit.html`, gut 2 MB groß.
 **Die Bedienung liegt über dem Bild.** Auf großen Bildschirmen füllt die Szene das ganze Fenster, Regler und
 Seitenleiste schweben als Karten darüber. Wie viel sie verdecken, steht nur im Stylesheet, als Innenabstand von
 `.canvas-host`. `CameraRig` bekommt daraus die freie Fläche, `framing.ts` rückt den Garten hinein. Den Farbton der Jahreszeit setzt
-`main.ts` als `--season`, alle Hintergründe leiten sich davon ab.
+`stage.ts` als `--season`, alle Hintergründe leiten sich davon ab.
 
 **Pflanzen entstehen im Code.** 16 Wuchsformen decken den ganzen Katalog ab. Eine neue Pflanze braucht nur Daten, kein
 Modell. Das spart Ladezeit und Lizenzfragen.

@@ -6,7 +6,7 @@ import type { Region } from './region';
 import { earliestStart } from './schedule';
 import type { Bed, BedCover, Garden, GardenDay, Planting } from './types';
 
-export interface CoverChange {
+interface CoverChange {
   /** Der Garten mit dem neuen Schutz. */
   readonly garden: Garden;
   readonly bed: Bed;

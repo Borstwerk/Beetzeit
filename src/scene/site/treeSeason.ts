@@ -1,7 +1,7 @@
 import { Color } from 'three';
 import type { DayOfYear } from '../../domain/types';
 
-export interface Foliage {
+interface Foliage {
   /** Anteil der Blätter, die gerade am Baum hängen, von 0 bis 1. */
   readonly amount: number;
   readonly color: Color;

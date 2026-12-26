@@ -8,7 +8,7 @@ import type { Task } from './season';
 import type { Bed, BedCover, Plant, Planting, Spacing } from './types';
 
 /** Eine Aufgabe, Schritt für Schritt erklärt für Leute ohne Vorwissen. */
-export interface Guide {
+interface Guide {
   readonly needs: readonly string[];
   readonly steps: readonly string[];
   readonly caution?: string;

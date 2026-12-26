@@ -193,7 +193,7 @@ export function sunText(hours: number): string {
   return 'Hier ist es für Gemüse zu schattig. Ein anderer Platz lohnt sich.';
 }
 
-export const COVER_LABEL: Readonly<Record<BedCover, string>> = {
+const COVER_LABEL: Readonly<Record<BedCover, string>> = {
   fleece: 'mit Vlies',
   coldFrame: 'Frühbeet',
   greenhouse: 'im Gewächshaus',

@@ -1,17 +1,7 @@
-import type { BedGroup } from '../domain/bedGroup';
-import type { BedYear } from '../domain/bedYear';
-import type { GardenLayout } from '../domain/site';
 import { LATITUDE } from '../domain/shade';
-import type { Area } from '../domain/types';
+import type { SceneBeds } from '../scene/bedStands';
+import type { Navigation } from './navigating';
 import type { AppState, Store } from './state';
-
-/** Was die Ansichten zeigen: alles im Bild und das gewählte Beet darin. */
-export interface ShownBeds {
-  readonly group: BedGroup;
-  readonly current: BedYear;
-  /** Wo alles steht. Nur, wenn der ganze Garten zu sehen ist. */
-  readonly layout: GardenLayout | undefined;
-}
 
 /** Vormittagslicht: hoch genug für den ganzen Sommer, mit sichtbaren Schatten. */
 const SHADOW_HOUR = 10;
@@ -19,10 +9,8 @@ const SHADOW_HOUR = 10;
 interface SceneHostOptions {
   readonly store: Store;
   readonly container: HTMLElement;
-  readonly viewBeds: (state: AppState) => ShownBeds;
-  readonly onSelect: (plantingId: string | undefined) => void;
-  readonly onOpenBed: (bedId: string) => void;
-  readonly onPickCell: (cell: Pick<Area, 'x' | 'y'>, bedId: string) => void;
+  readonly viewBeds: (state: AppState) => SceneBeds;
+  readonly navigation: Navigation;
 }
 
 /** Aus der Nähe steht die Sonne immer gleich, nur im ganzen Garten wandert sie mit dem Regler. */
@@ -31,8 +19,12 @@ function hourOf({ view, hour }: AppState): number {
 }
 
 /** Lädt die 3D-Ansicht nach. Gelingt das nicht, bleibt der Plan als vollwertige Ansicht. */
-export async function startScene(options: SceneHostOptions): Promise<void> {
-  const { store, container, viewBeds, onSelect, onOpenBed, onPickCell } = options;
+export async function startScene({
+  store,
+  container,
+  viewBeds,
+  navigation,
+}: SceneHostOptions): Promise<void> {
   try {
     const [{ GardenScene }] = await Promise.all([
       import('../scene/gardenScene'),
@@ -42,25 +34,26 @@ export async function startScene(options: SceneHostOptions): Promise<void> {
     const scene = new GardenScene({
       container,
       latitude: LATITUDE,
-      ...viewBeds(store.state),
+      beds: viewBeds(store.state),
       day: store.state.day,
       hour: hourOf(store.state),
       onPick: (pick) => {
-        if (pick.kind === 'cell') onPickCell(pick, pick.bedId);
-        else if (pick.kind === 'bed') onOpenBed(pick.bedId);
-        else onSelect(pick.kind === 'planting' ? pick.id : undefined);
+        if (pick.kind === 'cell') navigation.pickArea({ x: pick.x, y: pick.y, w: 1, h: 1 }, pick.bedId);
+        else if (pick.kind === 'bed') navigation.openBed(pick.bedId);
+        else navigation.select(pick.kind === 'planting' ? pick.id : undefined);
       },
     });
 
-    let shown: Pick<AppState, 'selectedId' | 'area'> & Partial<ShownBeds> = {
+    let shown: Pick<AppState, 'selectedId' | 'area'> & Partial<SceneBeds> = {
       selectedId: undefined,
       area: undefined,
     };
     const sync = (state: AppState): void => {
-      const { group, current, layout } = viewBeds(state);
+      const beds = viewBeds(state);
+      const { group, current } = beds;
       const { selectedId, area } = state;
       const isRedrawn = group !== shown.group || current !== shown.current;
-      if (isRedrawn) scene.setBeds(group, current, layout);
+      if (isRedrawn) scene.setBeds(beds);
       if (isRedrawn || selectedId !== shown.selectedId || area !== shown.area) {
         scene.select(current.plantings.find((planting) => planting.id === selectedId));
         if (area) scene.mark(area);

@@ -24,7 +24,7 @@ const CITIES: readonly (Position & { name: string })[] = [
   { name: 'München', lat: 48.14, lon: 11.58 },
 ];
 
-export interface RegionMap {
+interface RegionMap {
   readonly element: SVGSVGElement;
   mark(place: Place | undefined): void;
 }

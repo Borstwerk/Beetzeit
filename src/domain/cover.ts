@@ -3,7 +3,7 @@ import { FROST_SENSITIVE_FROM, SOIL_IS_WORKABLE } from './region';
 import type { BedCover, DayOfYear, Plant } from './types';
 
 /** Wie viele Tage früher es unter einem Schutz losgeht, siehe docs/PFLANZENDATEN.md. */
-export interface HeadStart {
+interface HeadStart {
   /** Für alles, was etwas Frost verträgt, etwa Salat und Radieschen. */
   readonly hardy: number;
   /** Für alles, was keinen Frost verträgt, etwa Tomaten. */
@@ -12,7 +12,7 @@ export interface HeadStart {
   readonly tenderFrom: DayOfYear;
 }
 
-export const HEAD_START: Readonly<Record<BedCover, HeadStart>> = {
+const HEAD_START: Readonly<Record<BedCover, HeadStart>> = {
   fleece: { hardy: 14, tender: 7, tenderFrom: dayOf(1, 5) },
   coldFrame: { hardy: 21, tender: 14, tenderFrom: dayOf(25, 4) },
   greenhouse: { hardy: 28, tender: 21, tenderFrom: dayOf(15, 4) },

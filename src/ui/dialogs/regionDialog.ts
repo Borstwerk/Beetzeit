@@ -4,9 +4,10 @@ import { createTownSearch, type Town } from '../../domain/towns';
 import { button, h } from '../dom';
 import { springText } from '../wording';
 import { openDialog } from './dialog';
+import { closeButton, dialogActions, submitButton } from './formParts';
 import { createRegionMap } from './regionMap';
 
-export interface RegionDialogOptions {
+interface RegionDialogOptions {
   readonly places: readonly Place[];
   readonly towns: readonly Town[];
   /** Zeitraum der Beobachtungen, z. B. [2016, 2025]. */
@@ -29,97 +30,128 @@ interface Option {
 }
 
 /** Lässt den eigenen Ort suchen oder auf der Karte antippen und findet dazu den Beobachtungsort. */
-export function openRegionDialog({
-  places,
-  towns,
-  years,
-  region,
-}: RegionDialogOptions): Promise<Region | undefined> {
+export function openRegionDialog(options: RegionDialogOptions): Promise<Region | undefined> {
   return openDialog<Region>('Wo liegt dein Garten?', (close) => {
-    const searchTowns = createTownSearch(towns);
-    const placesByName = new Map(places.map((place) => [place.name, place]));
-    let chosen = places.find(
-      ({ name, starts }) => name === region.name && String(starts) === String(region.starts),
-    );
-
-    const submit = h('button', { class: 'primary-button', attributes: { type: 'submit' } }, 'Übernehmen');
-    const results = h('ul', { class: 'place-list' });
-    const summary = h('p', { class: 'place-summary', attributes: { role: 'status' } });
-    const moreHint = h(
-      'p',
-      { class: 'quiet', attributes: { hidden: '' } },
-      'Es gibt noch mehr Treffer. Schreib weiter oder ergänze den Landkreis.',
-    );
-    const map = createRegionMap(places, (position) => {
-      search.value = '';
-      moreHint.hidden = true;
-      showOptions(nearestPlaces(places, position, MAX_NEARBY).map(placeOption));
-      // Auf dem Handy steht die Auswahl über der Karte und kann aus dem Bild gescrollt sein.
-      search.scrollIntoView({ block: 'nearest' });
+    const submit = submitButton('Übernehmen');
+    const choice = createPlaceChoice(options, (place) => {
+      submit.disabled = !place;
     });
-
-    const choose = (option: Option | undefined): void => {
-      chosen = option?.place;
-      submit.disabled = !option;
-      summary.textContent = option ? summaryText(option) : '';
-      map.mark(chosen);
-    };
-    const showOptions = (options: readonly Option[]): void => {
-      results.replaceChildren(...options.map((option, index) => optionItem(option, index === 0, choose)));
-      choose(options[0]);
-    };
-    const townOption = ({ name, district, station }: Town): Option[] => {
-      const place = placesByName.get(station);
-      return place ? [{ title: name, detail: district, place }] : [];
-    };
-
-    const search = h('input', {
-      class: 'search',
-      attributes: {
-        type: 'search',
-        placeholder: 'Ort suchen',
-        'aria-label': 'Ort suchen',
-        autocomplete: 'off',
-      },
-    });
-    search.addEventListener('input', () => {
-      // Einer mehr als gezeigt wird, um zu merken, ob es weitere gibt.
-      const found = searchTowns(search.value, MAX_RESULTS + 1);
-      showOptions(found.slice(0, MAX_RESULTS).flatMap(townOption));
-      const query = search.value.trim();
-      if (found.length === 0 && query) {
-        summary.textContent = `„${query}“ steht nicht im Verzeichnis. Tippe auf der Karte in deine Gegend.`;
-      }
-      moreHint.hidden = found.length <= MAX_RESULTS;
-    });
-    showOptions(chosen ? [placeOption(chosen)] : []);
-
     const form = h(
       'form',
       { class: 'region-form' },
       h('p', {}, 'Such deinen Ort oder tippe auf die Karte. Dann passen die Termine zu deiner Gegend.'),
-      h('div', { class: 'region-choice' }, search, results, moreHint, summary),
-      h('div', { class: 'region-overview' }, map.element, mapLegend()),
-      sourceNote(years),
-      h(
-        'div',
-        { class: 'dialog-actions' },
-        region !== GERMANY &&
+      ...choice.elements,
+      sourceNote(options.years),
+      dialogActions(
+        options.region !== GERMANY &&
           button('Ohne Ort', 'plain-button', () => {
             close(GERMANY);
           }),
-        button('Abbrechen', 'plain-button', () => {
-          close();
-        }),
+        closeButton('Abbrechen', close),
         submit,
       ),
     );
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      if (chosen) close({ name: chosen.name, starts: chosen.starts });
+      const place = choice.chosen();
+      if (place) close({ name: place.name, starts: place.starts });
     });
     return [form];
   });
+}
+
+interface PlaceChoice {
+  readonly elements: readonly HTMLElement[];
+  readonly chosen: () => Place | undefined;
+}
+
+/** Suchfeld, Trefferliste und Karte. Beide Wege führen zur selben Auswahl. */
+function createPlaceChoice(
+  { places, towns, region }: RegionDialogOptions,
+  onChoose: (place: Place | undefined) => void,
+): PlaceChoice {
+  let chosen = places.find(
+    ({ name, starts }) => name === region.name && String(starts) === String(region.starts),
+  );
+  const results = h('ul', { class: 'place-list' });
+  const summary = h('p', { class: 'place-summary', attributes: { role: 'status' } });
+  const moreHint = h(
+    'p',
+    { class: 'quiet', attributes: { hidden: '' } },
+    'Es gibt noch mehr Treffer. Schreib weiter oder ergänze den Landkreis.',
+  );
+  const map = createRegionMap(places, (position) => {
+    search.value = '';
+    moreHint.hidden = true;
+    showOptions(nearestPlaces(places, position, MAX_NEARBY).map(placeOption));
+    // Auf dem Handy steht die Auswahl über der Karte und kann aus dem Bild gescrollt sein.
+    search.scrollIntoView({ block: 'nearest' });
+  });
+  const choose = (option: Option | undefined): void => {
+    chosen = option?.place;
+    summary.textContent = option ? summaryText(option) : '';
+    map.mark(chosen);
+    onChoose(chosen);
+  };
+  const showOptions = (options: readonly Option[]): void => {
+    results.replaceChildren(...options.map((option, index) => optionItem(option, index === 0, choose)));
+    choose(options[0]);
+  };
+  const search = createSearch(places, towns, ({ query, options, hasMore }) => {
+    showOptions(options);
+    moreHint.hidden = !hasMore;
+    if (options.length === 0 && query) {
+      summary.textContent = `„${query}“ steht nicht im Verzeichnis. Tippe auf der Karte in deine Gegend.`;
+    }
+  });
+  showOptions(chosen ? [placeOption(chosen)] : []);
+
+  return {
+    elements: [
+      h('div', { class: 'region-choice' }, search, results, moreHint, summary),
+      h('div', { class: 'region-overview' }, map.element, mapLegend()),
+    ],
+    chosen: () => chosen,
+  };
+}
+
+interface Found {
+  readonly query: string;
+  readonly options: readonly Option[];
+  readonly hasMore: boolean;
+}
+
+/** Suchfeld für alle Orte. Zu jedem gehört der nächste Beobachtungsort. */
+function createSearch(
+  places: readonly Place[],
+  towns: readonly Town[],
+  onSearch: (found: Found) => void,
+): HTMLInputElement {
+  const searchTowns = createTownSearch(towns);
+  const placesByName = new Map(places.map((place) => [place.name, place]));
+  const townOption = ({ name, district, station }: Town): Option[] => {
+    const place = placesByName.get(station);
+    return place ? [{ title: name, detail: district, place }] : [];
+  };
+  const search = h('input', {
+    class: 'search',
+    attributes: {
+      type: 'search',
+      placeholder: 'Ort suchen',
+      'aria-label': 'Ort suchen',
+      autocomplete: 'off',
+    },
+  });
+  search.addEventListener('input', () => {
+    // Einer mehr als gezeigt wird, um zu merken, ob es weitere gibt.
+    const found = searchTowns(search.value, MAX_RESULTS + 1);
+    onSearch({
+      query: search.value.trim(),
+      options: found.slice(0, MAX_RESULTS).flatMap(townOption),
+      hasMore: found.length > MAX_RESULTS,
+    });
+  });
+  return search;
 }
 
 function placeOption(place: Place): Option {

@@ -16,7 +16,7 @@ type Size = Pick<Bed, 'cols' | 'rows'>;
 type CellTest = (x: number, y: number) => boolean;
 
 export const SOIL = '#';
-export const NO_SOIL = '.';
+const NO_SOIL = '.';
 /** Ein Meter: So breite Streifen lassen sich von einer Seite noch bearbeiten. */
 const MAX_ARM = 4;
 /** So viele Felder weit reicht ein Arm vom Rand aus, also 75 cm. */

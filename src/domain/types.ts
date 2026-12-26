@@ -13,7 +13,7 @@ export type MonthRange = readonly [from: number, to: number];
 /** Wie gut eine Aussage gestützt ist. */
 export type Evidence = 'proven' | 'experience' | 'disputed';
 
-export type NutrientDemand = 'high' | 'medium' | 'low' | 'none';
+type NutrientDemand = 'high' | 'medium' | 'low' | 'none';
 
 export type PlantCategory = 'vegetable' | 'fruit' | 'herb' | 'companion';
 

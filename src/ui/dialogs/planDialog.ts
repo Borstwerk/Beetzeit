@@ -3,6 +3,7 @@ import type { Plan } from '../../domain/planner';
 import type { Plant, PlantCategory, Planting } from '../../domain/types';
 import { button, h, swatch } from '../dom';
 import { openDialog } from './dialog';
+import { closeButton, dialogActions, submitButton } from './formParts';
 import { byPlant, listText, plantLine } from './planLines';
 
 export interface PlanWishes {
@@ -78,7 +79,7 @@ function wishStep(
   onDone: (wishes: PlanWishes) => void,
 ): HTMLElement[] {
   const chosen = new Set(plantIds);
-  const submit = h('button', { class: 'primary-button', attributes: { type: 'submit' } }, 'Plan vorschlagen');
+  const submit = submitButton('Plan vorschlagen');
   const status = h('p', { class: 'quiet', attributes: { role: 'status' } });
   const showChoice = (): void => {
     submit.disabled = chosen.size === 0 && !gaps.checked;
@@ -120,7 +121,7 @@ function wishStep(
     h('div', { class: 'chip-groups' }, ...groups),
     status,
     h('label', { class: 'check' }, gaps, 'Lücken mit Salat, Spinat und Pflanzen für den Boden füllen'),
-    h('div', { class: 'dialog-actions' }, button('Abbrechen', 'plain-button', onCancel), submit),
+    dialogActions(closeButton('Abbrechen', onCancel), submit),
   );
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -171,7 +172,7 @@ function planStep(plan: Plan, onBack: () => void, onAccept: (plan: Plan) => void
     ...(fillers.length > 0 ? [fillerSection(fillers)] : []),
     ...(leftOut.length > 0 ? [leftOutSection(leftOut)] : []),
     h('p', { class: 'quiet' }, 'Was schon im Beet steht, bleibt. Du kannst danach alles einzeln ändern.'),
-    h('div', { class: 'dialog-actions' }, button('Anders wählen', 'plain-button', onBack), accept),
+    dialogActions(button('Anders wählen', 'plain-button', onBack), accept),
   ];
 }
 

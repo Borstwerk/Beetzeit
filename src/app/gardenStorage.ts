@@ -5,7 +5,7 @@ const KEY = 'beetzeit.garten';
 /** Hierhin wandert ein unlesbarer Stand, statt beim nächsten Speichern überschrieben zu werden. */
 const RESCUE_KEY = 'beetzeit.garten.unlesbar';
 
-export type StoredGarden =
+type StoredGarden =
   | { readonly kind: 'none' }
   | { readonly kind: 'garden'; readonly garden: Garden }
   | { readonly kind: 'unreadable' };

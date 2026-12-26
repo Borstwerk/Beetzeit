@@ -8,6 +8,7 @@ import { button, h } from '../dom';
 import { sourceList } from '../sources';
 import { taskText } from '../wording';
 import { openDialog } from './dialog';
+import { dialogActions } from './formParts';
 
 const START_TIMING = (day: string): string => `Geplant für den ${day}. Ein paar Tage später ist auch gut.`;
 
@@ -22,13 +23,13 @@ const TIMING: Readonly<Record<SeasonEventKind, (day: string) => string>> = {
 };
 
 /** Verpasst, und was sich daran noch ändern lässt. */
-export interface Missed {
+interface Missed {
   readonly catchUp: CatchUp;
   readonly today: GardenDay;
 }
 
 /** Stelle im Beet zeigen, neuen Termin setzen oder die Pflanze aus dem Plan nehmen. */
-export type GuideAnswer = 'show' | 'restart' | 'remove';
+type GuideAnswer = 'show' | 'restart' | 'remove';
 
 /** Erklärt eine Aufgabe und bei Verpasstem, ob sie noch geht. */
 export function openGuideDialog(
@@ -48,9 +49,7 @@ export function openGuideDialog(
     ...(missed ? [missedNote(missed, close)] : []),
     // Wofür es zu spät ist, braucht niemand mehr eine Anleitung.
     ...(missed && isTooLate(missed) ? [] : instructions(atNewDate(task, missed), bed)),
-    h(
-      'div',
-      { class: 'dialog-actions' },
+    dialogActions(
       button('Im Beet zeigen', 'plain-button', () => {
         close('show');
       }),

@@ -17,7 +17,7 @@ const SLAB = 2;
 /** Wege unten, Baumkronen oben. */
 const PAINT_ORDER: readonly SiteThing['kind'][] = ['path', 'house', 'shed', 'hedge', 'fence', 'tree'];
 
-export interface SiteMapState {
+interface SiteMapState {
   readonly layout: GardenLayout;
   readonly selectedId: string | undefined;
   /** Steht gerade dort, wo es nicht stehen kann. */

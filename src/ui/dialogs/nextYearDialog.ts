@@ -6,6 +6,7 @@ import type { Bed, Garden, Planting } from '../../domain/types';
 import { button, h } from '../dom';
 import { bedPicture } from '../print/bedPicture';
 import { openDialog } from './dialog';
+import { dialogActions } from './formParts';
 import { byPlant, countOf, listText, plantLine } from './planLines';
 
 /** Im Hochsommer steht das meiste im Beet. */
@@ -45,9 +46,7 @@ export async function openNextYearDialog(garden: Garden, plan: NextYearPlan): Pr
         : []),
       ...(leftOut.length > 0 ? [leftOutSection(leftOut)] : []),
       h('p', { class: 'quiet' }, 'Du kannst danach alles einzeln ändern und freie Stellen füllen lassen.'),
-      h(
-        'div',
-        { class: 'dialog-actions' },
+      dialogActions(
         button('Abbrechen', 'plain-button', () => {
           close(false);
         }),

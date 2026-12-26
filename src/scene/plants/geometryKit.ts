@@ -16,7 +16,7 @@ const UP = new Vector3(0, 1, 0);
 /** Goldener Winkel: So verteilen echte Pflanzen ihre Blätter um den Stängel. */
 export const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
-export interface LeafShape {
+interface LeafShape {
   readonly length: number;
   readonly width: number;
   /** Wie stark die Spitze nach unten hängt, als Anteil der Länge. */
@@ -25,7 +25,7 @@ export interface LeafShape {
   readonly widestAt?: number;
 }
 
-export interface Placement {
+interface Placement {
   readonly at?: Vector3;
   /** Drehung um die Hochachse. */
   readonly turn?: number;
@@ -89,7 +89,7 @@ export function blossom(radius: number, petalColor: string, centerColor: string,
   return combine([...parts, center]);
 }
 
-export function place(geometry: BufferGeometry, placement: Placement): BufferGeometry {
+function place(geometry: BufferGeometry, placement: Placement): BufferGeometry {
   if (placement.lift) geometry.rotateZ(placement.lift);
   if (placement.turn) geometry.rotateY(placement.turn);
   if (placement.at) geometry.translate(placement.at.x, placement.at.y, placement.at.z);

@@ -1,17 +1,12 @@
 import type { BedGroup } from '../../domain/bedGroup';
 import type { BedYear } from '../../domain/bedYear';
-import { overdueEvents } from '../../domain/progress';
-import { natureSeasonAt, type NatureSeason } from '../../domain/region';
-import { eventsBetween, standsOn, type Task } from '../../domain/season';
+import type { NatureSeason } from '../../domain/region';
+import type { Task } from '../../domain/season';
 import type { Area, Garden, GardenDay, Planting } from '../../domain/types';
 import { h } from '../dom';
-import { phaseText } from '../wording';
-import { plantDetails } from './plantDetails';
+import { contentFor } from './panelContent';
 import { createPlantPicker } from './plantPicker';
-import { seasonOverview, soilOverview } from './overview';
-import { siteOverview, type SiteState } from './siteOverview';
-
-const LOOK_AHEAD_DAYS = 14;
+import type { SiteState } from './siteOverview';
 
 export interface PanelActions {
   readonly onSelect: (plantingId: string | undefined) => void;
@@ -81,15 +76,9 @@ export interface PanelState {
   readonly question: NatureSeason | undefined;
 }
 
-export interface Panel {
+interface Panel {
   readonly element: HTMLElement;
   update(state: PanelState): void;
-}
-
-interface Content {
-  /** Ändert sich genau dann, wenn neu gezeichnet werden muss. */
-  readonly key: string;
-  readonly render: () => HTMLElement[];
 }
 
 /** Seitenleiste: Was ist los, was wächst hier, und was passt auf eine freie Stelle? */
@@ -102,57 +91,10 @@ export function createPanel(actions: PanelActions): Panel {
   let shownKey = '';
   let shown: Pick<PanelState, 'group' | 'bedYear'> | undefined;
 
-  const describe = (state: PanelState): Content => {
-    const { group, bedYear, area, isMoving, canShowSoil } = state;
-    const day = Math.round(state.day);
-    const { site } = state;
-    if (site) return { key: `site|${Math.round(state.day)}`, render: () => siteOverview(actions, site, day) };
-    const selected = bedYear.plantings.find((planting) => planting.id === state.selectedId);
-    if (selected) {
-      const phase = phaseText(selected, day, bedYear.region);
-      return {
-        key: ['plant', selected.id, phase, state.today, isMoving, canShowSoil].join('|'),
-        render: () => plantDetails(actions, state, selected, phase),
-      };
-    }
-    if (area) {
-      return {
-        key: ['picker', day, area.x, area.y, area.w, area.h].join('|'),
-        render: () =>
-          picker.render({ garden: state.garden, bed: bedYear.bed, area, day, region: bedYear.region }),
-      };
-    }
-    const present = group.plantings.filter((p) => standsOn(p, day));
-    const presentKey = present.map((planting) => planting.id).join();
-    if (state.isSoilView) {
-      return { key: `soil|${presentKey}`, render: () => soilOverview(actions, state, present) };
-    }
-    const upcoming = eventsBetween(group.events, day, day + LOOK_AHEAD_DAYS);
-    const { allPlantings, region } = group;
-    const overdue = overdueEvents(allPlantings, Math.min(day, state.today), state.today, region);
-    const nature = natureSeasonAt(region, day);
-    const taskKey = [...overdue, ...upcoming].map((event) => `${event.day}${event.planting.id}`).join();
-    return {
-      key: [
-        'season',
-        state.isExample,
-        state.canFillBed,
-        state.needsBackup,
-        nature.start,
-        state.question?.name,
-        presentKey,
-        state.today,
-        overdue.length,
-        taskKey,
-      ].join('|'),
-      render: () => seasonOverview(actions, state, { present, overdue, upcoming, nature }),
-    };
-  };
-
   return {
     element,
     update(state) {
-      const content = describe(state);
+      const content = contentFor(state, actions, picker);
       // Beim Abspielen ändert sich der Tag laufend, der Inhalt aber selten.
       const isSameGarden = state.group === shown?.group && state.bedYear === shown.bedYear;
       if (content.key === shownKey && isSameGarden) return;

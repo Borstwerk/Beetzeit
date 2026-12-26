@@ -26,7 +26,7 @@ export type CatchUp =
   | { readonly kind: 'clear'; readonly nextUp?: Planting };
 
 /** Verpasste Aufgabe, bei der für alle Pflanzungen dasselbe gilt. */
-export interface MissedTask extends Task {
+interface MissedTask extends Task {
   readonly catchUp: CatchUp;
 }
 

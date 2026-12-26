@@ -13,7 +13,7 @@ export async function downloadBackup(garden: Garden, today: GardenDay, store: Ph
   return Object.keys(photos).length === ids.length;
 }
 
-export interface Backup {
+interface Backup {
   readonly garden: Garden;
   readonly photos: Photos;
 }

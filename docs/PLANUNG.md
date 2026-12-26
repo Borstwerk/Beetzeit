@@ -14,11 +14,9 @@ Liste erledigt ist und die Code-Qualität stimmt.
 ### 1. Code aufräumen
 
 - [x] Stylesheet (über 2.000 Zeilen) nach Bausteinen aufteilen, liegt jetzt in `src/app/styles`
-- [ ] Zu lange Funktionen zerlegen, Richtwert höchstens 60 Zeilen: `siteDialog.ts`, `shapeEditor.ts`, `bedDialog.ts`,
-      `planView.ts`, `gardenDialog.ts`, `gardenMenu.ts`, `ownPlantDialog.ts`, `regionDialog.ts`, `entryDialog.ts`,
-      `reminderDialog.ts`, `panel.ts`, `printDialog.ts`
-- [ ] `src/app/main.ts` und `src/scene/gardenScene.ts` verkleinern
-- [ ] Exporte zurücknehmen, die nur in der eigenen Datei gebraucht werden
+- [x] Zu lange Funktionen zerlegen, höchstens 60 Zeilen. ESLint prüft das jetzt
+- [x] `src/app/main.ts` und `src/scene/gardenScene.ts` verkleinern
+- [x] Exporte zurücknehmen, die nur in der eigenen Datei gebraucht werden
 - [ ] Tests im echten Browser ins Projekt holen: gebaute Seite über `file://` öffnen, Beet anlegen, bepflanzen, Garten
       einzeichnen, speichern und neu laden, bei 375 px Breite nichts abgeschnitten, keine Fehler in der Konsole, kein
       Netzabruf

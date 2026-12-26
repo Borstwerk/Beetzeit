@@ -8,7 +8,7 @@ import { openHelpDialog } from '../ui/dialogs/helpDialog';
 import { openWateringDialog } from '../ui/dialogs/wateringDialog';
 import { currentBed, type Store } from './state';
 
-export interface Helping {
+interface Helping {
   /** Einer Pflanze geht es nicht gut. Ohne Angabe geht es um alles, was im Bild wächst. */
   readonly findCause: (planting?: Planting) => void;
   readonly explainWatering: () => void;

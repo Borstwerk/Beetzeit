@@ -4,7 +4,7 @@ import type { Region } from './region';
 import { seasonEvents, standsIn, tasksFrom, type Task } from './season';
 import type { GardenDay, Planting } from './types';
 
-export interface MonthTasks {
+interface MonthTasks {
   /** 1 bis 12 */
   readonly month: number;
   readonly tasks: readonly Task[];

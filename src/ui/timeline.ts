@@ -8,19 +8,19 @@ import { button, h } from './dom';
 import { natureColor } from './natureColors';
 import { taskText } from './wording';
 
-export interface TimelineOptions {
+interface TimelineOptions {
   readonly onScrub: (day: GardenDay) => void;
   readonly onTogglePlay: () => void;
 }
 
-export interface TimelineState {
+interface TimelineState {
   readonly group: BedGroup;
   readonly day: GardenDay;
   readonly isPlaying: boolean;
   readonly selectedId: string | undefined;
 }
 
-export interface Timeline {
+interface Timeline {
   readonly element: HTMLElement;
   update(state: TimelineState): void;
 }

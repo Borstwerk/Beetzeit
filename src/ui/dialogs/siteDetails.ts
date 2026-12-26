@@ -4,7 +4,7 @@ import { button, h } from '../dom';
 import { THING_LABEL, sunText } from '../wording';
 import { cellsIn, metres, metresInput } from './metresInput';
 
-export interface ThingActions {
+interface ThingActions {
   /** Gibt zurück, ob die neue Größe möglich war. */
   readonly onResize: (size: Partial<Pick<SiteThing['area'], 'w' | 'h'>>) => boolean;
   readonly onChangeHeight: (heightM: number) => void;

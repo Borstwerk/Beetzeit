@@ -62,7 +62,7 @@ export function sunHoursIn({ beds, things }: GardenLayout, bed: Bed): number {
   return hours.reduce((sum, value) => sum + value, 0) / hours.length;
 }
 
-export interface SunMap {
+interface SunMap {
   /** Kantenlänge einer Kachel in Feldern. */
   readonly tile: number;
   readonly cols: number;

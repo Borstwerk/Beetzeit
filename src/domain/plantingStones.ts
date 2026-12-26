@@ -4,7 +4,7 @@ import { soilNeedOf } from './catalog/soilNeeds';
 import type { Area, Bed, Plant, StoneFields } from './types';
 
 /** Fläche eines Beets samt den Pflanzsteinen darin. */
-export type StoneGround = BedGround & Pick<Bed, 'stoneFields'>;
+type StoneGround = BedGround & Pick<Bed, 'stoneFields'>;
 
 export const STONE_FIELDS: readonly StoneFields[] = [1, 2, 3, 4];
 /** Übliche Pflanzsteine sind 50 × 25 cm groß und 20 cm hoch. */

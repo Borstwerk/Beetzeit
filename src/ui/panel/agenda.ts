@@ -7,7 +7,7 @@ import { taskText } from '../wording';
 import type { PanelActions } from './panel';
 
 /** Eine Aufgabe, bei Verpasstem mit dem Hinweis, ob sie noch geht. */
-export interface AgendaItem extends Task {
+interface AgendaItem extends Task {
   readonly note?: CatchUpNote | undefined;
   /** In welchem Topf, falls mehrere im Bild stehen. */
   readonly place?: string;

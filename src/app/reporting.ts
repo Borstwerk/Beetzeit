@@ -30,7 +30,7 @@ export function questionFor({ region, reports }: AppState, year: number): Nature
   return year === yearOf(today()) ? currentQuestion(region, reports, today()) : undefined;
 }
 
-export interface Reporting {
+interface Reporting {
   /** „Ja, das sehe ich“: stellt die Naturuhr für dieses Jahr nach und rückt die geplanten Termine mit. */
   readonly confirm: (season: NatureSeason) => void;
   /** Vergisst die letzte Beobachtung dieses Jahres. */

@@ -40,7 +40,7 @@ const HOW_IN_POT = [
 const STONES_DRY_FAST =
   'In den Pflanzsteinen ist wenig Erde, sie trocknet schneller als im Beet. Fühl dort öfter nach.';
 
-export interface WateringTexts {
+interface WateringTexts {
   readonly check: string;
   readonly rhythm: string;
   readonly amount: string | undefined;

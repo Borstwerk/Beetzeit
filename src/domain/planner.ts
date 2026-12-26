@@ -24,7 +24,7 @@ export interface Plan {
 }
 
 /** Ein Wunsch, für den sich kein Platz fand. */
-export interface LeftOut {
+interface LeftOut {
   readonly plant: Plant;
   readonly reason: string;
 }
@@ -44,14 +44,7 @@ interface Crop {
 }
 
 /** Schnelle Kulturen für Frühjahr und Herbst, dazu Gründüngung für alles, was sonst leer bliebe. */
-export const GAP_FILLERS = [
-  'spinat',
-  'radieschen',
-  'pfluecksalat',
-  'feldsalat',
-  'winterportulak',
-  'phacelia',
-];
+const GAP_FILLERS = ['spinat', 'radieschen', 'pfluecksalat', 'feldsalat', 'winterportulak', 'phacelia'];
 
 const MAX_PATCH_CELLS = 24;
 const MAX_HERB_CELLS = 2;

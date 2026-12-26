@@ -17,6 +17,11 @@ export default tseslint.config(
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
     },
   },
+  {
+    files: ['src/**/*.ts'],
+    // Was länger ist, macht meistens mehr als eine Sache.
+    rules: { 'max-lines-per-function': ['error', { max: 60 }] },
+  },
   { files: ['**/*.js'], ...tseslint.configs.disableTypeChecked },
   {
     files: ['tools/**/*.js'],

@@ -15,7 +15,7 @@ export interface Site {
   readonly cover?: BedCover | undefined;
 }
 
-export type Schedule = { readonly period: Period } | { readonly reason: string };
+type Schedule = { readonly period: Period } | { readonly reason: string };
 
 const NO_LIMIT: Period = { from: -Infinity, to: Infinity };
 const LAST_FLOWERS = dayOf(30, 11);
@@ -62,7 +62,7 @@ export function schedulePlant(plant: Plant, day: GardenDay, gap: Period, site: S
 }
 
 /** Eine Gelegenheit, noch anzufangen. */
-export interface Chance {
+interface Chance {
   /** Vom frühesten Beginn bis zum üblichen Abräumen. */
   readonly period: Period;
   readonly latestStart: GardenDay;

@@ -4,8 +4,9 @@ import type { SeasonEventKind } from '../../domain/types';
 import { button, h } from '../dom';
 import { countedText } from '../wording';
 import { openDialog } from './dialog';
+import { checkbox, choices, closeButton, dialogActions, field, selectOf } from './formParts';
 
-export interface ReminderChoice {
+interface ReminderChoice {
   readonly tasks: readonly Task[];
   readonly reminder: ReminderHour;
 }
@@ -21,6 +22,14 @@ const REMINDERS: readonly { readonly label: string; readonly hour: ReminderHour 
   { label: 'Am Abend vorher um 18 Uhr', hour: -6 },
 ];
 
+const DEFAULT_HOUR: ReminderHour = 9;
+
+const INTRODUCTION =
+  'Dein Kalender erinnert dich an alles, was noch ansteht. In jedem Termin steht, wie es geht. ' +
+  'Du bekommst dafür eine Datei, ein Konto brauchst du nicht.';
+const OWN_CALENDAR_ADVICE =
+  'Änderst du später deinen Plan, wandern die Termine nicht mit. Leg am besten einen eigenen Kalender ' +
+  'namens „Garten“ dafür an. Den kannst du löschen und neu füllen.';
 const HOW_TO = [
   ['Outlook oder Apple Kalender', 'Öffne die Datei mit einem Doppelklick.'],
   [
@@ -39,23 +48,18 @@ export function openReminderDialog(
   tasks: readonly Task[],
 ): Promise<ReminderChoice | undefined> {
   return openDialog<ReminderChoice>(`Termine ${year} für deinen Kalender`, (close) => {
-    const groups = GROUPS.map((group) => {
-      const input = h('input', { attributes: { type: 'checkbox' } });
-      input.checked = true;
-      return { ...group, input };
-    });
-    const reminder = h(
-      'select',
-      {},
-      ...REMINDERS.map(({ label, hour }) => h('option', { attributes: { value: String(hour) } }, label)),
+    const groups = GROUPS.map((group) => ({ ...group, input: checkbox(true) }));
+    const reminder = selectOf(
+      REMINDERS.map(({ label, hour }) => ({ value: String(hour), label })),
+      String(DEFAULT_HOUR),
     );
     const chosenTasks = (): Task[] => {
       const kinds = groups.filter(({ input }) => input.checked).flatMap((group) => group.kinds);
       return tasks.filter(({ kind }) => kinds.includes(kind));
     };
     const save = button('', 'primary-button', () => {
-      const { hour } = REMINDERS.find((known) => String(known.hour) === reminder.value) ?? { hour: 9 };
-      close({ tasks: chosenTasks(), reminder: hour });
+      const chosen = REMINDERS.find(({ hour }) => String(hour) === reminder.value);
+      close({ tasks: chosenTasks(), reminder: chosen?.hour ?? DEFAULT_HOUR });
     });
     const showCount = (): void => {
       const count = chosenTasks().length;
@@ -66,45 +70,29 @@ export function openReminderDialog(
     showCount();
 
     return [
-      h(
-        'p',
-        {},
-        tasks.length > 0
-          ? 'Dein Kalender erinnert dich an alles, was noch ansteht. In jedem Termin steht, wie es geht. ' +
-              'Du bekommst dafür eine Datei, ein Konto brauchst du nicht.'
-          : `${year} steht nichts mehr an. Blättere oben ins nächste Jahr, wenn du dort schon geplant hast.`,
-      ),
-      h(
-        'fieldset',
-        { class: 'choices' },
-        h('legend', {}, 'Woran willst du denken?'),
-        ...groups.map(({ label, input }) => h('label', {}, input, label)),
-      ),
-      h('label', { class: 'field' }, 'Wann soll er erinnern?', reminder),
-      h(
-        'section',
-        {},
-        h('h3', {}, 'So kommen die Termine in deinen Kalender'),
-        h(
-          'ul',
-          { class: 'needs' },
-          ...HOW_TO.map(([where, how]) => h('li', {}, h('strong', {}, `${where}: `), how)),
-        ),
-      ),
-      h(
-        'p',
-        { class: 'quiet' },
-        'Änderst du später deinen Plan, wandern die Termine nicht mit. Leg am besten einen eigenen Kalender ' +
-          'namens „Garten“ dafür an. Den kannst du löschen und neu füllen.',
-      ),
-      h(
-        'div',
-        { class: 'dialog-actions' },
-        button('Abbrechen', 'plain-button', () => {
-          close();
-        }),
-        save,
-      ),
+      h('p', {}, tasks.length > 0 ? INTRODUCTION : nothingLeftText(year)),
+      choices('Woran willst du denken?', groups),
+      field('Wann soll er erinnern?', reminder),
+      howToSection(),
+      h('p', { class: 'quiet' }, OWN_CALENDAR_ADVICE),
+      dialogActions(closeButton('Abbrechen', close), save),
     ];
   });
+}
+
+function nothingLeftText(year: number): string {
+  return `${year} steht nichts mehr an. Blättere oben ins nächste Jahr, wenn du dort schon geplant hast.`;
+}
+
+function howToSection(): HTMLElement {
+  return h(
+    'section',
+    {},
+    h('h3', {}, 'So kommen die Termine in deinen Kalender'),
+    h(
+      'ul',
+      { class: 'needs' },
+      ...HOW_TO.map(([where, how]) => h('li', {}, h('strong', {}, `${where}: `), how)),
+    ),
+  );
 }
