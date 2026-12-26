@@ -15,6 +15,8 @@ test('der Zusatz fürs WLAN zeigt Beetzeit und sonst nichts', async ({ page, req
     await expect(page.locator('canvas')).toBeVisible();
     await page.getByRole('button', { name: 'Eigenes Beet anlegen' }).tap();
     await page.getByRole('dialog').getByRole('button', { name: 'Anlegen', exact: true }).tap();
+    // Gespeichert wird, sobald der Dialog zu ist.
+    await expect(page.getByRole('dialog')).toBeHidden();
     await page.reload();
     await expect(page.locator('canvas')).toBeVisible();
     await expect(page.getByText('Das ist ein Beispiel')).toHaveCount(0);
