@@ -19,13 +19,15 @@ export function createPanning(content: HTMLElement): readonly HTMLElement[] {
     move(1);
   });
   const buttons = h('div', { class: 'plan-panning' }, back, on);
+  buttons.hidden = true;
   const update = (): void => {
     const hidden = frame.scrollWidth - frame.clientWidth;
     buttons.hidden = hidden <= 1;
     back.disabled = frame.scrollLeft <= 1;
     on.disabled = frame.scrollLeft >= hidden - 1;
   };
-  const observer = new ResizeObserver(update);
+  // Die Knöpfe verschieben selbst das Bild. Mitten in der Messung meldet Safari das als Fehler.
+  const observer = new ResizeObserver(() => requestAnimationFrame(update));
   observer.observe(frame);
   observer.observe(content);
   frame.addEventListener('scroll', update, { passive: true });

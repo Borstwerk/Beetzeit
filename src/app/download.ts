@@ -3,11 +3,16 @@ export function downloadFile(name: string, text: string, type: string): void {
   downloadBlob(name, new Blob([text], { type }));
 }
 
+const KEEP_MS = 60_000;
+
 export function downloadBlob(name: string, blob: Blob): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
   link.download = name;
   link.click();
-  URL.revokeObjectURL(url);
+  // Manche Browser lesen die Datei erst nach dem Klick.
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, KEEP_MS);
 }

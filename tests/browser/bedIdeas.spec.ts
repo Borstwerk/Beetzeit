@@ -30,5 +30,8 @@ test('das 3D-Bild lässt sich als Datei speichern', async ({ garden }) => {
   const saving = garden.page.waitForEvent('download');
   await garden.press('Bild speichern');
   const picture = await saving;
-  expect(picture.suggestedFilename()).toMatch(/^Beetzeit Beet linksrechts, .*2027\.png$/);
+  // WebKit ersetzt Leerzeichen.
+  const name = picture.suggestedFilename().replaceAll('_', ' ');
+  expect(name).toMatch(/^Beetzeit Beet linksrechts, .*2027\.png$/);
+  expect(await picture.failure()).toBeNull();
 });

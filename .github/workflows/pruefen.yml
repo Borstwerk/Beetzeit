@@ -32,6 +32,13 @@ jobs:
   andere-browser:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { projekt: firefox, browser: firefox }
+          - { projekt: webkit, browser: webkit }
+          - { projekt: webkit-handy, browser: webkit }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,9 +46,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps firefox webkit
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run build
-      - run: npx playwright test --config playwright.andere.config.ts
+      # Firefox zeichnet 3D nur mit Bildschirm, auch wenn der nur gedacht ist.
+      - run: xvfb-run --auto-servernum npx playwright test --config playwright.andere.config.ts --project ${{ matrix.projekt }}
 
   # Den Zusatz fürs Handy gibt es nur für Windows, also muss er dort laufen, so wie er im ZIP liegt.
   windows:
