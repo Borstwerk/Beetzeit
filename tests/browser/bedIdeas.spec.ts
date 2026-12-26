@@ -14,8 +14,7 @@ test('eine Idee füllt das Beet, und das Beet lässt sich kopieren', async ({ ga
   expect(planted).toBeGreaterThan(0);
 
   await garden.press('Mein Garten');
-  await garden.pressInDialog('Testbeet ändern');
-  await garden.pressInDialog('Beet kopieren');
+  await garden.pressInDialog('Testbeet kopieren');
   await expect(garden.page.getByText('„Testbeet 2“ angelegt')).toBeVisible();
   await expect(garden.tiles).toHaveCount(planted);
 });

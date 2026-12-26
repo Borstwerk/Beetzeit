@@ -79,3 +79,16 @@
   background: var(--bad-tint);
   color: var(--bad);
 }
+
+/* Mit zwei Knöpfen wird es auf dem Handy eng, dann rutschen sie unter den Text. */
+.bed-list li:has(.button-row) {
+  flex-wrap: wrap;
+}
+
+.bed-list li:has(.button-row) > span {
+  flex: 1 1 170px;
+}
+
+.bed-list .button-row {
+  margin-top: 0;
+}

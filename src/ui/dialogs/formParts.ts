@@ -49,6 +49,29 @@ export function selectOf(options: readonly SelectOption[], chosen: string): HTML
   return select;
 }
 
+interface OptionGroup {
+  readonly label: string;
+  readonly options: readonly SelectOption[];
+}
+
+/** Auswahl mit Zwischenüberschriften. `first` steht darüber und gehört zu keiner Gruppe. */
+export function groupedSelectOf(
+  first: SelectOption,
+  groups: readonly OptionGroup[],
+  chosen: string,
+): HTMLSelectElement {
+  const select = h(
+    'select',
+    {},
+    optionElement(first),
+    ...groups.map(({ label, options }) =>
+      h('optgroup', { attributes: { label } }, ...options.map(optionElement)),
+    ),
+  );
+  select.value = chosen;
+  return select;
+}
+
 export function optionElement({ value, label }: SelectOption): HTMLOptionElement {
   return h('option', { attributes: { value } }, label);
 }

@@ -1,9 +1,9 @@
 import { yearOf } from '../domain/calendar';
 import { catchUpFor } from '../domain/catchUp';
-import type { TreeChore } from '../domain/fruitTrees';
+import type { WoodyChore } from '../domain/woodyPlants';
 import type { Task } from '../domain/season';
 import { regionInYear } from '../domain/seasonReports';
-import { openGuideDialog, openTreeGuideDialog } from '../ui/dialogs/guideDialog';
+import { openGuideDialog, openWoodyGuideDialog } from '../ui/dialogs/guideDialog';
 import { today } from './clock';
 import type { GardenEditor } from './gardenEditor';
 import type { Navigation } from './navigating';
@@ -14,7 +14,7 @@ export function createGuiding(
   store: Store,
   editor: GardenEditor,
   navigation: Navigation,
-): (task: Task | TreeChore) => void {
+): (task: Task | WoodyChore) => void {
   const showGuide = async (task: Task): Promise<void> => {
     store.update({ isPlaying: false });
     const { garden, region, reports } = store.state;
@@ -30,9 +30,9 @@ export function createGuiding(
     if (answer === 'remove') editor.removePlantings(task.plantings);
     if (answer === 'show') navigation.selectOn(task.plantings[0].id, task.day);
   };
-  const showTreeGuide = async (chore: TreeChore): Promise<void> => {
+  const showWoodyGuide = async (chore: WoodyChore): Promise<void> => {
     store.update({ isPlaying: false });
-    await openTreeGuideDialog(chore, today());
+    await openWoodyGuideDialog(chore, today());
   };
-  return (task) => void (task.kind === 'tree' ? showTreeGuide(task) : showGuide(task));
+  return (task) => void (task.kind === 'woody' ? showWoodyGuide(task) : showGuide(task));
 }

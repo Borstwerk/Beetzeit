@@ -3,7 +3,7 @@ import { missedTasks, type Situation } from '../../domain/catchUp';
 import { bedIdsOf, type Chore, type GardenChore } from '../../domain/chores';
 import { tasksFrom, type SeasonEvent } from '../../domain/season';
 import type { GardenDay } from '../../domain/types';
-import { catchUpNote, treeCatchUp, type CatchUpNote } from '../catchUpText';
+import { catchUpNote, woodyCatchUp, type CatchUpNote } from '../catchUpText';
 import { button, h, withFocusKey } from '../dom';
 import { placeText } from '../wording';
 import { agenda } from './agenda';
@@ -84,7 +84,7 @@ function itemFor(task: Chore, group: BedGroup): PlacedTask {
 /** Bei Bäumen steht dabei, wie lange es noch geht. Eigene Aufgaben kennt nur, wer sie eingetragen hat. */
 function overdueItem(task: GardenChore, today: GardenDay, group: BedGroup): PlacedTask {
   const item = itemFor(task, group);
-  return task.kind === 'tree' ? { ...item, note: catchUpNote(treeCatchUp(task), today) } : item;
+  return task.kind === 'woody' ? { ...item, note: catchUpNote(woodyCatchUp(task), today) } : item;
 }
 
 function byDay<T extends PlacedTask>(items: readonly T[]): T[] {

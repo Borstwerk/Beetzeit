@@ -24,7 +24,6 @@ export function createBedManaging(store: Store, editor: GardenEditor): BedManagi
       resizeProblem(store.state.garden, { id: bed.id, ...details }),
     );
     if (result?.kind === 'save') editor.changeBed({ id: bed.id, ...result.details });
-    if (result?.kind === 'copy') editor.copyBed(bed);
     if (result?.kind === 'remove' && (await confirmRemoval(bed, store.state.garden))) editor.removeBed(bed);
   };
 

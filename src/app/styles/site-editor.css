@@ -153,3 +153,31 @@
 .thing-path rect:not(.site-frame) {
   fill: #d8cfbd;
 }
+
+.site-handle {
+  cursor: nwse-resize;
+}
+
+.site-handle circle {
+  fill: var(--sun);
+  stroke: #fff;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+.site-handle .site-handle-touch {
+  fill: transparent;
+  stroke: none;
+}
+
+.thing-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.thing-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}

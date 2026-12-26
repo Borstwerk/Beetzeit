@@ -1,7 +1,7 @@
 import { plantById, kindOf } from './catalog';
 import { handlingOf, type PlantingDepth, type Start } from './catalog/handling';
 import { careJobFor } from './care';
-import { treeJobFor, type TreeChore } from './fruitTrees';
+import { woodyJobFor, type WoodyChore } from './woodyPlants';
 import { COVER_HELPS_UNTIL, firstStartMonth } from './cover';
 import { dayOfYear, lastDayOf, monthName } from './calendar';
 import { CELL_CM, plantCount } from './garden';
@@ -99,8 +99,8 @@ export function guideFor(
   }
 }
 
-export function treeGuide(chore: TreeChore): Guide {
-  return treeJobFor(chore) ?? NO_GUIDE;
+export function woodyGuide(chore: WoodyChore): Guide {
+  return woodyJobFor(chore) ?? NO_GUIDE;
 }
 
 function startGuide(

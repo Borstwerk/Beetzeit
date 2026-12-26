@@ -46,6 +46,9 @@ export function createGardenMenu(
       case 'editBed':
         beds.edit(result.bed);
         return;
+      case 'copyBed':
+        editor.copyBed(result.bed);
+        return;
       case 'newPlant':
         ownPlants.create();
         return;

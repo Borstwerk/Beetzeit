@@ -157,6 +157,16 @@ describe('Garten bearbeiten', () => {
     expect(names.slice(-3)).toEqual(['Mein Topf', 'Mein Topf 2', 'Mein Topf 3']);
   });
 
+  it('zählt beim Kopieren weiter, statt eine zweite Nummer anzuhängen', () => {
+    open({ beds: [{ ...BED, name: 'Hochbeet 1' }], plantings: [] });
+    for (let count = 0; count < 2; count++) {
+      const [first] = store.state.garden.beds;
+      if (first) editor.copyBed(first);
+    }
+    const names = store.state.garden.beds.map((bed) => bed.name);
+    expect(names).toEqual(['Hochbeet 1', 'Hochbeet 2', 'Hochbeet 3']);
+  });
+
   it('macht beim ersten eigenen Beet dem Beispiel ein Ende, später nicht mehr', () => {
     open(EXAMPLE_GARDEN);
     editor.addBed(DETAILS);

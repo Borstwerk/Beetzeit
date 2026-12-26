@@ -1,10 +1,10 @@
 import { formatDay, formatDayIn, yearOf } from '../../domain/calendar';
 import type { CatchUp } from '../../domain/catchUp';
-import { isTreeChoreDone, type TreeChore } from '../../domain/fruitTrees';
-import { guideFor, treeGuide, type Guide } from '../../domain/guide';
+import { isWoodyChoreDone, type WoodyChore } from '../../domain/woodyPlants';
+import { guideFor, woodyGuide, type Guide } from '../../domain/guide';
 import type { Task } from '../../domain/season';
-import type { Bed, GardenDay, Planting, SeasonEventKind, TreeWork } from '../../domain/types';
-import { catchUpAdvice, catchUpNote, treeCatchUp } from '../catchUpText';
+import type { Bed, GardenDay, Planting, SeasonEventKind, WoodyWork } from '../../domain/types';
+import { catchUpAdvice, catchUpNote, woodyCatchUp } from '../catchUpText';
 import { button, h } from '../dom';
 import { sourceList } from '../sources';
 import { taskText } from '../wording';
@@ -28,7 +28,7 @@ const TIMING: Readonly<Record<SeasonEventKind, (day: string) => string>> = {
     `Geplant für den ${day}. Trägt die Pflanze noch gut, lass sie stehen, bis du den Platz brauchst.`,
 };
 
-const TREE_TIMING: Readonly<Record<TreeWork, (day: string) => string>> = {
+const WOODY_TIMING: Readonly<Record<WoodyWork, (day: string) => string>> = {
   ...TIMING,
   harvest: (day) => `Etwa ab dem ${day}. Entscheidend ist, wie die Früchte aussehen.`,
 };
@@ -64,15 +64,15 @@ export function openGuideDialog(
   ]);
 }
 
-/** Erklärt eine Arbeit an einem Obstbaum. */
-export function openTreeGuideDialog(chore: TreeChore, today: GardenDay): Promise<undefined> {
+/** Erklärt eine Arbeit an einem Baum oder einer Hecke. */
+export function openWoodyGuideDialog(chore: WoodyChore, today: GardenDay): Promise<undefined> {
   const { day, work } = chore;
-  const isMissed = day < today && today <= chore.until && !isTreeChoreDone(chore);
-  const missed = isMissed ? { catchUp: treeCatchUp(chore), today } : undefined;
+  const isMissed = day < today && today <= chore.until && !isWoodyChoreDone(chore);
+  const missed = isMissed ? { catchUp: woodyCatchUp(chore), today } : undefined;
   return openDialog<undefined>(taskText(chore), (close) => [
-    timing(missed ? missedText(day, missed) : TREE_TIMING[work](formatDay(day))),
+    timing(missed ? missedText(day, missed) : WOODY_TIMING[work](formatDay(day))),
     ...(missed ? [h('p', { class: 'note note-good' }, catchUpAdvice(missed.catchUp, today))] : []),
-    ...instructions(treeGuide(chore)),
+    ...instructions(woodyGuide(chore)),
     dialogActions(
       button('Alles klar', 'primary-button', () => {
         close();

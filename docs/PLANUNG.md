@@ -117,6 +117,9 @@ So geht das Veröffentlichen, in dieser Reihenfolge:
 
 ## Schon erledigt
 
+- [x] Hecken aus Beeren und bekannte Bäume ohne Ernte wie die Korkenzieherweide, mit eigenem Aussehen und eigenen
+      Aufgaben. Im Gartenplan lässt sich die Größe jetzt mit einem Punkt aufziehen, und „Kopieren“ steht bei jedem Beet
+      gleich neben „Ändern“. Alles drei fiel beim Einrichten des ersten echten Gartens auf (26. Dezember 2026)
 - [x] Beete mit krummen Maßen wie 154 × 506 cm anlegen. Vorher nahm der Dialog nur 25er-Schritte an, aufgefallen beim
       ersten Testen (26. Dezember 2026)
 - [x] Fünf Sorten Pflanzsteine: schmal, mit Strebe wie eine 8, groß, rund und halbrund (26. Dezember 2026)

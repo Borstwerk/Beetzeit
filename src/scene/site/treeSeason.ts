@@ -1,7 +1,15 @@
 import { Color } from 'three';
 import type { DayOfYear } from '../../domain/types';
 
-interface Foliage {
+/** Farben im Oktober, Anfang November und wenn die letzten Blätter fallen. */
+type Autumn = readonly [string, string, string];
+
+/** Wie das Laub durchs Jahr geht: Es färbt sich und fällt, oder es bleibt immer grün. */
+export type Foliage = { readonly autumn: Autumn } | { readonly evergreen: string };
+
+export const GOLDEN_AUTUMN: Autumn = ['#d19a36', '#c0702c', '#a8602c'];
+
+interface FoliageState {
   /** Anteil der Blätter, die gerade am Baum hängen, von 0 bis 1. */
   readonly amount: number;
   readonly color: Color;
@@ -13,16 +21,16 @@ interface Keyframe {
   readonly color: string;
 }
 
-const KEYFRAMES: readonly Keyframe[] = [
+const keyframes = ([turning, falling, last]: Autumn): readonly Keyframe[] => [
   { day: 1, amount: 0, color: '#a9cc68' },
   { day: 98, amount: 0, color: '#a9cc68' },
   { day: 122, amount: 1, color: '#96c258' },
   { day: 170, amount: 1, color: '#5f9c40' },
   { day: 250, amount: 1, color: '#6b9440' },
-  { day: 285, amount: 0.95, color: '#d19a36' },
-  { day: 308, amount: 0.45, color: '#c0702c' },
-  { day: 328, amount: 0, color: '#a8602c' },
-  { day: 366, amount: 0, color: '#a8602c' },
+  { day: 285, amount: 0.95, color: turning },
+  { day: 308, amount: 0.45, color: falling },
+  { day: 328, amount: 0, color: last },
+  { day: 366, amount: 0, color: last },
 ];
 
 const OPENING_DAYS = 4;
@@ -48,11 +56,13 @@ export function ripenessAt(day: DayOfYear, { start, days }: Span): number | unde
   return Math.min(1, (day - start + RIPENING_DAYS) / RIPENING_DAYS);
 }
 
-/** Laub eines gewöhnlichen Laubbaums: Austrieb im April, Farbe im Oktober, kahl ab Ende November. */
-export function foliageAt(day: DayOfYear): Foliage {
-  const nextIndex = KEYFRAMES.findIndex((frame) => frame.day >= day);
-  const next = KEYFRAMES.at(nextIndex);
-  const previous = KEYFRAMES[nextIndex - 1] ?? next;
+/** Laubabwerfendes treibt im April aus, färbt sich im Oktober und ist ab Ende November kahl. */
+export function foliageAt(day: DayOfYear, foliage: Foliage): FoliageState {
+  if ('evergreen' in foliage) return { amount: 1, color: new Color(foliage.evergreen) };
+  const frames = keyframes(foliage.autumn);
+  const nextIndex = frames.findIndex((frame) => frame.day >= day);
+  const next = frames.at(nextIndex);
+  const previous = frames[nextIndex - 1] ?? next;
   if (!next || !previous) return { amount: 0, color: new Color() };
   const span = next.day - previous.day;
   const progress = span > 0 ? (day - previous.day) / span : 0;

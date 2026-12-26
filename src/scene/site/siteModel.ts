@@ -1,5 +1,4 @@
 import { Group, type Camera, type Object3D } from 'three';
-import { FRUIT_TREES } from '../../domain/catalog/fruitTrees';
 import type { GardenLayout } from '../../domain/site';
 import type { Area, DayOfYear, SiteThing } from '../../domain/types';
 import type { Arrangement, Place } from '../arrangement';
@@ -7,7 +6,8 @@ import { disposeTree } from '../dispose';
 import { CELL } from '../layout';
 import { createSign } from '../sign';
 import { HOUSE, SHED, createBuilding } from './building';
-import { PATH_HEIGHT, createFence, createHedge, createPath } from './flatThings';
+import { PATH_HEIGHT, createFence, createPath } from './flatThings';
+import { createHedge } from './hedge';
 import { createTree, type SeasonalModel } from './tree';
 
 /** Schilder bleiben im Bild immer gleich groß, egal wie weit der Garten weg ist. */
@@ -80,17 +80,17 @@ export class SiteModel {
   }
 }
 
-function createModel({ kind, area, heightM = 0, fruit }: SiteThing): SeasonalModel {
+function createModel({ kind, area, heightM = 0, plant }: SiteThing): SeasonalModel {
   const extent = { width: area.w * CELL, depth: area.h * CELL, height: heightM };
   switch (kind) {
     case 'tree':
-      return createTree(extent, fruit && FRUIT_TREES[fruit]);
+      return createTree(extent, plant);
     case 'house':
       return { object: createBuilding(extent, HOUSE) };
     case 'shed':
       return { object: createBuilding(extent, SHED) };
     case 'hedge':
-      return { object: createHedge(extent) };
+      return createHedge(extent, plant);
     case 'fence':
       return { object: createFence(extent) };
     case 'path':

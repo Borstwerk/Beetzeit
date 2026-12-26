@@ -1,24 +1,24 @@
-import { FRUIT_TREES } from '../../domain/catalog/fruitTrees';
-import { partnerAdvice } from '../../domain/fruitTrees';
+import { WOODY_PLANTS, woodyKindsFor } from '../../domain/catalog/woodyPlants';
+import { partnerAdvice } from '../../domain/woodyPlants';
 import { SITE_LIMITS, THING_KINDS } from '../../domain/site';
-import type { Bed, FruitTreeKind, SiteThing } from '../../domain/types';
+import type { Bed, SiteThing, WoodyKind } from '../../domain/types';
 import { button, h } from '../dom';
 import { sunText, thingLabel } from '../wording';
-import { field, selectOf } from './formParts';
+import { field, groupedSelectOf } from './formParts';
 import { cellsIn, metres, metresInput } from './metresInput';
 
 interface ThingActions {
   /** Gibt zurück, ob die neue Größe möglich war. */
   readonly onResize: (size: Partial<Pick<SiteThing['area'], 'w' | 'h'>>) => boolean;
   readonly onChangeHeight: (heightM: number) => void;
-  readonly onChangeFruit: (fruit: FruitTreeKind | undefined) => void;
+  readonly onChangePlant: (plant: WoodyKind | undefined) => void;
   readonly onTurn: () => void;
   readonly onRemove: () => void;
 }
 
 export function nothingSelected(): HTMLElement[] {
   return [
-    h('p', { class: 'quiet' }, 'Tippe etwas an, um es zu ändern, oder zieh es an einen anderen Platz.'),
+    h('p', { class: 'quiet' }, 'Tippe etwas an, um es zu ändern. Was noch fehlt, wählst du unten aus.'),
   ];
 }
 
@@ -38,7 +38,12 @@ export function thingDetails(
 ): HTMLElement[] {
   return [
     h('h3', {}, thingLabel(thing)),
-    ...(thing.kind === 'tree' ? fruitField(thing, things, actions) : []),
+    ...plantField(thing, things, actions),
+    h(
+      'p',
+      { class: 'quiet' },
+      'Zieh am gelben Punkt, um die Größe zu ändern. Oder miss nach und trag sie ein.',
+    ),
     h(
       'div',
       { class: 'field-row' },
@@ -55,29 +60,67 @@ export function thingDetails(
   ];
 }
 
-const NO_FRUIT = '';
+const UNKNOWN = '';
 
-/** Wer die Obstart kennt, bekommt Termine dazu. Für den Schatten ist sie egal. */
-function fruitField(
-  { fruit }: SiteThing,
+interface PlantQuestion {
+  readonly question: string;
+  readonly unknown: string;
+  readonly withHarvest: string;
+  readonly withoutHarvest: string;
+  readonly benefit: string;
+}
+
+const PLANT_QUESTIONS: Readonly<Partial<Record<SiteThing['kind'], PlantQuestion>>> = {
+  tree: {
+    question: 'Was für ein Baum?',
+    unknown: 'Anderer Baum',
+    withHarvest: 'Mit Obst oder Nüssen',
+    withoutHarvest: 'Ohne Ernte',
+    benefit: 'Kennst du ihn, sagt dir Beetzeit, was daran zu tun ist und wann du ernten kannst.',
+  },
+  hedge: {
+    question: 'Woraus ist die Hecke?',
+    unknown: 'Andere Hecke',
+    withHarvest: 'Mit Beeren',
+    withoutHarvest: 'Ohne Ernte',
+    benefit: 'Weißt du es, sagt dir Beetzeit, wann du sie schneidest und ob es etwas zu ernten gibt.',
+  },
+};
+
+/** Wer die Art kennt, bekommt Termine dazu. Für den Schatten ist sie egal. */
+function plantField(
+  { kind, plant }: SiteThing,
   things: readonly SiteThing[],
-  { onChangeFruit }: ThingActions,
+  { onChangePlant }: ThingActions,
 ): HTMLElement[] {
-  const kinds = Object.keys(FRUIT_TREES) as FruitTreeKind[];
-  const choice = selectOf(
+  const texts = PLANT_QUESTIONS[kind];
+  if (!texts) return [];
+  const kinds = woodyKindsFor(kind);
+  const optionsOf = (hasHarvest: boolean): { value: string; label: string }[] =>
+    kinds
+      .filter((value) => (WOODY_PLANTS[value].fruits !== undefined) === hasHarvest)
+      .map((value) => ({ value, label: plantChoice(kind, value) }));
+  const choice = groupedSelectOf(
+    { value: UNKNOWN, label: texts.unknown },
     [
-      { value: NO_FRUIT, label: 'Kein Obstbaum' },
-      ...kinds.map((kind) => ({ value: kind, label: FRUIT_TREES[kind].name })),
+      { label: texts.withHarvest, options: optionsOf(true) },
+      { label: texts.withoutHarvest, options: optionsOf(false) },
     ],
-    fruit ?? NO_FRUIT,
+    plant ?? UNKNOWN,
   );
   choice.addEventListener('change', () => {
-    onChangeFruit(kinds.find((kind) => kind === choice.value));
+    onChangePlant(kinds.find((value) => value === choice.value));
   });
-  const advice = fruit
-    ? [partnerAdvice(things, fruit), FRUIT_TREES[fruit].hint].filter((text) => text !== undefined)
-    : ['Trägt er Obst, sagt dir Beetzeit, wann er blüht und was zu tun ist.'];
-  return [field('Was für ein Baum?', choice), ...advice.map((text) => h('p', { class: 'quiet' }, text))];
+  const advice = plant
+    ? [partnerAdvice(things, plant), WOODY_PLANTS[plant].hint].filter((text) => text !== undefined)
+    : [texts.benefit];
+  return [field(texts.question, choice), ...advice.map((text) => h('p', { class: 'quiet' }, text))];
+}
+
+/** Bäume heißen wie der Baum, Beerenhecken wie ihre Beeren. */
+function plantChoice(kind: SiteThing['kind'], plant: WoodyKind): string {
+  const { name, fruits } = WOODY_PLANTS[plant];
+  return kind === 'hedge' ? (fruits ?? name) : name;
 }
 
 function sideField(

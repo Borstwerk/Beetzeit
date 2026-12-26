@@ -199,10 +199,15 @@ speichern nur den ersten Tag und die Wiederholung, die einzelnen Termine werden 
 der letzte, damit sich nach dem Urlaub nichts stapelt. `Chore` (`chores.ts`) fasst alle Aufgaben zusammen, darauf bauen
 Liste, Ausdruck und Kalenderdatei.
 
-**Obstbäume stehen im Gartenplan, nicht im Beet.** Ein Baum im Plan (`SiteThing`) kann eine Obstart haben. Dann macht
-`fruitTrees.ts` aus dem Katalog die Arbeiten des Jahres, und die Haken stehen wie bei Pflanzungen am Baum selbst. Eine
-eigene Art Pflanzung wäre falsch: Ein Baum belegt keine Felder, hat keine Fruchtfolge und bleibt für immer. Im 3D-Bild
-blüht er zur mittleren Zeit in Deutschland, so wie sich auch das Laub nicht nach dem Ort richtet.
+**Bäume und Hecken stehen im Gartenplan, nicht im Beet.** Ein Baum oder eine Hecke im Plan (`SiteThing`) kann eine Art
+haben. Dann macht `woodyPlants.ts` aus dem Katalog die Arbeiten des Jahres, und die Haken stehen wie bei Pflanzungen an
+der Sache selbst. Eine eigene Art Pflanzung wäre falsch: Ein Baum belegt keine Felder, hat keine Fruchtfolge und bleibt
+für immer. Im 3D-Bild blüht er zur mittleren Zeit in Deutschland, so wie sich auch das Laub nicht nach dem Ort richtet.
+
+Obstbäume, Bäume ohne Ernte und Hecken haben je eine Datei im Katalog, `WOODY_PLANTS` fasst sie zusammen. Beerenhecken
+schreiben nichts ab: `hedges.ts` nimmt Pflege, Ernte und Quellen vom Strauch im Beet. Wie etwas aussieht, weiß nur die
+3D-Schicht: `woodyLook.ts` ordnet jeder Art Wuchs, Rinde und Laub zu, `treeHabits.ts` lässt daraus Äste wachsen. Früher
+hieß das gespeicherte Feld `fruit`, alte Sicherungen werden weiter gelesen.
 
 **Der Garten kennt den Platz jedes Beets, muss es aber nicht.** `layoutOf` (`site.ts`) macht aus dem Garten immer eine
 vollständige Anordnung: Wo ein Platz fehlt oder nicht mehr passt, sucht es einen freien. Ein neues oder vergrößertes
@@ -269,8 +274,11 @@ Weicht der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](
   Garten. Beete im Schatten eines Dachs erkennt der Hinweis auf Regen nicht.
 - Wachstum folgt Richtwerten, nicht dem Wetter. Auch Schnee und Hitze im Bild sind Schmuck, keine Vorhersage.
 - Eigene Pflanzen gleichen im 3D-Bild ihrer Grundlage. Ändern lassen sich Höhe und Farbe, nicht die Wuchsform.
-- Beerensträucher rechnen wie alles andere im Beet mit 25-cm-Feldern. Obstbäume stehen
-  im Gartenplan, nicht im Beet: Sie haben Termine und Früchte, aber Beetzeit prüft nicht, ob ihr Platz passt.
+- Beerensträucher rechnen wie alles andere im Beet mit 25-cm-Feldern. Bäume und Hecken stehen im Gartenplan: Sie haben
+  Termine und Früchte, aber Beetzeit prüft nicht, ob ihr Platz passt.
+- Der Schatten kennt nur eine runde Krone. Ein Nadelbaum ist im Bild schmaler, sein Schatten wird also etwas zu groß
+  berechnet. Dass ein kahler Baum im Winter Licht durchlässt, spielt keine Rolle: Gerechnet wird von April bis
+  September.
 - Runde Beete werden beim Planen in 25-cm-Feldern angenähert. Am Rand bleibt dadurch etwas Erde ungenutzt, gezeichnet
   ist der Rand rund 10 cm weiter außen als eingegeben.
 - Pflanzsteine zählen wie alles andere in 25-cm-Feldern. Große (60 × 40 cm) und halbrunde (40 × 35 cm) werden deshalb

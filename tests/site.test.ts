@@ -11,6 +11,7 @@ import {
   placeProblem,
   siteFrom,
   siteSizeProblem,
+  stretchedTo,
   withArea,
   withNewThing,
   type GardenLayout,
@@ -72,6 +73,14 @@ describe('Garten anordnen', () => {
     const garden = { cols: 20, rows: 10 };
     expect(keptInside(garden, { x: 18, y: -3, w: 6, h: 2 })).toEqual({ x: 14, y: 0, w: 6, h: 2 });
     expect(keptInside(garden, { x: 3, y: 4, w: 6, h: 2 })).toEqual({ x: 3, y: 4, w: 6, h: 2 });
+  });
+
+  it('lässt sich etwas an der Ecke aufziehen, aber nie über den Rand oder auf nichts', () => {
+    const garden = { cols: 20, rows: 10 };
+    const area = { x: 4, y: 3, w: 6, h: 2 };
+    expect(stretchedTo(garden, area, { x: 14, y: 6 })).toEqual({ x: 4, y: 3, w: 10, h: 3 });
+    expect(stretchedTo(garden, area, { x: 30, y: 30 })).toEqual({ x: 4, y: 3, w: 16, h: 7 });
+    expect(stretchedTo(garden, area, { x: 0, y: 0 })).toEqual({ x: 4, y: 3, w: 1, h: 1 });
   });
 
   it('wird nicht kleiner als das, was darin steht', () => {

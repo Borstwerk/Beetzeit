@@ -335,6 +335,30 @@ export const SOURCES: Readonly<Record<string, Source>> = {
     title: 'Ratgeber „Aprikosenbaum“, Gartenjournal',
     url: 'https://www.gartenjournal.net/aprikosenbaum',
   },
+  'bnatschg-39': {
+    title: 'Bundesnaturschutzgesetz, § 39 Absatz 5',
+    url: 'https://www.gesetze-im-internet.de/bnatschg_2009/__39.html',
+  },
+  'berlin-hecken': {
+    title: '„Pflege von Hecken und Sträuchern“, Bezirksamt Charlottenburg-Wilmersdorf',
+    url: 'https://www.berlin.de/ba-charlottenburg-wilmersdorf/verwaltung/aemter/strassen-und-gruenflaechen/gruenflaechen/artikel.1626809.php',
+  },
+  'gartenjournal-korkenzieherweide': {
+    title: 'Ratgeber „Korkenzieherweide schneiden“, Gartenjournal',
+    url: 'https://www.gartenjournal.net/korkenzieherweide-schneiden',
+  },
+  'gartenjournal-thuja': {
+    title: 'Ratgeber „Thuja schneiden“, Gartenjournal',
+    url: 'https://www.gartenjournal.net/thuja-schneiden',
+  },
+  'gartenjournal-kirschlorbeer': {
+    title: 'Ratgeber „Kirschlorbeer schneiden“, Gartenjournal',
+    url: 'https://www.gartenjournal.net/kirschlorbeer-schneiden',
+  },
+  'gartenjournal-liguster': {
+    title: 'Ratgeber „Ligusterhecke schneiden“, Gartenjournal',
+    url: 'https://www.gartenjournal.net/liguster-schneiden',
+  },
   'ucanr-samen': {
     title: '„Seed Viability Chart“, University of California Master Gardeners, Nevada County',
     url: 'https://ucanr.edu/sites/ucmgnevada/files/403269.pdf',

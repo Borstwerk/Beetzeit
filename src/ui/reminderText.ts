@@ -1,6 +1,6 @@
 import { toIsoDate, yearOf } from '../domain/calendar';
 import type { CalendarEntry } from '../domain/calendarFile';
-import { guideFor, treeGuide } from '../domain/guide';
+import { guideFor, woodyGuide } from '../domain/guide';
 import { bedIdsOf, choreId, type Chore } from '../domain/chores';
 import type { Bed } from '../domain/types';
 import { taskText } from './wording';
@@ -17,7 +17,7 @@ export function calendarEntry(task: Chore, beds: readonly Bed[]): CalendarEntry 
       description: where,
     };
   }
-  const { needs, steps, caution } = task.kind === 'tree' ? treeGuide(task) : guideFor(task, places[0]);
+  const { needs, steps, caution } = task.kind === 'woody' ? woodyGuide(task) : guideFor(task, places[0]);
   return {
     id: `${choreId(task)}-${yearOf(task.day)}`,
     day: task.day,

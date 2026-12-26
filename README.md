@@ -21,7 +21,7 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
   und füllt auf Wunsch die Lücken. Was nicht hineinpasst, wird mit Grund genannt.
 - **Vorschläge für jede freie Stelle.** Tippe ins Beet, und du siehst, was dort passt, gute Nachbarn zuerst.
 - **Ideen für ein ganzes Beet.** Naschbeet für Kinder, Kräuter für den Balkon, jeden Tag Salat: aussuchen, fertig. Ein
-  fertiges Beet lässt sich auch kopieren.
+  fertiges Beet kopierst du mit einem Tipp.
 - **Nächstes Jahr mit einem Tipp.** Beetzeit übernimmt deine Pflanzen und sucht für jede einen Platz, an dem sich der
   Boden erholt hat, auch in einem anderen Beet.
 - **Zeig mir, wie es geht.** Eine kurze Führung erklärt in fünf Schritten, was wo zu finden ist.
@@ -38,8 +38,9 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
   stehen zusammen in einem Bild.
 - **Licht und Schatten.** Zeichne Haus, Bäume, Hecken und Wege ein. Beetzeit rechnet aus, wie viele Stunden Sonne jedes
   Beet bekommt, und schlägt Passendes vor.
-- **Obstbäume.** Sag im Gartenplan, dass der Baum ein Apfelbaum ist. Dann blüht und trägt er im Bild, und du erfährst,
-  wann er geschnitten, gedüngt und geerntet wird.
+- **Bäume und Hecken.** Sag im Gartenplan, dass der Baum ein Apfelbaum ist und die Hecke aus Johannisbeeren besteht. Dann
+  blühen und tragen sie im Bild, und du erfährst, wann du schneidest, düngst und erntest. Auch Birke, Thuja oder
+  Korkenzieherweide sehen so aus, wie sie heißen.
 - **Vlies, Frühbeet oder Gewächshaus.** Du sagst, was dein Beet schützt, und die Termine rücken nach vorn.
 
 ![Der ganze Garten mit Haus, Apfelbaum, Weg und Hecke](docs/bilder/garten.jpg)

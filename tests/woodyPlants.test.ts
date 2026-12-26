@@ -1,52 +1,81 @@
 import { describe, expect, it } from 'vitest';
+import { careJobsOf } from '../src/domain/catalog/care';
 import { FRUIT_TREES } from '../src/domain/catalog/fruitTrees';
-import { SOURCES } from '../src/domain/catalog';
-import { DAYS_PER_YEAR, formatDay } from '../src/domain/calendar';
+import { WOODY_PLANTS, woodyKindsFor } from '../src/domain/catalog/woodyPlants';
+import { SOURCES, plantById } from '../src/domain/catalog';
+import { DAYS_PER_YEAR, OPEN_END, formatDay, gardenDay } from '../src/domain/calendar';
 import { bedIdsOf, gardenChoresBetween, isChoreDone, overdueGardenChores } from '../src/domain/chores';
 import {
   partnerAdvice,
-  treeChoresIn,
-  withPastTreeChoresDone,
-  withTreeChoreDone,
-} from '../src/domain/fruitTrees';
+  woodyChoresIn,
+  withPastWoodyChoresDone,
+  withWoodyChoreDone,
+} from '../src/domain/woodyPlants';
 import { readGarden, writeGarden } from '../src/domain/gardenFile';
+import { firstHarvestDay } from '../src/domain/growth';
 import { GERMANY } from '../src/domain/region';
-import { withFruit } from '../src/domain/site';
-import type { FruitTreeKind, Garden, GardenDay, SiteThing } from '../src/domain/types';
+import { withPlant } from '../src/domain/site';
+import type { FruitTreeKind, Garden, GardenDay, SiteThing, WoodyKind } from '../src/domain/types';
 import { openTasks, tasksByMonth } from '../src/domain/yearPlan';
 import { calendarEntry } from '../src/ui/reminderText';
 import { taskText } from '../src/ui/wording';
-import { BED, aGarden, on } from './builders';
+import { BED, aGarden, aPlanting, on } from './builders';
 
-const KINDS = Object.keys(FRUIT_TREES) as FruitTreeKind[];
+const FRUIT_KINDS = Object.keys(FRUIT_TREES) as FruitTreeKind[];
+const KINDS = Object.keys(WOODY_PLANTS) as WoodyKind[];
 
 let nextId = 1;
-const aTree = (fruit?: FruitTreeKind): SiteThing => ({
+const aTree = (plant?: WoodyKind): SiteThing => ({
   id: `baum${nextId++}`,
   kind: 'tree',
   area: { x: 0, y: 0, w: 8, h: 8 },
   heightM: 3,
-  ...(fruit ? { fruit } : {}),
+  ...(plant ? { plant } : {}),
+});
+const aHedge = (plant?: WoodyKind): SiteThing => ({
+  id: `hecke${nextId++}`,
+  kind: 'hedge',
+  area: { x: 0, y: 10, w: 16, h: 2 },
+  heightM: 1,
+  ...(plant ? { plant } : {}),
 });
 const gardenWith = (...things: readonly SiteThing[]): Garden => ({
   ...aGarden(),
   site: { cols: 40, rows: 40, places: {}, things },
 });
 const namesOfYear = (garden: Garden): string[] =>
-  treeChoresIn(garden, 2027, GERMANY).map((chore) => `${formatDay(chore.day)}: ${taskText(chore)}`);
+  woodyChoresIn(garden, 2027, GERMANY).map((chore) => `${formatDay(chore.day)}: ${taskText(chore)}`);
 const overdueOn = (garden: Garden, today: GardenDay): string[] =>
   overdueGardenChores({ garden, beds: [BED], region: GERMANY }, today, today).map(taskText);
 
-describe('Daten der Obstbäume', () => {
+describe('Daten der Bäume und Hecken', () => {
   it.each(KINDS)('%s: jede Arbeit hat Schritte, Quellen und endet im selben Jahr', (kind) => {
-    const { blossom, jobs } = FRUIT_TREES[kind];
+    const { jobs } = WOODY_PLANTS[kind];
     for (const { steps, sources, start, days } of Object.values(jobs)) {
       expect(steps.length).toBeGreaterThan(0);
       expect(sources.length).toBeGreaterThan(0);
       for (const source of sources) expect(SOURCES).toHaveProperty([source]);
       expect(start + days).toBeLessThanOrEqual(DAYS_PER_YEAR);
     }
+  });
+
+  it.each(FRUIT_KINDS)('%s: geerntet wird nach der Blüte', (kind) => {
+    const { blossom, jobs } = FRUIT_TREES[kind];
     expect(jobs.harvest?.start).toBeGreaterThan(blossom.start + blossom.days);
+  });
+
+  it('ist jede Art entweder Baum oder Hecke, und Zäune haben keine', () => {
+    expect([...woodyKindsFor('tree'), ...woodyKindsFor('hedge')].sort()).toEqual([...KINDS].sort());
+    expect(woodyKindsFor('fence')).toEqual([]);
+  });
+
+  it('behandelt eine Beerenhecke wie den Strauch im Beet', () => {
+    const { jobs } = WOODY_PLANTS.redCurrant;
+    const bush = plantById('johannisbeere');
+    const planting = aPlanting({ plantId: bush.id, from: gardenDay(2020, 300), to: OPEN_END });
+    const harvest = firstHarvestDay(bush, planting, 2027, GERMANY);
+    expect(harvest).toBe(gardenDay(2027, jobs.harvest?.start ?? 0));
+    for (const { kind, start } of careJobsOf(bush.id)) expect(jobs[kind]?.start).toBe(start);
   });
 
   it('schneidet Kirschen und Pflaumen erst nach der Ernte', () => {
@@ -57,7 +86,7 @@ describe('Daten der Obstbäume', () => {
   });
 });
 
-describe('Arbeiten am Obstbaum', () => {
+describe('Arbeiten an Baum und Hecke', () => {
   it('gibt es nur für Bäume, deren Art bekannt ist', () => {
     expect(namesOfYear(gardenWith(aTree()))).toEqual([]);
     expect(namesOfYear(aGarden())).toEqual([]);
@@ -68,14 +97,24 @@ describe('Arbeiten am Obstbaum', () => {
     ]);
   });
 
+  it('gibt es auch für Hecken und Bäume ohne Ernte', () => {
+    expect(namesOfYear(gardenWith(aHedge()))).toEqual([]);
+    expect(namesOfYear(gardenWith(aHedge('redCurrant'), aTree('corkscrewWillow')))).toEqual([
+      '1. Februar: Korkenzieherweide schneiden',
+      '28. März: Johannisbeerhecke düngen',
+      '15. Juni: Rote Johannisbeeren ernten',
+      '1. August: Johannisbeerhecke schneiden',
+    ]);
+  });
+
   it('fassen gleiche Bäume zusammen und werden für alle zugleich abgehakt', () => {
     const garden = gardenWith(aTree('apple'), aTree('apple'), aTree('pear'));
-    const [cut] = treeChoresIn(garden, 2027, GERMANY);
+    const [cut] = woodyChoresIn(garden, 2027, GERMANY);
     if (!cut) throw new Error('Kein Schnitt');
     expect(taskText(cut)).toBe('Apfelbäume schneiden');
-    const after = treeChoresIn(withTreeChoreDone(garden, cut, true), 2027, GERMANY);
+    const after = woodyChoresIn(withWoodyChoreDone(garden, cut, true), 2027, GERMANY);
     expect(after.filter(isChoreDone).map(taskText)).toEqual(['Apfelbäume schneiden']);
-    expect(treeChoresIn(withTreeChoreDone(garden, cut, true), 2028, GERMANY).some(isChoreDone)).toBe(false);
+    expect(woodyChoresIn(withWoodyChoreDone(garden, cut, true), 2028, GERMANY).some(isChoreDone)).toBe(false);
   });
 
   it('stehen bei jedem Beet, weil sie den ganzen Garten betreffen', () => {
@@ -90,7 +129,7 @@ describe('Arbeiten am Obstbaum', () => {
     const garden = gardenWith(aTree('apple'));
     expect(overdueOn(garden, on(1, 4))).toEqual(['Apfelbaum schneiden', 'Apfelbaum düngen']);
     expect(overdueOn(garden, on(1, 6))).toEqual([]);
-    expect(overdueOn(withPastTreeChoresDone(garden, on(1, 4), GERMANY), on(1, 4))).toEqual([]);
+    expect(overdueOn(withPastWoodyChoresDone(garden, on(1, 4), GERMANY), on(1, 4))).toEqual([]);
   });
 
   it('stehen im Jahreskalender und mit Anleitung in der Kalenderdatei', () => {
@@ -114,12 +153,12 @@ describe('Hinweis auf einen zweiten Baum', () => {
   });
 });
 
-describe('Obstbaum im Gartenplan', () => {
+describe('Baum und Hecke im Gartenplan', () => {
   it('verliert seine Haken, wenn er zu einer anderen Art wird', () => {
     const done: SiteThing = { ...aTree('apple'), done: [{ kind: 'cut', year: 2027 }] };
-    expect(withFruit(done, 'apple')).toBe(done);
-    expect(withFruit(done, 'pear')).toEqual({ ...aTree('pear'), id: done.id });
-    expect(withFruit(done, undefined)).not.toHaveProperty('fruit');
+    expect(withPlant(done, 'apple')).toBe(done);
+    expect(withPlant(done, 'pear')).toEqual({ ...aTree('pear'), id: done.id });
+    expect(withPlant(done, undefined)).not.toHaveProperty('plant');
   });
 
   it('übersteht das Speichern, Unbekanntes wird abgelehnt', () => {
@@ -128,5 +167,11 @@ describe('Obstbaum im Gartenplan', () => {
     expect(readGarden(text)).toEqual(garden);
     expect(() => readGarden(text.replace('"apple"', '"palme"'))).toThrow('beschädigt');
     expect(() => readGarden(text.replace('"kind": "tree"', '"kind": "house"'))).toThrow();
+    expect(() => readGarden(text.replace('"apple"', '"thuja"'))).toThrow('beschädigt');
+  });
+
+  it('kommt auch aus Sicherungen, in denen die Art noch `fruit` hieß', () => {
+    const garden = gardenWith(aTree('apple'));
+    expect(readGarden(writeGarden(garden).replace('"plant"', '"fruit"'))).toEqual(garden);
   });
 });

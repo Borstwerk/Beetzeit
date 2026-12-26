@@ -1,29 +1,10 @@
 import { dayOf } from '../calendar';
-import type { DayOfYear, FruitTreeKind, TreeWork } from '../types';
+import type { FruitTreeKind } from '../types';
 import type { YearlyJob } from './care';
+import type { Span, WoodyPlant } from './woodyPlant';
 
-/** Zeitspanne im deutschen Durchschnitt. */
-interface Span {
-  readonly start: DayOfYear;
-  readonly days: number;
-}
-
-/** Ob ein zweiter Baum derselben Obstart in der Nähe blühen muss. */
-type PartnerNeed = 'always' | 'dependsOnVariety' | 'never';
-
-/** Ein Obstbaum mit allem, was im Jahr an ihm geschieht. */
-export interface FruitTree {
-  readonly name: string;
-  readonly many: string;
-  readonly fruits: string;
-  /** `color` fehlt, wo die Blüte niemandem auffällt. */
-  readonly blossom: Span & { readonly color?: string };
-  readonly fruitColor: string;
-  readonly partner: PartnerNeed;
-  readonly jobs: Readonly<Partial<Record<TreeWork, YearlyJob>>>;
-  /** Was sonst zu wissen ist, zum Beispiel warum eine Arbeit fehlt. */
-  readonly hint?: string;
-}
+/** Bei Obstbäumen ist alles bekannt, was es zu Blüte und Ernte zu sagen gibt. */
+type FruitTree = WoodyPlant & Required<Pick<WoodyPlant, 'blossom' | 'fruits' | 'fruitColor' | 'partner'>>;
 
 const SAW = 'eine scharfe Gartenschere und für dicke Äste eine Säge mit feinen Zähnen';
 const COMPOST = 'reifen Kompost, aus dem Garten oder als Sack';

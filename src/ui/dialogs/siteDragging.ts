@@ -9,14 +9,18 @@ interface DragHandlers {
   /** Größe der Karte in Feldern, ohne den Rand von einem halben Feld. */
   readonly size: () => { readonly cols: number; readonly rows: number };
   readonly onMove: (id: string, spot: Spot) => void;
+  /** Die Ecke im Südosten wird gezogen, das Ding wird größer oder kleiner. */
+  readonly onStretch: (id: string, corner: Spot) => void;
   readonly onDrop: (id: string, start: Area) => void;
 }
 
 /** Lässt alles mit einer `data-id` in der Karte mit Maus oder Finger verschieben. */
 export function connectDragging(map: SVGElement, handlers: DragHandlers): void {
-  const { onGrab, areaOf, size, onMove, onDrop } = handlers;
+  const { onGrab, areaOf, size, onMove, onStretch, onDrop } = handlers;
   /** Was gerade gezogen wird, und wo der Zeiger es gefasst hat. */
-  let drag: { readonly id: string; readonly start: Area; readonly grip: Spot } | undefined;
+  let drag:
+    | { readonly id: string; readonly start: Area; readonly grip: Spot; readonly isStretching: boolean }
+    | undefined;
 
   const cellAt = (event: PointerEvent): Spot => {
     const { cols, rows } = size();
@@ -31,18 +35,21 @@ export function connectDragging(map: SVGElement, handlers: DragHandlers): void {
     if (event.button !== 0) return;
     // Sonst nähme der Browser dem Angetippten beim Neuzeichnen den Fokus wieder weg.
     event.preventDefault();
-    const id = (event.target as Element).closest<SVGElement>('[data-id]')?.dataset.id;
+    const target = event.target as Element;
+    const handle = target.closest<SVGElement>('[data-stretches]');
+    const id = handle?.dataset.stretches ?? target.closest<SVGElement>('[data-id]')?.dataset.id;
     onGrab(id);
     const start = id === undefined ? undefined : areaOf(id);
     if (id === undefined || !start) return;
     const { x, y } = cellAt(event);
-    drag = { id, start, grip: { x: x - start.x, y: y - start.y } };
+    drag = { id, start, grip: { x: x - start.x, y: y - start.y }, isStretching: handle !== null };
     map.setPointerCapture(event.pointerId);
   });
   map.addEventListener('pointermove', (event) => {
     if (!drag) return;
     const { x, y } = cellAt(event);
-    onMove(drag.id, { x: Math.round(x - drag.grip.x), y: Math.round(y - drag.grip.y) });
+    if (drag.isStretching) onStretch(drag.id, { x: Math.round(x), y: Math.round(y) });
+    else onMove(drag.id, { x: Math.round(x - drag.grip.x), y: Math.round(y - drag.grip.y) });
   });
   const drop = (): void => {
     if (drag) onDrop(drag.id, drag.start);

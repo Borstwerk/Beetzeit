@@ -1,5 +1,5 @@
 import { overlaps } from './area';
-import type { Area, Bed, FruitTreeKind, Garden, GardenSite, SiteThing, SiteThingKind } from './types';
+import type { Area, Bed, Garden, GardenSite, SiteThing, SiteThingKind, WoodyKind } from './types';
 
 /** Der ganze Garten von oben: Jedes Beet hat einen Platz, auch wenn noch niemand einen gewählt hat. */
 export interface GardenLayout {
@@ -105,16 +105,16 @@ export function withThings(layout: GardenLayout, things: readonly SiteThing[]): 
   return { ...layout, things };
 }
 
-/** Macht aus einem Baum eine andere Obstart. Was am alten erledigt war, gilt für den neuen nicht. */
-export function withFruit(thing: SiteThing, fruit: FruitTreeKind | undefined): SiteThing {
+/** Sagt, was für ein Baum oder was für eine Hecke es ist. Was an der alten Art erledigt war, gilt dann nicht mehr. */
+export function withPlant(thing: SiteThing, plant: WoodyKind | undefined): SiteThing {
   const { id, kind, area, heightM } = thing;
-  if (fruit === thing.fruit) return thing;
+  if (plant === thing.plant) return thing;
   return {
     id,
     kind,
     area,
     ...(heightM === undefined ? {} : { heightM }),
-    ...(fruit === undefined ? {} : { fruit }),
+    ...(plant === undefined ? {} : { plant }),
   };
 }
 
@@ -122,6 +122,13 @@ export function withFruit(thing: SiteThing, fruit: FruitTreeKind | undefined): S
 export function keptInside({ cols, rows }: SiteSize, area: Area): Area {
   const within = (start: number, limit: number): number => Math.max(0, Math.min(start, limit));
   return { ...area, x: within(area.x, cols - area.w), y: within(area.y, rows - area.h) };
+}
+
+/** Zieht eine Fläche an ihrer Südostecke auf, höchstens bis zum Rand des Gartens. */
+export function stretchedTo({ cols, rows }: SiteSize, area: Area, corner: Pick<Area, 'x' | 'y'>): Area {
+  const length = (start: number, end: number, limit: number): number =>
+    Math.max(1, Math.min(end, limit) - start);
+  return { ...area, w: length(area.x, corner.x, cols), h: length(area.y, corner.y, rows) };
 }
 
 /** Setzt ein Beet oder eine Sache auf eine andere Fläche. Ob das geht, sagt `placeProblem`. */

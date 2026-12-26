@@ -247,8 +247,25 @@ export type SiteThingKind = 'house' | 'shed' | 'tree' | 'hedge' | 'fence' | 'pat
 export type FruitTreeKind =
   'apple' | 'pear' | 'sweetCherry' | 'sourCherry' | 'plum' | 'peach' | 'apricot' | 'quince' | 'walnut';
 
-/** Was an einem Obstbaum im Jahr zu tun ist, jede Arbeit höchstens einmal. */
-export type TreeWork = Extract<SeasonEventKind, 'cut' | 'feed' | 'harvest'>;
+/** Bäume ohne Ernte, die anders aussehen oder etwas anderes brauchen als ein gewöhnlicher Laubbaum. */
+export type OrnamentalTreeKind = 'corkscrewWillow' | 'weepingWillow' | 'birch' | 'conifer';
+
+export type HedgeKind =
+  | 'redCurrant'
+  | 'blackCurrant'
+  | 'gooseberry'
+  | 'raspberry'
+  | 'blackberry'
+  | 'thuja'
+  | 'cherryLaurel'
+  | 'privet'
+  | 'hornbeam';
+
+/** Woraus ein Baum oder eine Hecke im Gartenplan bestehen kann. */
+export type WoodyKind = FruitTreeKind | OrnamentalTreeKind | HedgeKind;
+
+/** Was an einem Baum oder einer Hecke im Jahr zu tun ist, jede Arbeit höchstens einmal. */
+export type WoodyWork = Extract<SeasonEventKind, 'cut' | 'feed' | 'harvest' | 'protect'>;
 
 export interface SiteThing {
   readonly id: string;
@@ -257,9 +274,9 @@ export interface SiteThing {
   readonly area: Area;
   /** Fehlt bei allem, was flach ist und keinen Schatten wirft. */
   readonly heightM?: number;
-  /** Nur bei Bäumen. Fehlt, wenn es kein Obstbaum ist. */
-  readonly fruit?: FruitTreeKind;
-  /** Was an diesem Obstbaum schon erledigt ist. */
+  /** Nur bei Bäumen und Hecken. Fehlt, wenn niemand gesagt hat, was es ist. */
+  readonly plant?: WoodyKind;
+  /** Was an diesem Baum oder dieser Hecke schon erledigt ist. */
   readonly done?: readonly DoneMark[];
 }
 

@@ -1,10 +1,10 @@
 import { dayOfYear, formatDay } from '../../domain/calendar';
-import { FRUIT_TREES } from '../../domain/catalog/fruitTrees';
-import { isFruitTree, partnerAdvice, treeDates } from '../../domain/fruitTrees';
+import { WOODY_PLANTS } from '../../domain/catalog/woodyPlants';
+import { isKnownPlant, partnerAdvice, woodyDates } from '../../domain/woodyPlants';
 import type { Region } from '../../domain/region';
 import { LATITUDE } from '../../domain/shade';
 import { sunPosition } from '../../domain/sun';
-import type { Bed, FruitTreeKind, SiteThing } from '../../domain/types';
+import type { Bed, SiteThing, WoodyKind } from '../../domain/types';
 import { button, h, withFocusKey } from '../dom';
 import { countedText } from '../../domain/countedText';
 import { clockText, sunText } from '../wording';
@@ -55,7 +55,7 @@ export function siteOverview(
       ),
     ),
     shadowSection(actions, hour, day),
-    ...treeSection(things, region),
+    ...woodySection(things, region),
     h(
       'section',
       {},
@@ -81,29 +81,29 @@ export function siteOverview(
   ];
 }
 
-/** Wann die Obstbäume blühen und reif sind. Fehlt, solange keiner eingezeichnet ist. */
-function treeSection(things: readonly SiteThing[], region: Region): HTMLElement[] {
-  const kinds = [...new Set(things.filter(isFruitTree).map(({ fruit }) => fruit))];
+/** Wann Bäume und Hecken blühen und reif sind. Fehlt, solange von keinem die Art bekannt ist. */
+function woodySection(things: readonly SiteThing[], region: Region): HTMLElement[] {
+  const kinds = [...new Set(things.filter(isKnownPlant).map(({ plant }) => plant))];
   if (kinds.length === 0) return [];
   return [
     h(
       'section',
       {},
-      h('h2', {}, 'Deine Obstbäume'),
-      h('ul', { class: 'bed-list' }, ...kinds.map((kind) => treeItem(kind, things, region))),
+      h('h2', {}, 'Deine Bäume und Hecken'),
+      h('ul', { class: 'bed-list' }, ...kinds.map((kind) => woodyItem(kind, things, region))),
     ),
   ];
 }
 
-function treeItem(kind: FruitTreeKind, things: readonly SiteThing[], region: Region): HTMLElement {
-  const { name, many } = FRUIT_TREES[kind];
-  const count = things.filter(({ fruit }) => fruit === kind).length;
-  const { bloom, harvest } = treeDates(kind, region);
+function woodyItem(kind: WoodyKind, things: readonly SiteThing[], region: Region): HTMLElement {
+  const { name, many, hint } = WOODY_PLANTS[kind];
+  const count = things.filter(({ plant }) => plant === kind).length;
+  const { bloom, harvest } = woodyDates(kind, region);
   const dates = [
-    `Blüht etwa ab ${formatDay(bloom)}`,
+    ...(bloom === undefined ? [] : [`Blüht etwa ab ${formatDay(bloom)}`]),
     ...(harvest === undefined ? [] : [`Ernte etwa ab ${formatDay(harvest)}`]),
   ];
-  const advice = partnerAdvice(things, kind);
+  const advice = partnerAdvice(things, kind) ?? hint;
   return h(
     'li',
     {},
@@ -111,7 +111,7 @@ function treeItem(kind: FruitTreeKind, things: readonly SiteThing[], region: Reg
       'span',
       {},
       h('strong', {}, countedText(count, name, many)),
-      h('span', { class: 'quiet' }, `${dates.join('. ')}.`),
+      dates.length > 0 && h('span', { class: 'quiet' }, `${dates.join('. ')}.`),
       advice && h('span', { class: 'quiet' }, advice),
     ),
   );

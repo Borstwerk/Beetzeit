@@ -97,6 +97,20 @@ Wetterdienstes](https://opendata.dwd.de/climate_environment/CDC/observations_ger
 
 Welche Sorte im Garten steht, weiß Beetzeit nicht. Deshalb erklärt die Anleitung, woran man reife Früchte erkennt.
 
+## Wie gut Hecken und Bäume ohne Ernte belegt sind
+
+- **Beerenhecken** übernehmen Pflege, Ernte und Quellen vom Strauch im Beet (`hedges.ts`).
+- **Grüne Hecken:** Ende Juni nennt das Bezirksamt Charlottenburg-Wilmersdorf für den Sommerschnitt, bei Thuja auch das
+  Gartenjournal. Liguster schneidet das Gartenjournal lieber im Februar und August, Kirschlorbeer im Juni oder September.
+  Beetzeit bleibt bei einem Termin für alle und nennt den zweiten in der Anleitung. Für Hainbuche gibt es keine eigene
+  Quelle, dort gelten die allgemeinen Angaben.
+- **Gesetz:** Paragraf 39 des Bundesnaturschutzgesetzes erlaubt vom 1. März bis 30. September nur, den Zuwachs schonend zu
+  kürzen. Die Länder können davon abweichen, das berücksichtigt Beetzeit nicht.
+- **Korkenzieherweide:** nur Gartenjournal. Schnitt zwischen November und Ende Februar, im Garten alle drei bis fünf
+  Jahre. An anderer Stelle nennt dieselbe Seite alle zwei Jahre, Beetzeit nimmt den selteneren Schnitt.
+- **Trauerweide, Birke und Nadelbaum** haben keine Aufgaben, sondern nur einen Hinweis. Dass Birken im zeitigen Frühling
+  bluten, steht bei [Utopia](https://utopia.de/ratgeber/baum-blutet-das-steckt-dahinter_282380/).
+
 ## Wie gut die Haltbarkeit von Samen belegt ist
 
 Von 122 Pflanzen, die sich aus Samen ziehen lassen, haben 100 eine belegte Haltbarkeit. Fast alle Werte stammen aus

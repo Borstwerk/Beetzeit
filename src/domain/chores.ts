@@ -1,13 +1,13 @@
 import { DAYS_PER_YEAR, gardenDay, yearOf } from './calendar';
-import { isTreeChoreDone, overdueTreeChores, treeChoresIn, type TreeChore } from './fruitTrees';
+import { isWoodyChoreDone, overdueWoodyChores, woodyChoresIn, type WoodyChore } from './woodyPlants';
 import { isOwnTaskDone, overdueOwnChores, ownChoresBetween, ownTasksFor, type OwnChore } from './ownTasks';
 import { isDone } from './progress';
 import type { Region } from './region';
 import type { Task } from './season';
 import type { Bed, Garden, GardenDay, SeasonEventKind } from './types';
 
-/** Was nicht aus einer Pflanzung folgt: selbst eingetragen oder an einem Obstbaum zu tun. */
-export type GardenChore = OwnChore | TreeChore;
+/** Was nicht aus einer Pflanzung folgt: selbst eingetragen oder an einem Baum oder einer Hecke zu tun. */
+export type GardenChore = OwnChore | WoodyChore;
 
 /** Alles, was in der Aufgabenliste stehen kann. */
 export type Chore = Task | GardenChore;
@@ -16,8 +16,8 @@ export function isChoreDone(chore: Chore): boolean {
   switch (chore.kind) {
     case 'own':
       return isOwnTaskDone(chore);
-    case 'tree':
-      return isTreeChoreDone(chore);
+    case 'woody':
+      return isWoodyChoreDone(chore);
     default:
       return chore.plantings.every((planting) => isDone(planting, chore.kind, yearOf(chore.day)));
   }
@@ -28,16 +28,16 @@ export function bedIdsOf(chore: Chore): string[] {
   switch (chore.kind) {
     case 'own':
       return chore.task.bedId === undefined ? [] : [chore.task.bedId];
-    case 'tree':
+    case 'woody':
       return [];
     default:
       return chore.plantings.map(({ bedId }) => bedId);
   }
 }
 
-/** Welche Arbeit es ist, egal ob im Beet oder am Baum. */
+/** Welche Arbeit es ist, egal ob im Beet oder an Baum und Hecke. */
 export function workOf(chore: Chore): SeasonEventKind | 'own' {
-  return chore.kind === 'tree' ? chore.work : chore.kind;
+  return chore.kind === 'woody' ? chore.work : chore.kind;
 }
 
 /** Bleibt gleich, wenn die Aufgabe wiederkehrt. */
@@ -45,8 +45,8 @@ export function choreId(chore: Chore): string {
   switch (chore.kind) {
     case 'own':
       return chore.task.id;
-    case 'tree':
-      return `${chore.trees[0].id}-${chore.work}`;
+    case 'woody':
+      return `${chore.plants[0].id}-${chore.work}`;
     default:
       return `${chore.plantings[0].id}-${chore.kind}`;
   }
@@ -66,10 +66,10 @@ export function gardenChoresBetween(
   to: GardenDay,
 ): GardenChore[] {
   const years = Array.from({ length: yearOf(to) - yearOf(from) + 1 }, (_, index) => yearOf(from) + index);
-  const atTrees = years
-    .flatMap((year) => treeChoresIn(garden, year, region))
+  const atWoody = years
+    .flatMap((year) => woodyChoresIn(garden, year, region))
     .filter(({ day }) => day >= from && day <= to);
-  return byDay([...ownChoresBetween(ownTasksFor(garden, beds), from, to), ...atTrees]);
+  return byDay([...ownChoresBetween(ownTasksFor(garden, beds), from, to), ...atWoody]);
 }
 
 export function gardenChoresIn(scope: Scope, year: number): GardenChore[] {
@@ -83,7 +83,7 @@ export function overdueGardenChores(
 ): GardenChore[] {
   return byDay([
     ...overdueOwnChores(ownTasksFor(garden, beds), before, today),
-    ...overdueTreeChores(garden, before, today, region),
+    ...overdueWoodyChores(garden, before, today, region),
   ]);
 }
 

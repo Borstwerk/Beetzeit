@@ -1,5 +1,5 @@
 import { OPEN_END, dayOf, gardenDay } from '../domain/calendar';
-import { withPastTreeChoresDone } from '../domain/fruitTrees';
+import { withPastWoodyChoresDone } from '../domain/woodyPlants';
 import { withPastDone } from '../domain/progress';
 import { GERMANY } from '../domain/region';
 import type { Bed, Garden, GardenDay, GardenSite, Planting } from '../domain/types';
@@ -86,7 +86,7 @@ const SITE: GardenSite = {
   places: { [BED.id]: { x: 13, y: 15 } },
   things: [
     { id: 'haus', kind: 'house', area: { x: 6, y: 0, w: 20, h: 9 }, heightM: 3 },
-    { id: 'apfelbaum', kind: 'tree', area: { x: 1, y: 12, w: 9, h: 9 }, heightM: 3, fruit: 'apple' },
+    { id: 'apfelbaum', kind: 'tree', area: { x: 1, y: 12, w: 9, h: 9 }, heightM: 3, plant: 'apple' },
     { id: 'weg', kind: 'path', area: { x: 23, y: 9, w: 4, h: 14 } },
     { id: 'hecke', kind: 'hedge', area: { x: 33, y: 2, w: 2, h: 22 }, heightM: 1 },
     { id: 'zaun', kind: 'fence', area: { x: 1, y: 26, w: 34, h: 1 }, heightM: 1 },
@@ -94,7 +94,7 @@ const SITE: GardenSite = {
 };
 
 /** Wer das Beispiel öffnet, soll keine versäumten Aufgaben vorfinden. */
-export const EXAMPLE_GARDEN: Garden = withPastTreeChoresDone(
+export const EXAMPLE_GARDEN: Garden = withPastWoodyChoresDone(
   {
     beds: [BED],
     site: SITE,

@@ -16,7 +16,7 @@ export function openSiteDialog(
       h(
         'p',
         { class: 'quiet' },
-        'Trag ein, was Schatten wirft. Je dunkler die Wiese, desto weniger Sonne kommt dort im Sommerhalbjahr an.',
+        'Zieh alles dorthin, wo es bei dir steht. Je dunkler die Wiese, desto weniger Sonne kommt dort im Sommerhalbjahr an.',
       ),
       editor.element,
       dialogActions(

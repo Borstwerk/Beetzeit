@@ -1,6 +1,7 @@
+import { WOODY_PLANTS } from '../domain/catalog/woodyPlants';
 import { sunMap } from '../domain/shade';
 import type { GardenLayout, PlacedBed } from '../domain/site';
-import type { Area, SiteThing } from '../domain/types';
+import type { Area, SiteThing, SiteThingKind } from '../domain/types';
 import { bedShapes } from './bedDrawing';
 import { svg } from './dom';
 import { thingLabel } from './wording';
@@ -11,8 +12,16 @@ const DARKEST = 0.6;
 /** Schriftgröße in Feldern. In großen Gärten sind die Felder kleiner, dort muss sie mitwachsen. */
 const SMALLEST_FONT = 1.25;
 const CELLS_PER_FONT = 34;
-/** Auf schmalen Beeten reicht der Platz nur für die Zahl. */
-const NARROW = 6;
+/** Ein Buchstabe ist im Schnitt etwa halb so breit wie hoch. */
+const LETTER_WIDTH = 0.55;
+/** Ein wenig darf die Schrift über das Beet hinausstehen, der Weg daneben ist frei. */
+const TEXT_OVERHANG = 0.8;
+/** Kleiner ist auf dem Handy nicht mehr zu lesen. */
+const SMALLEST_SHARE = 0.7;
+/** Alle paar Felder sitzt eine Frucht im Laub. */
+const CELLS_PER_FRUIT = 2.2;
+/** Der sichtbare Punkt und die größere Fläche ringsum, die noch auf den Finger hört, in Schriftgrößen. */
+const HANDLE = { dot: 0.5, touch: 1.4 } as const;
 const SLAB = 2;
 /** Wege unten, Baumkronen oben. */
 const PAINT_ORDER: readonly SiteThing['kind'][] = ['path', 'house', 'shed', 'hedge', 'fence', 'tree'];
@@ -45,7 +54,38 @@ export function siteMapContent({ layout, selectedId, isBlocked, hoursOf }: SiteM
     svg('rect', { class: 'site-lawn', width: String(cols), height: String(rows) }),
     shadeTiles(layout),
     ...all,
+    ...things.filter(({ id }) => id === selectedId).map((thing) => stretchHandle(thing, fontSize)),
   ];
+}
+
+/** Kleines Bild für die Knöpfe, gezeichnet wie auf der Karte. */
+export function thingIcon(kind: SiteThingKind): SVGElement {
+  const area = ICON_AREA[kind];
+  return svg(
+    'svg',
+    { class: 'thing-icon', viewBox: '0 0 12 12', 'aria-hidden': 'true' },
+    svg('g', { class: `thing-${kind}` }, ...thingShapes({ kind, area })),
+  );
+}
+
+const ICON_AREA: Readonly<Record<SiteThingKind, Area>> = {
+  house: { x: 0, y: 2, w: 12, h: 8 },
+  shed: { x: 2, y: 3, w: 8, h: 6 },
+  tree: { x: 0, y: 0, w: 12, h: 12 },
+  hedge: { x: 0, y: 4, w: 12, h: 4 },
+  fence: { x: 0, y: 5, w: 12, h: 2 },
+  path: { x: 3, y: 0, w: 6, h: 12 },
+};
+
+/** An diesem Punkt lässt sich die Größe ziehen. Mit der Tastatur geht das über die Zahlenfelder daneben. */
+function stretchHandle({ id, area }: SiteThing, fontSize: number): SVGElement {
+  const corner = { cx: String(area.x + area.w), cy: String(area.y + area.h) };
+  return svg(
+    'g',
+    { class: 'site-handle', 'data-stretches': id, 'aria-hidden': 'true' },
+    svg('circle', { ...corner, class: 'site-handle-touch', r: String(fontSize * HANDLE.touch) }),
+    svg('circle', { ...corner, r: String(fontSize * HANDLE.dot) }),
+  );
 }
 
 function shadeTiles(layout: GardenLayout): SVGElement {
@@ -74,15 +114,27 @@ function bedItem(placed: PlacedBed, hours: number, fontSize: number): SVGGElemen
   const ground = svg('g', { transform: `translate(${area.x} ${area.y})` }, ...bedShapes(bed));
   const middle = { x: String(area.x + area.w / 2), 'text-anchor': 'middle' };
   const y = area.y + area.h / 2;
-  const name = svg('text', { ...middle, y: String(y), 'font-size': String(fontSize) });
-  name.textContent = bed.name;
-  const sun = svg('text', { ...middle, y: String(y + fontSize * 1.15), 'font-size': String(fontSize) });
-  sun.textContent = `${Math.round(hours)} Std.${area.w < NARROW ? '' : ' Sonne'}`;
+  const line = (text: string, below: number): SVGElement => {
+    const size = fittingFont(text, area.w, fontSize);
+    const element = svg('text', { ...middle, y: String(y + below), 'font-size': String(size) });
+    element.textContent = text;
+    return element;
+  };
+  const long = `${Math.round(hours)} Std. Sonne`;
+  const isRoomy = fittingFont(long, area.w, fontSize) === fontSize;
+  const name = line(bed.name, 0);
+  const sun = line(isRoomy ? long : `${Math.round(hours)} Std.`, fontSize * 1.15);
   return item(bed.id, `${bed.name}, etwa ${Math.round(hours)} Stunden Sonne`, area, `site-bed ${bed.kind}`, [
     ground,
     name,
     sun,
   ]);
+}
+
+/** Schreibt kleiner, wenn der Text sonst in das Beet nebenan ragte. */
+function fittingFont(text: string, width: number, usual: number): number {
+  const fitting = (width + TEXT_OVERHANG) / (text.length * LETTER_WIDTH);
+  return Math.max(usual * SMALLEST_SHARE, Math.min(usual, fitting));
 }
 
 /** Der unsichtbare Rahmen macht auch schmale Dinge gut greifbar. */
@@ -106,7 +158,26 @@ function item(
   return element;
 }
 
-function thingShapes({ kind, area }: SiteThing): SVGElement[] {
+/** Früchte als bunte Punkte, damit man eine Beerenhecke von einer grünen unterscheidet. */
+function fruitDots({ area, plant }: Pick<SiteThing, 'area' | 'plant'>): SVGElement[] {
+  const color = plant && WOODY_PLANTS[plant].fruitColor;
+  if (!color) return [];
+  const { x, y, w, h } = area;
+  const count = Math.max(3, Math.round(Math.max(w, h) / CELLS_PER_FRUIT));
+  return Array.from({ length: count }, (_, i) => {
+    // Zwei gegenläufige Reihen sehen zufällig genug aus und bleiben beim Verschieben gleich.
+    const [along, across] = [(i + 0.5) / count, i % 2 === 0 ? 0.32 : 0.68];
+    const [shareX, shareY] = w >= h ? [along, across] : [across, along];
+    return svg('circle', {
+      cx: String(x + w * shareX),
+      cy: String(y + h * shareY),
+      r: '0.3',
+      fill: color,
+    });
+  });
+}
+
+function thingShapes({ kind, area, plant }: Pick<SiteThing, 'kind' | 'area' | 'plant'>): SVGElement[] {
   const { x, y, w, h } = area;
   switch (kind) {
     case 'tree':
@@ -114,6 +185,7 @@ function thingShapes({ kind, area }: SiteThing): SVGElement[] {
         svg('ellipse', ellipse(area, 1)),
         svg('ellipse', { ...ellipse(area, 0.62), class: 'site-crown' }),
         svg('circle', { class: 'site-trunk', cx: String(x + w / 2), cy: String(y + h / 2), r: '0.7' }),
+        ...fruitDots({ area: inner(area), ...(plant && { plant }) }),
       ];
     case 'house':
     case 'shed': {
@@ -142,9 +214,18 @@ function thingShapes({ kind, area }: SiteThing): SVGElement[] {
         );
       });
     case 'hedge':
+      return [
+        svg('rect', { ...rectangle(area), rx: '0.7' }),
+        ...fruitDots({ area, ...(plant && { plant }) }),
+      ];
     case 'fence':
-      return [svg('rect', { ...rectangle(area), rx: kind === 'hedge' ? '0.7' : '0.1' })];
+      return [svg('rect', { ...rectangle(area), rx: '0.1' })];
   }
+}
+
+/** Die Mitte einer Krone, dort sitzen die Früchte. */
+function inner({ x, y, w, h }: Area): Area {
+  return { x: x + w * 0.2, y: y + h * 0.2, w: w * 0.6, h: h * 0.6 };
 }
 
 function rectangle({ x, y, w, h }: Area): Record<string, string> {

@@ -6,8 +6,9 @@ import {
   keptInside,
   placeProblem,
   siteSizeProblem,
+  stretchedTo,
   withArea,
-  withFruit,
+  withPlant,
   withNewThing,
   withThings,
   type GardenLayout,
@@ -15,7 +16,7 @@ import {
 import type { Area, SiteThing, SiteThingKind } from '../../domain/types';
 import { button, h, svg } from '../dom';
 import { DIRECTIONS } from '../gridKeys';
-import { siteMapContent } from '../siteMap';
+import { siteMapContent, thingIcon } from '../siteMap';
 import { THING_LABEL } from '../wording';
 import { field } from './formParts';
 import { cellsIn, metres, metresInput } from './metresInput';
@@ -76,9 +77,12 @@ export class SiteEditor {
 
   private addSection(): HTMLElement {
     const buttons = (Object.keys(THING_KINDS) as SiteThingKind[]).map((kind) =>
-      button(THING_LABEL[kind], 'plain-button', () => {
-        this.add(kind);
-      }),
+      withIcon(
+        button(THING_LABEL[kind], 'plain-button', () => {
+          this.add(kind);
+        }),
+        thingIcon(kind),
+      ),
     );
     return h('section', {}, h('h3', {}, 'Dazustellen'), h('div', { class: 'button-row' }, ...buttons));
   }
@@ -101,7 +105,12 @@ export class SiteEditor {
       areaOf: (id) => areaOf(this.layout, id),
       size: () => this.layout,
       onMove: (id, spot) => {
-        this.dragTo(id, spot);
+        const area = areaOf(this.layout, id);
+        if (area) this.hover(id, keptInside(this.layout, { ...area, ...spot }));
+      },
+      onStretch: (id, corner) => {
+        const area = areaOf(this.layout, id);
+        if (area) this.hover(id, stretchedTo(this.layout, area, corner));
       },
       onDrop: (id, start) => {
         this.drop(id, start);
@@ -160,8 +169,8 @@ export class SiteEditor {
         this.setThings((other) => (other.id === id ? { ...other, heightM } : other));
         this.draw();
       },
-      onChangeFruit: (fruit) => {
-        this.setThings((other) => (other.id === id ? withFruit(other, fruit) : other));
+      onChangePlant: (plant) => {
+        this.setThings((other) => (other.id === id ? withPlant(other, plant) : other));
         this.draw();
         this.showDetails();
         this.details.querySelector('select')?.focus();
@@ -231,12 +240,10 @@ export class SiteEditor {
   }
 
   /** Unterwegs darf es über anderem schweben, erst beim Loslassen zählt es. */
-  private dragTo(id: string, spot: Pick<Area, 'x' | 'y'>): void {
+  private hover(id: string, wanted: Area): void {
     const area = areaOf(this.layout, id);
-    if (!area) return;
-    const moved = keptInside(this.layout, { ...area, ...spot });
-    if (moved.x === area.x && moved.y === area.y) return;
-    this.layout = withArea(this.layout, id, moved);
+    if (area && isSameArea(area, wanted)) return;
+    this.layout = withArea(this.layout, id, wanted);
     this.draw();
   }
 
@@ -245,7 +252,7 @@ export class SiteEditor {
     if (area && placeProblem(this.layout, id, area) !== undefined) {
       this.layout = withArea(this.layout, id, start);
       this.draw();
-      this.message.textContent = 'Dort steht schon etwas. Es steht wieder am alten Platz.';
+      this.message.textContent = 'Dort steht schon etwas. Es ist wieder wie vorher.';
     }
     this.showDetails();
   }
@@ -261,4 +268,14 @@ export class SiteEditor {
     }
     if (event.key === 'Delete' && layout.things.some(({ id }) => id === selectedId)) this.remove(selectedId);
   }
+}
+
+function withIcon(element: HTMLButtonElement, icon: SVGElement): HTMLButtonElement {
+  element.classList.add('thing-button');
+  element.prepend(icon);
+  return element;
+}
+
+function isSameArea(a: Area, b: Area): boolean {
+  return a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
 }

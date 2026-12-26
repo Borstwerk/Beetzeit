@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { FAMILIES, PLANTS, RELATIONS, VARIETIES } from '../src/domain/catalog';
 import type { CatchUp } from '../src/domain/catchUp';
 import { guideFor } from '../src/domain/guide';
-import { FRUIT_TREES } from '../src/domain/catalog/fruitTrees';
-import { partnerAdvice } from '../src/domain/fruitTrees';
-import type { FruitTreeKind } from '../src/domain/types';
+import { WOODY_PLANTS } from '../src/domain/catalog/woodyPlants';
+import { partnerAdvice } from '../src/domain/woodyPlants';
+import type { WoodyKind } from '../src/domain/types';
 import { handlingOf } from '../src/domain/catalog/handling';
 import { SIGNS } from '../src/domain/catalog/troubles';
 import { wateringTexts } from '../src/ui/wateringText';
@@ -37,13 +37,13 @@ const COVERED = (['fleece', 'coldFrame', 'greenhouse'] as const).map((cover) => 
   cover,
 }));
 
-const FRUIT_KINDS = Object.keys(FRUIT_TREES) as FruitTreeKind[];
+const WOODY_KINDS = Object.keys(WOODY_PLANTS) as WoodyKind[];
 
 const texts = [
   SEED_TEST,
   ...VARIETIES.flatMap(({ name, about }) => [name, about]),
-  ...FRUIT_KINDS.flatMap((kind) => {
-    const { hint, jobs } = FRUIT_TREES[kind];
+  ...WOODY_KINDS.flatMap((kind) => {
+    const { hint, jobs } = WOODY_PLANTS[kind];
     const work = Object.values(jobs).flatMap(({ needs, steps, caution }) => [
       ...needs,
       ...steps,

@@ -14,7 +14,7 @@ import {
 } from '../domain/garden';
 import { withCopiedBed } from '../domain/copyBed';
 import { followCover } from '../domain/followCover';
-import { withTreeChoreDone } from '../domain/fruitTrees';
+import { withWoodyChoreDone } from '../domain/woodyPlants';
 import { withEntry, withoutEntry } from '../domain/journal';
 import type { Chore } from '../domain/chores';
 import { withOwnPlant, withoutOwnPlant } from '../domain/ownPlants';
@@ -100,7 +100,7 @@ export class GardenEditor {
   setDone(task: Chore, done: boolean): void {
     const { garden } = this.store.state;
     if (task.kind === 'own') this.commit(withOwnTask(garden, withOwnTaskDone(task, done)));
-    else if (task.kind === 'tree') this.commit(withTreeChoreDone(garden, task, done));
+    else if (task.kind === 'woody') this.commit(withWoodyChoreDone(garden, task, done));
     else {
       const plantings = task.plantings.map((planting) => withDone(planting, task, done));
       this.commit(plantings.reduce(replacePlanting, garden));
@@ -194,7 +194,7 @@ export class GardenEditor {
     const { garden, region } = this.store.state;
     const copy = { ...bed, id: createId(), name: unusedName(bed.name, garden.beds) };
     this.commit(withCopiedBed({ garden, bed, copy, today: today(), region, createId }), { bedId: copy.id });
-    this.announce(`„${copy.name}“ angelegt, bepflanzt wie „${bed.name}“.`, { undo: true });
+    this.announce(`„${copy.name}“ angelegt, genauso wie „${bed.name}“.`, { undo: true });
   }
 
   removeBed(bed: Bed): void {
@@ -329,11 +329,12 @@ export class GardenEditor {
   }
 }
 
-/** Hängt eine Nummer an, damit sich gleich benannte Töpfe unterscheiden lassen. */
+/** Zählt weiter, damit sich gleich benannte Beete unterscheiden lassen: Auf „Hochbeet 1“ folgt „Hochbeet 2“. */
 function unusedName(name: string, beds: readonly Bed[]): string {
   const isTaken = (candidate: string): boolean => beds.some((bed) => bed.name === candidate);
+  const [, base = name, last = '1'] = /^(.+) (\d{1,3})$/.exec(name) ?? [];
   let candidate = name;
-  for (let number = 2; isTaken(candidate); number++) candidate = `${name} ${number}`;
+  for (let number = Number(last) + 1; isTaken(candidate); number++) candidate = `${base} ${number}`;
   return candidate;
 }
 

@@ -8,6 +8,7 @@ import { checkbox, closeButton, dialogActions } from './formParts';
 
 type GardenDialogResult =
   | { readonly kind: 'editBed'; readonly bed: Bed }
+  | { readonly kind: 'copyBed'; readonly bed: Bed }
   | { readonly kind: 'newBed' }
   | { readonly kind: 'arrange' }
   | { readonly kind: 'editPlant'; readonly own: OwnPlant }
@@ -44,9 +45,16 @@ export function openGardenDialog(options: GardenDialogOptions): Promise<GardenDi
 
 function bedElements({ beds, isExample }: GardenDialogOptions, choose: Choose): HTMLElement[] {
   const items = beds.map((bed) =>
-    editableItem(bed.name, bedText(bed), () => {
-      choose({ kind: 'editBed', bed });
-    }),
+    listItem(
+      bed.name,
+      bedText(bed),
+      itemButton('Kopieren', `${bed.name} kopieren`, () => {
+        choose({ kind: 'copyBed', bed });
+      }),
+      itemButton('Ändern', `${bed.name} ändern`, () => {
+        choose({ kind: 'editBed', bed });
+      }),
+    ),
   );
   return [
     isExample ? h('p', {}, 'Gerade siehst du den Beispielgarten.') : h('ul', { class: 'bed-list' }, ...items),
@@ -69,9 +77,13 @@ function bedElements({ beds, isExample }: GardenDialogOptions, choose: Choose): 
 
 function ownPlantSection(ownPlants: readonly OwnPlant[], choose: Choose): HTMLElement {
   const items = ownPlants.map((own) =>
-    editableItem(own.name, `ähnlich wie ${plantById(own.basedOn).name}`, () => {
-      choose({ kind: 'editPlant', own });
-    }),
+    listItem(
+      own.name,
+      `ähnlich wie ${plantById(own.basedOn).name}`,
+      itemButton('Ändern', `${own.name} ändern`, () => {
+        choose({ kind: 'editPlant', own });
+      }),
+    ),
   );
   return h(
     'section',
@@ -159,8 +171,18 @@ function backupSection(isExample: boolean, choose: Choose): HTMLElement {
   );
 }
 
-function editableItem(name: string, description: string, onEdit: () => void): HTMLElement {
-  const edit = button('Ändern', 'plain-button', onEdit);
-  edit.setAttribute('aria-label', `${name} ändern`);
-  return h('li', {}, h('span', {}, h('strong', {}, name), h('span', { class: 'quiet' }, description)), edit);
+function listItem(name: string, description: string, ...buttons: readonly HTMLElement[]): HTMLElement {
+  return h(
+    'li',
+    {},
+    h('span', {}, h('strong', {}, name), h('span', { class: 'quiet' }, description)),
+    h('div', { class: 'button-row' }, ...buttons),
+  );
+}
+
+/** Vorlesehilfen sagen dazu, worum es geht, denn der Knopf steht in jeder Zeile. */
+function itemButton(label: string, spokenLabel: string, onPress: () => void): HTMLButtonElement {
+  const element = button(label, 'plain-button', onPress);
+  element.setAttribute('aria-label', spokenLabel);
+  return element;
 }

@@ -40,6 +40,31 @@ test('ein Apfelbaum bringt seine Aufgaben mit', async ({ garden }) => {
   await expect(box).toHaveCount(0);
 });
 
+test('eine Beerenhecke lässt sich aufziehen und bringt ihre Ernte mit', async ({ garden }) => {
+  await garden.createBed('Testbeet');
+  await openSitePlan(garden);
+  await garden.pressInDialog('Hecke');
+  await garden.dialog.getByLabel('Woraus ist die Hecke?').selectOption({ label: 'Rote Johannisbeeren' });
+  const width = garden.dialog.locator('.site-details').getByLabel(/^Breite/);
+  const before = Number(await width.inputValue());
+  const handle = garden.dialog.locator('.site-handle circle').last();
+  await handle.scrollIntoViewIfNeeded();
+  const box = await handle.boundingBox();
+  if (!box) throw new Error('Kein Punkt zum Ziehen');
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await garden.page.mouse.move(x, y);
+  await garden.page.mouse.down();
+  await garden.page.mouse.move(x - 40, y, { steps: 4 });
+  await garden.page.mouse.up();
+  await expect.poll(async () => Number(await width.inputValue())).toBeLessThan(before);
+  await garden.pressInDialog('Übernehmen');
+  await expect(garden.page.getByText('Ernte etwa ab 15. Juni.')).toBeVisible();
+
+  await garden.reload();
+  await openSitePlan(garden);
+  await expect(thing(garden, 'Johannisbeerhecke')).toBeVisible();
+});
+
 async function openSitePlan(garden: GardenPage): Promise<void> {
   await garden.press('Mein Garten');
   await garden.pressInDialog('Beete, Haus und Bäume anordnen');

@@ -11,11 +11,14 @@ export interface Sprig {
 const UP = new Vector3(0, 1, 0);
 const LEAVES_PER_SPRIG = 5;
 
-/** Viele gleiche Blattbüschel in einem Zeichenaufruf. Jedes ist etwas anders groß, gedreht und getönt. */
-export function createLeaves(sprigs: readonly Sprig[], size: number): InstancedMesh {
+/**
+ * Viele gleiche Blattbüschel in einem Zeichenaufruf. Jedes ist etwas anders groß, gedreht und getönt.
+ * `widthShare` ist die Breite eines Blatts im Verhältnis zu seiner Länge.
+ */
+export function createLeaves(sprigs: readonly Sprig[], size: number, widthShare = 0.62): InstancedMesh {
   const cluster = combine(
     Array.from({ length: LEAVES_PER_SPRIG }, (_, i) =>
-      leaf({ length: size, width: size * 0.62, droop: 0.35 }, '#ffffff', {
+      leaf({ length: size, width: size * widthShare, droop: 0.35 }, '#ffffff', {
         turn: i * GOLDEN_ANGLE,
         lift: 0.35 + (i % 2) * 0.4,
       }),

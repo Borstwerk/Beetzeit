@@ -1,20 +1,11 @@
 import { SOIL, createGround, isSoil, type BedGround } from '../bedShape';
-import { FRUIT_TREES } from '../catalog/fruitTrees';
+import { woodyKindsFor } from '../catalog/woodyPlants';
 import { MEASURE_LIMITS } from '../bedMeasures';
 import { MAX_BED } from '../garden';
 import { STONE_FIELDS, STONE_KINDS } from '../plantingStones';
 import { MAX_THINGS, THING_KINDS, isInside } from '../site';
 import { SHALLOW_DEPTHS } from '../soilDepth';
-import type {
-  Bed,
-  BedCover,
-  BedKind,
-  BedMeasures,
-  FruitTreeKind,
-  GardenSite,
-  SiteThing,
-  SiteThingKind,
-} from '../types';
+import type { Bed, BedCover, BedKind, BedMeasures, GardenSite, SiteThing, SiteThingKind } from '../types';
 import { readDoneMarks } from './doneMarks';
 import {
   MAX_NAME_LENGTH,
@@ -30,7 +21,6 @@ import {
 
 const BED_COVERS: readonly BedCover[] = ['fleece', 'coldFrame', 'greenhouse'];
 const BED_KINDS: readonly BedKind[] = ['raised', 'ground', 'pot'];
-const FRUIT_TREE_KINDS = Object.keys(FRUIT_TREES) as FruitTreeKind[];
 const SITE_THING_KINDS = Object.keys(THING_KINDS) as SiteThingKind[];
 /** Großzügiger als im Editor, denn für viele Beete wächst der Garten von selbst. */
 const MAX_SITE = 400;
@@ -80,11 +70,11 @@ export function readSite(entry: unknown): GardenSite {
   return { ...size, places: Object.fromEntries(known), things: list };
 }
 
+/** In älteren Sicherungen steht die Art eines Baums unter `fruit`, damals gab es nur Obstbäume. */
 function readThing(entry: unknown): SiteThing {
-  const { id, kind, area, heightM, fruit, done } = asRecord(entry);
+  const { id, kind, area, heightM, fruit, plant = fruit, done } = asRecord(entry);
   const knownKind = asOneOf(kind, SITE_THING_KINDS);
   const { heights } = THING_KINDS[knownKind];
-  if (fruit !== undefined && knownKind !== 'tree') throw damaged();
   const { x, y, w, h } = asRecord(area);
   return {
     id: asText(id),
@@ -97,7 +87,7 @@ function readThing(entry: unknown): SiteThing {
     },
     // Flaches wie ein Weg hat keine Höhe.
     ...(heights.length > 0 ? { heightM: asOneOf(heightM, heights) } : {}),
-    ...optional('fruit', fruit, (value) => asOneOf(value, FRUIT_TREE_KINDS)),
+    ...optional('plant', plant, (value) => asOneOf(value, woodyKindsFor(knownKind))),
     ...optional('done', done, readDoneMarks),
   };
 }
