@@ -56,7 +56,7 @@ export function seedState({ plantId, year }: SeedPacket, currentYear: number): S
 }
 
 /** Was der Vorrat zu einem Bedarf beiträgt. */
-export interface SeedSupply {
+interface SeedSupply {
   /** Für so viele Pflanzen reichen die Samen, höchstens bis zum Bedarf. */
   readonly covered: number;
   readonly needsTest: boolean;

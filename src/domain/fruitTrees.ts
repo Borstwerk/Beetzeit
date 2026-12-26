@@ -4,7 +4,7 @@ import { FRUIT_TREES } from './catalog/fruitTrees';
 import { localDay, type Region } from './region';
 import type { DayOfYear, FruitTreeKind, Garden, GardenDay, SiteThing, TreeWork } from './types';
 
-export type FruitThing = SiteThing & { readonly fruit: FruitTreeKind };
+type FruitThing = SiteThing & { readonly fruit: FruitTreeKind };
 
 /** Eine Arbeit an allen Obstbäumen derselben Art. */
 export interface TreeChore {
