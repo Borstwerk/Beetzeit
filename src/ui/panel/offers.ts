@@ -34,6 +34,11 @@ export function planOffer(actions: PanelActions, chosen: string | undefined): HT
   );
 }
 
+/** Für ein Beet, in dem schon etwas geplant ist. */
+export function fillSection(actions: PanelActions, chosen = 'Freie Stellen'): HTMLElement {
+  return h('div', {}, button(`${chosen} füllen lassen`, 'plain-button', actions.onFillBed));
+}
+
 export function repeatOffer(actions: PanelActions, year: number): HTMLElement {
   return h(
     'section',

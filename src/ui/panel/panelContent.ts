@@ -4,11 +4,12 @@ import { natureSeasonAt } from '../../domain/region';
 import { eventsBetween, standsOn } from '../../domain/season';
 import type { Area, GardenDay, Planting } from '../../domain/types';
 import { phaseText } from '../wording';
-import { seasonOverview, soilOverview } from './overview';
+import { seasonOverview } from './overview';
 import type { PanelActions, PanelState } from './panel';
 import { plantDetails } from './plantDetails';
 import type { PlantPicker } from './plantPicker';
 import { siteOverview, type SiteState } from './siteOverview';
+import { soilOverview } from './soilOverview';
 
 const LOOK_AHEAD_DAYS = 14;
 

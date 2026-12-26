@@ -32,6 +32,13 @@ export function svg<K extends keyof SVGElementTagNameMap>(
   return element;
 }
 
+/** Teile einer Ansicht hintereinander, ohne die gerade nicht gebrauchten. */
+export function onlyShown(
+  ...parts: readonly (HTMLElement | readonly HTMLElement[] | false | undefined)[]
+): HTMLElement[] {
+  return parts.flatMap((part) => part || []);
+}
+
 /** Setzt den Fokus nach dem Neuzeichnen wieder auf dasselbe Bedienelement. */
 export function withFocusKey<T extends HTMLElement>(element: T, key: string): T {
   element.dataset.focusKey = key;
