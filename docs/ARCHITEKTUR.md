@@ -209,9 +209,15 @@ Sicherungsdatei enthält beides, und beim Laden kommt nichts in die Seite, was k
 
 **Ort und Antworten liegen getrennt vom Garten.** Wer seine Sicherungsdatei weitergibt, verrät damit nicht, wo er wohnt.
 
+**Das Wetter ist die einzige Verbindung nach draußen, und nur auf Wunsch.** `weatherReporting.ts` fragt Open-Meteo erst,
+nachdem jemand gelesen hat, was dabei hinausgeht. Gesendet wird nie der eigene Ort, sondern der nächste Beobachtungsort,
+auf ein Zehntel Grad und 50 Höhenmeter gerundet. Die Antwort wird geprüft wie eine fremde Datei. Kommt keine, steht das
+in einem Satz da, und alles andere läuft weiter. `weather.ts` macht aus der Vorhersage nur zwei Aussagen: was vor Frost zu
+schützen ist und ob der Regen einmal Gießen ersetzt.
+
 **Oberfläche und Speichern werden an der gebauten Datei getestet.** `tests/browser` öffnet sie über `file://`, wie nach
 einem Doppelklick, und bedient sie mit Maus, Finger und Tastatur. `gardenPage.ts` beschreibt die Handgriffe und lässt
-jeden Test scheitern, bei dem ein Fehler in der Konsole steht oder etwas aus dem Netz geladen wird. Bei 375 px darf nichts
+jeden Test scheitern, bei dem ein Fehler in der Konsole steht oder etwas aus dem Netz geladen wird. Nur der Test zum Wetter stellt dessen Antwort nach. Bei 375 px darf nichts
 über den Rand ragen. Die 3D-Bilder selbst werden nicht verglichen, sie sehen je nach Grafikkarte etwas anders aus.
 
 **Der Katalog wird gegen seine Quellen getestet.** Die Werte aus den Merkblättern liegen als Tabelle bei den Tests. Weicht
@@ -224,8 +230,8 @@ der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZE
 - Fotos im Format der iPhones (HEIC) kann nur Safari lesen. Andere Browser sagen das und bitten um JPG oder PNG.
 - Kein Abgleich zwischen Geräten, nur die Sicherungsdatei. Der Garten gehört zu dem Browser, in dem er angelegt wurde.
 - Gedacht für PC und Laptop. Auf dem Handy lässt sich eine HTML-Datei nur umständlich öffnen.
-- Terminvorschläge kennen das langjährige Mittel der Region, aber nicht das Wetter dieses Jahres. Der Wetterdienst
-  erlaubt Browsern keinen direkten Abruf, dafür bräuchte es einen Server oder einen täglichen Lauf. Nur wer die
+- Terminvorschläge kennen das langjährige Mittel der Region, aber nicht das Wetter dieses Jahres. Der Deutsche
+  Wetterdienst erlaubt Browsern keinen direkten Abruf, dafür bräuchte es einen Server oder einen täglichen Lauf. Nur wer die
   freiwillige Frage beantwortet, bekommt Termine für das laufende Jahr.
 - Der fertige Plan ist ein guter Vorschlag, nicht der bestmögliche. Er setzt Pflanze für Pflanze und stellt danach nichts
   mehr um. Die Mengen richten sich nach dem Platz, nicht nach dem Bedarf eines Haushalts.
@@ -233,6 +239,8 @@ der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZE
   einträgt, und der Schatten der Pflanzen aufeinander fehlen. Im Bild eines einzelnen Beets ist es immer 10 Uhr
   nach dem Sonnenstand, ohne Schatten von Haus und Bäumen.
 - Haus, Bäume und Beete stehen immer gerade nach Norden ausgerichtet. Schräg stellen lassen sie sich nicht.
+- Gewarnt wird nur, wenn Beetzeit offen ist. Die Vorhersage gilt für die Gegend, nicht für eine kalte Senke im eigenen
+  Garten. Beete im Schatten eines Dachs erkennt der Hinweis auf Regen nicht.
 - Wachstum folgt Richtwerten, nicht dem Wetter. Auch Schnee und Hitze im Bild sind Schmuck, keine Vorhersage.
 - Eigene Pflanzen gleichen im 3D-Bild ihrer Grundlage. Ändern lassen sich Höhe und Farbe, nicht die Wuchsform.
 - Beerensträucher rechnen wie alles andere im Beet mit 25-cm-Feldern. Obstbäume stehen

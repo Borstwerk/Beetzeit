@@ -81,6 +81,7 @@ function seasonContent(
     key: keyOf(
       'season',
       state.isExample,
+      JSON.stringify(state.weather),
       state.canFillBed,
       state.canSavePicture,
       state.needsBackup,

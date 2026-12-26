@@ -3,6 +3,7 @@ import type { BedYear } from '../../domain/bedYear';
 import type { NatureSeason } from '../../domain/region';
 import type { Chore } from '../../domain/chores';
 import type { Area, Garden, GardenDay, Planting } from '../../domain/types';
+import type { WeatherReport } from '../../domain/weather';
 import { h } from '../dom';
 import { contentFor } from './panelContent';
 import { createPlantPicker } from './plantPicker';
@@ -40,6 +41,8 @@ export interface PanelActions {
   /** Übernimmt den Plan des Vorjahrs in dieses Jahr. */
   readonly onRepeatInto: (year: number) => void;
   readonly onChooseRegion: () => void;
+  readonly onTurnOnWeather: () => void;
+  readonly onTurnOffWeather: () => void;
   /** Der Nutzer hat gesehen, wonach die Frage zu dieser Jahreszeit fragt. */
   readonly onConfirmSeason: (season: NatureSeason) => void;
   readonly onForgetSeason: () => void;
@@ -75,6 +78,8 @@ export interface PanelState {
   /** Nur, solange ein 3D-Bild zu sehen ist. */
   readonly canSavePicture: boolean;
   readonly isExample: boolean;
+  /** Fehlt im Beispiel, denn dort steht nichts wirklich draußen. */
+  readonly weather: WeatherReport | undefined;
   /** Seit der letzten Sicherungsdatei ist viel dazugekommen. */
   readonly needsBackup: boolean;
   readonly canFillBed: boolean;

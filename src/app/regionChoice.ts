@@ -27,7 +27,7 @@ export function createRegionChoice(store: Store, announce: Announce): () => void
     announce(
       region === GERMANY
         ? 'Neue Termine richten sich wieder nach dem deutschen Durchschnitt.'
-        : `Neue Termine passen jetzt zur Gegend um ${region.name}. Eingetragene bleiben.`,
+        : `Neue Termine passen jetzt zur Gegend um ${region.name}, eingetragene bleiben.`,
     );
   };
   return () => {

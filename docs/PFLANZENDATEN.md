@@ -158,6 +158,22 @@ für Betriebe mit doppelter Folie. Alles dazwischen ist geschätzt, vor allem di
 früher als im Freien. Kürbisgewächse bekommen keinen Vorsprung, weil ihnen schon kühle Nächte schaden. Dass ein Schutz
 auch die Ernte im Herbst verlängert, rechnet Beetzeit nicht mit.
 
+## Wie gut die Frostwarnung belegt ist
+
+Gewarnt wird ab 3 Grad Lufttemperatur. In klaren, windstillen Nächten ist Frost am Boden laut
+[daswetter.com](https://www.daswetter.com/nachrichten/pflanzen/bodenfrost-plusgrade-in-der-vorhersage-frost-im-beet.html) schon bei
+drei bis fünf Grad möglich. Der kleinere Wert vermeidet Fehlalarme. Ob die Nacht klar wird, prüft Beetzeit nicht, deshalb
+steht dort „kann“. Dieselbe Quelle nennt das Abdecken mit Vlies und den Platz an der Hauswand für Töpfe.
+
+Welche Pflanzen keinen Frost vertragen, steht in `src/domain/catalog/frostTender.ts`. Genannt fanden wir Tomaten, Paprika,
+Gurken, Zucchini, Bohnen, Auberginen, Chili, Kürbis und Basilikum, dazu Zinnie, Tagetes, Dahlie und Sonnenblume, in
+allgemeinen Ratgebern, nicht in einem amtlichen Merkblatt. **Alles andere in der Liste ist eingeschätzt**, meist
+weil es erst ab Mitte Mai hinausdarf und vor dem Winter abgeerntet ist. Ein Schutz über dem Beet gilt nur bei Plusgraden
+als ausreichend, auch das ist eine Einschätzung.
+
+Regen ersetzt das Gießen ab 15 Litern je Quadratmeter an zwei Tagen. Das ist die Menge, die Beetzeit auch zum Gießen
+empfiehlt.
+
 ## Wie viel Sonne eine Pflanze braucht
 
 Die Listen stehen in `src/domain/catalog/lightNeeds.ts`. Gezählt wird direkte Sonne am Tag:

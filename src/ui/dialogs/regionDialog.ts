@@ -1,4 +1,4 @@
-import { nearestPlaces, type Place } from '../../domain/places';
+import { findPlace, nearestPlaces, type Place } from '../../domain/places';
 import { GERMANY, type Region } from '../../domain/region';
 import { createTownSearch, type Town } from '../../domain/towns';
 import { button, h } from '../dom';
@@ -70,9 +70,7 @@ function createPlaceChoice(
   { places, towns, region }: RegionDialogOptions,
   onChoose: (place: Place | undefined) => void,
 ): PlaceChoice {
-  let chosen = places.find(
-    ({ name, starts }) => name === region.name && String(starts) === String(region.starts),
-  );
+  let chosen = findPlace(places, region);
   const results = h('ul', { class: 'place-list' });
   const summary = h('p', { class: 'place-summary', attributes: { role: 'status' } });
   const moreHint = h(

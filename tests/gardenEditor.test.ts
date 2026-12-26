@@ -31,6 +31,7 @@ describe('Garten bearbeiten', () => {
       is3DAvailable: true,
       hour: 10,
       showsLife: true,
+      weather: { kind: 'off' },
       unsecuredChanges: 0,
       storageProblem: '',
     });

@@ -112,6 +112,7 @@ function panelState(state: AppState, { group, current }: SceneBeds): PanelState 
     canShowSoil: is3DAvailable && view !== 'soil' && current.soilLayers.length > 0,
     canSavePicture: is3DAvailable && view !== 'plan',
     isExample,
+    weather: isExample ? undefined : state.weather,
     needsBackup: needsBackup(state),
     question: questionFor(state, current.year),
     repeatInto: yearToRepeatInto(garden, current.year),

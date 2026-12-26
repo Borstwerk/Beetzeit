@@ -60,6 +60,9 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
 - **Die Naturuhr.** An der Küste kommt der Frühling später als am Rhein. Einmal den Ort wählen, vom Dorf bis zur
   Großstadt, dann passen die Termine zur Gegend. Vorwissen braucht es keines. Grundlage sind Beobachtungen des Deutschen
   Wetterdienstes an rund 1.100 Orten.
+- **Warnung vor Frost, wenn du willst.** Beetzeit sagt dir rechtzeitig, welche Pflanzen du abdecken musst, und wann Regen
+  das Gießen übernimmt. Ab Werk ist das aus, denn dafür fragt es einen Wetterdienst im Internet. Was dabei
+  hinausgeht, steht vor dem Einschalten da.
 - **Das Bodengedächtnis.** Das Beet hebt sich an, darunter liegen die Vorjahre als Erdschichten. So wird sichtbar,
   warum Tomaten nicht dorthin sollten, wo vor zwei Jahren Kartoffeln standen.
 - **Ehrliche Hinweise.** Bei Nachbarschaften steht dabei, ob sie belegt, Erfahrung oder umstritten sind, mit Quelle.

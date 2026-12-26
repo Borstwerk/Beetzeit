@@ -18,6 +18,7 @@ import { startScene } from './sceneHost';
 import { Store } from './state';
 import { connectUndoKeys } from './undoKeys';
 import { createViews } from './views';
+import { connectWeather } from './weatherReporting';
 
 const loaded = loadGarden();
 const store = new Store(openingState(loaded));
@@ -46,6 +47,7 @@ connectPlayback(store);
 connectSaving(store);
 connectBackupReminder(store);
 connectUndoKeys(editor);
+connectWeather(store);
 // Beim Start gibt es nichts mehr rückgängig zu machen. Fotos gelöschter Einträge können jetzt weg.
 if (loaded.garden) {
   photos.keepOnly(photoIdsIn(loaded.garden)).catch((error: unknown) => {

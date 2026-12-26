@@ -56,14 +56,18 @@ Fertig, wenn sich für Nutzer nichts geändert hat und alle Prüfungen grün sin
 
 ### 7. Frostwarnung und Regen
 
-- [ ] Vorhersage von [Open-Meteo](https://open-meteo.com/en/terms): Warnung vor Nachtfrost, Hinweis, wenn Regen das
+- [x] Vorhersage von [Open-Meteo](https://open-meteo.com/en/terms): Warnung vor Nachtfrost, Hinweis, wenn Regen das
       Gießen übernimmt
-- [ ] **Nur auf Wunsch einschaltbar, ab Werk aus.** Vorher steht dort, dass der ungefähre Ort an Open-Meteo geht und
+- [x] **Nur auf Wunsch einschaltbar, ab Werk aus.** Vorher steht dort, dass der ungefähre Ort an Open-Meteo geht und
       Abrufe laut Anbieter bis zu 90 Tage gespeichert werden. Koordinaten vor dem Senden grob runden
-- [ ] Ohne Internet funktioniert alles andere weiter
-- [ ] Noch zu klären: geforderter Wortlaut der Quellenangabe (CC BY 4.0)
+- [x] Ohne Internet funktioniert alles andere weiter
+- [x] Quellenangabe (CC BY 4.0): Die [Lizenzseite](https://open-meteo.com/en/licence) verlangt einen Verweis neben den
+      Daten, einen Link zur Lizenz und den Hinweis auf Änderungen. Alle drei stehen unter der Vorhersage
+- [ ] Einmal am eigenen Rechner einschalten und nachsehen, ob die echte Vorhersage erscheint
 
-Ein Abruf mit `Origin: null`, wie ihn eine lokal geöffnete Seite sendet, wurde am 26. Dezember 2026 erlaubt.
+Ein Abruf mit `Origin: null`, wie ihn eine lokal geöffnete Seite sendet, wurde am 26. Dezember 2026 erlaubt. Die Tests
+stellen die Antwort nach, wie die Dokumentation sie beschreibt: Aus der Entwicklungsumgebung war das Tageslimit des
+Dienstes schon verbraucht. Kostenlos ist er nur ohne Werbung und Verkauf.
 
 ### 8. Hilfe beim ersten Start
 

@@ -9,12 +9,14 @@ import { soilIssues } from '../../domain/rotation';
 import { tasksFrom, type SeasonEvent } from '../../domain/season';
 import { groundProblem } from '../../domain/soilDepth';
 import type { Garden, GardenDay, JournalEntry, Planting } from '../../domain/types';
+import type { WeatherReport } from '../../domain/weather';
 import { button, h, swatch, withFocusKey } from '../dom';
 import { catchUpNote, treeCatchUp, type CatchUpNote } from '../catchUpText';
 import { natureColor } from '../natureColors';
 import { FRESH_SOIL_IN_POTS, harvestText, placeText, plantingLabel, springText, whereText } from '../wording';
 import { agenda } from './agenda';
 import type { PanelActions, PanelState } from './panel';
+import { weatherSection } from './weatherSection';
 
 const NO_PLACE_YET =
   'Sag Beetzeit, wo dein Garten liegt. Dann passen die Termine zu deiner Gegend. Mehr musst du nicht einstellen.';
@@ -46,9 +48,10 @@ export function seasonOverview(
   // Was noch vom Vorjahr steht, ist kein Plan für dieses Jahr.
   const isUnplanned = plantings.every((planting) => yearOf(planting.from) < year);
   const isPlaceKnown = isLocal(bedYear.region);
-  const place = regionSection(actions, bedYear.region, nature);
+  const place = regionSection(actions, bedYear.region, nature, state.weather);
   return [
     ...(isExample ? [invitation(actions)] : []),
+    ...(state.weather && year === yearOf(today) ? weatherSection(state.weather, garden, today) : []),
     ...(repeatInto === year ? [repeatOffer(actions, repeatInto)] : []),
     ...(canFillBed && isUnplanned ? [planOffer(actions, chosen)] : []),
     // Der Ort ist die einzige Einstellung. Solange er fehlt, steht er oben, danach stört er nicht mehr.
@@ -290,7 +293,12 @@ function backupSection(actions: PanelActions): HTMLElement {
 }
 
 /** Die Gegend steckt schon in den Terminen. Hier steht nur, was sie ausmacht. */
-function regionSection(actions: PanelActions, region: Region, { season }: CurrentSeason): HTMLElement {
+function regionSection(
+  actions: PanelActions,
+  region: Region,
+  { season }: CurrentSeason,
+  weather: WeatherReport | undefined,
+): HTMLElement {
   const { usual } = region;
   return h(
     'section',
@@ -307,8 +315,15 @@ function regionSection(actions: PanelActions, region: Region, { season }: Curren
         'region',
       ),
       usual && button('Doch nicht gesehen', 'plain-button', actions.onForgetSeason),
+      isLocal(region) && weather && withFocusKey(weatherButton(actions, weather), 'weather'),
     ),
   );
+}
+
+function weatherButton(actions: PanelActions, { kind }: WeatherReport): HTMLElement {
+  return kind === 'off'
+    ? button('Vor Frost warnen lassen', 'plain-button', actions.onTurnOnWeather)
+    : button('Wetter ausschalten', 'plain-button', actions.onTurnOffWeather);
 }
 
 function localText(region: Region): string {

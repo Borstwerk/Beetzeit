@@ -1,6 +1,7 @@
 import type { Region } from '../domain/region';
 import type { SeasonReport } from '../domain/seasonReports';
 import type { Area, Bed, Garden, GardenDay } from '../domain/types';
+import type { WeatherReport } from '../domain/weather';
 import type { View } from '../ui/viewSwitch';
 
 export interface AppState {
@@ -12,6 +13,8 @@ export interface AppState {
   readonly region: Region;
   /** Was der Nutzer draußen gesehen hat. Stellt die Naturuhr für das jeweilige Jahr nach. */
   readonly reports: readonly SeasonReport[];
+  /** Vorhersage für die nächsten Tage. Ab Werk ausgeschaltet. */
+  readonly weather: WeatherReport;
   readonly bedId: string;
   readonly day: GardenDay;
   readonly view: View;

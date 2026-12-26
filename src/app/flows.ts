@@ -21,6 +21,7 @@ import { createReporting } from './reporting';
 import { createSeedKeeping } from './seedKeeping';
 import type { Store } from './state';
 import { createVarietyChoosing } from './varietyChoosing';
+import { createWeatherSwitch } from './weatherReporting';
 
 export interface Flows {
   /** „Mein Garten“ im Kopf der Seite. */
@@ -90,6 +91,7 @@ export function createFlows(
       onFindCause: helping.findCause,
       onExplainWatering: helping.explainWatering,
       onChooseRegion: createRegionChoice(store, announce),
+      ...createWeatherSwitch(store),
       onConfirmSeason: reporting.confirm,
       onForgetSeason: reporting.forgetLast,
     },

@@ -29,8 +29,10 @@ function watchForProblems(page: Page): readonly string[] {
   page.on('console', (message) => {
     if (message.type() === 'error') problems.push(message.text());
   });
-  page.on('request', (request) => {
-    if (!/^(file|data|blob):/.test(request.url())) problems.push(`Netzabruf: ${request.url()}`);
+  // Nachgestellte Antworten zählen nicht: Sie sind im Test ausdrücklich erlaubt.
+  void page.route(/^https?:/, (route) => {
+    problems.push(`Netzabruf: ${route.request().url()}`);
+    return route.abort();
   });
   return problems;
 }
