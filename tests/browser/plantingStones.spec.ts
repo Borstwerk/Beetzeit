@@ -32,7 +32,8 @@ test('ein gemessenes Beet lässt sich mit krummen Maßen anlegen', async ({ gard
   // Nur so sind die beiden Hälften gleich groß.
   await expect(dialog.getByText(/rechnet hier mit 150 × 525 cm/)).toBeVisible();
   await garden.pressInDialog('Anlegen');
-  await expect(dialog).toBeHidden();
+  // Erst dann ist das Beet auch gespeichert.
+  await expect(page.locator('option', { hasText: 'Mein Beet' })).toBeAttached();
 
   await garden.reload();
   await garden.press('Plan');
