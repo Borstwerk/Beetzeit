@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      wiederholungen:
+        description: So oft läuft jeder Test in Firefox und WebKit, um seltene Fehler zu finden
+        type: number
+        default: 1
 
 permissions:
   contents: read
@@ -49,7 +54,7 @@ jobs:
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run build
       # Firefox zeichnet 3D nur mit Bildschirm, auch wenn der nur gedacht ist.
-      - run: xvfb-run --auto-servernum npx playwright test --config playwright.andere.config.ts --project ${{ matrix.projekt }}
+      - run: xvfb-run --auto-servernum npx playwright test --config playwright.andere.config.ts --project ${{ matrix.projekt }} --repeat-each ${{ inputs.wiederholungen || 1 }}
 
   # Den Zusatz fürs Handy gibt es nur für Windows, also muss er dort laufen, so wie er im ZIP liegt.
   windows:
