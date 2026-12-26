@@ -1,4 +1,6 @@
 import type { Bed } from '../domain/types';
+import type { GardenLayout } from '../domain/site';
+import { plotSize, type PlotSize } from './gardenPlot';
 import { CELL, soilLevel } from './layout';
 
 /** Wo ein Beet steht: seine Mitte in Metern, von der Bildmitte aus. */
@@ -12,6 +14,8 @@ export interface Arrangement {
   readonly places: readonly Place[];
   readonly width: number;
   readonly depth: number;
+  /** Das Gartenstück darunter. */
+  readonly plot: PlotSize;
 }
 
 const GAP = 0.3;
@@ -36,7 +40,19 @@ export function arrange(beds: readonly Bed[]): Arrangement {
       return { bed, x: before + widthOf(bed) / 2 - rowWidth(row) / 2, z };
     });
   });
-  return { places, width: Math.max(...rows.map(rowWidth)), depth };
+  const width = Math.max(...rows.map(rowWidth));
+  return { places, width, depth, plot: plotSize({ width, depth }) };
+}
+
+/** Jedes Beet dort, wo es im Garten steht. Das Gartenstück ist der ganze Garten. */
+export function arrangeOnSite({ cols, rows, beds }: GardenLayout): Arrangement {
+  const [width, depth] = [cols * CELL, rows * CELL];
+  const places = beds.map(({ bed, area }) => ({
+    bed,
+    x: (area.x + area.w / 2 - cols / 2) * CELL,
+    z: (area.y + area.h / 2 - rows / 2) * CELL,
+  }));
+  return { places, width, depth, plot: { width, depth } };
 }
 
 /** So viele Reihen wie nötig, und keine länger, als sie dafür sein muss. */

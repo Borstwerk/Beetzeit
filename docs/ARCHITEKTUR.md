@@ -54,6 +54,11 @@ Gemüseerde statt vom Harken.
 gleich lange Reihen, große nach hinten. Es zählt nur das Gefäß, nicht was darin wächst. So wandert kein Topf, wenn sich
 der Plan ändert.
 
+**Ein Schutz gehört zum Beet, nicht zur Pflanze.** Wer ein Gewächshaus einträgt, muss nichts weiter wissen.
+`schedule.ts` bekommt mit der Region auch den Schutz und zieht damit den frühesten Tag vor, das Ende bleibt. Ändert sich
+der Schutz, rückt `followCover.ts` Geplantes nach. Fällt er weg, wartet nur, was sonst erfrieren könnte. Das Verschieben
+selbst teilt es sich mit der Naturuhr (`movePlanned.ts`).
+
 **Hilfe beginnt beim Sehen, nicht beim Wissen.** `troubles.ts` ist nach dem geordnet, was man an der Pflanze sieht,
 nicht nach Krankheiten. Ursachen, die keine der eigenen Pflanzen treffen, blendet `troubleshooting.ts` aus. Fachwörter
 stehen in einem eigenen Feld und erscheinen nur als Suchwort für den Laden. Ein Test hält sie aus allen anderen Texten.
@@ -132,6 +137,16 @@ Schritte. So stehen die üblichen Handgriffe nur einmal im Code.
 wird je Pflanzung nur, was in welchem Jahr erledigt ist. So wandert ein Haken mit, wenn sich ein Termin verschiebt, und
 verschwindet mit der Pflanzung. Was als verpasst gilt, entscheidet `progress.ts`.
 
+**Der Garten kennt den Platz jedes Beets, muss es aber nicht.** `layoutOf` (`site.ts`) macht aus dem Garten immer eine
+vollständige Anordnung: Wo ein Platz fehlt oder nicht mehr passt, sucht es einen freien. Ein neues oder vergrößertes Beet
+braucht deshalb keinen eigenen Ablauf, und Gärten aus älteren Sicherungen funktionieren ohne Umwandlung. Editor und
+3D-Bild lesen dieselbe Anordnung.
+
+**Schatten wird gerechnet, nicht aus dem Bild gelesen.** `shade.ts` verfolgt von jedem Beet aus gedachte Strahlen zur
+Sonne, alle halbe Stunde an einem Tag je Monat von April bis September. Häuser, Hecken und Zäune sind dabei Quader,
+Baumkronen Ellipsoide. Das 3D-Bild baut seine Kronen im selben Raum auf, damit Zahl und Bild zusammenpassen. Das
+Ergebnis wird je Beet gemerkt, weil der Planer für jede Pflanze danach fragt.
+
 **Verpasstes folgt denselben Regeln wie neue Vorschläge.** Ob eine Aufgabe noch geht, berechnet `catchUp.ts` aus
 Pflanzzeit, Dauer bis zur Ernte und der nächsten Pflanze am selben Platz. Die Grenzen dafür kommen aus `schedule.ts`,
 damit Beetzeit nie zu etwas rät, das es selbst nicht vorschlagen würde.
@@ -163,16 +178,20 @@ der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZE
   freiwillige Frage beantwortet, bekommt Termine für das laufende Jahr.
 - Der fertige Plan ist ein guter Vorschlag, nicht der bestmögliche. Er setzt Pflanze für Pflanze und stellt danach nichts
   mehr um. Die Mengen richten sich nach dem Platz, nicht nach dem Bedarf eines Haushalts.
-- Sonnenstand und Schatten gelten für 10 Uhr vormittags. Häuser und Bäume werden nicht berücksichtigt.
+- Die Sonnenstunden gelten für Sommertage ohne Wolken und für die Mitte Deutschlands. Hänge, Nachbarhäuser, die niemand
+  einträgt, und der Schatten der Pflanzen aufeinander fehlen. Im Bild eines einzelnen Beets ist es immer 10 Uhr
+  nach dem Sonnenstand, ohne Schatten von Haus und Bäumen.
+- Haus, Bäume und Beete stehen immer gerade nach Norden ausgerichtet. Schräg stellen lassen sie sich nicht.
 - Wachstum folgt Richtwerten, nicht dem Wetter. Auch Schnee und Hitze im Bild sind Schmuck, keine Vorhersage.
 - Eigene Pflanzen gleichen im 3D-Bild ihrer Grundlage. Ändern lassen sich Höhe und Farbe, nicht die Wuchsform.
-- Beerensträucher rechnen wie alles andere im Beet mit 25-cm-Feldern. Bäume gibt es noch nicht.
+- Beerensträucher rechnen wie alles andere im Beet mit 25-cm-Feldern. Bäume lassen sich nur als
+  Schattenspender in den Garten stellen, nicht als Pflanzung mit Ernte.
 - Runde Beete werden beim Planen in 25-cm-Feldern angenähert. Am Rand bleibt dadurch etwas Erde ungenutzt, gezeichnet
   ist der Rand rund 10 cm weiter außen als eingegeben.
 - Auch Töpfe rechnen in 25-cm-Feldern. Ein Topf von 30 bis 50 cm zählt als 50 × 50 cm. Bei kleinen Pflanzen nennt
   Beetzeit dadurch eher zu viele Stück für einen kleinen Topf.
-- Wo die Töpfe auf der Terrasse stehen, bestimmt Beetzeit. Selbst umstellen lassen sie sich nicht, und welcher Topf
-  welchem wirklich Licht nimmt, weiß Beetzeit deshalb nicht. Ratschläge zu Nachbarn gelten nur innerhalb eines Topfs.
+- In der Ansicht „Töpfe“ bestimmt Beetzeit, wo jeder Topf steht. Eigene Plätze gelten nur im Bild des ganzen Gartens,
+  und welcher Topf welchem Licht nimmt, rechnet Beetzeit nicht aus. Ratschläge zu Nachbarn gelten nur innerhalb eines Topfs.
 - Der Plan fürs nächste Jahr sieht nur ein Jahr voraus. In einem einzigen, ganz vollen Beet geht es nach zwei, drei
   Jahren nicht mehr ohne Lücken auf. Die Termine übernimmt er so, wie sie im alten Jahr eingetragen waren.
 - Die Einkaufsliste nennt Samen nach Zahl der Pflanzen, nicht in Tüten. Wie viele Körner in einer Tüte sind, ist je

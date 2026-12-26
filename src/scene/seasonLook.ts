@@ -1,9 +1,9 @@
-import { Color, Vector3 } from 'three';
+import { Color, MathUtils, Vector3 } from 'three';
 import { sunPosition } from '../domain/sun';
 import type { DayOfYear } from '../domain/types';
 
-/** Licht um zehn Uhr vormittags: hoch genug für den ganzen Sommer, mit sichtbaren Schatten. */
-const VIEW_HOUR = 10;
+/** So tief steht die Sonne in Grad, wenn sie beim Untergehen schwächer wird. */
+const DUSK = 4;
 
 export interface SeasonLook {
   readonly lawn: Color;
@@ -31,16 +31,17 @@ const KEYFRAMES: readonly Keyframe[] = [
   { day: 365, lawn: '#7c8060' },
 ];
 
-export function seasonLook(day: DayOfYear, latitude: number): SeasonLook {
-  const sun = sunPosition(day, VIEW_HOUR, latitude);
+/** Licht und Farben an einem Tag. `hour` ist die Uhrzeit nach dem Sonnenstand. */
+export function seasonLook(day: DayOfYear, hour: number, latitude: number): SeasonLook {
+  const sun = sunPosition(day, hour, latitude);
   const altitude = (sun.altitude * Math.PI) / 180;
   const azimuth = (sun.azimuth * Math.PI) / 180;
-  const warmth = 1 - Math.min(1, sun.altitude / 45);
+  const warmth = 1 - MathUtils.clamp(sun.altitude / 45, 0, 1);
   return {
     lawn: lawnColor(day),
     sunColor: new Color('#fff6e4').lerp(new Color('#ffcf91'), warmth * 0.7),
-    sunIntensity: 2.2 + 1.2 * Math.sin(altitude),
-    skyIntensity: 1.5 + 1.3 * Math.max(0, 1 - sun.altitude / 30),
+    sunIntensity: (2.2 + 1.2 * Math.sin(altitude)) * MathUtils.clamp(sun.altitude / DUSK, 0, 1),
+    skyIntensity: 1.5 + 1.3 * MathUtils.clamp(1 - sun.altitude / 30, 0, 1),
     sunDirection: new Vector3(
       Math.sin(azimuth) * Math.cos(altitude),
       Math.sin(altitude),

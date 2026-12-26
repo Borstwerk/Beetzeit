@@ -6,6 +6,7 @@ import { neighboursOf, type Neighbour } from '../../domain/neighbours';
 import { catchUpFor } from '../../domain/catchUp';
 import { tasksFrom } from '../../domain/season';
 import { soilIssues } from '../../domain/rotation';
+import { lightProblem } from '../../domain/shade';
 import { depthProblem } from '../../domain/soilDepth';
 import type { BedYear } from '../../domain/bedYear';
 import type { Garden, Planting } from '../../domain/types';
@@ -59,7 +60,7 @@ export function plantDetails(
       : []),
     troubleSection(actions, planting),
     harvestSection(actions, garden, planting, bedYear.year),
-    soilSection(actions, planting, bedYear, canShowSoil),
+    soilSection(actions, garden, planting, bedYear, canShowSoil),
     neighbourSection(neighboursOf(planting, bedYear.allPlantings)),
     editSection(actions, garden, planting),
     factsSection(plant),
@@ -208,6 +209,7 @@ function dateField(
 
 function soilSection(
   actions: PanelActions,
+  garden: Garden,
   planting: Planting,
   { bed, allPlantings }: BedYear,
   canShowSoil: boolean,
@@ -215,12 +217,14 @@ function soilSection(
   const issues = soilIssues(bed, planting, allPlantings);
   const plant = plantById(planting.plantId);
   const tooShallow = depthProblem(bed, plant);
+  const tooDark = lightProblem(garden, bed, plant);
   return h(
     'section',
     {},
     h('h2', {}, 'Boden'),
     tooShallow &&
       h('div', { class: 'note note-bad' }, h('p', {}, `Hier ist die Erde zu flach. ${tooShallow}`)),
+    tooDark && h('div', { class: 'note note-bad' }, h('p', {}, `Hier ist es zu schattig. ${tooDark}`)),
     ...issues.map((issue) =>
       h('div', { class: 'note note-bad' }, h('p', {}, issue.text), sourceLine(issue.source)),
     ),

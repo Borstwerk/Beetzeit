@@ -1,5 +1,5 @@
 import { plantById, kindOf } from '../domain/catalog';
-import { formatDayIn, formatMonths, yearOf } from '../domain/calendar';
+import { formatDayIn, formatMonths, toDate, yearOf } from '../domain/calendar';
 import type { BedGroup } from '../domain/bedGroup';
 import { recognizeShape, type BedShape } from '../domain/bedShape';
 import { CELL_CM, isOpenEnded, plantCount } from '../domain/garden';
@@ -12,11 +12,13 @@ import type {
   Bed,
   BedCover,
   Evidence,
+  Garden,
   GardenDay,
   Harvest,
   Plant,
   PlantCalendar,
   Planting,
+  SiteThingKind,
   RelationKind,
   SeasonEventKind,
   Spacing,
@@ -48,9 +50,10 @@ export const FRESH_SOIL_IN_POTS =
   'Füll den Topf jedes Jahr mit frischer Erde. Dann braucht hier keine Pflanze eine Pause.';
 
 /** Name der 3D-Ansicht. */
-export function gardenLabel({ members }: BedGroup): string {
-  if (members.length > 1) return 'Töpfe';
-  return members[0]?.bed.kind === 'pot' ? 'Topf' : 'Beet';
+/** Was aus der Nähe zu sehen ist: ein Beet oder alle Töpfe. */
+export function gardenLabel({ kind }: Bed, { beds }: Pick<Garden, 'beds'>): string {
+  if (kind !== 'pot') return 'Beet';
+  return beds.filter((bed) => bed.kind === 'pot').length > 1 ? 'Töpfe' : 'Topf';
 }
 
 export function whereText({ members }: BedGroup): string {
@@ -161,6 +164,33 @@ export function sizeText({ w, h }: Pick<Area, 'w' | 'h'>): string {
 
 export function soilNeedText(plant: Plant): string {
   return `Erde: mindestens etwa ${soilNeedOf(kindOf(plant)).cm} cm tief`;
+}
+
+export const THING_LABEL: Readonly<Record<SiteThingKind, string>> = {
+  house: 'Haus',
+  shed: 'Schuppen oder Garage',
+  tree: 'Baum',
+  hedge: 'Hecke',
+  fence: 'Zaun oder Mauer',
+  path: 'Weg oder Terrasse',
+};
+
+/** Die Sonne steht hierzulande erst gegen 12:20 Uhr am höchsten, im Sommer nach der Uhr eine Stunde später. */
+export function clockText(solarHour: number, day: GardenDay): string {
+  const { month } = toDate(day);
+  const isSummerTime = month >= 4 && month <= 10;
+  return `Etwa ${Math.round(solarHour + 0.3 + (isSummerTime ? 1 : 0))} Uhr`;
+}
+
+/** Was die Sonnenstunden für ein Beet bedeuten, für Leute ohne Vorwissen. */
+export function sunText(hours: number): string {
+  if (hours >= 6) return `Sonnig, etwa ${hours} Stunden am Tag. Hier wächst alles.`;
+  if (hours >= 4) {
+    return `Etwa ${hours} Stunden Sonne am Tag. Gut für Salat, Möhren, Erbsen und Kohl. Tomaten und Gurken brauchen mehr.`;
+  }
+  if (hours === 3)
+    return 'Eher schattig, etwa 3 Stunden Sonne am Tag. Das reicht für Salat, Spinat und Mangold.';
+  return 'Hier ist es für Gemüse zu schattig. Ein anderer Platz lohnt sich.';
 }
 
 export const COVER_LABEL: Readonly<Record<BedCover, string>> = {

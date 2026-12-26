@@ -196,9 +196,32 @@ export interface JournalEntry {
 }
 
 /** Alles, was gespeichert wird. */
+/** Was sonst noch im Garten steht oder liegt. */
+export type SiteThingKind = 'house' | 'shed' | 'tree' | 'hedge' | 'fence' | 'path';
+
+export interface SiteThing {
+  readonly id: string;
+  readonly kind: SiteThingKind;
+  /** In Feldern des Gartens. Bei Bäumen die Krone. */
+  readonly area: Area;
+  /** Fehlt bei allem, was flach ist und keinen Schatten wirft. */
+  readonly heightM?: number;
+}
+
+/** Der ganze Garten von oben, in Feldern zu 25 cm. Norden ist oben. */
+export interface GardenSite {
+  readonly cols: number;
+  readonly rows: number;
+  /** Nordwestecke jedes Beets, nach seiner Kennung. */
+  readonly places: Readonly<Record<string, Pick<Area, 'x' | 'y'>>>;
+  readonly things: readonly SiteThing[];
+}
+
 export interface Garden {
   readonly beds: readonly Bed[];
   readonly plantings: readonly Planting[];
+  /** Fehlt, solange niemand den Garten angeordnet hat. */
+  readonly site?: GardenSite;
   /** Fehlt, solange keine angelegt ist. */
   readonly ownPlants?: readonly OwnPlant[];
   /** Fehlt, solange nichts geschrieben ist. */

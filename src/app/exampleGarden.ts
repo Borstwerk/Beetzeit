@@ -1,7 +1,7 @@
 import { OPEN_END, dayOf, gardenDay } from '../domain/calendar';
 import { withPastDone } from '../domain/progress';
 import { GERMANY } from '../domain/region';
-import type { Bed, Garden, GardenDay, Planting } from '../domain/types';
+import type { Bed, Garden, GardenDay, GardenSite, Planting } from '../domain/types';
 import { today } from './clock';
 
 /** Beispielgarten: ein Hochbeet mit vier Jahren Geschichte. */
@@ -78,8 +78,23 @@ const PLANTINGS: readonly Planting[] = [
   planting(2023, 'schwarzwurzel', [0, 3, 8, 2], '15.3.', '10.11.'),
 ];
 
+/** Das Beet steht sonnig vor dem Haus, der Baum wirft erst am Abend Schatten. */
+const SITE: GardenSite = {
+  cols: 36,
+  rows: 28,
+  places: { [BED.id]: { x: 13, y: 15 } },
+  things: [
+    { id: 'haus', kind: 'house', area: { x: 6, y: 0, w: 20, h: 9 }, heightM: 3 },
+    { id: 'apfelbaum', kind: 'tree', area: { x: 1, y: 12, w: 9, h: 9 }, heightM: 3 },
+    { id: 'weg', kind: 'path', area: { x: 23, y: 9, w: 4, h: 14 } },
+    { id: 'hecke', kind: 'hedge', area: { x: 33, y: 2, w: 2, h: 22 }, heightM: 1 },
+    { id: 'zaun', kind: 'fence', area: { x: 1, y: 26, w: 34, h: 1 }, heightM: 1 },
+  ],
+};
+
 /** Wer das Beispiel öffnet, soll keine versäumten Aufgaben vorfinden. */
 export const EXAMPLE_GARDEN: Garden = {
   beds: [BED],
+  site: SITE,
   plantings: PLANTINGS.map((entry) => withPastDone(entry, today(), GERMANY)),
 };

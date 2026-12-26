@@ -1,0 +1,117 @@
+import { dayOfYear } from '../../domain/calendar';
+import { LATITUDE } from '../../domain/shade';
+import { sunPosition } from '../../domain/sun';
+import type { Bed } from '../../domain/types';
+import { button, h, withFocusKey } from '../dom';
+import { clockText, sunText } from '../wording';
+import type { PanelActions } from './panel';
+
+/** Der ganze Garten auf einen Blick. */
+export interface SiteState {
+  readonly beds: readonly { readonly bed: Bed; readonly sunHours: number | undefined }[];
+  /** Uhrzeit für Licht und Schatten, nach dem Sonnenstand. */
+  readonly hour: number;
+}
+
+export const SHADOW_HOURS = { min: 6, max: 19, usual: 10 } as const;
+
+/** Wo es sonnig ist, wie der Schatten wandert und wo sich das ändern lässt. */
+export function siteOverview(
+  actions: Pick<PanelActions, 'onArrangeGarden' | 'onSelectBed' | 'onChangeHour'>,
+  { beds, hour }: SiteState,
+  day: number,
+): HTMLElement[] {
+  const knowsShade = beds.some(({ sunHours }) => sunHours !== undefined);
+  return [
+    h(
+      'section',
+      { class: 'site-intro' },
+      h('h2', {}, 'Dein ganzer Garten'),
+      h(
+        'p',
+        {},
+        knowsShade
+          ? 'Tippe im Bild auf ein Beet, dann siehst du es aus der Nähe. Zieh daneben, um den Garten zu drehen.'
+          : 'Trag Haus, Bäume und Hecken ein. Dann rechnet Beetzeit aus, wie viel Sonne jedes Beet bekommt, und schlägt nur Passendes vor.',
+      ),
+      withFocusKey(
+        button(
+          knowsShade ? 'Garten ändern' : 'Garten einzeichnen',
+          knowsShade ? 'plain-button' : 'primary-button',
+          actions.onArrangeGarden,
+        ),
+        'arrange',
+      ),
+    ),
+    shadowSection(actions, hour, day),
+    h(
+      'section',
+      {},
+      h('h2', {}, 'Deine Beete'),
+      h(
+        'ul',
+        { class: 'bed-list' },
+        ...beds.map(({ bed, sunHours }) =>
+          h(
+            'li',
+            {},
+            h(
+              'span',
+              {},
+              h('strong', {}, bed.name),
+              sunHours !== undefined && h('span', { class: 'quiet' }, sunText(sunHours)),
+            ),
+            openButton(bed, actions),
+          ),
+        ),
+      ),
+    ),
+  ];
+}
+
+function openButton(bed: Bed, { onSelectBed }: Pick<PanelActions, 'onSelectBed'>): HTMLElement {
+  const open = button('Öffnen', 'plain-button', () => {
+    onSelectBed(bed.id);
+  });
+  open.setAttribute('aria-label', `${bed.name} öffnen`);
+  return withFocusKey(open, `bed-${bed.id}`);
+}
+
+function sunClock(hour: number, day: number): string {
+  const isDark = sunPosition(dayOfYear(day), hour, LATITUDE).altitude <= 0;
+  return isDark ? `${clockText(hour, day)}, noch oder schon dunkel` : clockText(hour, day);
+}
+
+/** Der Regler zeichnet sich selbst nach. Die Leiste bleibt dabei stehen, sonst risse der Zug am Regler ab. */
+function shadowSection(
+  { onChangeHour }: Pick<PanelActions, 'onChangeHour'>,
+  hour: number,
+  day: number,
+): HTMLElement {
+  const label = h('strong', {}, sunClock(hour, day));
+  const slider = h('input', {
+    class: 'hour-slider',
+    attributes: {
+      type: 'range',
+      min: String(SHADOW_HOURS.min),
+      max: String(SHADOW_HOURS.max),
+      step: '0.5',
+      value: String(hour),
+      'aria-label': 'Uhrzeit',
+    },
+  });
+  slider.setAttribute('aria-valuetext', sunClock(hour, day));
+  slider.addEventListener('input', () => {
+    const chosen = Number(slider.value);
+    label.textContent = sunClock(chosen, day);
+    slider.setAttribute('aria-valuetext', sunClock(chosen, day));
+    onChangeHour(chosen);
+  });
+  return h(
+    'section',
+    {},
+    h('h2', {}, 'Schatten im Tageslauf'),
+    h('p', {}, 'Zieh am Regler und sieh zu, wie der Schatten wandert. ', label),
+    withFocusKey(slider, 'hour'),
+  );
+}

@@ -19,8 +19,9 @@ export function bedsShownWith({ beds }: Garden, bed: Bed): readonly Bed[] {
   return bed.kind === 'pot' ? beds.filter(({ kind }) => kind === 'pot') : [bed];
 }
 
-export function bedGroup(garden: Garden, bed: Bed, year: number, region: Region): BedGroup {
-  const members = bedsShownWith(garden, bed).map((shown) => bedYear(garden, shown, year, region));
+/** Fasst Beete zu einem Bild zusammen. Ohne Angabe steht das Beet mit denen, die immer dabei sind. */
+export function bedGroup(garden: Garden, beds: readonly Bed[], year: number, region: Region): BedGroup {
+  const members = beds.map((bed) => bedYear(garden, bed, year, region));
   return {
     year,
     region,

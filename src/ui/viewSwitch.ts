@@ -1,9 +1,10 @@
 import { button, h } from './dom';
 
-/** Beet und Boden in 3D oder der einfache Plan von oben. */
-export type View = 'garden' | 'soil' | 'plan';
+/** Ganzer Garten, Beet und Boden in 3D oder der einfache Plan von oben. */
+export type View = 'site' | 'garden' | 'soil' | 'plan';
 
 const VIEWS: readonly { id: View; label: string }[] = [
+  { id: 'site', label: 'Garten' },
   { id: 'garden', label: 'Beet' },
   { id: 'soil', label: 'Boden' },
   { id: 'plan', label: 'Plan' },

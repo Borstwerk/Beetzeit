@@ -18,7 +18,16 @@ import { withOwnPlant, withoutOwnPlant } from '../domain/ownPlants';
 import { withDone, withNewDates, withPastDone } from '../domain/progress';
 import type { Task } from '../domain/season';
 import { regionInYear } from '../domain/seasonReports';
-import type { Area, Bed, BedCover, Garden, JournalEntry, OwnPlant, Planting } from '../domain/types';
+import type {
+  Area,
+  Bed,
+  BedCover,
+  Garden,
+  GardenSite,
+  JournalEntry,
+  OwnPlant,
+  Planting,
+} from '../domain/types';
 import { countedText, taskText } from '../ui/wording';
 import { today } from './clock';
 import { EXAMPLE_GARDEN, EXAMPLE_YEAR } from './exampleGarden';
@@ -133,10 +142,7 @@ export class GardenEditor {
   addBed(details: Omit<Bed, 'id'>): void {
     const { garden, day } = this.store.state;
     const bed = { ...details, name: unusedName(details.name, garden.beds), id: createId() };
-    // Das unveränderte Beispiel macht dem ersten eigenen Beet Platz. Eigene Pflanzen bleiben.
-    const { beds, plantings } = EXAMPLE_GARDEN;
-    const isExample = garden.beds === beds && garden.plantings === plantings;
-    this.commit(addBed(isExample ? { ...garden, ...EMPTY_GARDEN } : garden, bed), {
+    this.commit(addBed(withoutExample(garden), bed), {
       bedId: bed.id,
       day: gardenDay(yearOf(day), PLANNING_DAY),
       view: 'plan',
@@ -179,6 +185,18 @@ export class GardenEditor {
     }
     this.commit(remaining);
     this.announce(`„${bed.name}“ gelöscht.`, { undo: true });
+  }
+
+  /** Übernimmt, wie Beete, Haus und Bäume im Garten stehen. */
+  arrange(site: GardenSite): void {
+    this.commit(
+      { ...this.store.state.garden, site },
+      {
+        ...NOTHING_PICKED,
+        view: this.store.state.is3DAvailable ? 'site' : 'plan',
+      },
+    );
+    this.announce('Garten übernommen.', { undo: true });
   }
 
   /** Stellt das Beispielbeet neben die eigenen Beete, ohne etwas zu ersetzen. */
@@ -275,6 +293,14 @@ function unusedName(name: string, beds: readonly Bed[]): string {
   let candidate = name;
   for (let number = 2; isTaken(candidate); number++) candidate = `${name} ${number}`;
   return candidate;
+}
+
+/** Das unveränderte Beispiel macht dem ersten eigenen Beet Platz. Eigene Pflanzen bleiben. */
+function withoutExample(garden: Garden): Garden {
+  const { beds, plantings, site } = EXAMPLE_GARDEN;
+  if (garden.beds !== beds || garden.plantings !== plantings) return garden;
+  const { site: ownSite, ...others } = garden;
+  return { ...others, ...EMPTY_GARDEN, ...(ownSite && ownSite !== site ? { site: ownSite } : {}) };
 }
 
 function inExampleYear(day: number): number {

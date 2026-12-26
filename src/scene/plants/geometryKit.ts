@@ -109,6 +109,21 @@ export function combine(parts: readonly BufferGeometry[]): BufferGeometry {
   return merged;
 }
 
+/**
+ * Blätter mit Vorder- und Rückseite, deren Normalen nach oben zeigen. So fangen sie dasselbe Licht wie der
+ * Boden darunter und wirken nicht wie dunkle Striche.
+ */
+export function litFromAbove(leaves: BufferGeometry): BufferGeometry {
+  const { count } = leaves.getAttribute('position');
+  leaves.setIndex([
+    ...Array.from({ length: count }, (_, i) => i),
+    ...Array.from({ length: count }, (_, i) => count - 1 - i),
+  ]);
+  const normals = leaves.getAttribute('normal');
+  for (let i = 0; i < count; i++) normals.setXYZ(i, 0, 1, 0);
+  return leaves;
+}
+
 /** Punkt auf einem Kreis um die Hochachse. */
 export function around(angle: number, radius: number, height: number): Vector3 {
   return new Vector3(Math.cos(angle) * radius, height, -Math.sin(angle) * radius);

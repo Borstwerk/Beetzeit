@@ -15,6 +15,7 @@ import {
 import { journalOf } from './journal';
 import { ownPlantsOf, withOwnPlant } from './ownPlants';
 import { MAX_BED, fitsInBed, isOpenEnded } from './garden';
+import { MAX_THINGS, THING_KINDS, isInside } from './site';
 import { SHALLOW_DEPTHS } from './soilDepth';
 import type {
   Area,
@@ -23,6 +24,7 @@ import type {
   BedKind,
   DoneMark,
   Garden,
+  GardenSite,
   Harvest,
   JournalEntry,
   MonthRange,
@@ -30,6 +32,8 @@ import type {
   Planting,
   SeasonEventKind,
   ShallowDepth,
+  SiteThing,
+  SiteThingKind,
   Spacing,
 } from './types';
 
@@ -39,6 +43,8 @@ const MAX_NAME_LENGTH = 60;
 const BED_COVERS: readonly BedCover[] = ['fleece', 'coldFrame', 'greenhouse'];
 const BED_KINDS: readonly BedKind[] = ['raised', 'ground', 'pot'];
 const TASK_KINDS: readonly SeasonEventKind[] = ['sow', 'plantOut', 'harvest', 'bloom', 'clear'];
+/** Großzügiger als im Editor, denn für viele Beete wächst der Garten von selbst. */
+const MAX_SITE = 400;
 const LAST_YEAR = 9999;
 const MAX_TEXT_LENGTH = 5000;
 const MAX_HARVEST = 1_000_000;
@@ -60,10 +66,12 @@ export function writeGarden(garden: Garden, photos?: Photos): string {
   const { beds, plantings } = garden;
   const journal = journalOf(garden);
   const ownPlants = ownPlantsOf(garden);
+  const { site } = garden;
   const file = {
     format: FORMAT,
     version: VERSION,
     beds,
+    ...(site ? { site } : {}),
     ...(ownPlants.length > 0 ? { ownPlants } : {}),
     plantings: plantings.map((planting) => ({
       ...planting,
@@ -94,7 +102,11 @@ export function readGarden(text: string): Garden {
   requireUnique(beds);
   requireUnique(ownPlants);
   requireUnique(plantings);
-  const garden = ownPlants.reduce<Garden>((current, own) => withOwnPlant(current, own), { beds, plantings });
+  const garden = ownPlants.reduce<Garden>((current, own) => withOwnPlant(current, own), {
+    beds,
+    plantings,
+    ...(file.site === undefined ? {} : { site: readSite(file.site) }),
+  });
   if (file.journal === undefined) return garden;
   const journal = asList(file.journal).map((entry) => readJournalEntry(entry, bedsById, known));
   requireUnique(journal);
@@ -147,6 +159,41 @@ function readGround(size: Pick<Bed, 'cols' | 'rows'>, entry: unknown): BedGround
     soil.length === size.rows && soil.every((row) => row.length === size.cols && /^[#.]+$/.test(row));
   if (!isComplete || !soil.some((row) => row.includes(SOIL))) throw damaged();
   return createGround(size, (x, y) => isSoil({ ...size, soil }, x, y));
+}
+
+/** Plätze unbekannter Beete stören nicht, `layoutOf` beachtet sie nicht. */
+function readSite(entry: unknown): GardenSite {
+  const { cols, rows, places, things } = asRecord(entry);
+  const size = { cols: asCount(cols, MAX_SITE), rows: asCount(rows, MAX_SITE) };
+  const list = asList(things).map(readThing);
+  if (list.length > MAX_THINGS || !list.every(({ area }) => isInside(size, area))) throw damaged();
+  requireUnique(list);
+  const known = Object.entries(asRecord(places)).map(([bedId, place]) => {
+    const { x, y } = asRecord(place);
+    return [bedId, { x: asCount(x, MAX_SITE, 0), y: asCount(y, MAX_SITE, 0) }] as const;
+  });
+  return { ...size, places: Object.fromEntries(known), things: list };
+}
+
+function readThing(entry: unknown): SiteThing {
+  const { id, kind, area, heightM } = asRecord(entry);
+  const knownKind = (Object.keys(THING_KINDS) as SiteThingKind[]).find((candidate) => candidate === kind);
+  if (!knownKind) throw damaged();
+  const { heights } = THING_KINDS[knownKind];
+  const height = heights.find((candidate) => candidate === heightM);
+  if (heights.length > 0 && height === undefined) throw damaged();
+  const { x, y, w, h } = asRecord(area);
+  return {
+    id: asText(id),
+    kind: knownKind,
+    area: {
+      x: asCount(x, MAX_SITE, 0),
+      y: asCount(y, MAX_SITE, 0),
+      w: asCount(w, MAX_SITE),
+      h: asCount(h, MAX_SITE),
+    },
+    ...(height === undefined ? {} : { heightM: height }),
+  };
 }
 
 function readOwnPlant(entry: unknown): OwnPlant {

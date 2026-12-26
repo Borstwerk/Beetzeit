@@ -23,6 +23,8 @@ export interface AppState {
   readonly isPlaying: boolean;
   /** Falsch, wenn der Browser kein WebGL kann. Dann bleibt nur der Plan. */
   readonly is3DAvailable: boolean;
+  /** Uhrzeit für Licht und Schatten im ganzen Garten, nach dem Sonnenstand. */
+  readonly hour: number;
   /** Zeigt das 3D-Bild Insekten, fallendes Laub und Schnee? */
   readonly showsLife: boolean;
   /** Neue und geänderte Einträge seit der letzten Sicherungsdatei. */

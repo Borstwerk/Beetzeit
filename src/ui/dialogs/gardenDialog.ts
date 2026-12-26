@@ -7,6 +7,7 @@ import { openDialog } from './dialog';
 export type GardenDialogResult =
   | { readonly kind: 'editBed'; readonly bed: Bed }
   | { readonly kind: 'newBed' }
+  | { readonly kind: 'arrange' }
   | { readonly kind: 'editPlant'; readonly own: OwnPlant }
   | { readonly kind: 'newPlant' }
   | { readonly kind: 'showExample' }
@@ -53,6 +54,9 @@ export function openGardenDialog(options: GardenDialogOptions): Promise<GardenDi
         { class: 'button-row' },
         button('Neues Beet oder Topf', 'primary-button', () => {
           close({ kind: 'newBed' });
+        }),
+        button('Beete, Haus und Bäume anordnen', 'plain-button', () => {
+          close({ kind: 'arrange' });
         }),
         !isExample &&
           button('Beispielbeet ansehen', 'plain-button', () => {

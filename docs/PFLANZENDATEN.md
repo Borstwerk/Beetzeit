@@ -64,6 +64,43 @@ Empfohlen wird zuerst, was ohne Mittel geht. Die Gießmenge von 15 Litern je Qua
 bei Hitze und fünf bei normalem Sommerwetter stammen aus dem Leitfaden zum Biogarten der Bayerischen Gartenakademie.
 Nach wie vielen Tagen genau Wasser fehlt, hängt vom Boden ab. Deshalb steht das Nachfühlen an erster Stelle.
 
+## Wie viel früher es unter einem Schutz losgeht
+
+Die Werte stehen in `src/domain/cover.ts`:
+
+| Schutz                 | Verträgt etwas Frost | Verträgt keinen Frost | Frostempfindliches frühestens |
+| ---------------------- | -------------------: | --------------------: | ----------------------------- |
+| Vlies                  |         14 Tage eher |           7 Tage eher | 1. Mai                        |
+| Frühbeet               |         21 Tage eher |          14 Tage eher | 25. April                     |
+| Gewächshaus, ungeheizt |         28 Tage eher |          21 Tage eher | 15. April                     |
+
+Die Bayerische Gartenakademie nennt für Vlies eine bis drei Wochen Vorsprung, für kleine Gewächshäuser Salat, Kohlrabi
+und Radieschen ab Anfang März. Tomaten ab Mitte April im ungeheizten Folienhaus stammen aus einer
+[Auswertung der Sächsischen Landesanstalt für Landwirtschaft](https://publikationen.sachsen.de/bdb/artikel/13886/documents/16237)
+für Betriebe mit doppelter Folie. Alles dazwischen ist geschätzt, vor allem die Werte fürs Frühbeet. Vor März beginnt nichts
+früher als im Freien. Kürbisgewächse bekommen keinen Vorsprung, weil ihnen schon kühle Nächte schaden. Dass ein Schutz
+auch die Ernte im Herbst verlängert, rechnet Beetzeit nicht mit.
+
+## Wie viel Sonne eine Pflanze braucht
+
+Die Listen stehen in `src/domain/catalog/lightNeeds.ts`. Gezählt wird direkte Sonne am Tag:
+
+| Stunden | Pflanzen                                                                          |
+| ------: | --------------------------------------------------------------------------------- |
+|       3 | Blattgemüse, Grünkohl, Minze, Sauerampfer, Bärlauch, Waldmeister, Beerensträucher |
+|       4 | Wurzelgemüse, Kohl, Bohnen, Erbsen, Rhabarber, Erdbeere, mehrere Küchenkräuter    |
+|       6 | alles andere, vor allem Tomate, Gurke, Paprika, Kürbis und Mittelmeerkräuter      |
+
+Grundlage sind die [Universität von Kalifornien](https://ucanr.edu/site/uc-master-gardeners-placer-county/article/growing-vegetables-less-6-hours-sun),
+die [Iowa State University](https://yardandgarden.extension.iastate.edu/how-to/growing-edible-plants-shady-areas),
+[ÖKO-TEST](https://www.oekotest.de/bauen-wohnen/Verschattete-Beete-Diese-beliebten-Pflanzen-gedeihen-auch-im-Schatten_14673_1.html)
+mit Angaben des Bundeszentrums für Landwirtschaft und das
+[Gartenjournal](https://www.gartenjournal.net/gemuesegarten-schatten). Kopfkohl, Rüben und einige Blattgemüse nennt keine
+der Quellen einzeln, sie sind nach ihren nächsten Verwandten eingeordnet.
+
+Die Werte sind Untergrenzen für eine lohnende Ernte. Mit weniger Sonne wächst alles langsamer, das rechnet Beetzeit nicht
+mit. Unter Bäumen fehlen außerdem oft Wasser und Nährstoffe.
+
 ## Wie geprüft wird
 
 `tests/referenceValues.ts` enthält die Werte aus den Quellen. `tests/referenceValues.test.ts` vergleicht den Katalog damit:
@@ -85,6 +122,8 @@ Wer einen Wert ändert, ändert ihn also zusammen mit seinem Beleg.
 - **Erdtiefe:** Für Buschbohnen reichen laut Cornell 15 cm, die Universität von Kalifornien nennt 41 bis 46. Der Katalog
   rechnet mit 30. Bei Möhren sind es 20 gegen 30 cm, hier gilt der größere Wert. Kopfsalat kommt laut Cornell mit 10 cm
   aus, andere nennen bis zu 30, der Katalog 15.
+- **Licht:** Die Iowa State University hält Salbei und Erdbeeren im lichten Schatten für möglich, laut ÖKO-TEST will Salbei
+  Sonne, und Erdbeeren brauchen mehr Licht als anderes Beerenobst. Der Katalog gibt Salbei 6 Stunden, Erdbeeren 4.
 - **Tomaten im Eimer:** Nach den Tiefentabellen brauchen Tomaten 40 cm. Die Universität Maryland hält für
   kleine Sorten 23 bis 25 cm für genug. Deshalb rechnet der Katalog bei Cocktailtomaten mit 30 cm, bei großen mit 40.
 

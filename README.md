@@ -19,6 +19,9 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
   ist, und Beetzeit schlägt nur vor, was darin wächst: im 15-cm-Kasten Salat und Radieschen, aber keine Tomate.
 - **Der ganze Balkon in einem Bild.** Mehrere Töpfe stehen zusammen auf einer Terrasse, jeder mit seinem Namen. Tippe
   einen an, um ihn zu bepflanzen. Die Aufgabenliste gilt für alle zusammen und nennt den Topf dazu.
+- **Der ganze Garten mit Licht und Schatten.** Zeichne Haus, Bäume, Hecken und Wege von oben ein. Beetzeit zeigt alles
+  in 3D und rechnet aus, wie viele Stunden Sonne jedes Beet bekommt. Ins schattige Beet kommen dann Vorschläge wie
+  Salat und Mangold, keine Tomaten.
 - **Fertiger Plan.** Tippe an, was du gern isst. Beetzeit sucht für alles Platz und Zeit, sät Schnelles in Sätzen nach
   und füllt auf Wunsch die Lücken. Was nicht hineinpasst, wird mit Grund genannt.
 - **Anleitung zu jeder Aufgabe.** Tippe auf „Kopfsalat auspflanzen“, und du liest, was du brauchst und wie es geht,
@@ -29,6 +32,8 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
   woran es liegt und was jetzt hilft. Beim Gießen rechnet Beetzeit aus, wie viele Kannen dein Beet braucht.
 - **Nächstes Jahr mit einem Tipp.** Beetzeit übernimmt deine Pflanzen und sucht für jede einen Platz, an dem sich der
   Boden erholt hat, auch in einem anderen Beet. Vorher siehst du beide Sommer nebeneinander.
+- **Früher anfangen mit Vlies, Frühbeet oder Gewächshaus.** Du sagst, was dein Beet schützt, und die Termine rücken nach
+  vorn. Die Anleitung sagt, wann du lüften oder das Vlies abnehmen musst.
 - **Einkaufsliste, Kalender und Beetplan auf Papier.** Beetzeit zählt zusammen, was du bis wann brauchst: Samen, junge
   Pflanzen, Stäbe und Erde für die Töpfe. Dazu kommen alle Aufgaben des Jahres zum Abhaken und jedes Beet von oben.
 - **Eigene Sorten und Pflanzen.** Fehlt deine Lieblingstomate, legst du sie an: Name eintippen, ähnlichste Pflanze
@@ -52,6 +57,10 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
   und was Richtwert bleibt, steht in [docs/PFLANZENDATEN.md](docs/PFLANZENDATEN.md).
 
 ![Dasselbe Beet im Mai, August, Oktober und Dezember](docs/bilder/jahreszeiten.jpg)
+
+![Der ganze Garten mit Haus, Apfelbaum, Weg und Hecke](docs/bilder/garten.jpg)
+
+![Der Garten von oben beim Einzeichnen, dunkle Stellen haben weniger Sonne](docs/bilder/garten-von-oben.jpg)
 
 ![Ein rundes Hochbeet mit Weg bis zur Mitte](docs/bilder/form.jpg)
 

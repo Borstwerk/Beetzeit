@@ -27,6 +27,7 @@ export interface GardenMenu {
 export function createGardenMenu(
   store: Store,
   editor: GardenEditor,
+  arrangeGarden: () => void,
   ownPlanting: OwnPlanting,
   photoStore: PhotoStore,
   announce: Announce,
@@ -100,6 +101,9 @@ export function createGardenMenu(
     switch (result?.kind) {
       case 'newBed':
         return createBed();
+      case 'arrange':
+        arrangeGarden();
+        return;
       case 'editBed':
         return editBed(result.bed);
       case 'newPlant':

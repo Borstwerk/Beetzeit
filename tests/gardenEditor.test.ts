@@ -29,6 +29,7 @@ describe('Garten bearbeiten', () => {
       ...NOTHING_PICKED,
       isPlaying: false,
       is3DAvailable: true,
+      hour: 10,
       showsLife: true,
       unsecuredChanges: 0,
       storageProblem: '',

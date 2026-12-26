@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bedGroup } from '../src/domain/bedGroup';
+import { bedGroup, bedsShownWith } from '../src/domain/bedGroup';
 import { GERMANY } from '../src/domain/region';
 import type { Bed, Garden } from '../src/domain/types';
 import { gardenLabel, placeText } from '../src/ui/wording';
@@ -14,22 +14,22 @@ const garden: Garden = { beds: [bucket, BED, box], plantings: [inBed, inBucket, 
 
 describe('Was zusammen im Bild steht', () => {
   it('sind alle Töpfe, egal welcher gewählt ist', () => {
-    const group = bedGroup(garden, box, 2027, GERMANY);
+    const group = bedGroup(garden, bedsShownWith(garden, box), 2027, GERMANY);
     expect(group.members.map(({ bed }) => bed)).toEqual([bucket, box]);
     expect(group.plantings).toEqual([inBucket, inBox]);
-    expect(gardenLabel(group)).toBe('Töpfe');
+    expect(gardenLabel(box, garden)).toBe('Töpfe');
   });
 
   it('ist bei einem Beet nur es selbst', () => {
-    const group = bedGroup(garden, BED, 2027, GERMANY);
+    const group = bedGroup(garden, bedsShownWith(garden, BED), 2027, GERMANY);
     expect(group.members.map(({ bed }) => bed)).toEqual([BED]);
     expect(group.plantings).toEqual([inBed]);
-    expect(gardenLabel(group)).toBe('Beet');
+    expect(gardenLabel(BED, garden)).toBe('Beet');
     expect(placeText([inBed], group)).toBe('');
   });
 
   it('hat eine gemeinsame Aufgabenliste nach Datum, mit dem Namen des Topfs', () => {
-    const group = bedGroup(garden, bucket, 2027, GERMANY);
+    const group = bedGroup(garden, bedsShownWith(garden, bucket), 2027, GERMANY);
     const days = group.events.map(({ day }) => day);
     expect(days).toEqual([...days].sort((a, b) => a - b));
     expect(new Set(group.events.map(({ planting }) => planting))).toEqual(new Set([inBucket, inBox]));

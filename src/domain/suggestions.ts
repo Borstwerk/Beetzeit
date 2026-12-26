@@ -5,6 +5,7 @@ import { plantsFor } from './ownPlants';
 import type { Region } from './region';
 import { soilIssues, type RotationIssue } from './rotation';
 import { gapAround, schedulePlant } from './schedule';
+import { lightProblem } from './shade';
 import { depthProblem } from './soilDepth';
 import type { Area, Bed, Garden, GardenDay, Plant, Planting } from './types';
 
@@ -21,7 +22,7 @@ export interface Suggestion {
 }
 
 const DRAFT_ID = 'entwurf';
-const WEIGHT = { goodNeighbour: 2, badNeighbour: -3, rotation: -4 } as const;
+const WEIGHT = { goodNeighbour: 2, badNeighbour: -3, rotation: -4, shade: -5 } as const;
 
 /** Eine freie Stelle an einem Tag, für die eine Pflanze gesucht wird. */
 export interface PickedPlace {
@@ -83,10 +84,17 @@ function rate(garden: Garden, bed: Bed, plant: Plant, planting: Planting): Score
   const good = neighbours.filter(({ relation }) => relation.kind === 'good');
   const bad = neighbours.filter(({ relation }) => relation.kind === 'bad' || relation.kind === 'sameFamily');
   const issues = soilIssues(bed, planting, garden.plantings);
+  const tooDark = lightProblem(garden, bed, plant);
   const score =
-    good.length * WEIGHT.goodNeighbour + bad.length * WEIGHT.badNeighbour + issues.length * WEIGHT.rotation;
-  const rating = issues.length || bad.length ? 'unfavourable' : good.length ? 'good' : 'possible';
-  return { score, suggestion: { plant, rating, planting, reason: reasonFor(plant, good, bad, issues) } };
+    good.length * WEIGHT.goodNeighbour +
+    bad.length * WEIGHT.badNeighbour +
+    issues.length * WEIGHT.rotation +
+    (tooDark ? WEIGHT.shade : 0);
+  const rating = issues.length || tooDark || bad.length ? 'unfavourable' : good.length ? 'good' : 'possible';
+  return {
+    score,
+    suggestion: { plant, rating, planting, reason: reasonFor(plant, good, bad, issues, tooDark) },
+  };
 }
 
 function reasonFor(
@@ -94,9 +102,11 @@ function reasonFor(
   good: readonly Neighbour[],
   bad: readonly Neighbour[],
   issues: readonly RotationIssue[],
+  tooDark: string | undefined,
 ): string {
   const [issue] = issues;
   if (issue) return issue.text;
+  if (tooDark) return tooDark;
   const [worst] = bad;
   if (worst) return worst.relation.reason;
   const [best] = good;

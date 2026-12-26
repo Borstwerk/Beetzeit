@@ -16,7 +16,7 @@ import {
 } from 'three';
 import { disposeTree } from './dispose';
 import { noise } from './layout';
-import { combine, leaf } from './plants/geometryKit';
+import { combine, leaf, litFromAbove } from './plants/geometryKit';
 
 /** So weit reicht der Rasen höchstens über die Beete hinaus, auf beiden Seiten zusammen. */
 const LARGEST_MARGIN: PlotSize = { width: 1.5, depth: 1.3 };
@@ -24,6 +24,8 @@ const LARGEST_MARGIN: PlotSize = { width: 1.5, depth: 1.3 };
 const SMALLEST_MARGIN = 0.9;
 const CORNER = 0.22;
 const TUFTS_PER_SQUARE_METRE = 34;
+/** Im ganzen Garten sind einzelne Halme kaum zu sehen, sollen die Grafikkarte aber nicht fordern. */
+const MOST_TUFTS = 6000;
 /** Näher am Rand wüchsen die Halme über die Kante. */
 const EDGE = 0.1;
 
@@ -123,7 +125,8 @@ function createGrass(
   isCovered: (x: number, z: number) => boolean,
 ): InstancedMesh {
   const up = new Vector3(0, 1, 0);
-  const places = Array.from({ length: Math.round(width * depth * TUFTS_PER_SQUARE_METRE) }, (_, i) => ({
+  const count = Math.min(MOST_TUFTS, Math.round(width * depth * TUFTS_PER_SQUARE_METRE));
+  const places = Array.from({ length: count }, (_, i) => ({
     x: (noise(i) - 0.5) * (width - 2 * EDGE),
     z: (noise(i + 0.37) - 0.5) * (depth - 2 * EDGE),
     size: 0.5 + noise(i + 0.6) * 0.6,
@@ -141,24 +144,11 @@ function createGrass(
   return grass;
 }
 
-/**
- * Halme mit Vorder- und Rückseite, deren Normalen nach oben zeigen. So fängt das Gras dasselbe Licht
- * wie der Boden und wirkt nicht wie dunkle Striche.
- */
 function createTuft(): BufferGeometry {
-  const front = combine(
-    [0, 1, 2].map((i) =>
-      leaf({ length: 0.075, width: 0.012, droop: 0.3 }, '#ffffff', { turn: i * 2.2, lift: 1.05 }),
-    ),
+  const blades = [0, 1, 2].map((i) =>
+    leaf({ length: 0.075, width: 0.012, droop: 0.3 }, '#ffffff', { turn: i * 2.2, lift: 1.05 }),
   );
-  const count = front.getAttribute('position').count;
-  front.setIndex([
-    ...Array.from({ length: count }, (_, i) => i),
-    ...Array.from({ length: count }, (_, i) => count - 1 - i),
-  ]);
-  const normals = front.getAttribute('normal');
-  for (let i = 0; i < count; i++) normals.setXYZ(i, 0, 1, 0);
-  return front;
+  return litFromAbove(combine(blades));
 }
 
 /** Weicher Schatten unter der Platte, damit sie nicht schwebt. */

@@ -40,6 +40,12 @@ export class CameraRig {
     this.jumpToShot();
   }
 
+  /** Rückt mit, wenn sich alles im Bild verschiebt. So bleibt vor der Fahrt stehen, worauf der Blick liegt. */
+  shiftBy(offset: Vector3): void {
+    this.camera.position.add(offset);
+    this.controls.target.add(offset);
+  }
+
   moveTo(shot: Shot, now: number, animate: boolean): void {
     this.shot = shot;
     if (!animate) {
@@ -47,6 +53,8 @@ export class CameraRig {
       return;
     }
     this.controls.enabled = false;
+    this.controls.minDistance = 0;
+    this.controls.maxDistance = Infinity;
     this.transition = {
       from: this.camera.position.clone(),
       fromTarget: this.controls.target.clone(),
@@ -63,10 +71,12 @@ export class CameraRig {
     const { position, target } = frame(this.shot, this.camera.aspect);
     this.camera.position.lerpVectors(from, position, eased);
     this.controls.target.lerpVectors(fromTarget, target, eased);
+    this.fitDepthRange();
     this.controls.update();
     if (progress < 1) return true;
     this.transition = undefined;
     this.controls.enabled = true;
+    this.limitDistance(position.distanceTo(target));
     return false;
   }
 
@@ -80,9 +90,21 @@ export class CameraRig {
     const { position, target } = frame(this.shot, this.camera.aspect);
     this.camera.position.copy(position);
     this.controls.target.copy(target);
-    const distance = position.distanceTo(target);
+    this.limitDistance(position.distanceTo(target));
+    this.fitDepthRange();
+    this.controls.update();
+  }
+
+  private limitDistance(distance: number): void {
     this.controls.minDistance = distance * 0.35;
     this.controls.maxDistance = distance * 1.5;
-    this.controls.update();
+  }
+
+  /** Ein Topf und ein großer Garten brauchen verschiedene Tiefen, sonst flimmern ferne Flächen. */
+  private fitDepthRange(): void {
+    const distance = this.camera.position.distanceTo(this.controls.target);
+    this.camera.near = distance * 0.02;
+    this.camera.far = distance * 6;
+    this.camera.updateProjectionMatrix();
   }
 }

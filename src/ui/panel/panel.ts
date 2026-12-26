@@ -9,6 +9,7 @@ import { phaseText } from '../wording';
 import { plantDetails } from './plantDetails';
 import { createPlantPicker } from './plantPicker';
 import { seasonOverview, soilOverview } from './overview';
+import { siteOverview, type SiteState } from './siteOverview';
 
 const LOOK_AHEAD_DAYS = 14;
 
@@ -18,6 +19,11 @@ export interface PanelActions {
   readonly onShowGuide: (task: Task) => void;
   readonly onSetDone: (task: Task, done: boolean) => void;
   readonly onShowSoil: () => void;
+  /** Den Garten von oben zum Anordnen öffnen. */
+  readonly onArrangeGarden: () => void;
+  readonly onSelectBed: (bedId: string) => void;
+  /** Uhrzeit für Licht und Schatten. */
+  readonly onChangeHour: (hour: number) => void;
   readonly onNewBed: () => void;
   readonly onBackUp: () => void;
   /** Später noch einmal ans Sichern erinnern. */
@@ -62,6 +68,8 @@ export interface PanelState {
   readonly area: Area | undefined;
   readonly isMoving: boolean;
   readonly isSoilView: boolean;
+  /** Nur, wenn der ganze Garten zu sehen ist. */
+  readonly site: SiteState | undefined;
   readonly canShowSoil: boolean;
   readonly isExample: boolean;
   /** Seit der letzten Sicherungsdatei ist viel dazugekommen. */
@@ -97,6 +105,8 @@ export function createPanel(actions: PanelActions): Panel {
   const describe = (state: PanelState): Content => {
     const { group, bedYear, area, isMoving, canShowSoil } = state;
     const day = Math.round(state.day);
+    const { site } = state;
+    if (site) return { key: `site|${Math.round(state.day)}`, render: () => siteOverview(actions, site, day) };
     const selected = bedYear.plantings.find((planting) => planting.id === state.selectedId);
     if (selected) {
       const phase = phaseText(selected, day, bedYear.region);

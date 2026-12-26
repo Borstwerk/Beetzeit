@@ -7,6 +7,7 @@ import { growTogether, neighboursOf } from './neighbours';
 import type { Region } from './region';
 import { soilIssues } from './rotation';
 import { freeGaps, schedulePlant } from './schedule';
+import { lightProblem } from './shade';
 import { depthProblem } from './soilDepth';
 import type { Area, Bed, Garden, GardenDay, Plant, Planting } from './types';
 
@@ -59,6 +60,8 @@ export function findSpot(wanted: SpotRequest): Spot | { readonly reason: string 
   const request = { ...wanted, garden: onlyBed(wanted.garden, bed) };
   const tooShallow = depthProblem(bed, plant);
   if (tooShallow) return { reason: tooShallow };
+  const tooDark = lightProblem(wanted.garden, bed, plant);
+  if (tooDark) return { reason: tooDark };
   const sizes = patches(bed, sideIn(bed, plant), minCells, maxCells);
   if (sizes.length === 0) return { reason: tooSmallText(bed) };
 
