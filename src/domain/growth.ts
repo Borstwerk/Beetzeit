@@ -67,8 +67,9 @@ function annualGrowth(plant: Plant, planting: Planting, day: GardenDay): GrowthS
   const isHarvestable = progress >= 1;
   const fading = isHarvestable ? smoothstep(planting.to - FADING_DAYS, planting.to, day) : 0;
   const start = plant.calendar.plantOut ? START_SIZE.plantedOut : START_SIZE.sown;
+  const ripePhase = fading > 0.5 ? 'fading' : 'harvest';
   return {
-    phase: !isHarvestable ? 'growing' : fading > 0.5 ? 'fading' : 'harvest',
+    phase: isHarvestable ? ripePhase : 'growing',
     size: start + (1 - start) * smoothstep(0, FULL_SIZE_AT, progress),
     ripeness: smoothstep(RIPENING_STARTS_AT, 1, progress),
     fading,
@@ -94,8 +95,9 @@ function perennialGrowth(plant: Plant, planting: Planting, day: GardenDay, regio
   // Holz bleibt stehen, nur Stauden wachsen jedes Jahr neu.
   const isWoody = plant.growth.form === 'shrub';
   const isHarvestTime = canBear && day >= start && day <= end;
+  const usualPhase = foliage < 0.5 ? 'resting' : 'growing';
   return {
-    phase: isHarvestTime ? 'harvest' : foliage < 0.5 ? 'resting' : 'growing',
+    phase: isHarvestTime ? 'harvest' : usualPhase,
     size: isWoody ? 1 : START_SIZE.perennial + (1 - START_SIZE.perennial) * growth,
     ripeness: canBear ? ripening * (1 - afterwards) : 0,
     fading,

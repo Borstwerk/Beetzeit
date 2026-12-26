@@ -14,19 +14,13 @@ import {
 } from '../../domain/site';
 import type { Area, SiteThing, SiteThingKind } from '../../domain/types';
 import { button, h, svg } from '../dom';
+import { DIRECTIONS } from '../gridKeys';
 import { siteMapContent } from '../siteMap';
 import { THING_LABEL } from '../wording';
 import { field } from './formParts';
 import { cellsIn, metres, metresInput } from './metresInput';
 import { bedDetails, nothingSelected, thingDetails } from './siteDetails';
 import { connectDragging } from './siteDragging';
-
-const ARROWS: Readonly<Record<string, readonly [dx: number, dy: number]>> = {
-  ArrowLeft: [-1, 0],
-  ArrowRight: [1, 0],
-  ArrowUp: [0, -1],
-  ArrowDown: [0, 1],
-};
 
 /** Karte zum Schieben, daneben die Einzelheiten zum Gewählten und alles, was sich dazustellen lässt. */
 export class SiteEditor {
@@ -260,7 +254,7 @@ export class SiteEditor {
     const { layout, selectedId } = this;
     const area = selectedId === undefined ? undefined : areaOf(layout, selectedId);
     if (selectedId === undefined || !area) return;
-    const step = ARROWS[event.key];
+    const step = DIRECTIONS[event.key];
     if (step) {
       event.preventDefault();
       if (this.change(selectedId, { ...area, x: area.x + step[0], y: area.y + step[1] })) this.showDetails();

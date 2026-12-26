@@ -5,7 +5,8 @@ export interface GridCell {
   readonly element: HTMLButtonElement;
 }
 
-const DIRECTIONS: Readonly<Record<string, readonly [dx: number, dy: number]>> = {
+/** Um wie viele Felder jede Pfeiltaste rückt. */
+export const DIRECTIONS: Readonly<Record<string, readonly [dx: number, dy: number]>> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
   ArrowUp: [0, -1],

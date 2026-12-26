@@ -105,10 +105,15 @@ function wishedCrops(bed: Bed, wishes: readonly Plant[], patches: number): Crop[
     .map((plant) => ({
       plant,
       patchCells: wishedPatch(plant, share, patches),
-      // Einjährige räumen den Platz wieder, deshalb dürfen sie mehr als ihren Anteil belegen.
-      enoughCells: isSeasoning(plant) ? 1 : isPerennial(plant) ? share : share * 2,
+      enoughCells: enoughFor(plant, share),
       isWish: true,
     }));
+}
+
+function enoughFor(plant: Plant, share: number): number {
+  if (isSeasoning(plant)) return 1;
+  // Einjährige räumen den Platz wieder, deshalb dürfen sie mehr als ihren Anteil belegen.
+  return isPerennial(plant) ? share : share * 2;
 }
 
 function wishedPatch(plant: Plant, share: number, patches: number): number {

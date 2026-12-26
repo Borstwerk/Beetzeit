@@ -90,10 +90,16 @@ function rate(garden: Garden, bed: Bed, plant: Plant, planting: Planting): Score
     bad.length * WEIGHT.badNeighbour +
     issues.length * WEIGHT.rotation +
     (tooDark ? WEIGHT.shade : 0);
-  const rating = issues.length || tooDark || bad.length ? 'unfavourable' : good.length ? 'good' : 'possible';
+  const isUnfavourable = issues.length > 0 || tooDark !== undefined || bad.length > 0;
+  const favourable = good.length > 0 ? 'good' : 'possible';
   return {
     score,
-    suggestion: { plant, rating, planting, reason: reasonFor(plant, good, bad, issues, tooDark) },
+    suggestion: {
+      plant,
+      rating: isUnfavourable ? 'unfavourable' : favourable,
+      planting,
+      reason: reasonFor(plant, good, bad, issues, tooDark),
+    },
   };
 }
 
