@@ -47,6 +47,11 @@ describe('Sicherung', () => {
     expect(readGarden(writeGarden(garden))).toEqual(garden);
   });
 
+  it('merkt sich einen Rand aus Pflanzsteinen', () => {
+    const garden = { beds: [{ ...BED, stoneFields: 2 } satisfies Bed], plantings: [] };
+    expect(readGarden(writeGarden(garden))).toEqual(garden);
+  });
+
   it('schreibt lesbare Daten und lässt offene Enden leer', () => {
     const text = writeGarden(EXAMPLE_GARDEN);
     expect(text).toContain('"2027-05-17"');
@@ -67,6 +72,7 @@ describe('Sicherung', () => {
     ['Form mit fremden Zeichen', withSoil(['#######?', ...FULL_ROWS]), 'beschädigt'],
     ['Form ganz ohne Erde', withSoil(Array<string>(4).fill('........')), 'beschädigt'],
     ['unbekannte Tiefe', firstBed({ depthCm: 17 }), 'beschädigt'],
+    ['unmögliche Zahl an Steinreihen', firstBed({ stoneFields: 9 }), 'beschädigt'],
     ['krumme Maße', firstPlanting({ area: { x: 0.5, y: 0, w: 1, h: 1 } }), 'beschädigt'],
     ['unbekannte Aufgabe', firstPlanting({ done: [{ kind: 'gießen', year: 2027 }] }), 'beschädigt'],
     ['unmögliches Datum', firstPlanting({ from: '2027-02-31' }), 'beschädigt'],

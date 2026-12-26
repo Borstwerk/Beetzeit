@@ -4,6 +4,7 @@ import { gardenDay, lastDayOf, yearOf } from './calendar';
 import { familyOf, plantById } from './catalog';
 import { fitsInBed, occupantsOf, plantingProblem, sideIn, tooSmallText } from './garden';
 import { growTogether, neighboursOf } from './neighbours';
+import { isStone, stoneProblem } from './plantingStones';
 import type { Region } from './region';
 import { soilIssues } from './rotation';
 import { freeGaps, schedulePlant } from './schedule';
@@ -45,6 +46,8 @@ const WEIGHT = {
   early: 2,
   /** Wenn die Ernte ganz wegfiele. Halbe Erntezeit zählt halb. */
   shortHarvest: -8,
+  /** Kräuter und Blumen gehören in die Pflanzsteine, Gemüse lieber daneben. */
+  matchingStone: 3,
 } as const;
 /** Ab dieser Höhe wirft eine Pflanze spürbar Schatten auf ihre Nachbarn. */
 const TALL_CM = 100;
@@ -62,7 +65,7 @@ export function findSpot(wanted: SpotRequest): Spot | { readonly reason: string 
   if (tooShallow) return { reason: tooShallow };
   const tooDark = lightProblem(wanted.garden, bed, plant);
   if (tooDark) return { reason: tooDark };
-  const sizes = patches(bed, sideIn(bed, plant), minCells, maxCells);
+  const sizes = patches(bed, plant, minCells, maxCells);
   if (sizes.length === 0) return { reason: tooSmallText(bed) };
 
   let fallback: Candidate | undefined;
@@ -97,7 +100,7 @@ export function findFixedSpot({ garden, beds, planting }: FixedSpotRequest): Pla
     .flatMap((bed, index) => {
       const inBed = onlyBed(garden, bed);
       return sizes
-        .flatMap(([width, height]) => positions(bed, width, height))
+        .flatMap(([width, height]) => positions(bed, plantById(planting.plantId), width, height))
         .map((area) => ({ ...planting, bedId: bed.id, area }))
         .filter((spot) => !plantingProblem(inBed, spot) && !soilProblem(spot, bed, inBed.plantings))
         .map((spot) => rate(spot, bed, inBed.plantings))
@@ -113,7 +116,8 @@ function onlyBed(garden: Garden, bed: Bed): Garden {
 }
 
 /** Alle Rechtecke aus ganzen Pflanzen, die ins Beet passen, nach Größe gebündelt, die größten zuerst. */
-function patches(bed: Bed, side: number, minCells: number, maxCells: number): Area[][] {
+function patches(bed: Bed, plant: Plant, minCells: number, maxCells: number): Area[][] {
+  const side = sideIn(bed, plant);
   const bySize = new Map<number, Area[]>();
   // Eine große Pflanze braucht ihren Platz, auch wenn er über den Anteil hinausgeht.
   const largest = Math.max(maxCells, side * side);
@@ -121,7 +125,7 @@ function patches(bed: Bed, side: number, minCells: number, maxCells: number): Ar
     for (let h = side; h <= bed.rows; h += side) {
       const cells = w * h;
       if (cells < minCells || cells > largest) continue;
-      const areas = positions(bed, w, h);
+      const areas = positions(bed, plant, w, h);
       if (areas.length > 0) bySize.set(cells, [...(bySize.get(cells) ?? []), ...areas]);
     }
   }
@@ -158,13 +162,13 @@ function candidatesFor(
   return { candidates, obstacle: soilObstacle ?? timeObstacle };
 }
 
-function positions(bed: Bed, w: number, h: number): Area[] {
+function positions(bed: Bed, plant: Plant, w: number, h: number): Area[] {
   return Array.from({ length: bed.cols * bed.rows }, (_, i) => ({
     x: i % bed.cols,
     y: Math.floor(i / bed.cols),
     w,
     h,
-  })).filter((area) => fitsInBed(bed, area));
+  })).filter((area) => fitsInBed(bed, area) && !stoneProblem(bed, plant, area));
 }
 
 /** Fruchtfolge der Vorjahre, dazu im selben Jahr: keine Familie zweimal nacheinander auf derselben Stelle. */
@@ -200,6 +204,7 @@ function rate(spot: Spot, bed: Bed, all: readonly Planting[]): Candidate {
     WEIGHT.sunlight * sunlight(spot, bed) +
     WEIGHT.snug * snugness(spot, bed, inBed) +
     WEIGHT.shortHarvest * missedHarvest(spot) +
+    WEIGHT.matchingStone * stoneMatch(spot, bed) +
     (sharesSoilThisYear(spot, inBed) ? WEIGHT.reusedSoil : 0);
   return { spot, score, hasBadNeighbour: count('bad') > 0 };
 }
@@ -222,6 +227,13 @@ function sunlight({ plantId, area }: Spot, bed: Bed): number {
   return plantById(plantId).growth.heightCm >= TALL_CM ? 1 - south : south;
 }
 
+/** 1, wenn die Pflanze dort steht, wo sie neben Pflanzsteinen hingehört. Ohne Steine ist das überall gleich. */
+function stoneMatch({ plantId, area }: Spot, bed: Bed): number {
+  const { category } = plantById(plantId);
+  const belongsInStone = category === 'herb' || category === 'companion';
+  return Number(isStone(bed, area.x, area.y) === belongsInStone);
+}
+
 /** Anteil der üblichen Erntezeit, der verloren geht, weil danach schon etwas anderes geplant ist. */
 function missedHarvest({ plantId, from, to }: Spot): number {
   const { growth, perennial } = plantById(plantId);
@@ -229,12 +241,15 @@ function missedHarvest({ plantId, from, to }: Spot): number {
   return Math.max(0, 1 - (to - from - growth.daysToHarvest) / growth.harvestDays);
 }
 
-/** Anteil des Umrisses, der an den Beetrand oder an andere Pflanzen stößt. So bleiben keine Einzelfelder übrig. */
+/** Anteil des Umrisses, der an den Beetrand, an Pflanzsteine oder an andere Pflanzen stößt. So bleiben keine Einzelfelder übrig. */
 function snugness(spot: Spot, bed: Bed, others: readonly Planting[]): number {
   const { x, y, w, h } = spot.area;
   const occupied = others.filter((other) => growTogether(spot, other)).map((other) => other.area);
+  const isInStone = isStone(bed, x, y);
   const isTaken = (cell: Area): boolean =>
-    !fitsInBed(bed, cell) || occupied.some((area) => overlaps(area, cell));
+    !fitsInBed(bed, cell) ||
+    isStone(bed, cell.x, cell.y) !== isInStone ||
+    occupied.some((area) => overlaps(area, cell));
   const cell = (cx: number, cy: number): Area => ({ x: cx, y: cy, w: 1, h: 1 });
   const outline = [
     ...Array.from({ length: w }, (_, i) => [cell(x + i, y - 1), cell(x + i, y + h)]).flat(),

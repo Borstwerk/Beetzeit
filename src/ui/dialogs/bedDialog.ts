@@ -1,8 +1,10 @@
 import { CELL_CM, MAX_BED } from '../../domain/garden';
+import { hasRoomForStones } from '../../domain/plantingStones';
 import { DEEP_ENOUGH_CM, SHALLOW_DEPTHS } from '../../domain/soilDepth';
-import type { Bed, BedCover, BedKind, ShallowDepth } from '../../domain/types';
+import type { Bed, BedCover, BedKind, ShallowDepth, StoneFields } from '../../domain/types';
 import { button, h } from '../dom';
 import { openDialog } from './dialog';
+import { createEdgeSelect } from './edgeSelect';
 import { USUAL_POT, createPotSizes, type BedSize } from './potSizes';
 import { createShapeEditor, hasSoil } from './shapeEditor';
 
@@ -47,7 +49,7 @@ export function openBedDialog(
   bed: Bed | undefined,
   findProblem: (details: BedDetails) => string | undefined,
 ): Promise<BedDialogResult | undefined> {
-  const { name, kind: firstKind, depthCm, cover: firstCover, ...ground } = bed ?? NEW_BED;
+  const { name, kind: firstKind, depthCm, stoneFields, cover: firstCover, ...ground } = bed ?? NEW_BED;
   return openDialog(bed ? 'Beet ändern' : 'Neues Beet', (close) => {
     const nameInput = h('input', {
       attributes: { value: name, maxlength: '60', placeholder: 'zum Beispiel Beet am Zaun' },
@@ -79,6 +81,11 @@ export function openBedDialog(
     cover.addEventListener('change', explainCover);
     explainCover();
     const shape = createShapeEditor(ground);
+    const edge = createEdgeSelect(stoneFields, () => {
+      shape.showStones(edge.stoneFields);
+    });
+    const chosenStones = (): StoneFields | undefined =>
+      currentKind() === 'raised' ? edge.stoneFields : undefined;
     const applySize = (size: BedSize): void => {
       width.value = String(size.cols * CELL_CM);
       length.value = String(size.rows * CELL_CM);
@@ -92,6 +99,8 @@ export function openBedDialog(
       potSizes.hidden = kind !== 'pot';
       depthField.hidden = kind === 'ground';
       coverField.hidden = kind === 'pot';
+      edge.element.hidden = kind !== 'raised';
+      shape.showStones(chosenStones());
       depthHint.textContent = DEPTH_HINT[kind];
     };
     showKind();
@@ -122,6 +131,7 @@ export function openBedDialog(
         h('label', { class: 'field' }, 'Länge in cm (Nord nach Süd)', length),
       ),
       h('p', { class: 'quiet' }, 'In Schritten von 25 cm. Die Himmelsrichtung bestimmt Licht und Schatten.'),
+      edge.element,
       depthField,
       coverField,
       shape.element,
@@ -149,20 +159,29 @@ export function openBedDialog(
       const { cols, rows } = shape.ground;
       const chosenDepth = SHALLOW_DEPTHS.find((depth) => String(depth) === soilDepth.value);
       const cover = kind === 'pot' ? undefined : chosenCover();
+      const stones = chosenStones();
       const details: BedDetails = {
         name: nameInput.value.trim() || DEFAULT_NAME[kind],
         kind,
         ...(kind === 'pot' ? { cols, rows } : shape.ground),
         ...(chosenDepth && kind !== 'ground' ? { depthCm: chosenDepth } : {}),
+        ...(stones ? { stoneFields: stones } : {}),
         ...(cover ? { cover } : {}),
       };
-      problem.textContent = hasSoil(details)
-        ? (findProblem(details) ?? '')
-        : 'Lass mindestens ein Feld Erde übrig.';
+      problem.textContent = groundText(details) ?? findProblem(details) ?? '';
       if (!problem.textContent) close({ kind: 'save', details });
     });
     return [form];
   });
+}
+
+/** Warum auf dieser Fläche nichts wachsen kann – oder `undefined`. */
+function groundText(details: BedDetails): string | undefined {
+  if (!hasSoil(details)) return 'Lass mindestens ein Feld Erde übrig.';
+  if (details.stoneFields && !hasRoomForStones(details)) {
+    return 'Zwischen den Pflanzsteinen bleibt keine Erde übrig. Nimm weniger Reihen oder ein größeres Beet.';
+  }
+  return undefined;
 }
 
 /** Leer heißt: tief genug für alles. */

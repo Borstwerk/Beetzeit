@@ -6,7 +6,7 @@ import type { Region } from './region';
 import { soilIssues, type RotationIssue } from './rotation';
 import { gapAround, schedulePlant } from './schedule';
 import { lightProblem } from './shade';
-import { depthProblem } from './soilDepth';
+import { groundProblem } from './soilDepth';
 import type { Area, Bed, Garden, GardenDay, Plant, Planting } from './types';
 
 export type SuggestionRating = 'good' | 'possible' | 'unfavourable' | 'impossible';
@@ -47,8 +47,8 @@ interface Scored {
 }
 
 function suggest({ garden, bed, area, day, region }: PickedPlace, plant: Plant): Scored {
-  const tooShallow = depthProblem(bed, plant);
-  if (tooShallow) return impossible(plant, tooShallow);
+  const tooLittleSoil = groundProblem(bed, plant, area);
+  if (tooLittleSoil) return impossible(plant, tooLittleSoil);
   const areas = areasFor(bed, area, sideIn(bed, plant));
   if (areas.length === 0) {
     const isPot = bed.kind === 'pot';

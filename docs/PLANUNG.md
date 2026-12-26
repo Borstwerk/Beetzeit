@@ -75,6 +75,8 @@ Ein Abruf mit `Origin: null`, wie ihn eine lokal geöffnete Seite sendet, wurde 
 ### 9. Handy
 
 - [ ] Freiwilliger Zusatz: Beetzeit im heimischen WLAN auf dem Handy öffnen. Zum Starten am PC darf er nie nötig sein
+- [ ] Lange, schmale Beete im Plan vergrößern: Bei 1,50 × 5,25 m sind die Felder auf dem Handy nur rund 11 px groß und
+      schwer zu treffen
 
 ### 10. Veröffentlichen
 
@@ -82,6 +84,10 @@ Ein Abruf mit `Origin: null`, wie ihn eine lokal geöffnete Seite sendet, wurde 
 - [ ] Firefox, Safari, ein echtes Handy, ein echter Drucker und ein langsamer Rechner
 - [ ] Letzte Durchsicht des Codes und der Beschreibung
 - [ ] Repo öffentlich machen und das ZIP zum Herunterladen anbieten. **Nur, wenn der Eigentümer es ausdrücklich sagt**
+
+## Schon erledigt
+
+- [x] Hochbeete mit Rand aus Pflanzsteinen, ringsum und mit Reihen quer durchs Beet (26. Dezember 2026)
 
 ## Bewusst nicht dabei
 

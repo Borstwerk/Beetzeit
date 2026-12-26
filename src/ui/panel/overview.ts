@@ -6,7 +6,7 @@ import { journalOf, latestFirst } from '../../domain/journal';
 import { isLocal, type CurrentSeason, type NatureSeason, type Region } from '../../domain/region';
 import { soilIssues } from '../../domain/rotation';
 import { tasksFrom, type SeasonEvent } from '../../domain/season';
-import { depthProblem } from '../../domain/soilDepth';
+import { groundProblem } from '../../domain/soilDepth';
 import type { Garden, JournalEntry, Planting } from '../../domain/types';
 import { button, h, swatch, withFocusKey } from '../dom';
 import { catchUpNote } from '../catchUpText';
@@ -399,7 +399,7 @@ function plantButton(actions: PanelActions, group: BedGroup, planting: Planting)
   const hasIssue =
     home !== undefined &&
     (soilIssues(home.bed, planting, home.allPlantings).length > 0 ||
-      depthProblem(home.bed, plantById(planting.plantId)) !== undefined);
+      groundProblem(home.bed, plantById(planting.plantId), planting.area) !== undefined);
   const place = placeText([planting], group);
   const element = button('', 'plant-button', () => {
     actions.onSelect(planting.id);

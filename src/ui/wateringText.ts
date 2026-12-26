@@ -37,18 +37,22 @@ const HOW_IN_POT = [
   'Schütte weg, was danach im Untersetzer steht. Sonst faulen die Wurzeln.',
 ];
 
+const STONES_DRY_FAST =
+  'In den Pflanzsteinen ist wenig Erde, sie trocknet schneller als im Beet. Fühl dort öfter nach.';
+
 export interface WateringTexts {
   readonly check: string;
   readonly rhythm: string;
   readonly amount: string | undefined;
   readonly how: readonly string[];
+  readonly stones: string | undefined;
   readonly thirsty: string | undefined;
   readonly frugal: string | undefined;
 }
 
 export function wateringTexts(
   plan: WateringPlan,
-  { kind, cover }: Pick<Bed, 'kind' | 'cover'>,
+  { kind, cover, stoneFields }: Pick<Bed, 'kind' | 'cover' | 'stoneFields'>,
 ): WateringTexts {
   const isPot = kind === 'pot';
   const { season, thirsty, frugal } = plan;
@@ -57,6 +61,7 @@ export function wateringTexts(
     rhythm: (isPot ? POT_RHYTHM : cover === 'greenhouse' ? GREENHOUSE_RHYTHM : BED_RHYTHM)[season],
     amount: isPot || season === 'winter' ? undefined : amountText(plan),
     how: isPot ? HOW_IN_POT : HOW_IN_BED,
+    stones: stoneFields && season !== 'winter' ? STONES_DRY_FAST : undefined,
     thirsty: thirsty.length > 0 ? `Immer durstig: ${namesOf(thirsty)}. Lass sie nie austrocknen.` : undefined,
     frugal:
       frugal.length > 0 && !isPot

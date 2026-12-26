@@ -4,10 +4,11 @@ import { isSoil } from './bedShape';
 import { OPEN_END, formatDayIn, yearOf } from './calendar';
 import { plantById } from './catalog';
 import { growTogether } from './neighbours';
+import { isStone } from './plantingStones';
 import type { Area, Bed, Garden, GardenDay, Plant, Planting, Spacing } from './types';
 
 export const CELL_CM = 25;
-export const MAX_BED = { cols: 24, rows: 12 } as const;
+export const MAX_BED = { cols: 24, rows: 24 } as const;
 /** In Töpfen wächst Großes über den Rand hinaus. Deshalb genügen auch für Zucchini 50 × 50 cm. */
 const MAX_SIDE_IN_POT = 2;
 
@@ -87,10 +88,13 @@ export function resizedPlanting(
 /** Warum ein Beet nicht auf diese Größe gebracht werden kann – oder `undefined`. */
 export function resizeProblem(garden: Garden, bed: Bed): string | undefined {
   const outside = garden.plantings.find((p) => p.bedId === bed.id && !fitsInBed(bed, p.area));
+  if (!outside) return undefined;
+  const { stoneFields, ...withoutStones } = bed;
+  const place =
+    stoneFields && fitsInBed(withoutStones, outside.area) ? 'halb auf den Pflanzsteinen' : 'außerhalb';
   return (
-    outside &&
-    `${plantById(outside.plantId).name} (${yearOf(outside.from)}) läge außerhalb. ` +
-      'Verschiebe oder entferne die Pflanze zuerst.'
+    `${plantById(outside.plantId).name} (${yearOf(outside.from)}) läge ${place}. ` +
+    'Verschiebe oder entferne die Pflanze zuerst.'
   );
 }
 
@@ -98,12 +102,15 @@ export function occupantsOf(garden: Garden, bedId: string, area: Area): Planting
   return garden.plantings.filter((planting) => planting.bedId === bedId && overlaps(planting.area, area));
 }
 
-/** Liegt die Fläche ganz auf Erde? */
+/** Liegt die Fläche ganz auf Erde? Sie darf nicht halb im Beet und halb in den Pflanzsteinen am Rand liegen. */
 export function fitsInBed(bed: Bed, { x, y, w, h }: Area): boolean {
   if (x < 0 || y < 0 || x + w > bed.cols || y + h > bed.rows) return false;
-  if (!bed.soil) return true;
+  if (!bed.soil && !bed.stoneFields) return true;
+  const isInStone = isStone(bed, x, y);
   for (let row = y; row < y + h; row++) {
-    for (let column = x; column < x + w; column++) if (!isSoil(bed, column, row)) return false;
+    for (let column = x; column < x + w; column++) {
+      if (!isSoil(bed, column, row) || isStone(bed, column, row) !== isInStone) return false;
+    }
   }
   return true;
 }

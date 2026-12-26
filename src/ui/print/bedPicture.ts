@@ -3,7 +3,7 @@ import { familyOf, plantById, shortName } from '../../domain/catalog';
 import { plantGrid } from '../../domain/garden';
 import { standsOn } from '../../domain/season';
 import type { Bed, GardenDay, Planting } from '../../domain/types';
-import { bedPath } from '../bedDrawing';
+import { bedShapes } from '../bedDrawing';
 import { svg } from '../dom';
 
 interface PictureStyle {
@@ -14,7 +14,8 @@ interface PictureStyle {
 }
 
 const ON_PAPER: PictureStyle = { isNumbered: true, width: 178 };
-const LARGEST_HEIGHT = 80;
+/** Lange Beete, die von Nord nach Süd liegen, dürfen höher sein. Sonst würden die Felder winzig. */
+const LARGEST_HEIGHT = { wide: 80, upright: 150 } as const;
 const LARGEST_CELL = 22;
 const FONT = 3.4;
 const LETTER_WIDTH = 0.56;
@@ -31,15 +32,14 @@ export function bedPicture(
   day: GardenDay,
   { isNumbered, width: pageWidth }: PictureStyle = ON_PAPER,
 ): SVGSVGElement {
-  const cell = Math.min(LARGEST_CELL, pageWidth / bed.cols, LARGEST_HEIGHT / bed.rows);
+  const largestHeight = LARGEST_HEIGHT[bed.rows > bed.cols ? 'upright' : 'wide'];
+  const cell = Math.min(LARGEST_CELL, pageWidth / bed.cols, largestHeight / bed.rows);
   // Runde Töpfe ragen über ihr Raster hinaus.
   const corners = bedOutline(bed).flat();
   const [xs, ys] = [corners.map(({ x }) => x * cell), corners.map(({ y }) => y * cell)];
   const [left, top] = [Math.min(...xs) - EDGE, Math.min(...ys) - EDGE];
   const [width, height] = [Math.max(...xs) + EDGE - left, Math.max(...ys) + EDGE - top];
-  const ground = bedPath(bed);
-  ground.setAttribute('class', 'print-soil');
-  ground.setAttribute('transform', `scale(${cell})`);
+  const ground = svg('g', { class: 'print-soil', transform: `scale(${cell})` }, ...bedShapes(bed));
   return svg(
     'svg',
     {

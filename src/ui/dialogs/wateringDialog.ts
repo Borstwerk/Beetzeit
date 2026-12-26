@@ -9,12 +9,13 @@ const SOURCES = ['lwg-bewaesserung', 'lwg-biogarten', 'lwg-stadtgarten'];
 
 /** Ob, wie oft und wie viel: ausgerechnet für dieses Beet an diesem Tag. */
 export function openWateringDialog(bed: Bed, plan: WateringPlan): Promise<void> {
-  const { check, rhythm, amount, how, thirsty, frugal } = wateringTexts(plan, bed);
+  const { check, rhythm, amount, how, stones, thirsty, frugal } = wateringTexts(plan, bed);
   return openDialog<undefined>(`Richtig gießen: ${bed.name}`, (close) => [
     section('Muss ich gießen?', h('p', { attributes: { tabindex: '-1', autofocus: '' } }, check)),
     section('Wie oft?', h('p', {}, rhythm)),
     ...(amount ? [section('Wie viel?', h('p', {}, amount))] : []),
     section('So geht’s', h('ol', { class: 'steps' }, ...how.map((step) => h('li', {}, step)))),
+    ...(stones ? [h('p', { class: 'note' }, stones)] : []),
     ...(thirsty ? [h('p', { class: 'note note-good' }, thirsty)] : []),
     ...(frugal ? [h('p', { class: 'note note-good' }, frugal)] : []),
     h('div', {}, ...sourceList(SOURCES, '')),

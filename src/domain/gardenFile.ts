@@ -15,6 +15,7 @@ import {
 import { journalOf } from './journal';
 import { ownPlantsOf, withOwnPlant } from './ownPlants';
 import { MAX_BED, fitsInBed, isOpenEnded } from './garden';
+import { STONE_FIELDS } from './plantingStones';
 import { MAX_THINGS, THING_KINDS, isInside } from './site';
 import { SHALLOW_DEPTHS } from './soilDepth';
 import type {
@@ -32,6 +33,7 @@ import type {
   Planting,
   SeasonEventKind,
   ShallowDepth,
+  StoneFields,
   SiteThing,
   SiteThingKind,
   Spacing,
@@ -127,7 +129,7 @@ export function readPhotos(text: string): Photos {
 }
 
 function readBed(entry: unknown): Bed {
-  const { id, name, kind, cols, rows, soil, depthCm, cover } = asRecord(entry);
+  const { id, name, kind, cols, rows, soil, depthCm, stoneFields, cover } = asRecord(entry);
   const knownKind = BED_KINDS.find((candidate) => candidate === kind);
   if (!knownKind) throw damaged();
   return {
@@ -136,8 +138,15 @@ function readBed(entry: unknown): Bed {
     kind: knownKind,
     ...readGround({ cols: asCount(cols, MAX_BED.cols), rows: asCount(rows, MAX_BED.rows) }, soil),
     ...(depthCm === undefined ? {} : { depthCm: asDepth(depthCm) }),
+    ...(stoneFields === undefined ? {} : { stoneFields: asStoneFields(stoneFields) }),
     ...(cover === undefined ? {} : { cover: asCover(cover) }),
   };
+}
+
+function asStoneFields(value: unknown): StoneFields {
+  const known = STONE_FIELDS.find((fields) => fields === value);
+  if (!known) throw damaged();
+  return known;
 }
 
 function asDepth(value: unknown): ShallowDepth {

@@ -10,11 +10,13 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
 
 ## Was es kann
 
-- **Eigene Beete.** Hochbeet oder Beet am Boden, bis 6 × 3 Meter. Tippe auf eine freie Stelle, und du bekommst
+- **Eigene Beete.** Hochbeet oder Beet am Boden, bis 6 × 6 Meter. Tippe auf eine freie Stelle, und du bekommst
   passende Pflanzen mit fertigem Zeitraum vorgeschlagen, gute Nachbarn zuerst.
 - **Jede Form.** Rechteck, L, U, rund oder mit Weg in der Mitte. Passt nichts davon, malst du dein Beet mit Maus oder
   Finger auf. Der Planer hält sich daran: Gepflanzt wird nur, wo Erde ist, und über einen Weg hinweg gibt es keine
   Nachbarn.
+- **Rand aus Pflanzsteinen.** Ist dein Hochbeet aus hohlen Pflanzsteinen gebaut, plant Beetzeit sie mit ein: ringsum und
+  auf Wunsch mit Reihen quer durchs Beet. In die Steine kommen Kräuter, Salat und Blumen, alles Größere wächst daneben.
 - **Töpfe und flache Erde.** Auch Balkonkasten, Eimer und Kübel lassen sich bepflanzen. Du gibst an, wie tief die Erde
   ist, und Beetzeit schlägt nur vor, was darin wächst: im 15-cm-Kasten Salat und Radieschen, aber keine Tomate.
 - **Der ganze Balkon in einem Bild.** Mehrere Töpfe stehen zusammen auf einer Terrasse, jeder mit seinem Namen. Tippe
@@ -63,6 +65,8 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
 ![Der Garten von oben beim Einzeichnen, dunkle Stellen haben weniger Sonne](docs/bilder/garten-von-oben.jpg)
 
 ![Ein rundes Hochbeet mit Weg bis zur Mitte](docs/bilder/form.jpg)
+
+![Hochbeet aus Pflanzsteinen, in den Steinen wachsen Kräuter und Blumen](docs/bilder/pflanzsteine.jpg)
 
 ![Fünf Töpfe auf einer Terrasse, jeder mit Namensschild](docs/bilder/toepfe.jpg)
 

@@ -381,6 +381,18 @@ button:disabled {
   paint-order: stroke;
 }
 
+/* Pflanzsteine von oben: Der Strich ist die Wand, darin steht Erde. */
+.stone {
+  fill: none;
+  stroke: #b9b5ad;
+}
+
+.bed-drawing .stone-edge,
+.site-bed .stone-edge {
+  stroke: #8f8b83;
+  stroke-width: 2px;
+}
+
 .bed-drawing.pot path {
   stroke: #b8683f;
 }
@@ -424,6 +436,12 @@ button:disabled {
     sans-serif;
   hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+/* Eine Spalte breit ist zu schmal für ganze Wörter. */
+.plan-tile.upright {
+  writing-mode: vertical-rl;
+  white-space: nowrap;
 }
 
 .plan-tile[aria-pressed='true'] {
@@ -1681,7 +1699,7 @@ button:disabled {
   font-weight: 700;
 }
 
-.print-soil {
+.print-soil path {
   fill: #f7f1ea;
   fill-rule: evenodd;
   stroke: #a57c52;

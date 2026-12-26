@@ -4,7 +4,8 @@ import { familyOf, plantById } from '../domain/catalog';
 import { standsOn } from '../domain/season';
 import { soilCells } from '../domain/bedShape';
 import { fitsInBed } from '../domain/garden';
-import type { Area, GardenDay, Planting } from '../domain/types';
+import { isStone } from '../domain/plantingStones';
+import type { Area, Bed, GardenDay, Planting } from '../domain/types';
 import { bedDrawing } from './bedDrawing';
 import { button, h } from './dom';
 import { cellUnder, handleArrowKeys, keepOneCellReachable, type GridCell } from './gridKeys';
@@ -79,9 +80,12 @@ export function createPlanView(options: PlanViewOptions): PlanView {
     handleArrowKeys(event, cells);
   });
 
-  const createCell = (x: number, y: number): GridCell => {
+  const createCell = (bed: Bed, x: number, y: number): GridCell => {
     const element = button('', 'plan-cell', () => undefined);
-    element.setAttribute('aria-label', `Reihe ${y + 1}, Feld ${x + 1}, frei`);
+    element.setAttribute(
+      'aria-label',
+      `Reihe ${y + 1}, Feld ${x + 1}, ${isStone(bed, x, y) ? 'Pflanzstein, ' : ''}frei`,
+    );
     element.tabIndex = -1;
     element.addEventListener('click', (event) => {
       // Finger und Maus erledigt schon `pointerup`; hier bleibt die Tastatur.
@@ -98,6 +102,7 @@ export function createPlanView(options: PlanViewOptions): PlanView {
       options.onSelect(planting.id);
     });
     place(tile, planting.area);
+    tile.classList.toggle('upright', planting.area.w === 1 && planting.area.h > 1);
     tile.style.setProperty('--family', familyOf(plantById(planting.plantId)).color);
     return tile;
   };
@@ -111,7 +116,7 @@ export function createPlanView(options: PlanViewOptions): PlanView {
         grid.setAttribute('aria-label', `${bed.name} von oben, Norden ist oben`);
         grid.style.setProperty('--cols', String(bed.cols));
         grid.style.setProperty('--rows', String(bed.rows));
-        cells = soilCells(bed).map(({ x, y }) => createCell(x, y));
+        cells = soilCells(bed).map(({ x, y }) => createCell(bed, x, y));
         drawing = bedDrawing(bed);
       }
       if (bedYear !== state?.bedYear) {

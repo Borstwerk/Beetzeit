@@ -43,6 +43,12 @@ Zeichnung läuft `bedOutline.ts` am Rand der Felder entlang, Rundes wird dabei w
 wird nicht gespeichert, sondern am Raster erkannt. Rechteckige Beete kommen ohne Raster aus, ältere Sicherungen bleiben
 dadurch lesbar.
 
+**Pflanzsteine sind eine Zahl, kein zweites Raster.** Gespeichert wird nur, in wie viele Felder sie die Erde teilen
+(`stoneFields`). Wo sie liegen, rechnet `plantingStones.ts` aus der Beetform aus: am Rand und in Reihen quer zur längeren
+Seite. Ändert sich Größe oder Form, stimmen sie deshalb von selbst. Eine Pflanzung liegt ganz im Stein oder ganz daneben,
+das prüft `fitsInBed` für alle. In den Stein darf, was mit 20 cm Erde und wenig Nahrung auskommt und kein ganzes Feld für
+sich braucht. Der Planer setzt Kräuter und Blumen lieber dorthin und Gemüse lieber daneben.
+
 **Ein Topf ist ein Beet mit drei Eigenheiten.** Er heißt `kind: 'pot'` und nutzt sonst alles, was Beete schon können. Seine
 Erde wird jedes Jahr erneuert, deshalb entfällt die Anbaupause (`soilIssues` in `rotation.ts`). Große Pflanzen wachsen
 über den Rand und kommen mit 50 × 50 cm aus (`sideIn` in `garden.ts`). Und die Anleitungen sprechen von Loch und
@@ -188,6 +194,8 @@ der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZE
   Schattenspender in den Garten stellen, nicht als Pflanzung mit Ernte.
 - Runde Beete werden beim Planen in 25-cm-Feldern angenähert. Am Rand bleibt dadurch etwas Erde ungenutzt, gezeichnet
   ist der Rand rund 10 cm weiter außen als eingegeben.
+- Pflanzsteine zählen wie alles andere in 25-cm-Feldern. Ein Beet von 154 × 506 cm wird als 150 × 525 cm eingetragen.
+  Welche Pflanzen in einen Stein passen, folgt aus Erdtiefe und Nährstoffbedarf, eine eigene Quelle dafür gibt es nicht.
 - Auch Töpfe rechnen in 25-cm-Feldern. Ein Topf von 30 bis 50 cm zählt als 50 × 50 cm. Bei kleinen Pflanzen nennt
   Beetzeit dadurch eher zu viele Stück für einen kleinen Topf.
 - In der Ansicht „Töpfe“ bestimmt Beetzeit, wo jeder Topf steht. Eigene Plätze gelten nur im Bild des ganzen Gartens,

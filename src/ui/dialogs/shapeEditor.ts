@@ -11,7 +11,7 @@ import {
   type BedShape,
   type ShapeChoice,
 } from '../../domain/bedShape';
-import type { Bed } from '../../domain/types';
+import type { Bed, StoneFields } from '../../domain/types';
 import { bedDrawing } from '../bedDrawing';
 import { button, h } from '../dom';
 import { cellUnder, handleArrowKeys, keepOneCellReachable, type GridCell } from '../gridKeys';
@@ -23,6 +23,8 @@ export interface ShapeEditor {
   readonly element: HTMLElement;
   readonly ground: BedGround;
   resize(size: Pick<Bed, 'cols' | 'rows'>): void;
+  /** Zeichnet Pflanzsteine ein oder nimmt sie wieder weg. */
+  showStones(fields: StoneFields | undefined): void;
 }
 
 const ICON_SIZE = { cols: 8, rows: 6 };
@@ -34,6 +36,7 @@ export function createShapeEditor(initial: BedGround): ShapeEditor {
   let ground = initial;
   /** `undefined`, sobald die Form von Hand geändert ist. */
   let choice: ShapeChoice | undefined = recognizeShape(initial);
+  let stoneFields: StoneFields | undefined;
   let cells: GridCell[] = [];
   /** Zug über das Raster. Das erste Feld entscheidet, ob gemalt oder radiert wird. */
   let stroke: { readonly paintsSoil: boolean; last: Cell } | undefined;
@@ -86,7 +89,7 @@ export function createShapeEditor(initial: BedGround): ShapeEditor {
   const draw = (): void => {
     grid.style.setProperty('--cols', String(ground.cols));
     grid.style.setProperty('--rows', String(ground.rows));
-    const drawing = bedDrawing(ground);
+    const drawing = bedDrawing({ ...ground, ...(stoneFields ? { stoneFields } : {}) });
     if (cells[0]?.element.parentElement === grid) grid.firstElementChild?.replaceWith(drawing);
     else grid.replaceChildren(drawing, ...cells.map(({ element }) => element));
     for (const { x, y, element } of cells) element.setAttribute('aria-pressed', String(isSoil(ground, x, y)));
@@ -151,6 +154,10 @@ export function createShapeEditor(initial: BedGround): ShapeEditor {
     },
     resize(size) {
       show(choice ? shapedGround(size, choice) : resizedGround(ground, size), choice);
+    },
+    showStones(fields) {
+      stoneFields = fields;
+      draw();
     },
   };
 }

@@ -46,6 +46,15 @@ describe('Gießen', () => {
     expect(rhythmOn(on(10, 1))).toContain('nicht gießen');
   });
 
+  it('erinnert bei Pflanzsteinen daran, dass sie schneller trocknen', () => {
+    const stonesOn = (day: number, stoneFields?: 1) =>
+      wateringTexts(wateringPlan(BED, [], day), { kind: 'raised', ...(stoneFields && { stoneFields }) })
+        .stones;
+    expect(stonesOn(SUMMER_DAY, 1)).toContain('trocknet schneller');
+    expect(stonesOn(on(10, 1), 1)).toBeUndefined();
+    expect(stonesOn(SUMMER_DAY)).toBeUndefined();
+  });
+
   it('sagt die Menge in Gießkannen, für Töpfe dagegen gar nicht', () => {
     const plan = wateringPlan(BED, [], SUMMER_DAY);
     expect(wateringTexts(plan, { kind: 'raised' }).amount).toContain('30 Liter, also 3 große Gießkannen');

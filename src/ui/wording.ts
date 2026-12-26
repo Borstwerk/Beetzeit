@@ -206,6 +206,7 @@ export function bedText(bed: Bed): string {
     sizeText({ w: bed.cols, h: bed.rows }),
     ...(bed.kind === 'pot' ? ['Topf'] : []),
     ...(bed.soil ? [shape ? SHAPE_LABEL[shape] : 'eigene Form'] : []),
+    ...(bed.stoneFields ? ['Rand aus Pflanzsteinen'] : []),
     ...(bed.cover ? [COVER_LABEL[bed.cover]] : []),
     ...(bed.depthCm ? [`${bed.depthCm} cm tiefe Erde`] : []),
   ].join(', ');

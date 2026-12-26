@@ -1,5 +1,8 @@
-import type { BedKind } from './types';
+import type { Bed } from './types';
 import { ROUND_MARGIN, isSoil, keyholePath, recognizeShape, soilCells, type BedGround } from './bedShape';
+
+/** Was über den Umriss entscheidet. */
+export type OutlinedBed = BedGround & Partial<Pick<Bed, 'kind' | 'stoneFields'>>;
 
 /** Punkt auf dem Beetraster, in Feldern ab der Nordwestecke. */
 export interface Corner {
@@ -16,8 +19,9 @@ const LARGEST_ROUND_POT = 3;
 /** So viel Rand je Feld, dass auch die Pflanzen in den Ecken des Rasters noch in der Erde stehen. */
 const POT_MARGIN_PER_CELL = 0.135;
 
-/** Der Rand des Beets zum Zeichnen: Rundes wirklich rund, alles andere entlang der Felder. */
-export function bedOutline(ground: BedGround & { readonly kind?: BedKind }): Loop[] {
+/** Der Rand des Beets zum Zeichnen: Rundes wirklich rund, alles andere und eckige Steine entlang der Felder. */
+export function bedOutline(ground: OutlinedBed): Loop[] {
+  if (ground.stoneFields) return traceCells(ground);
   if (isRoundPot(ground)) return [roundLoop(ground, ground.cols * POT_MARGIN_PER_CELL)];
   const { shape, turns } = recognizeShape(ground) ?? {};
   if (turns === undefined || (shape !== 'round' && shape !== 'keyhole')) return traceCells(ground);
@@ -32,7 +36,7 @@ export function bedOutline(ground: BedGround & { readonly kind?: BedKind }): Loo
   return [loop];
 }
 
-export function isRoundPot({ kind, cols, rows }: BedGround & { readonly kind?: BedKind }): boolean {
+export function isRoundPot({ kind, cols, rows }: OutlinedBed): boolean {
   return kind === 'pot' && cols === rows && cols <= LARGEST_ROUND_POT;
 }
 

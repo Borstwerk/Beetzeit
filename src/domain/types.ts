@@ -142,6 +142,9 @@ export type BedCover = 'fleece' | 'coldFrame' | 'greenhouse';
 /** Erdtiefen, bei denen nicht mehr alles wächst. Gemessen in cm. */
 export type ShallowDepth = 15 | 20 | 30 | 40;
 
+/** In wie viele Felder Pflanzsteine die Erde eines Beets teilen. */
+export type StoneFields = 1 | 2 | 3 | 4;
+
 export interface Bed {
   readonly id: string;
   readonly name: string;
@@ -155,6 +158,8 @@ export interface Bed {
   readonly soil?: readonly string[];
   /** Wie tief die Erde ist. Fehlt, wenn sie für alles reicht. */
   readonly depthCm?: ShallowDepth;
+  /** Fehlt, wenn der Rand nicht aus Pflanzsteinen besteht. */
+  readonly stoneFields?: StoneFields;
   /** Fehlt, wenn das Beet im Freien liegt. */
   readonly cover?: BedCover;
 }
@@ -195,7 +200,6 @@ export interface JournalEntry {
   readonly photoIds?: readonly string[];
 }
 
-/** Alles, was gespeichert wird. */
 /** Was sonst noch im Garten steht oder liegt. */
 export type SiteThingKind = 'house' | 'shed' | 'tree' | 'hedge' | 'fence' | 'path';
 
@@ -217,6 +221,7 @@ export interface GardenSite {
   readonly things: readonly SiteThing[];
 }
 
+/** Alles, was gespeichert wird. */
 export interface Garden {
   readonly beds: readonly Bed[];
   readonly plantings: readonly Planting[];

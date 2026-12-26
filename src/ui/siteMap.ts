@@ -1,7 +1,7 @@
 import { sunMap } from '../domain/shade';
 import type { GardenLayout, PlacedBed } from '../domain/site';
 import type { Area, SiteThing } from '../domain/types';
-import { bedPath } from './bedDrawing';
+import { bedShapes } from './bedDrawing';
 import { svg } from './dom';
 import { THING_LABEL } from './wording';
 
@@ -71,7 +71,7 @@ function shadeTiles(layout: GardenLayout): SVGElement {
 
 function bedItem(placed: PlacedBed, hours: number, fontSize: number): SVGGElement {
   const { bed, area } = placed;
-  const ground = svg('g', { transform: `translate(${area.x} ${area.y})` }, bedPath(bed));
+  const ground = svg('g', { transform: `translate(${area.x} ${area.y})` }, ...bedShapes(bed));
   const middle = { x: String(area.x + area.w / 2), 'text-anchor': 'middle' };
   const y = area.y + area.h / 2;
   const name = svg('text', { ...middle, y: String(y), 'font-size': String(fontSize) });

@@ -12,6 +12,7 @@ import type { Bed } from '../domain/types';
 import { bedSlab } from './bedSlab';
 import { CELL, noise, soilLevel } from './layout';
 import { createPotShell } from './potShell';
+import { createStones } from './stoneBorder';
 
 const PLANK_COUNT = 3;
 const PLANK_THICKNESS = 0.035;
@@ -22,8 +23,10 @@ const RIM = 0.04;
 /** Runde Beete ragen etwas über das Raster hinaus, in Feldern. */
 const OVERHANG = 0.5;
 const CRUMBS_PER_CELL = 10;
+/** So weit bleibt die Erde hinter der Außenseite von Pflanzsteinen zurück, in Feldern. */
+const STONE_MARGIN = 0.12;
 
-/** Hochbeet aus Brettern, ein Beet am Boden oder ein Topf, jeweils mit Erde. */
+/** Hochbeet aus Brettern oder Pflanzsteinen, ein Beet am Boden oder ein Topf, jeweils mit Erde. */
 export function createBedModel(bed: Bed): Group {
   const outline = bedOutline(bed);
   const group = new Group();
@@ -32,6 +35,11 @@ export function createBedModel(bed: Bed): Group {
     loop.map(({ x, y }): Corner => ({ x: (x - bed.cols / 2) * CELL, y: (y - bed.rows / 2) * CELL })),
   );
   group.add(createSurface(bed, outline, level));
+  if (bed.stoneFields) {
+    // Durch die offenen Steine sieht man die Erde von oben, seitlich verdecken sie alles.
+    group.add(...createStones(bed, level + RIM));
+    return group;
+  }
   // Die Wand des Topfs verjüngt sich nach unten, ein Klotz Erde stäche hindurch.
   if (bed.kind !== 'pot') group.add(createSoilBody(bed, level));
   if (bed.kind === 'raised') group.add(...inMetres.flatMap((loop) => createFrame(loop, level + RIM)));
@@ -182,7 +190,12 @@ function trianglesInside(geometry: PlaneGeometry, bed: Bed, outline: readonly Lo
   const isWithin = (corners: readonly number[]): boolean => {
     const x = corners.reduce((sum, corner) => sum + position.getX(corner), 0) / 3;
     const z = corners.reduce((sum, corner) => sum + position.getZ(corner), 0) / 3;
-    return isInside(outline, x / CELL + bed.cols / 2, z / CELL + bed.rows / 2);
+    const margin = bed.stoneFields ? STONE_MARGIN : 0;
+    return [-margin, margin].every((dx) =>
+      [-margin, margin].every((dy) =>
+        isInside(outline, x / CELL + bed.cols / 2 + dx, z / CELL + bed.rows / 2 + dy),
+      ),
+    );
   };
   return triangles.filter(isWithin).flat();
 }
