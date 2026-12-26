@@ -40,7 +40,7 @@ import { taskText } from '../ui/wording';
 import { today } from './clock';
 import { EXAMPLE_GARDEN, EXAMPLE_YEAR } from './exampleGarden';
 import { createId } from './id';
-import { currentBed, type AppState, type Store } from './state';
+import { NOTHING_PICKED, currentBed, type AppState, type Store } from './state';
 import { PLANNING_DAY } from './openingDay';
 
 const UNDO_LIMIT = 50;
@@ -328,8 +328,6 @@ export class GardenEditor {
     });
   }
 }
-
-export const NOTHING_PICKED = { selectedId: undefined, area: undefined, isMoving: false } as const;
 
 /** Hängt eine Nummer an, damit sich gleich benannte Töpfe unterscheiden lassen. */
 function unusedName(name: string, beds: readonly Bed[]): string {

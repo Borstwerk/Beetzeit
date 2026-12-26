@@ -36,6 +36,9 @@ export interface AppState {
   readonly storageProblem: string;
 }
 
+/** Weder eine Pflanzung noch eine Stelle ist gewählt. */
+export const NOTHING_PICKED = { selectedId: undefined, area: undefined, isMoving: false } as const;
+
 type Listener = (state: AppState, previous: AppState) => void;
 
 /** Einziger Ort für veränderlichen Zustand. Alles andere wird daraus gezeichnet. */

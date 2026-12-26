@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EXAMPLE_GARDEN } from '../src/app/exampleGarden';
-import { GardenEditor, NOTHING_PICKED } from '../src/app/gardenEditor';
-import { Store } from '../src/app/state';
+import { GardenEditor } from '../src/app/gardenEditor';
+import { NOTHING_PICKED, Store } from '../src/app/state';
 import { yearOf } from '../src/domain/calendar';
 import { isDone } from '../src/domain/progress';
 import { GERMANY } from '../src/domain/region';

@@ -1,8 +1,7 @@
 import type { Garden } from '../domain/types';
 import { EXAMPLE_GARDEN } from './exampleGarden';
 import { GardenStorage } from './gardenStorage';
-import { NOTHING_PICKED } from './gardenEditor';
-import type { Store } from './state';
+import { NOTHING_PICKED, type Store } from './state';
 
 const CANNOT_SAVE =
   'Dieser Browser speichert deinen Garten nicht. Sichere ihn unter „Mein Garten“ als Datei, bevor du die Seite schließt.';
@@ -25,9 +24,7 @@ export function loadGarden(): LoadedGarden {
   if (!storage) return { problem: CANNOT_SAVE };
   const stored = storage.load();
   if (stored.kind === 'garden') return { garden: stored.garden, problem: '' };
-  return {
-    problem: stored.kind === 'unreadable' ? UNREADABLE : '',
-  };
+  return { problem: stored.kind === 'unreadable' ? UNREADABLE : '' };
 }
 
 /** Speichert jede Änderung und übernimmt Änderungen aus anderen Tabs. */

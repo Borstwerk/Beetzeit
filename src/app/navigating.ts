@@ -3,8 +3,8 @@ import { occupantsOf } from '../domain/garden';
 import { gapAround } from '../domain/schedule';
 import type { Area, GardenDay } from '../domain/types';
 import type { View } from '../ui/viewSwitch';
-import { NOTHING_PICKED, type GardenEditor } from './gardenEditor';
-import { currentBed, type AppState, type Store } from './state';
+import type { GardenEditor } from './gardenEditor';
+import { NOTHING_PICKED, currentBed, type AppState, type Store } from './state';
 
 export interface Navigation {
   /** Wählt eine Pflanzung samt dem Beet oder Topf, in dem sie steht. Ohne Angabe ist nichts mehr gewählt. */
