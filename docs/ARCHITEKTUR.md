@@ -13,15 +13,16 @@ app     verbindet alles, hält den Zustand
 `domain` kennt weder Browser noch 3D, `ui` und `scene` kennen einander nicht. ESLint prüft das bei jedem Lauf
 ([eslint.config.js](../eslint.config.js)).
 
-| Ordner       | Inhalt                                                                                   |
-| ------------ | ---------------------------------------------------------------------------------------- |
-| `src/domain` | Katalog, Nachbarschaft, Fruchtfolge, Wachstum, Gartenjahr, Sonnenstand, Naturuhr, Planer |
-| `src/scene`  | Beet, Gartenstück, Kamera, Bodenschichten und die berechneten Pflanzenmodelle            |
-| `src/ui`     | Bausteine der Oberfläche. Texte landen nie als HTML im Dokument                          |
-| `src/app`    | Zustand, Wiedergabe, Beispielgarten, Start, Stylesheets                                  |
-| `src/data`   | Berechnete Ortsdaten, erst beim Wählen eines Orts ausgelesen                             |
-| `tools`      | Berechnet die Ortsdaten und packt das ZIP zum Weitergeben                                |
-| `tests`      | Regeln, Katalog, Wachstum, Beispielgarten und Abgleich mit dem Pflanzplaner              |
+| Ordner          | Inhalt                                                                                   |
+| --------------- | ---------------------------------------------------------------------------------------- |
+| `src/domain`    | Katalog, Nachbarschaft, Fruchtfolge, Wachstum, Gartenjahr, Sonnenstand, Naturuhr, Planer |
+| `src/scene`     | Beet, Gartenstück, Kamera, Bodenschichten und die berechneten Pflanzenmodelle            |
+| `src/ui`        | Bausteine der Oberfläche. Texte landen nie als HTML im Dokument                          |
+| `src/app`       | Zustand, Wiedergabe, Beispielgarten, Start, Stylesheets                                  |
+| `src/data`      | Berechnete Ortsdaten, erst beim Wählen eines Orts ausgelesen                             |
+| `tools`         | Berechnet die Ortsdaten und packt das ZIP zum Weitergeben                                |
+| `tests`         | Regeln, Katalog, Wachstum, Beispielgarten und Abgleich mit dem Pflanzplaner              |
+| `tests/browser` | Bedient die gebaute Seite im echten Browser                                              |
 
 ## Entscheidungen
 
@@ -173,6 +174,11 @@ weg. Fotos gelöschter Einträge verschwinden erst beim nächsten Start, sonst f
 Sicherungsdatei enthält beides, und beim Laden kommt nichts in die Seite, was kein JPEG ist.
 
 **Ort und Antworten liegen getrennt vom Garten.** Wer seine Sicherungsdatei weitergibt, verrät damit nicht, wo er wohnt.
+
+**Oberfläche und Speichern werden an der gebauten Datei getestet.** `tests/browser` öffnet sie über `file://`, wie nach
+einem Doppelklick, und bedient sie mit Maus, Finger und Tastatur. `gardenPage.ts` beschreibt die Handgriffe und lässt
+jeden Test scheitern, bei dem ein Fehler in der Konsole steht oder etwas aus dem Netz geladen wird. Bei 375 px darf nichts
+über den Rand ragen. Die 3D-Bilder selbst werden nicht verglichen, sie sehen je nach Grafikkarte etwas anders aus.
 
 **Der Katalog wird gegen seine Quellen getestet.** Die Werte aus den Merkblättern liegen als Tabelle bei den Tests. Weicht
 der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZENDATEN.md).

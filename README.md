@@ -100,12 +100,15 @@ npm install
 npm run dev
 ```
 
-| Befehl             | Zweck                                                      |
-| ------------------ | ---------------------------------------------------------- |
-| `npm run check`    | Typen, Coderegeln, Formatierung und Tests                  |
-| `npm run zip`      | Baut `dist/Beetzeit.zip` zum Weitergeben                   |
-| `npm run naturuhr` | Ortsdaten neu berechnen, lädt etwa 300 MB vom Wetterdienst |
-| `npm run orte`     | Alle Orte den Beobachtungsorten zuordnen, nach `naturuhr`  |
+| Befehl                 | Zweck                                                      |
+| ---------------------- | ---------------------------------------------------------- |
+| `npm run check`        | Typen, Coderegeln, Formatierung und Tests                  |
+| `npm run test:browser` | Baut die Seite und bedient sie im echten Browser           |
+| `npm run zip`          | Baut `dist/Beetzeit.zip` zum Weitergeben                   |
+| `npm run naturuhr`     | Ortsdaten neu berechnen, lädt etwa 300 MB vom Wetterdienst |
+| `npm run orte`         | Alle Orte den Beobachtungsorten zuordnen, nach `naturuhr`  |
+
+Die Browsertests brauchen einmalig `npx playwright install chromium`.
 
 ## Aufbau
 

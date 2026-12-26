@@ -17,10 +17,10 @@ Liste erledigt ist und die Code-Qualität stimmt.
 - [x] Zu lange Funktionen zerlegen, höchstens 60 Zeilen. ESLint prüft das jetzt
 - [x] `src/app/main.ts` und `src/scene/gardenScene.ts` verkleinern
 - [x] Exporte zurücknehmen, die nur in der eigenen Datei gebraucht werden
-- [ ] Tests im echten Browser ins Projekt holen: gebaute Seite über `file://` öffnen, Beet anlegen, bepflanzen, Garten
+- [x] Tests im echten Browser ins Projekt holen: gebaute Seite über `file://` öffnen, Beet anlegen, bepflanzen, Garten
       einzeichnen, speichern und neu laden, bei 375 px Breite nichts abgeschnitten, keine Fehler in der Konsole, kein
       Netzabruf
-- [ ] Prüfung auf GitHub um diese Tests ergänzen
+- [x] Prüfung auf GitHub um diese Tests ergänzen
 
 Fertig, wenn sich für Nutzer nichts geändert hat und alle Prüfungen grün sind.
 
