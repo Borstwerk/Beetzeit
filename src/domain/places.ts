@@ -13,6 +13,11 @@ export type Position = Pick<Place, 'lat' | 'lon'>;
 
 const KM_PER_DEGREE = 111.3;
 
+/** Der Beobachtungsort, aus dem diese Region stammt. */
+export function findPlace(places: readonly Place[], region: Region): Place | undefined {
+  return places.find(({ name, starts }) => name === region.name && String(starts) === String(region.starts));
+}
+
 /** Die nächstgelegenen Orte, der nächste zuerst. */
 export function nearestPlaces(places: readonly Place[], position: Position, limit: number): Place[] {
   return places

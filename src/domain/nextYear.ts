@@ -9,7 +9,7 @@ import { lightProblem } from './shade';
 import { standsIn } from './season';
 import type { Bed, Garden, GardenDay, Planting } from './types';
 
-export interface NextYearRequest {
+interface NextYearRequest {
   readonly garden: Garden;
   /** Das Jahr, dessen Plan übernommen wird. */
   readonly year: number;

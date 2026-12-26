@@ -1,13 +1,17 @@
+import { FRUIT_TREES } from '../../domain/catalog/fruitTrees';
+import { partnerAdvice } from '../../domain/fruitTrees';
 import { SITE_LIMITS, THING_KINDS } from '../../domain/site';
-import type { Bed, SiteThing } from '../../domain/types';
+import type { Bed, FruitTreeKind, SiteThing } from '../../domain/types';
 import { button, h } from '../dom';
-import { THING_LABEL, sunText } from '../wording';
+import { sunText, thingLabel } from '../wording';
+import { field, selectOf } from './formParts';
 import { cellsIn, metres, metresInput } from './metresInput';
 
-export interface ThingActions {
+interface ThingActions {
   /** Gibt zurück, ob die neue Größe möglich war. */
   readonly onResize: (size: Partial<Pick<SiteThing['area'], 'w' | 'h'>>) => boolean;
   readonly onChangeHeight: (heightM: number) => void;
+  readonly onChangeFruit: (fruit: FruitTreeKind | undefined) => void;
   readonly onTurn: () => void;
   readonly onRemove: () => void;
 }
@@ -27,9 +31,14 @@ export function bedDetails(bed: Bed, sunHours: number): HTMLElement[] {
 }
 
 /** Größe und Höhe von Haus, Baum oder Weg. */
-export function thingDetails(thing: SiteThing, actions: ThingActions): HTMLElement[] {
+export function thingDetails(
+  thing: SiteThing,
+  things: readonly SiteThing[],
+  actions: ThingActions,
+): HTMLElement[] {
   return [
-    h('h3', {}, THING_LABEL[thing.kind]),
+    h('h3', {}, thingLabel(thing)),
+    ...(thing.kind === 'tree' ? fruitField(thing, things, actions) : []),
     h(
       'div',
       { class: 'field-row' },
@@ -44,6 +53,31 @@ export function thingDetails(thing: SiteThing, actions: ThingActions): HTMLEleme
       button('Entfernen', 'plain-button danger', actions.onRemove),
     ),
   ];
+}
+
+const NO_FRUIT = '';
+
+/** Wer die Obstart kennt, bekommt Termine dazu. Für den Schatten ist sie egal. */
+function fruitField(
+  { fruit }: SiteThing,
+  things: readonly SiteThing[],
+  { onChangeFruit }: ThingActions,
+): HTMLElement[] {
+  const kinds = Object.keys(FRUIT_TREES) as FruitTreeKind[];
+  const choice = selectOf(
+    [
+      { value: NO_FRUIT, label: 'Kein Obstbaum' },
+      ...kinds.map((kind) => ({ value: kind, label: FRUIT_TREES[kind].name })),
+    ],
+    fruit ?? NO_FRUIT,
+  );
+  choice.addEventListener('change', () => {
+    onChangeFruit(kinds.find((kind) => kind === choice.value));
+  });
+  const advice = fruit
+    ? [partnerAdvice(things, fruit), FRUIT_TREES[fruit].hint].filter((text) => text !== undefined)
+    : ['Trägt er Obst, sagt dir Beetzeit, wann er blüht und was zu tun ist.'];
+  return [field('Was für ein Baum?', choice), ...advice.map((text) => h('p', { class: 'quiet' }, text))];
 }
 
 function sideField(

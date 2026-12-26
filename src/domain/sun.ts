@@ -1,6 +1,6 @@
 import type { DayOfYear } from './types';
 
-export interface SunPosition {
+interface SunPosition {
   /** Höhe über dem Horizont in Grad. */
   readonly altitude: number;
   /** Himmelsrichtung in Grad: 0 = Norden, 90 = Osten, 180 = Süden. */

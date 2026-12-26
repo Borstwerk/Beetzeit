@@ -27,6 +27,8 @@ async function main() {
       'Beetzeit.html': strToU8(await readText('dist/Beetzeit.html')),
       'Anleitung.txt': strToU8(forNotepad(await readText('tools/zip/Anleitung.txt'))),
       'Lizenzen.txt': strToU8(forNotepad(licenses.join('\n\n'))),
+      'Handy.cmd': strToU8(withWindowsLines(await readText('tools/zip/Handy.cmd'))),
+      Technik: { 'handy.ps1': strToU8(forNotepad(await readText('tools/zip/handy.ps1'))) },
     },
   });
   await writeFile(new URL(OUTPUT, ROOT), archive);
@@ -37,9 +39,14 @@ function readText(path) {
   return readFile(new URL(path, ROOT), 'utf8');
 }
 
-/** Mit Kennung und Windows-Zeilenenden zeigt jeder Editor Umlaute und Absätze richtig. */
+/** Mit Kennung und Windows-Zeilenenden zeigt jeder Editor Umlaute und Absätze richtig. PowerShell braucht sie auch. */
 function forNotepad(text) {
-  return `\uFEFF${text.replaceAll(/\r?\n/g, '\r\n')}`;
+  return `\uFEFF${withWindowsLines(text)}`;
+}
+
+/** An der Kennung würde die Eingabeaufforderung scheitern. */
+function withWindowsLines(text) {
+  return text.replaceAll(/\r?\n/g, '\r\n');
 }
 
 await main();

@@ -12,7 +12,7 @@ import { lightProblem } from './shade';
 import { depthProblem } from './soilDepth';
 import type { Area, Bed, Garden, GardenDay, Plant, Planting } from './types';
 
-export interface SpotRequest {
+interface SpotRequest {
   readonly garden: Garden;
   readonly bed: Bed;
   readonly region: Region;
@@ -26,7 +26,7 @@ export interface SpotRequest {
   readonly acceptsBadNeighbours: boolean;
 }
 
-export type Spot = Omit<Planting, 'id'>;
+type Spot = Omit<Planting, 'id'>;
 
 interface Candidate {
   readonly spot: Spot;
@@ -83,7 +83,7 @@ export function findSpot(wanted: SpotRequest): Spot | { readonly reason: string 
     : { reason: 'Frei ist nur noch Platz neben ungünstigen Nachbarn.' };
 }
 
-export interface FixedSpotRequest {
+interface FixedSpotRequest {
   readonly garden: Garden;
   /** Kommen infrage. Liegt der Platz im ersten, ist das ein kleiner Vorteil. */
   readonly beds: readonly Bed[];

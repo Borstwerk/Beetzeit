@@ -7,7 +7,7 @@ export const CELL = 0.25;
 /** Höhe der Erdoberfläche über dem Rasen. Flache Hochbeete und Töpfe sind entsprechend niedriger. */
 const SOIL_LEVELS: Readonly<Record<BedKind, number>> = { raised: 0.38, ground: 0.05, pot: 0.5 };
 
-export interface GroundRect {
+interface GroundRect {
   readonly centerX: number;
   readonly centerZ: number;
   readonly width: number;

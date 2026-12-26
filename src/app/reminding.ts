@@ -14,7 +14,7 @@ export function createReminding(store: Store, announce: Announce): () => void {
   const open = async (): Promise<void> => {
     const { garden, day, region, reports } = store.state;
     const year = yearOf(day);
-    const tasks = openTasks(garden.plantings, year, regionInYear(region, reports, year), today());
+    const tasks = openTasks(garden, year, regionInYear(region, reports, year), today());
     const choice = await openReminderDialog(year, tasks);
     if (!choice) return;
     const entries = choice.tasks.map((task) => calendarEntry(task, garden.beds));

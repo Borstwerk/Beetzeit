@@ -13,20 +13,25 @@ app     verbindet alles, hält den Zustand
 `domain` kennt weder Browser noch 3D, `ui` und `scene` kennen einander nicht. ESLint prüft das bei jedem Lauf
 ([eslint.config.js](../eslint.config.js)).
 
-| Ordner       | Inhalt                                                                                   |
-| ------------ | ---------------------------------------------------------------------------------------- |
-| `src/domain` | Katalog, Nachbarschaft, Fruchtfolge, Wachstum, Gartenjahr, Sonnenstand, Naturuhr, Planer |
-| `src/scene`  | Beet, Gartenstück, Kamera, Bodenschichten und die berechneten Pflanzenmodelle            |
-| `src/ui`     | Bausteine der Oberfläche. Texte landen nie als HTML im Dokument                          |
-| `src/app`    | Zustand, Wiedergabe, Beispielgarten, Start                                               |
-| `src/data`   | Berechnete Ortsdaten, erst beim Wählen eines Orts ausgelesen                             |
-| `tools`      | Berechnet die Ortsdaten und packt das ZIP zum Weitergeben                                |
-| `tests`      | Regeln, Katalog, Wachstum, Beispielgarten und Abgleich mit dem Pflanzplaner              |
+| Ordner          | Inhalt                                                                                   |
+| --------------- | ---------------------------------------------------------------------------------------- |
+| `src/domain`    | Katalog, Nachbarschaft, Fruchtfolge, Wachstum, Gartenjahr, Sonnenstand, Naturuhr, Planer |
+| `src/scene`     | Beet, Gartenstück, Kamera, Bodenschichten und die berechneten Pflanzenmodelle            |
+| `src/ui`        | Bausteine der Oberfläche. Texte landen nie als HTML im Dokument                          |
+| `src/app`       | Zustand, Wiedergabe, Beispielgarten, Start, Stylesheets                                  |
+| `src/data`      | Berechnete Ortsdaten, erst beim Wählen eines Orts ausgelesen                             |
+| `tools`         | Berechnet die Ortsdaten und packt das ZIP zum Weitergeben                                |
+| `tests`         | Regeln, Katalog, Wachstum, Beispielgarten und Abgleich mit dem Pflanzplaner              |
+| `tests/browser` | Bedient die gebaute Seite im echten Browser                                              |
 
 ## Entscheidungen
 
 **Der Zustand liegt an einer Stelle.** `Store` hält Garten, Tag, Ansicht und Auswahl. Regler, Seitenleiste und Szene
 werden daraus gezeichnet und melden Änderungen nur dorthin.
+
+**`main.ts` verbindet nur.** `openingState.ts` liest, womit die Seite aufgeht. `navigating.ts` ändert, was zu sehen und
+gewählt ist, `gardenEditor.ts` den Garten selbst. `flows.ts` stellt die Abläufe mit Dialogen zusammen, `views.ts` zeichnet
+die Oberfläche aus dem Zustand.
 
 **Der Garten ist unveränderlich.** Jede Änderung in `GardenEditor` erzeugt einen neuen Stand. Dadurch ist „Rückgängig“
 nur eine Liste früherer Stände, und die Szene erkennt am Vergleich, welche Pflanzungen sie neu bauen muss.
@@ -46,8 +51,12 @@ dadurch lesbar.
 **Pflanzsteine sind eine Zahl, kein zweites Raster.** Gespeichert wird nur, in wie viele Felder sie die Erde teilen
 (`stoneFields`). Wo sie liegen, rechnet `plantingStones.ts` aus der Beetform aus: am Rand und in Reihen quer zur längeren
 Seite. Ändert sich Größe oder Form, stimmen sie deshalb von selbst. Eine Pflanzung liegt ganz im Stein oder ganz daneben,
-das prüft `fitsInBed` für alle. In den Stein darf, was mit 20 cm Erde und wenig Nahrung auskommt und kein ganzes Feld für
+das prüft `fitsInBed` für alle. In den Stein darf, was mit 20 oder 25 cm Erde und wenig Nahrung auskommt und kein ganzes Feld für
 sich braucht. Der Planer setzt Kräuter und Blumen lieber dorthin und Gemüse lieber daneben.
+
+Die Sorte (`stoneKind`) ändert nur Tiefe und Aussehen: Schmale Steine sind ein Feld tief, große, runde und halbrunde zwei.
+Geht die Länge nicht auf, füllen kleinere Steine den Rest. Zwischen runden Steinen reicht die Erde bis zur halben Tiefe
+(`soilOutline`), und Pflanzen rücken aus den Ecken der Felder in den Ring (`stoneSoil.ts`).
 
 **Ein Topf ist ein Beet mit drei Eigenheiten.** Er heißt `kind: 'pot'` und nutzt sonst alles, was Beete schon können. Seine
 Erde wird jedes Jahr erneuert, deshalb entfällt die Anbaupause (`soilIssues` in `rotation.ts`). Große Pflanzen wachsen
@@ -56,7 +65,8 @@ Gemüseerde statt vom Harken.
 
 **Töpfe stehen zusammen, Beete für sich.** `bedGroup.ts` sagt, was gemeinsam im Bild steht. Danach richten sich
 3D-Ansicht, Zeitleiste und Aufgaben, der Plan zeigt nur den gewählten Topf. In der Szene ist jedes Gefäß ein eigener
-`BedStand`, ein einzelnes Beet ist darum nur eine Gruppe mit einem Mitglied. `arrangement.ts` verteilt die Töpfe auf
+`BedStand`, ein einzelnes Beet ist darum nur eine Gruppe mit einem Mitglied. `bedStands.ts` stellt sie auf, `GardenScene`
+kümmert sich um Kamera, Licht und Boden. `arrangement.ts` verteilt die Töpfe auf
 gleich lange Reihen, große nach hinten. Es zählt nur das Gefäß, nicht was darin wächst. So wandert kein Topf, wenn sich
 der Plan ändert.
 
@@ -84,6 +94,12 @@ Beet braucht, rechnet `pictureDays` in `yearPlan.ts` aus: so wenige wie möglich
 `catchUp.ts`, ob es noch lohnt. Samen halten sich und stehen einmal auf der Liste. Junge Pflanzen welken, deshalb wird
 nur zusammengefasst, was in derselben Woche in die Erde kommt.
 
+**Der Samenvorrat hat drei Stufen statt eines Ablaufdatums.** Die Quellen nennen Spannen, keine festen Jahre
+(`catalog/seedLife.ts`). `seeds.ts` macht daraus: bis zum kürzesten Wert gut, bis zum längsten testen, danach zu alt.
+Ohne Angabe zur Pflanze wird ab dem zweiten Jahr der Test empfohlen. Die Einkaufsliste nimmt erst frische, dann ältere
+Samen. Beetzeit zählt nicht mit, wie viel beim Säen verbraucht wird: Das wüsste niemand genau, also löscht man leere
+Tüten selbst.
+
 **Flache Erde ist eine Regel, kein Hinweis.** `soilDepth.ts` vergleicht die Tiefe des Beets mit `catalog/soilNeeds.ts`.
 Vorschläge und Planer fragen dort nach, bevor sie einen Platz suchen. Was schon eingetragen ist, bleibt aber stehen und
 bekommt nur einen Hinweis: Der Garten draußen ist, wie er ist. Fehlt die Angabe, reicht die Erde für alles.
@@ -92,13 +108,25 @@ bekommt nur einen Hinweis: Der Garten draußen ist, wie er ist. Fehlt die Angabe
 lassen. Browser verweigern einer Seite von der Festplatte aber, Programmteile nachzuladen. `tools/singleFile.ts` packt
 deshalb Programm, Schriften und Ortsdaten in `Beetzeit.html`, gut 2 MB groß.
 
+**Der Weg aufs Handy ist ein Zusatz.** `tools/zip/handy.ps1` zeigt im eigenen WLAN genau eine Datei, Beetzeit selbst. Vom
+Garten weiß es nichts, der kommt als Sicherungsdatei aufs Handy. PowerShell bringt jedes Windows mit, es muss also nichts
+installiert werden. Am Computer braucht das niemand.
+
+**Auf dem Handy ist jedes Feld im Plan mindestens 30 px groß.** Lange Beete machen die Bühne höher, breite bekommen Knöpfe zum
+Verschieben (`planPanning.ts`), weil der Finger im Beet schon Flächen aufzieht.
+
 **Die Bedienung liegt über dem Bild.** Auf großen Bildschirmen füllt die Szene das ganze Fenster, Regler und
 Seitenleiste schweben als Karten darüber. Wie viel sie verdecken, steht nur im Stylesheet, als Innenabstand von
 `.canvas-host`. `CameraRig` bekommt daraus die freie Fläche, `framing.ts` rückt den Garten hinein. Den Farbton der Jahreszeit setzt
-`main.ts` als `--season`, alle Hintergründe leiten sich davon ab.
+`stage.ts` als `--season`, alle Hintergründe leiten sich davon ab.
 
 **Pflanzen entstehen im Code.** 16 Wuchsformen decken den ganzen Katalog ab. Eine neue Pflanze braucht nur Daten, kein
 Modell. Das spart Ladezeit und Lizenzfragen.
+
+**Bekannte Sorten drängen sich nicht auf.** Sie sind wie eigene Pflanzen Abweichungen von einer Katalogpflanze
+(`catalog/varieties.ts`, zusammengesetzt von `derivePlant.ts`). In der Pflanzenliste erscheinen sie erst beim Suchen und
+im Planer gar nicht, denn wer sie nicht kennt, soll nicht zwischen acht Tomaten wählen müssen. Jede Pflanzung lässt sich
+später auf eine Sorte umstellen.
 
 **Eine eigene Pflanze ist eine Katalogpflanze mit Abweichungen.** Gespeichert wird nur, was anders ist als bei der
 Grundlage (`ownPlants.ts`). Daraus entsteht eine vollständige Pflanze, die Vorschläge, Planer und 3D-Bild wie jede andere
@@ -126,6 +154,17 @@ Punkte. Der Planer probiert zusammenhängende und verteilte Flächen und nimmt d
 Wünsche Platz haben und sich vertragen. Gleiche Wünsche ergeben immer den gleichen Plan. Die Tests prüfen die Regeln an
 vielen Beeten statt an einem festen Ergebnis.
 
+**Eine Beet-Idee ist nur eine Wunschliste.** `catalog/bedIdeas.ts` nennt Pflanzen, keine Plätze. Verteilt werden sie vom
+Planer, deshalb passt jede Idee in jede Beetform. Die Auswahl ist unsere eigene. Ein Test prüft, dass jede Idee in ein
+übliches Beet passt und sich darin verträgt.
+
+**Ein kopiertes Beet hat keine Vergangenheit.** `copyBed.ts` übernimmt, was in diesem Jahr oder später wächst. Frühere
+Jahre bleiben beim alten Beet, sonst warnte die Fruchtfolge vor Pflanzen, die dort nie standen.
+
+**Das gespeicherte Bild kommt aus der Szene, die Karte darum aus `app`.** `GardenScene.takePicture` zeichnet noch einmal
+und schneidet weg, was hinter den Bedienfeldern liegt. `pictureSaving.ts` legt die Farbe der Jahreszeit dahinter und
+schreibt Name und Datum darunter.
+
 **Die Naturuhr rechnet mit Beobachtungen, nicht mit Wetter.** Der Deutsche Wetterdienst sammelt, wann an welchem Ort
 Hasel, Forsythie oder Apfel blühen. Mehr dazu in [NATURUHR.md](NATURUHR.md). Der Katalog nennt Monate für ganz
 Deutschland, `region.ts` verschiebt sie um die Tage, die ein Ort vor- oder nachgeht. „Deutschland“ ist dabei selbst eine
@@ -135,6 +174,11 @@ Region ohne Abweichung, deshalb braucht es nirgends einen Sonderfall.
 drei Zeitpunkte im Frühling stellt Beetzeit eine freiwillige Frage wie „Blühen die Apfelbäume schon weiß und rosa?“. Ein
 Ja stellt die Naturuhr für dieses Jahr nach (`seasonReports.ts`) und rückt Geplantes mit (`followNature.ts`).
 
+**Die Führung ist ein Angebot und sperrt nichts.** Sie startet nur auf Wunsch. `ui/tour.ts` zeigt eine Karte neben dem,
+was sie erklärt, `touring.ts` kennt die Schritte. Die Seite bleibt bedienbar, denn man lernt beim Ausprobieren. Aus demselben
+Grund bleibt die Einladung zum eigenen Beet stehen, solange nur das Beispiel da ist, auch wenn darin schon etwas geändert
+wurde.
+
 **Anleitungen entstehen aus Bausteinen.** `catalog/handling.ts` hält je Pflanze fest, womit sie anfängt, wie tief sie in
 die Erde kommt und woran man die Reife erkennt. `guide.ts` macht daraus mit Fläche und Datum der eigenen Pflanzung die
 Schritte. So stehen die üblichen Handgriffe nur einmal im Code.
@@ -142,6 +186,18 @@ Schritte. So stehen die üblichen Handgriffe nur einmal im Code.
 **Haken hängen an der Pflanzung.** Aufgaben werden nicht gespeichert, sondern aus den Pflanzungen berechnet. Gemerkt
 wird je Pflanzung nur, was in welchem Jahr erledigt ist. So wandert ein Haken mit, wenn sich ein Termin verschiebt, und
 verschwindet mit der Pflanzung. Was als verpasst gilt, entscheidet `progress.ts`.
+
+**Pflege steht im Katalog, eigene Aufgaben stehen im Garten.** `catalog/care.ts` nennt je mehrjähriger Pflanze Termin,
+Frist und Handgriffe, `care.ts` macht daraus Aufgaben wie jede andere. Verpasste Pflege verschwindet mit ihrer Frist von
+selbst, denn ein Strauch lässt sich nicht im Winter nachträglich im Frühling düngen. Eigene Aufgaben (`ownTasks.ts`)
+speichern nur den ersten Tag und die Wiederholung, die einzelnen Termine werden berechnet. Verpasst ist davon immer nur
+der letzte, damit sich nach dem Urlaub nichts stapelt. `Chore` (`chores.ts`) fasst alle Aufgaben zusammen, darauf bauen Liste, Ausdruck und
+Kalenderdatei.
+
+**Obstbäume stehen im Gartenplan, nicht im Beet.** Ein Baum im Plan (`SiteThing`) kann eine Obstart haben. Dann macht
+`fruitTrees.ts` aus dem Katalog die Arbeiten des Jahres, und die Haken stehen wie bei Pflanzungen am Baum selbst. Eine
+eigene Art Pflanzung wäre falsch: Ein Baum belegt keine Felder, hat keine Fruchtfolge und bleibt für immer. Im 3D-Bild
+blüht er zur mittleren Zeit in Deutschland, so wie sich auch das Laub nicht nach dem Ort richtet.
 
 **Der Garten kennt den Platz jedes Beets, muss es aber nicht.** `layoutOf` (`site.ts`) macht aus dem Garten immer eine
 vollständige Anordnung: Wo ein Platz fehlt oder nicht mehr passt, sucht es einen freien. Ein neues oder vergrößertes Beet
@@ -169,6 +225,17 @@ Sicherungsdatei enthält beides, und beim Laden kommt nichts in die Seite, was k
 
 **Ort und Antworten liegen getrennt vom Garten.** Wer seine Sicherungsdatei weitergibt, verrät damit nicht, wo er wohnt.
 
+**Das Wetter ist die einzige Verbindung nach draußen, und nur auf Wunsch.** `weatherReporting.ts` fragt Open-Meteo erst,
+nachdem jemand gelesen hat, was dabei hinausgeht. Gesendet wird nie der eigene Ort, sondern der nächste Beobachtungsort,
+auf ein Zehntel Grad und 50 Höhenmeter gerundet. Die Antwort wird geprüft wie eine fremde Datei. Kommt keine, steht das
+in einem Satz da, und alles andere läuft weiter. `weather.ts` macht aus der Vorhersage nur zwei Aussagen: was vor Frost zu
+schützen ist und ob der Regen einmal Gießen ersetzt.
+
+**Oberfläche und Speichern werden an der gebauten Datei getestet.** `tests/browser` öffnet sie über `file://`, wie nach
+einem Doppelklick, und bedient sie mit Maus, Finger und Tastatur. `gardenPage.ts` beschreibt die Handgriffe und lässt
+jeden Test scheitern, bei dem ein Fehler in der Konsole steht oder etwas aus dem Netz geladen wird. Nur der Test zum Wetter stellt dessen Antwort nach. Bei 375 px darf nichts
+über den Rand ragen. Die 3D-Bilder selbst werden nicht verglichen, sie sehen je nach Grafikkarte etwas anders aus.
+
 **Der Katalog wird gegen seine Quellen getestet.** Die Werte aus den Merkblättern liegen als Tabelle bei den Tests. Weicht
 der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZENDATEN.md).
 
@@ -178,9 +245,10 @@ der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZE
   entscheidet am Ende das Kalenderprogramm.
 - Fotos im Format der iPhones (HEIC) kann nur Safari lesen. Andere Browser sagen das und bitten um JPG oder PNG.
 - Kein Abgleich zwischen Geräten, nur die Sicherungsdatei. Der Garten gehört zu dem Browser, in dem er angelegt wurde.
-- Gedacht für PC und Laptop. Auf dem Handy lässt sich eine HTML-Datei nur umständlich öffnen.
-- Terminvorschläge kennen das langjährige Mittel der Region, aber nicht das Wetter dieses Jahres. Der Wetterdienst
-  erlaubt Browsern keinen direkten Abruf, dafür bräuchte es einen Server oder einen täglichen Lauf. Nur wer die
+- Gedacht für PC und Laptop. Aufs Handy kommt Beetzeit nur über das eigene WLAN, solange der Computer läuft, und bisher
+  nur mit Windows. Ändert sich die Adresse des Computers, hält der Browser des Handys das für eine neue Seite.
+- Terminvorschläge kennen das langjährige Mittel der Region, aber nicht das Wetter dieses Jahres. Der Deutsche
+  Wetterdienst erlaubt Browsern keinen direkten Abruf, dafür bräuchte es einen Server oder einen täglichen Lauf. Nur wer die
   freiwillige Frage beantwortet, bekommt Termine für das laufende Jahr.
 - Der fertige Plan ist ein guter Vorschlag, nicht der bestmögliche. Er setzt Pflanze für Pflanze und stellt danach nichts
   mehr um. Die Mengen richten sich nach dem Platz, nicht nach dem Bedarf eines Haushalts.
@@ -188,13 +256,16 @@ der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZE
   einträgt, und der Schatten der Pflanzen aufeinander fehlen. Im Bild eines einzelnen Beets ist es immer 10 Uhr
   nach dem Sonnenstand, ohne Schatten von Haus und Bäumen.
 - Haus, Bäume und Beete stehen immer gerade nach Norden ausgerichtet. Schräg stellen lassen sie sich nicht.
+- Gewarnt wird nur, wenn Beetzeit offen ist. Die Vorhersage gilt für die Gegend, nicht für eine kalte Senke im eigenen
+  Garten. Beete im Schatten eines Dachs erkennt der Hinweis auf Regen nicht.
 - Wachstum folgt Richtwerten, nicht dem Wetter. Auch Schnee und Hitze im Bild sind Schmuck, keine Vorhersage.
 - Eigene Pflanzen gleichen im 3D-Bild ihrer Grundlage. Ändern lassen sich Höhe und Farbe, nicht die Wuchsform.
-- Beerensträucher rechnen wie alles andere im Beet mit 25-cm-Feldern. Bäume lassen sich nur als
-  Schattenspender in den Garten stellen, nicht als Pflanzung mit Ernte.
+- Beerensträucher rechnen wie alles andere im Beet mit 25-cm-Feldern. Obstbäume stehen
+  im Gartenplan, nicht im Beet: Sie haben Termine und Früchte, aber Beetzeit prüft nicht, ob ihr Platz passt.
 - Runde Beete werden beim Planen in 25-cm-Feldern angenähert. Am Rand bleibt dadurch etwas Erde ungenutzt, gezeichnet
   ist der Rand rund 10 cm weiter außen als eingegeben.
-- Pflanzsteine zählen wie alles andere in 25-cm-Feldern. Ein Beet von 154 × 506 cm wird als 150 × 525 cm eingetragen.
+- Pflanzsteine zählen wie alles andere in 25-cm-Feldern. Große (60 × 40 cm) und halbrunde (40 × 35 cm) werden deshalb als
+  50 × 50 cm gerechnet, zwischen den Steinen ist in echt also etwas mehr Platz als im Plan. Ein Beet von 154 × 506 cm wird als 150 × 525 cm eingetragen.
   Welche Pflanzen in einen Stein passen, folgt aus Erdtiefe und Nährstoffbedarf, eine eigene Quelle dafür gibt es nicht.
 - Auch Töpfe rechnen in 25-cm-Feldern. Ein Topf von 30 bis 50 cm zählt als 50 × 50 cm. Bei kleinen Pflanzen nennt
   Beetzeit dadurch eher zu viele Stück für einen kleinen Topf.
@@ -202,6 +273,8 @@ der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZE
   und welcher Topf welchem Licht nimmt, rechnet Beetzeit nicht aus. Ratschläge zu Nachbarn gelten nur innerhalb eines Topfs.
 - Der Plan fürs nächste Jahr sieht nur ein Jahr voraus. In einem einzigen, ganz vollen Beet geht es nach zwei, drei
   Jahren nicht mehr ohne Lücken auf. Die Termine übernimmt er so, wie sie im alten Jahr eingetragen waren.
+- Sorten unterscheiden sich im 3D-Bild nur in der Farbe von Frucht, Blüte oder Kopf. Eine Tüte Samen einer Sorte zählt
+  auf der Einkaufsliste auch für Pflanzungen ohne Sorte. Steht beides im Beet, wird sie zweimal angerechnet.
 - Die Einkaufsliste nennt Samen nach Zahl der Pflanzen, nicht in Tüten. Wie viele Körner in einer Tüte sind, ist je
   nach Sorte und Hersteller verschieden. Die Erde für Töpfe ist für ganz leere Töpfe gerechnet.
 - Beete aus Pflanzsteinen lassen sich als Form aufmalen, aber nicht als solche auswählen.

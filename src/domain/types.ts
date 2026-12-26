@@ -13,7 +13,7 @@ export type MonthRange = readonly [from: number, to: number];
 /** Wie gut eine Aussage gestützt ist. */
 export type Evidence = 'proven' | 'experience' | 'disputed';
 
-export type NutrientDemand = 'high' | 'medium' | 'low' | 'none';
+type NutrientDemand = 'high' | 'medium' | 'low' | 'none';
 
 export type PlantCategory = 'vegetable' | 'fruit' | 'herb' | 'companion';
 
@@ -51,7 +51,7 @@ export interface PlantCalendar {
 export interface Plant {
   readonly id: string;
   readonly name: string;
-  /** Nur bei eigenen Pflanzen: die Pflanze aus dem Katalog, von der alles Übrige stammt. */
+  /** Nur bei Sorten und eigenen Pflanzen: die Pflanze aus dem Katalog, von der alles Übrige stammt. */
   readonly basedOn?: string;
   readonly latin: string;
   readonly family: string;
@@ -102,6 +102,13 @@ export interface OwnPlant {
   readonly note?: string;
 }
 
+/** Bekannte Sorte aus dem Katalog. */
+export interface Variety extends Omit<OwnPlant, 'note'> {
+  /** Was sie von anderen unterscheidet. */
+  readonly about: string;
+  readonly sources: readonly string[];
+}
+
 export interface PlantFamily {
   readonly name: string;
   /** Empfohlene Anbaupause in Jahren; 0 heißt keine nötig. */
@@ -145,6 +152,9 @@ export type ShallowDepth = 15 | 20 | 30 | 40;
 /** In wie viele Felder Pflanzsteine die Erde eines Beets teilen. */
 export type StoneFields = 1 | 2 | 3 | 4;
 
+/** Pflanzsteine, die anders aussehen als der schmale, eckige mit einer Öffnung. `divided` hat innen eine Strebe. */
+export type StoneKind = 'divided' | 'large' | 'round' | 'halfRound';
+
 export interface Bed {
   readonly id: string;
   readonly name: string;
@@ -160,11 +170,16 @@ export interface Bed {
   readonly depthCm?: ShallowDepth;
   /** Fehlt, wenn der Rand nicht aus Pflanzsteinen besteht. */
   readonly stoneFields?: StoneFields;
+  /** Fehlt ohne Pflanzsteine und bei schmalen, eckigen mit einer Öffnung. */
+  readonly stoneKind?: StoneKind;
   /** Fehlt, wenn das Beet im Freien liegt. */
   readonly cover?: BedCover;
 }
 
-export type SeasonEventKind = 'sow' | 'plantOut' | 'harvest' | 'bloom' | 'clear';
+/** Pflege für Pflanzen, die jahrelang stehen bleiben: schneiden, düngen, vor Frost schützen. */
+export type CareKind = 'cut' | 'feed' | 'protect';
+
+export type SeasonEventKind = 'sow' | 'plantOut' | 'harvest' | 'bloom' | 'clear' | CareKind;
 
 /** Eine abgehakte Aufgabe. Das Jahr zählt mit, weil Erdbeeren jedes Jahr zu ernten sind. */
 export interface DoneMark {
@@ -200,8 +215,32 @@ export interface JournalEntry {
   readonly photoIds?: readonly string[];
 }
 
+/** Wie oft eine eigene Aufgabe wiederkommt. Fehlt die Angabe, dann nie. */
+export type Repeat = 'weekly' | 'everyTwoWeeks' | 'monthly' | 'yearly';
+
+/** Selbst eingetragene Aufgabe, etwa „jeden Samstag gießen“. */
+export interface OwnTask {
+  readonly id: string;
+  readonly text: string;
+  /** Beim ersten Mal. Danach richten sich auch Wochentag und Datum der Wiederholungen. */
+  readonly day: GardenDay;
+  readonly repeat?: Repeat;
+  /** Letzter möglicher Tag. Fehlt, wenn die Wiederholung kein Ende hat. */
+  readonly until?: GardenDay;
+  /** Fehlt, wenn die Aufgabe den ganzen Garten betrifft. */
+  readonly bedId?: string;
+  readonly doneDays?: readonly GardenDay[];
+}
+
 /** Was sonst noch im Garten steht oder liegt. */
 export type SiteThingKind = 'house' | 'shed' | 'tree' | 'hedge' | 'fence' | 'path';
+
+/** Obstbäume, deren Blüte, Ernte und Pflege Beetzeit kennt. */
+export type FruitTreeKind =
+  'apple' | 'pear' | 'sweetCherry' | 'sourCherry' | 'plum' | 'peach' | 'apricot' | 'quince' | 'walnut';
+
+/** Was an einem Obstbaum im Jahr zu tun ist, jede Arbeit höchstens einmal. */
+export type TreeWork = Extract<SeasonEventKind, 'cut' | 'feed' | 'harvest'>;
 
 export interface SiteThing {
   readonly id: string;
@@ -210,6 +249,10 @@ export interface SiteThing {
   readonly area: Area;
   /** Fehlt bei allem, was flach ist und keinen Schatten wirft. */
   readonly heightM?: number;
+  /** Nur bei Bäumen. Fehlt, wenn es kein Obstbaum ist. */
+  readonly fruit?: FruitTreeKind;
+  /** Was an diesem Obstbaum schon erledigt ist. */
+  readonly done?: readonly DoneMark[];
 }
 
 /** Der ganze Garten von oben, in Feldern zu 25 cm. Norden ist oben. */
@@ -219,6 +262,23 @@ export interface GardenSite {
   /** Nordwestecke jedes Beets, nach seiner Kennung. */
   readonly places: Readonly<Record<string, Pick<Area, 'x' | 'y'>>>;
   readonly things: readonly SiteThing[];
+}
+
+/** Eine Tüte oder ein Glas Samen im Schrank. */
+export interface SeedPacket {
+  readonly id: string;
+  readonly plantId: string;
+  /** Aus diesem Jahr stammen die Samen. */
+  readonly year: number;
+  /** Für so viele Pflanzen reicht sie. Fehlt, wenn sie auf jeden Fall reicht. */
+  readonly plants?: number;
+}
+
+/** Wie lange Samen einer Pflanze halten. */
+export interface SeedLife {
+  /** Jahre vom kürzesten bis zum längsten Wert der Quelle. */
+  readonly years: readonly [number, number];
+  readonly source: string;
 }
 
 /** Alles, was gespeichert wird. */
@@ -231,4 +291,8 @@ export interface Garden {
   readonly ownPlants?: readonly OwnPlant[];
   /** Fehlt, solange nichts geschrieben ist. */
   readonly journal?: readonly JournalEntry[];
+  /** Fehlt, solange keine eingetragen ist. */
+  readonly ownTasks?: readonly OwnTask[];
+  /** Fehlt, solange keine eingetragen sind. */
+  readonly seeds?: readonly SeedPacket[];
 }

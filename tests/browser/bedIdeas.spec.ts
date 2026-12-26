@@ -1,0 +1,34 @@
+import { expect } from '@playwright/test';
+import { test } from './gardenPage';
+
+test('eine Idee füllt das Beet, und das Beet lässt sich kopieren', async ({ garden }) => {
+  await garden.createBed('Testbeet');
+  await garden.press('Plan vorschlagen lassen');
+  await garden.dialog.getByText('Keine Idee? Such dir eine aus').click();
+  await garden.dialog.getByRole('button', { name: /Naschbeet/ }).click();
+  await expect(garden.dialog.getByRole('status')).toContainText('Erdbeere');
+  await garden.pressInDialog('Plan vorschlagen');
+  await garden.pressInDialog('So anlegen');
+  await garden.press('Plan');
+  const planted = await garden.tiles.count();
+  expect(planted).toBeGreaterThan(0);
+
+  await garden.press('Mein Garten');
+  await garden.pressInDialog('Testbeet ändern');
+  await garden.pressInDialog('Beet kopieren');
+  await expect(garden.page.getByText('„Testbeet 2“ angelegt')).toBeVisible();
+  await expect(garden.tiles).toHaveCount(planted);
+});
+
+test('das 3D-Bild lässt sich als Datei speichern', async ({ garden }) => {
+  await garden.createBed('Beet: links/rechts');
+  await garden.press('Plan');
+  await garden.touch(garden.cell(1, 1));
+  await garden.plantFirstMatch('Tomate');
+  await garden.press('Alle Pflanzen');
+  await garden.press('Beet');
+  const saving = garden.page.waitForEvent('download');
+  await garden.press('Bild speichern');
+  const picture = await saving;
+  expect(picture.suggestedFilename()).toMatch(/^Beetzeit Beet linksrechts, .*2027\.png$/);
+});

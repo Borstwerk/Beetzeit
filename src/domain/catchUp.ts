@@ -1,5 +1,6 @@
 import { plantById } from './catalog';
 import { yearOf } from './calendar';
+import { careJobFor } from './care';
 import { occupantsOf } from './garden';
 import { lastHarvestDay } from './growth';
 import { isOverdue } from './progress';
@@ -22,11 +23,13 @@ export type CatchUp =
   | { readonly kind: 'tooLate'; readonly nextUp?: Planting }
   | { readonly kind: 'harvest'; readonly until: GardenDay }
   | { readonly kind: 'harvestOver' }
+  /** Pflege lohnt sich noch bis `until`. */
+  | { readonly kind: 'care'; readonly until: GardenDay }
   /** Abräumen geht immer. `nextUp` braucht den Platz noch in diesem Jahr. */
   | { readonly kind: 'clear'; readonly nextUp?: Planting };
 
 /** Verpasste Aufgabe, bei der für alle Pflanzungen dasselbe gilt. */
-export interface MissedTask extends Task {
+interface MissedTask extends Task {
   readonly catchUp: CatchUp;
 }
 
@@ -78,7 +81,7 @@ export function restarted(planting: Planting, situation: Situation): Planting | 
   return { ...planting, from, to: Math.max(planting.to, to) };
 }
 
-function catchUpOf({ kind, planting }: SeasonEvent, situation: Situation): CatchUp {
+function catchUpOf({ day, kind, planting }: SeasonEvent, situation: Situation): CatchUp {
   switch (kind) {
     case 'sow':
     case 'plantOut':
@@ -86,6 +89,10 @@ function catchUpOf({ kind, planting }: SeasonEvent, situation: Situation): Catch
     case 'harvest':
     case 'bloom':
       return harvestAnswer(planting, situation);
+    case 'cut':
+    case 'feed':
+    case 'protect':
+      return { kind: 'care', until: day + (careJobFor(planting, kind)?.days ?? 0) };
     case 'clear': {
       const nextUp = nextOccupant(planting, situation);
       return nextUp && yearOf(nextUp.from) <= yearOf(situation.today) ? { kind, nextUp } : { kind };

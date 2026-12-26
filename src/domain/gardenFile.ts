@@ -1,6 +1,7 @@
 import { toIsoDate, OPEN_END } from './calendar';
 import { SOIL, createGround, isSoil, type BedGround } from './bedShape';
-import { PLANTS } from './catalog';
+import { PLANTS, VARIETIES } from './catalog';
+import { FRUIT_TREES } from './catalog/fruitTrees';
 import {
   GardenFileError,
   asCount,
@@ -13,9 +14,11 @@ import {
   requireUnique,
 } from './fileFields';
 import { journalOf } from './journal';
+import { ownTasksOf } from './ownTasks';
 import { ownPlantsOf, withOwnPlant } from './ownPlants';
 import { MAX_BED, fitsInBed, isOpenEnded } from './garden';
-import { STONE_FIELDS } from './plantingStones';
+import { seedPacketsOf } from './seeds';
+import { STONE_FIELDS, STONE_KINDS } from './plantingStones';
 import { MAX_THINGS, THING_KINDS, isInside } from './site';
 import { SHALLOW_DEPTHS } from './soilDepth';
 import type {
@@ -24,16 +27,21 @@ import type {
   BedCover,
   BedKind,
   DoneMark,
+  FruitTreeKind,
   Garden,
   GardenSite,
   Harvest,
   JournalEntry,
   MonthRange,
   OwnPlant,
+  OwnTask,
   Planting,
+  Repeat,
   SeasonEventKind,
+  SeedPacket,
   ShallowDepth,
   StoneFields,
+  StoneKind,
   SiteThing,
   SiteThingKind,
   Spacing,
@@ -44,7 +52,17 @@ const VERSION = 1;
 const MAX_NAME_LENGTH = 60;
 const BED_COVERS: readonly BedCover[] = ['fleece', 'coldFrame', 'greenhouse'];
 const BED_KINDS: readonly BedKind[] = ['raised', 'ground', 'pot'];
-const TASK_KINDS: readonly SeasonEventKind[] = ['sow', 'plantOut', 'harvest', 'bloom', 'clear'];
+const TASK_KINDS: readonly SeasonEventKind[] = [
+  'sow',
+  'plantOut',
+  'harvest',
+  'bloom',
+  'clear',
+  'cut',
+  'feed',
+  'protect',
+];
+const REPEATS: readonly Repeat[] = ['weekly', 'everyTwoWeeks', 'monthly', 'yearly'];
 /** Großzügiger als im Editor, denn für viele Beete wächst der Garten von selbst. */
 const MAX_SITE = 400;
 const LAST_YEAR = 9999;
@@ -56,9 +74,12 @@ const COLOR = /^#[0-9a-f]{6}$/;
 const MAX_HEIGHT_CM = 500;
 const MAX_DAYS_TO_HARVEST = 400;
 const MAX_NOTE_LENGTH = 500;
+const MAX_TASK_LENGTH = 120;
+const MAX_SEED_PLANTS = 100_000;
 const MAX_PER_CELL = 36;
 const MAX_SIDE = 6;
-const catalogIds: ReadonlySet<string> = new Set(PLANTS.map((plant) => plant.id));
+const plantIds: ReadonlySet<string> = new Set(PLANTS.map(({ id }) => id));
+const catalogIds: ReadonlySet<string> = new Set([...plantIds, ...VARIETIES.map(({ id }) => id)]);
 
 /** Fotos nach Kennung, jedes als `data:`-Adresse. */
 export type Photos = Readonly<Record<string, string>>;
@@ -68,6 +89,8 @@ export function writeGarden(garden: Garden, photos?: Photos): string {
   const { beds, plantings } = garden;
   const journal = journalOf(garden);
   const ownPlants = ownPlantsOf(garden);
+  const ownTasks = ownTasksOf(garden);
+  const seeds = seedPacketsOf(garden);
   const { site } = garden;
   const file = {
     format: FORMAT,
@@ -83,6 +106,8 @@ export function writeGarden(garden: Garden, photos?: Photos): string {
     ...(journal.length > 0
       ? { journal: journal.map((entry) => ({ ...entry, day: toIsoDate(entry.day) })) }
       : {}),
+    ...(ownTasks.length > 0 ? { ownTasks: ownTasks.map(writeOwnTask) } : {}),
+    ...(seeds.length > 0 ? { seeds } : {}),
     ...(photos && Object.keys(photos).length > 0 ? { photos } : {}),
   };
   return JSON.stringify(file, null, 1);
@@ -109,10 +134,62 @@ export function readGarden(text: string): Garden {
     plantings,
     ...(file.site === undefined ? {} : { site: readSite(file.site) }),
   });
-  if (file.journal === undefined) return garden;
-  const journal = asList(file.journal).map((entry) => readJournalEntry(entry, bedsById, known));
-  requireUnique(journal);
-  return { ...garden, journal };
+  const journal = readOptional(file.journal, (entry) => readJournalEntry(entry, bedsById, known));
+  const ownTasks = readOptional(file.ownTasks, (entry) => readOwnTask(entry, bedsById));
+  const seeds = readOptional(file.seeds, (entry) => readSeedPacket(entry, known));
+  return {
+    ...garden,
+    ...(journal ? { journal } : {}),
+    ...(ownTasks ? { ownTasks } : {}),
+    ...(seeds ? { seeds } : {}),
+  };
+}
+
+/** Liste, die in Sicherungen älterer Versionen fehlt. */
+function readOptional<T extends { readonly id: string }>(
+  list: unknown,
+  read: (entry: unknown) => T,
+): T[] | undefined {
+  if (list === undefined) return undefined;
+  const entries = asList(list).map(read);
+  requireUnique(entries);
+  return entries;
+}
+
+function writeOwnTask(task: OwnTask): object {
+  const { day, until, doneDays, ...rest } = task;
+  return {
+    ...rest,
+    day: toIsoDate(day),
+    ...(until === undefined ? {} : { until: toIsoDate(until) }),
+    ...(doneDays === undefined ? {} : { doneDays: doneDays.map(toIsoDate) }),
+  };
+}
+
+function readOwnTask(entry: unknown, beds: ReadonlyMap<string, Bed>): OwnTask {
+  const { id, text, day, repeat, until, bedId, doneDays } = asRecord(entry);
+  const knownRepeat = REPEATS.find((candidate) => candidate === repeat);
+  if (repeat !== undefined && !knownRepeat) throw damaged();
+  if (bedId !== undefined && !beds.has(asText(bedId))) throw damaged();
+  return {
+    id: asText(id),
+    text: asText(text).slice(0, MAX_TASK_LENGTH),
+    day: asDay(day),
+    ...(knownRepeat ? { repeat: knownRepeat } : {}),
+    ...(until === undefined ? {} : { until: asDay(until) }),
+    ...(bedId === undefined ? {} : { bedId: asText(bedId) }),
+    ...(doneDays === undefined ? {} : { doneDays: asList(doneDays).map(asDay) }),
+  };
+}
+
+function readSeedPacket(entry: unknown, knownPlants: ReadonlySet<string>): SeedPacket {
+  const { id, plantId, year, plants } = asRecord(entry);
+  return {
+    id: asText(id),
+    plantId: asPlantId(plantId, knownPlants),
+    year: asCount(year, LAST_YEAR),
+    ...(plants === undefined ? {} : { plants: asCount(plants, MAX_SEED_PLANTS) }),
+  };
 }
 
 /** Die Fotos aus einer Sicherungsdatei. */
@@ -129,7 +206,7 @@ export function readPhotos(text: string): Photos {
 }
 
 function readBed(entry: unknown): Bed {
-  const { id, name, kind, cols, rows, soil, depthCm, stoneFields, cover } = asRecord(entry);
+  const { id, name, kind, cols, rows, soil, depthCm, stoneFields, stoneKind, cover } = asRecord(entry);
   const knownKind = BED_KINDS.find((candidate) => candidate === kind);
   if (!knownKind) throw damaged();
   return {
@@ -139,12 +216,19 @@ function readBed(entry: unknown): Bed {
     ...readGround({ cols: asCount(cols, MAX_BED.cols), rows: asCount(rows, MAX_BED.rows) }, soil),
     ...(depthCm === undefined ? {} : { depthCm: asDepth(depthCm) }),
     ...(stoneFields === undefined ? {} : { stoneFields: asStoneFields(stoneFields) }),
+    ...(stoneKind === undefined ? {} : { stoneKind: asStoneKind(stoneKind) }),
     ...(cover === undefined ? {} : { cover: asCover(cover) }),
   };
 }
 
 function asStoneFields(value: unknown): StoneFields {
   const known = STONE_FIELDS.find((fields) => fields === value);
+  if (!known) throw damaged();
+  return known;
+}
+
+function asStoneKind(value: unknown): StoneKind {
+  const known = STONE_KINDS.find((kind) => kind === value);
   if (!known) throw damaged();
   return known;
 }
@@ -185,12 +269,13 @@ function readSite(entry: unknown): GardenSite {
 }
 
 function readThing(entry: unknown): SiteThing {
-  const { id, kind, area, heightM } = asRecord(entry);
+  const { id, kind, area, heightM, fruit, done } = asRecord(entry);
   const knownKind = (Object.keys(THING_KINDS) as SiteThingKind[]).find((candidate) => candidate === kind);
   if (!knownKind) throw damaged();
   const { heights } = THING_KINDS[knownKind];
   const height = heights.find((candidate) => candidate === heightM);
   if (heights.length > 0 && height === undefined) throw damaged();
+  if (fruit !== undefined && knownKind !== 'tree') throw damaged();
   const { x, y, w, h } = asRecord(area);
   return {
     id: asText(id),
@@ -202,7 +287,15 @@ function readThing(entry: unknown): SiteThing {
       h: asCount(h, MAX_SITE),
     },
     ...(height === undefined ? {} : { heightM: height }),
+    ...(fruit === undefined ? {} : { fruit: asFruitTree(fruit) }),
+    ...(done === undefined ? {} : { done: asList(done).map(readDoneMark) }),
   };
+}
+
+function asFruitTree(value: unknown): FruitTreeKind {
+  const known = (Object.keys(FRUIT_TREES) as FruitTreeKind[]).find((candidate) => candidate === value);
+  if (!known) throw damaged();
+  return known;
 }
 
 function readOwnPlant(entry: unknown): OwnPlant {
@@ -213,7 +306,7 @@ function readOwnPlant(entry: unknown): OwnPlant {
   return {
     id,
     name: asText(raw.name).slice(0, MAX_NAME_LENGTH),
-    basedOn: asPlantId(raw.basedOn, catalogIds),
+    basedOn: asPlantId(raw.basedOn, plantIds),
     ...(raw.heightCm === undefined ? {} : { heightCm: asCount(raw.heightCm, MAX_HEIGHT_CM) }),
     ...(raw.spacing === undefined ? {} : { spacing: readSpacing(raw.spacing) }),
     ...(raw.start === undefined ? {} : { start: readMonths(raw.start) }),

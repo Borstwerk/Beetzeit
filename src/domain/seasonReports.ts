@@ -20,10 +20,7 @@ export function addReport(reports: readonly SeasonReport[], report: SeasonReport
   return [...withoutReport(reports, report), report].sort((a, b) => a.day - b.day);
 }
 
-export function withoutReport(
-  reports: readonly SeasonReport[],
-  { season, day }: SeasonReport,
-): SeasonReport[] {
+function withoutReport(reports: readonly SeasonReport[], { season, day }: SeasonReport): SeasonReport[] {
   return reports.filter((other) => other.season !== season || yearOf(other.day) !== yearOf(day));
 }
 

@@ -76,7 +76,7 @@ export const BERRIES: readonly Plant[] = [
     },
     perennial: true,
     yearsToHarvest: 2,
-    tip: 'Trägt viele Jahre. Schneide im Winter die ältesten Äste ganz heraus.',
+    tip: 'Trägt viele Jahre, wenn du nach der Ernte immer die ältesten Äste ganz herausschneidest.',
     sources: ['bzl-1559', 'fibl-strauchbeeren'],
   },
   {

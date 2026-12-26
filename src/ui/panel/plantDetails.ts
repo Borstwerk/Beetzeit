@@ -1,5 +1,5 @@
 import { fromIsoDate, OPEN_END, toIsoDate } from '../../domain/calendar';
-import { familyOf, plantById } from '../../domain/catalog';
+import { familyOf, plantById, varietyById } from '../../domain/catalog';
 import { isOpenEnded, resizedPlanting } from '../../domain/garden';
 import { harvestIn, journalOf } from '../../domain/journal';
 import { neighboursOf, type Neighbour } from '../../domain/neighbours';
@@ -8,6 +8,7 @@ import { tasksFrom } from '../../domain/season';
 import { soilIssues } from '../../domain/rotation';
 import { lightProblem } from '../../domain/shade';
 import { groundProblem } from '../../domain/soilDepth';
+import { varietyChoice } from '../../domain/varieties';
 import type { BedYear } from '../../domain/bedYear';
 import type { Garden, Planting } from '../../domain/types';
 import { button, h, withFocusKey } from '../dom';
@@ -43,6 +44,7 @@ export function plantDetails(
     }),
     h('h2', {}, plantingLabel(planting, bedYear.plantings)),
     h('p', { class: 'latin', attributes: { lang: 'la' } }, plant.latin),
+    varietyById(plant.id) && h('p', {}, varietyById(plant.id)?.about),
     h('p', {}, phase),
     h('p', { class: 'quiet' }, `Im Beet: ${periodText(planting, bedYear.year)}`),
     plant.tip && h('p', { class: 'quiet' }, plant.tip),
@@ -51,7 +53,7 @@ export function plantDetails(
   const situation = { garden, today, region: bedYear.region };
   const tasks = tasksFrom(bedYear.events.filter((event) => event.planting.id === planting.id)).map((task) => {
     const catchUp = catchUpFor(task, situation);
-    return { ...task, note: catchUp && catchUpNote(catchUp, today) };
+    return { task, note: catchUp && catchUpNote(catchUp, today) };
   });
   return [
     header,
@@ -62,6 +64,7 @@ export function plantDetails(
     harvestSection(actions, garden, planting, bedYear.year),
     soilSection(actions, garden, planting, bedYear, canShowSoil),
     neighbourSection(neighboursOf(planting, bedYear.allPlantings)),
+    ...varietySection(actions, garden, planting),
     editSection(actions, garden, planting),
     factsSection(plant),
   ];
@@ -131,6 +134,27 @@ function movingSection(actions: PanelActions, hasOtherPots: boolean): HTMLElemen
       'move',
     ),
   );
+}
+
+/** Nur, wo es Sorten zur Wahl gibt. */
+function varietySection(actions: PanelActions, garden: Garden, planting: Planting): HTMLElement[] {
+  if (varietyChoice(garden, planting).length === 0) return [];
+  const choose = button('Sorte wählen', 'plain-button', () => {
+    actions.onChooseVariety(planting);
+  });
+  return [
+    h(
+      'section',
+      {},
+      h('h2', {}, 'Sorte'),
+      h(
+        'p',
+        {},
+        'Steht auf der Tüte oder dem Schild ein Name? Wähl ihn aus, dann passen Bild und Ernte besser.',
+      ),
+      h('div', { class: 'button-row' }, withFocusKey(choose, 'variety')),
+    ),
+  ];
 }
 
 function editSection(actions: PanelActions, garden: Garden, planting: Planting): HTMLElement {

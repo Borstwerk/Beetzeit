@@ -1,13 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { shapedGround, soilCells } from '../src/domain/bedShape';
-import { bedOutline } from '../src/domain/bedOutline';
+import { bedOutline, signedArea, soilOutline } from '../src/domain/bedOutline';
 import { PLANTS, plantById } from '../src/domain/catalog';
 import { fitsInBed, replaceBed, resizeProblem } from '../src/domain/garden';
-import { hasRoomForStones, isStone, stoneBlocks, stoneProblem } from '../src/domain/plantingStones';
+import {
+  STONE_KINDS,
+  hasRoomForStones,
+  isStone,
+  stoneBlocks,
+  stoneProblem,
+} from '../src/domain/plantingStones';
 import { planBed } from '../src/domain/planner';
 import { GERMANY } from '../src/domain/region';
 import { suggestPlants } from '../src/domain/suggestions';
-import type { Bed, Garden } from '../src/domain/types';
+import type { Area, Bed, Garden } from '../src/domain/types';
 import { BED, aGarden, aPlanting, on } from './builders';
 
 /** 1,50 × 5,25 m, der Rand und eine Reihe in der Mitte aus Pflanzsteinen: von oben eine Acht. */
@@ -18,6 +24,10 @@ function drawn(bed: Bed): string[] {
   return Array.from({ length: bed.rows }, (_, y) =>
     Array.from({ length: bed.cols }, (_, x) => (isStone(bed, x, y) ? 'S' : '#')).join(''),
   );
+}
+
+function cellsOf({ x, y, w, h }: Area): string[] {
+  return Array.from({ length: w * h }, (_, i) => `${x + (i % w)},${y + Math.floor(i / w)}`);
 }
 
 function suggestionsAt(bed: Bed, x: number, y: number) {
@@ -49,14 +59,46 @@ describe('Pflanzsteine', () => {
     const { cols, rows } = EIGHT;
     for (const bed of [EIGHT, { ...EIGHT, cols: rows, rows: cols }, RING, { ...RING, cols: 7, rows: 5 }]) {
       const blocks = stoneBlocks(bed);
-      const covered = blocks.flatMap(({ x, y, w, h }) =>
-        Array.from({ length: w * h }, (_, i) => `${x + (i % w)},${y + Math.floor(i / w)}`),
-      );
+      const covered = blocks.flatMap(cellsOf);
       const stones = soilCells(bed).filter(({ x, y }) => isStone(bed, x, y));
       expect(covered.sort()).toEqual(stones.map(({ x, y }) => `${x},${y}`).sort());
       expect(blocks.filter(({ w, h }) => w * h === 1).length).toBeLessThanOrEqual(4);
     }
     expect(stoneBlocks(BED)).toEqual([]);
+  });
+
+  it('liegen auch groß und rund lückenlos und ohne sich zu überschneiden', () => {
+    for (const stoneKind of STONE_KINDS) {
+      for (const size of [{}, { cols: 21, rows: 6 }, { cols: 9, rows: 11 }]) {
+        const bed: Bed = { ...EIGHT, ...size, stoneKind };
+        const covered = stoneBlocks(bed).flatMap(cellsOf);
+        const stones = soilCells(bed).filter(({ x, y }) => isStone(bed, x, y));
+        expect(covered.sort(), stoneKind).toEqual(stones.map(({ x, y }) => `${x},${y}`).sort());
+      }
+    }
+  });
+
+  it('messen als große Steine zwei Felder in jede Richtung', () => {
+    const wide: Bed = { ...BED, cols: 8, rows: 6, stoneFields: 1, stoneKind: 'large' };
+    expect(drawn(wide)).toEqual(['SSSSSSSS', 'SSSSSSSS', 'SS####SS', 'SS####SS', 'SSSSSSSS', 'SSSSSSSS']);
+    expect(stoneBlocks(wide).every(({ w, h }) => w === 2 && h === 2)).toBe(true);
+    expect(hasRoomForStones({ ...wide, rows: 4 })).toBe(false);
+  });
+
+  it('wissen, auf welcher Seite das Beet aufhört', () => {
+    const sidesAt = (x: number, y: number) =>
+      stoneBlocks({ ...EIGHT, stoneKind: 'halfRound' }).find((block) => block.x === x && block.y === y)
+        ?.outerSides;
+    expect(sidesAt(0, 0)).toEqual([0, 3]);
+    expect(sidesAt(2, 0)).toEqual([0]);
+    expect(sidesAt(4, 4)).toEqual([1]);
+    expect(sidesAt(2, 10)).toEqual([]);
+  });
+
+  it('sind rund erst ab der halben Tiefe dicht', () => {
+    const ring: Bed = { ...BED, cols: 8, rows: 6, stoneFields: 1, stoneKind: 'round' };
+    expect(soilOutline(ring).map(signedArea)).toEqual([6 * 4]);
+    expect(soilOutline(RING)).toEqual(bedOutline(RING));
   });
 
   it('brauchen genug Platz für Erde dazwischen', () => {

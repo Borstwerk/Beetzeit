@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PLANTS, SOURCES, plantById } from '../src/domain/catalog';
+import { PLANTS, SOURCES, kindOf, plantById } from '../src/domain/catalog';
 import { SOIL_NEEDS, soilNeedOf } from '../src/domain/catalog/soilNeeds';
 import { plantingProblem } from '../src/domain/garden';
 import { planBed } from '../src/domain/planner';
@@ -74,7 +74,7 @@ describe('Flache Erde', () => {
     const bed = { ...windowBox, depthCm };
     const possible = suggestionsFor(bed).filter(({ planting }) => planting);
     expect(possible.length).toBeGreaterThan(2);
-    for (const { plant } of possible) expect(soilNeedOf(plant.id).cm).toBeLessThanOrEqual(depthCm);
+    for (const { plant } of possible) expect(soilNeedOf(kindOf(plant)).cm).toBeLessThanOrEqual(depthCm);
   });
 
   it('gilt auch für den fertigen Plan samt Lückenfüllern', () => {

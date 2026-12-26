@@ -1,4 +1,4 @@
-import { kindOf, plantById } from '../../domain/catalog';
+import { kindOf, plantById, varietyById } from '../../domain/catalog';
 import { soilNeedOf } from '../../domain/catalog/soilNeeds';
 import type { Plant } from '../../domain/types';
 import { h } from '../dom';
@@ -13,6 +13,7 @@ export function factsSection(plant: Plant): HTMLElement {
     {},
     h('h2', {}, 'Anbau'),
     plant.basedOn !== undefined &&
+      !varietyById(plant.id) &&
       h(
         'p',
         { class: 'quiet' },

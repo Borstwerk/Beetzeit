@@ -8,7 +8,7 @@ const forbidImports = (files, patterns, message) => ({
 });
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules'] },
+  { ignores: ['dist', 'node_modules', 'test-results'] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   {
@@ -16,6 +16,11 @@ export default tseslint.config(
     rules: {
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
     },
+  },
+  {
+    files: ['src/**/*.ts'],
+    // Was länger ist, macht meistens mehr als eine Sache.
+    rules: { 'max-lines-per-function': ['error', { max: 60 }] },
   },
   { files: ['**/*.js'], ...tseslint.configs.disableTypeChecked },
   {

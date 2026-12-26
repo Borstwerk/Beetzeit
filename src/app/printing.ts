@@ -18,7 +18,7 @@ export function createPrinting(store: Store): () => void {
       beds: garden.beds,
       contentFor: (beds) => ({
         beds,
-        plantings: garden.plantings,
+        garden,
         year,
         region: regionInYear(home, reports, year),
         shopping: shoppingList(beds, year, situation),

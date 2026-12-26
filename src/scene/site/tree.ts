@@ -4,6 +4,8 @@ import type { DayOfYear } from '../../domain/types';
 import { noise } from '../layout';
 import { GOLDEN_ANGLE, combine, stem } from '../plants/geometryKit';
 import { createLeaves, type Sprig } from './leaves';
+import type { FruitTree } from '../../domain/catalog/fruitTrees';
+import { createCrop } from './treeCrop';
 import { foliageAt } from './treeSeason';
 
 /** Maße in Metern. */
@@ -23,19 +25,22 @@ const BRANCHES = 14;
 const SPRIGS_PER_SQUARE_METRE = 16;
 const MOST_SPRIGS = 1500;
 
-/** Laubbaum. Seine Krone füllt denselben Raum, mit dem auch der Schatten berechnet wird. */
-export function createTree(extent: Extent): SeasonalModel {
+/** Laubbaum, auf Wunsch mit Blüten und Früchten. Seine Krone füllt den Raum, mit dem auch der Schatten berechnet wird. */
+export function createTree(extent: Extent, fruitTree?: FruitTree): SeasonalModel {
   const crown = {
     middle: extent.height * CROWN.middle,
     reach: new Vector3(extent.width / 2, extent.height * CROWN.reach, extent.depth / 2),
   };
   const object = new Group();
-  const leaves = createLeaves(sprigsIn(crown), 0.16 + extent.height * 0.028);
-  object.add(createWood(extent.height, crown), leaves);
+  const sprigs = sprigsIn(crown);
+  const leaves = createLeaves(sprigs, 0.16 + extent.height * 0.028);
+  const crop = fruitTree && createCrop(fruitTree, sprigs, extent.height);
+  object.add(createWood(extent.height, crown), leaves, ...(crop ? [crop.object] : []));
   return {
     object,
     setDay: (day) => {
       setFoliage(leaves, day);
+      crop?.setDay(day);
     },
   };
 }

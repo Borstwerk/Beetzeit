@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PLANTS } from '../src/domain/catalog';
 import { GERMANY } from '../src/domain/region';
 import { shoppingList, type ShoppingItem } from '../src/domain/shopping';
-import type { Bed, GardenDay, Planting } from '../src/domain/types';
+import type { Bed, GardenDay, Planting, SeedPacket } from '../src/domain/types';
 import { BED, aPlanting, on } from './builders';
 
 const POT: Bed = { id: 'pot', name: 'Tomateneimer', kind: 'pot', cols: 2, rows: 2, depthCm: 30 };
@@ -68,6 +68,40 @@ describe('Einkaufsliste', () => {
     // Runder Topf mit 50 cm Durchmesser, 30 cm tief: 59 Liter.
     const [item] = soil([aPlanting({ bedId: 'pot' })]);
     expect(item?.amount).toBe('bis zu 60 Liter für Tomateneimer');
+  });
+
+  describe('mit eigenen Samen', () => {
+    const items = (plantId: string, ...seeds: readonly Omit<SeedPacket, 'id' | 'plantId'>[]) => {
+      const garden = {
+        beds: [BED],
+        plantings: [aPlanting({ plantId, from: on(10, 4), area: { x: 0, y: 0, w: 2, h: 2 } })],
+        seeds: seeds.map((packet, index) => ({ id: `s${index}`, plantId, ...packet })),
+      };
+      return plantsIn(shoppingList([BED], 2027, { garden, today: on(1, 1), region: GERMANY }));
+    };
+    const needed = Number(/\d+/.exec(items('radieschen')[0]?.amount ?? '')?.[0]);
+
+    it('kauft nur, was fehlt', () => {
+      expect(items('radieschen', { year: 2026 })).toMatchObject([
+        { kind: 'inStock', amount: `für ${needed} Pflanzen` },
+      ]);
+      expect(items('radieschen', { year: 2026, plants: 10 })).toMatchObject([
+        { kind: 'seed', amount: `Samen für ${needed - 10} Pflanzen` },
+        { kind: 'inStock', amount: 'für 10 Pflanzen' },
+      ]);
+    });
+
+    it('nimmt ältere Samen nur mit Test und zu alte gar nicht', () => {
+      expect(items('radieschen', { year: 2022 })[0]?.amount).toContain('vorher testen');
+      expect(items('radieschen', { year: 2022 }, { year: 2026 })[0]?.amount).not.toContain('testen');
+      expect(items('radieschen', { year: 2020 })).toMatchObject([{ kind: 'seed' }]);
+    });
+
+    it('sagt bei jungen Pflanzen, dass sie sich aus den eigenen Samen ziehen lassen', () => {
+      expect(items('tomate', { year: 2026 })).toMatchObject([{ kind: 'seedling', hasSeeds: true }]);
+      expect(items('tomate')[0]).not.toHaveProperty('hasSeeds');
+      expect(items('suesskartoffel')[0]).not.toHaveProperty('growFrom');
+    });
   });
 
   it('gilt nur für die gewählten Beete', () => {

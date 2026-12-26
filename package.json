@@ -17,6 +17,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "test:browser": "npm run build && playwright test",
     "naturuhr": "node tools/naturuhr.js",
     "orte": "node tools/orte.js",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test"
@@ -28,6 +29,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.63.0",
     "@types/three": "^0.188.0",
     "eslint": "^10.17.0",
     "prettier": "^3.10.3",

@@ -1,8 +1,10 @@
 import { familyOf, plantById } from '../../domain/catalog';
+import { BED_IDEAS, type BedIdea } from '../../domain/catalog/bedIdeas';
 import type { Plan } from '../../domain/planner';
 import type { Plant, PlantCategory, Planting } from '../../domain/types';
 import { button, h, swatch } from '../dom';
 import { openDialog } from './dialog';
+import { checkbox, closeButton, dialogActions, submitButton } from './formParts';
 import { byPlant, listText, plantLine } from './planLines';
 
 export interface PlanWishes {
@@ -77,23 +79,21 @@ function wishStep(
   onCancel: () => void,
   onDone: (wishes: PlanWishes) => void,
 ): HTMLElement[] {
-  const chosen = new Set(plantIds);
-  const submit = h('button', { class: 'primary-button', attributes: { type: 'submit' } }, 'Plan vorschlagen');
+  const submit = submitButton('Plan vorschlagen');
   const status = h('p', { class: 'quiet', attributes: { role: 'status' } });
+  const chips = plants.map((plant) => plantChip(plant, plantIds.includes(plant.id)));
+  const chosen = (): Chip[] => chips.filter(({ input }) => input.checked);
   const showChoice = (): void => {
-    submit.disabled = chosen.size === 0 && !gaps.checked;
-    status.textContent = [...chosen].map((id) => plantById(id).name).join(', ') || 'Noch nichts gewählt.';
+    submit.disabled = chosen().length === 0 && !gaps.checked;
+    status.textContent =
+      chosen()
+        .map(({ plant }) => plant.name)
+        .join(', ') || 'Noch nichts gewählt.';
   };
-  const chips = plants.map((plant) => {
-    const input = h('input', { attributes: { type: 'checkbox' } });
-    input.checked = chosen.has(plant.id);
-    input.addEventListener('change', () => {
-      if (input.checked) chosen.add(plant.id);
-      else chosen.delete(plant.id);
-      showChoice();
-    });
-    const element = h('label', { class: 'chip' }, input, swatch(familyOf(plant).color), plant.name);
-    return { plant, element };
+  for (const { input } of chips) input.addEventListener('change', showChoice);
+  const ideas = ideaSection((idea) => {
+    for (const { plant, input } of chips) input.checked = idea.plantIds.includes(plant.id);
+    showChoice();
   });
   const groups = chipGroups(chips);
   const search = h('input', {
@@ -116,22 +116,50 @@ function wishStep(
     'form',
     { class: 'form', attributes: { method: 'dialog' } },
     h('p', {}, 'Was isst du gern? Beetzeit sucht für alles den passenden Platz und die richtige Zeit.'),
+    ideas,
     search,
     h('div', { class: 'chip-groups' }, ...groups),
     status,
     h('label', { class: 'check' }, gaps, 'Lücken mit Salat, Spinat und Pflanzen für den Boden füllen'),
-    h('div', { class: 'dialog-actions' }, button('Abbrechen', 'plain-button', onCancel), submit),
+    dialogActions(closeButton('Abbrechen', onCancel), submit),
   );
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    onDone({ plantIds: [...chosen], fillGaps: gaps.checked });
+    onDone({ plantIds: chosen().map(({ plant }) => plant.id), fillGaps: gaps.checked });
   });
   return [form];
 }
 
 interface Chip {
   readonly plant: Plant;
+  readonly input: HTMLInputElement;
   readonly element: HTMLElement;
+}
+
+function plantChip(plant: Plant, isChosen: boolean): Chip {
+  const input = checkbox(isChosen);
+  const element = h('label', { class: 'chip' }, input, swatch(familyOf(plant).color), plant.name);
+  return { plant, input, element };
+}
+
+/** Fertige Zusammenstellungen. Ein Tipp ersetzt die Auswahl, ändern lässt sie sich danach trotzdem. */
+function ideaSection(onChoose: (idea: BedIdea) => void): HTMLElement {
+  const cards = BED_IDEAS.map((idea) => {
+    const card = button('', 'idea', () => {
+      onChoose(idea);
+      // Zugeklappt ist auch auf dem Handy zu sehen, was jetzt gewählt ist.
+      section.open = false;
+    });
+    card.append(h('strong', {}, idea.name), h('span', { class: 'quiet' }, idea.about));
+    return card;
+  });
+  const section = h(
+    'details',
+    { class: 'more-fields' },
+    h('summary', {}, 'Keine Idee? Such dir eine aus'),
+    h('div', { class: 'ideas' }, ...cards),
+  );
+  return section;
 }
 
 /** Eigenes und Beliebtes zuerst, danach alles andere nach Art und Alphabet. */
@@ -171,7 +199,7 @@ function planStep(plan: Plan, onBack: () => void, onAccept: (plan: Plan) => void
     ...(fillers.length > 0 ? [fillerSection(fillers)] : []),
     ...(leftOut.length > 0 ? [leftOutSection(leftOut)] : []),
     h('p', { class: 'quiet' }, 'Was schon im Beet steht, bleibt. Du kannst danach alles einzeln ändern.'),
-    h('div', { class: 'dialog-actions' }, button('Anders wählen', 'plain-button', onBack), accept),
+    dialogActions(button('Anders wählen', 'plain-button', onBack), accept),
   ];
 }
 

@@ -1,14 +1,19 @@
-import { dayOfYear } from '../../domain/calendar';
+import { dayOfYear, formatDay } from '../../domain/calendar';
+import { FRUIT_TREES } from '../../domain/catalog/fruitTrees';
+import { isFruitTree, partnerAdvice, treeDates } from '../../domain/fruitTrees';
+import type { Region } from '../../domain/region';
 import { LATITUDE } from '../../domain/shade';
 import { sunPosition } from '../../domain/sun';
-import type { Bed } from '../../domain/types';
+import type { Bed, FruitTreeKind, SiteThing } from '../../domain/types';
 import { button, h, withFocusKey } from '../dom';
-import { clockText, sunText } from '../wording';
+import { clockText, countedText, sunText } from '../wording';
 import type { PanelActions } from './panel';
 
 /** Der ganze Garten auf einen Blick. */
 export interface SiteState {
   readonly beds: readonly { readonly bed: Bed; readonly sunHours: number | undefined }[];
+  readonly things: readonly SiteThing[];
+  readonly region: Region;
   /** Uhrzeit für Licht und Schatten, nach dem Sonnenstand. */
   readonly hour: number;
 }
@@ -17,8 +22,8 @@ export const SHADOW_HOURS = { min: 6, max: 19, usual: 10 } as const;
 
 /** Wo es sonnig ist, wie der Schatten wandert und wo sich das ändern lässt. */
 export function siteOverview(
-  actions: Pick<PanelActions, 'onArrangeGarden' | 'onSelectBed' | 'onChangeHour'>,
-  { beds, hour }: SiteState,
+  actions: Pick<PanelActions, 'onArrangeGarden' | 'onSelectBed' | 'onChangeHour' | 'onSavePicture'>,
+  { beds, things, region, hour }: SiteState,
   day: number,
 ): HTMLElement[] {
   const knowsShade = beds.some(({ sunHours }) => sunHours !== undefined);
@@ -34,16 +39,22 @@ export function siteOverview(
           ? 'Tippe im Bild auf ein Beet, dann siehst du es aus der Nähe. Zieh daneben, um den Garten zu drehen.'
           : 'Trag Haus, Bäume und Hecken ein. Dann rechnet Beetzeit aus, wie viel Sonne jedes Beet bekommt, und schlägt nur Passendes vor.',
       ),
-      withFocusKey(
-        button(
-          knowsShade ? 'Garten ändern' : 'Garten einzeichnen',
-          knowsShade ? 'plain-button' : 'primary-button',
-          actions.onArrangeGarden,
+      h(
+        'div',
+        { class: 'button-row' },
+        withFocusKey(
+          button(
+            knowsShade ? 'Garten ändern' : 'Garten einzeichnen',
+            knowsShade ? 'plain-button' : 'primary-button',
+            actions.onArrangeGarden,
+          ),
+          'arrange',
         ),
-        'arrange',
+        withFocusKey(button('Bild speichern', 'plain-button', actions.onSavePicture), 'picture'),
       ),
     ),
     shadowSection(actions, hour, day),
+    ...treeSection(things, region),
     h(
       'section',
       {},
@@ -67,6 +78,42 @@ export function siteOverview(
       ),
     ),
   ];
+}
+
+/** Wann die Obstbäume blühen und reif sind. Fehlt, solange keiner eingezeichnet ist. */
+function treeSection(things: readonly SiteThing[], region: Region): HTMLElement[] {
+  const kinds = [...new Set(things.filter(isFruitTree).map(({ fruit }) => fruit))];
+  if (kinds.length === 0) return [];
+  return [
+    h(
+      'section',
+      {},
+      h('h2', {}, 'Deine Obstbäume'),
+      h('ul', { class: 'bed-list' }, ...kinds.map((kind) => treeItem(kind, things, region))),
+    ),
+  ];
+}
+
+function treeItem(kind: FruitTreeKind, things: readonly SiteThing[], region: Region): HTMLElement {
+  const { name, many } = FRUIT_TREES[kind];
+  const count = things.filter(({ fruit }) => fruit === kind).length;
+  const { bloom, harvest } = treeDates(kind, region);
+  const dates = [
+    `Blüht etwa ab ${formatDay(bloom)}`,
+    ...(harvest === undefined ? [] : [`Ernte etwa ab ${formatDay(harvest)}`]),
+  ];
+  const advice = partnerAdvice(things, kind);
+  return h(
+    'li',
+    {},
+    h(
+      'span',
+      {},
+      h('strong', {}, countedText(count, name, many)),
+      h('span', { class: 'quiet' }, `${dates.join('. ')}.`),
+      advice && h('span', { class: 'quiet' }, advice),
+    ),
+  );
 }
 
 function openButton(bed: Bed, { onSelectBed }: Pick<PanelActions, 'onSelectBed'>): HTMLElement {

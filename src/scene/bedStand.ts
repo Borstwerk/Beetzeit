@@ -10,7 +10,7 @@ import type { VisiblePlants } from './life/surroundings';
 import { cellAt, groundRect, soilLevel } from './layout';
 import { PlantingModel } from './plants/plantingModel';
 
-export interface CellHit {
+interface CellHit {
   readonly x: number;
   readonly y: number;
   readonly distance: number;

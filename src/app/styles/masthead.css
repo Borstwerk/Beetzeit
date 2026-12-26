@@ -1,0 +1,85 @@
+/* Kopf mit Beet, Jahr und Rückgängig. */
+
+.masthead {
+  grid-area: masthead;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 12px 16px;
+  background: var(--surface);
+}
+
+.masthead-tools,
+.year-stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bed-select {
+  flex: 1 1 150px;
+  min-width: 0;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.year {
+  min-width: 2.6em;
+  font: 700 1.2rem/1 var(--display);
+  text-align: center;
+}
+
+.icon-button {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.year-stepper .icon-button {
+  width: 34px;
+}
+
+.year-stepper {
+  gap: 0;
+}
+
+.icon-button:hover:enabled {
+  background: var(--surface-tint);
+}
+
+.masthead h1 {
+  font: 700 1.7rem/1.1 var(--display);
+  letter-spacing: -0.02em;
+}
+
+@media (min-width: 900px) {
+  .masthead {
+    /* Verdeckt den Schatten der Seitenleiste. */
+    z-index: 2;
+    padding: 18px 20px 10px;
+    border-radius: 24px 24px 0 0;
+  }
+}
+
+.notice:empty {
+  display: none;
+}
+
+.notice {
+  flex-basis: 100%;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--surface-tint);
+}

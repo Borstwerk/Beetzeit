@@ -1,0 +1,46 @@
+/* Gezeichnetes Beet, im Plan, in den Dialogen und im Garten von oben. */
+
+/* Liegt unter den Feldern. Der halbe Strich verschwindet unter der Erde, übrig bleibt der Rand außen. */
+.bed-drawing {
+  grid-area: 1 / 1 / -1 / -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.bed-drawing .bed-soil {
+  fill: #5b4030;
+  fill-rule: evenodd;
+  stroke: #a57c52;
+  stroke-width: 16px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  paint-order: stroke;
+}
+
+/* Pflanzsteine von oben: Der Strich ist die Wand, darin steht Erde. */
+.stone {
+  fill: none;
+  stroke: #b9b5ad;
+}
+
+/* Zwischen runden Steinen bleiben Lücken, die Erde gehört deshalb zum Stein. */
+.stone-round {
+  fill: #5b4030;
+}
+
+.bed-drawing .open-edge,
+.site-bed .open-edge {
+  stroke: none;
+}
+
+.bed-drawing .stone-edge,
+.site-bed .stone-edge {
+  stroke: #8f8b83;
+  stroke-width: 2px;
+}
+
+.bed-drawing.pot .bed-soil {
+  stroke: #b8683f;
+}

@@ -28,6 +28,18 @@ Unter "Tagebuch" schreibst du auf, was du erlebst und erntest, gern mit
 Fotos. Die Fotos bleiben auf deinem Computer und sind in der Sicherung
 mit dabei.
 
+AUF DEM HANDY (NUR WENN DU WILLST, NUR MIT WINDOWS)
+Computer und Handy müssen im selben WLAN sein.
+1. Doppelklick auf "Handy.cmd". Warnt Windows vor einer unbekannten
+   Datei, klick auf "Weitere Informationen" und "Trotzdem ausführen".
+   Fragt Windows nach dem Netzwerk, erlaube private Netzwerke.
+2. Tippe die Adresse aus dem Fenster im Browser des Handys ein.
+3. Deinen Garten nimmst du als Datei mit: am Computer "Als Datei
+   sichern", die Datei ans Handy schicken und dort "Sicherung laden".
+Computer und Handy gleichen sich nicht ab. Was du am Handy änderst,
+bleibt auf dem Handy. Sichere es dort als Datei, denn wenn sich die
+Adresse ändert, beginnt das Handy wieder mit dem Beispielbeet.
+
 NEUE VERSION ODER ANDERER COMPUTER
 Sichere deinen Garten vorher als Datei. Öffne danach das neue Beetzeit,
 geh auf "Mein Garten" und lade die Sicherung.

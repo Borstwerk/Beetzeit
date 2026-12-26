@@ -53,6 +53,83 @@ Die Anleitungen haben eigene Quellen in `src/domain/catalog/handling.ts`. Sie si
 
 Eine Quelle unter einer Anleitung heißt nicht, dass sie jeden einzelnen Satz stützt.
 
+## Wie gut die Pflege belegt ist
+
+Schneiden, Düngen und Frostschutz stehen mit eigenen Quellen in `src/domain/catalog/care.ts`, für 23 mehrjährige
+Pflanzen:
+
+- **Beeren:** Merkblätter 3163, 3165, 3167, 3168, 3171, 3182 und 3201 der Bayerischen Gartenakademie.
+- **Kräuter:** Merkblatt 2166 der Bayerischen Gartenakademie zum Düngen, „Der Pillnitzer Kräutergarten“ und ein
+  Gartentipp der Sächsischen Gartenakademie zu Schnitt und Frostschutz.
+- **Rhabarber:** Infoschrift der Bayerischen Gartenakademie.
+- **Grünspargel:** nur Ratgeberseiten von Gartenjournal. Ein Merkblatt dazu ließ sich nicht finden.
+
+Die Merkblätter nennen meist nur Monat oder Anlass wie „nach der Ernte“. Der genaue Tag und die Frist, in der eine
+verpasste Arbeit noch gezeigt wird, sind geschätzt, ebenso Mengen in Händen voll. Zur Roten Johannisbeere riet Beetzeit
+früher zum Schnitt im Winter. Das Merkblatt empfiehlt die Zeit nach der Ernte, danach richtet es sich jetzt. Bei der
+Heidelbeere steht der Schnitt nicht als Aufgabe da, weil er nur alle vier bis fünf Jahre nötig ist.
+
+## Wie gut die Obstbäume belegt sind
+
+Die Daten stehen in `src/domain/catalog/fruitTrees.ts`. Gemessene Werte sind Mittel der Jahre 2016 bis 2023 aus den
+[Beobachtungen des Deutschen Wetterdienstes](https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/fruit/)
+(CC BY 4.0), ohne zweifelhafte Meldungen. Für jedes Jahr zählt der mittlere Tag aller Orte.
+
+| Baum         | Blüte                      | Ernte                                                         |
+| ------------ | -------------------------- | ------------------------------------------------------------- |
+| Apfel        | gemessen                   | gemessen: frühe ab 31. Juli, späte ab 3. Oktober, Mitte davon |
+| Birne        | gemessen                   | gemessen: frühe ab 27. August, späte ab 20. September         |
+| Süßkirsche   | gemessen                   | gemessen                                                      |
+| Sauerkirsche | gemessen                   | gemessen                                                      |
+| Pflaume      | geschätzt wie Süßkirsche   | Merkblatt 3160, dazu Messwerte bis 1991                       |
+| Pfirsich     | geschätzt                  | Merkblatt 3160: Anfang bis Mitte August                       |
+| Aprikose     | Gartenjournal: März, April | Gartenjournal: Juli, August                                   |
+| Quitte       | Merkblatt 3154             | Merkblatt 3154                                                |
+| Walnuss      | Merkblatt 3191             | Merkblatt 3191                                                |
+
+- **Zweiter Baum:** Merkblatt „Bestäubung im Obstgarten“ der bayerischen Obst- und Gartenbauvereine.
+- **Schnitt:** Infoschrift 3164 der Bayerischen und „Schnitt von Apfelbäumen“ der Sächsischen Gartenakademie. Apfel und
+  Birne im Spätwinter, Kirsche und Pflaume gleich nach der Ernte. Bei Pfirsich und Aprikose gibt es nur Ratgeberseiten.
+- **Düngen:** Merkblatt 3201. Die Mengen sind die Mitte der dort genannten Spannen. Für Pfirsich und Aprikose gelten die
+  Werte für Kirsche und Zwetschge, das ist eine Annahme.
+- **Geschätzt** sind der genaue Tag für Schnitt und Düngung und wie lange eine Arbeit noch gezeigt wird.
+
+Welche Sorte im Garten steht, weiß Beetzeit nicht. Deshalb erklärt die Anleitung, woran man reife Früchte erkennt.
+
+## Wie gut die Haltbarkeit von Samen belegt ist
+
+Von 122 Pflanzen, die sich aus Samen ziehen lassen, haben 100 eine belegte Haltbarkeit. Fast alle Werte stammen aus
+dem [Seed Viability Chart](https://ucanr.edu/sites/ucmgnevada/files/403269.pdf) der University of California Master
+Gardeners, Feldsalat und Schwarzwurzel vom [Bundesverband der
+Kleingartenvereine](https://www.gartenfreunde.de/gartenpraxis/gut-zu-wissen/so-lange-sind-gemuesesamen-haltbar/).
+Sorten einer Art teilen sich einen Wert, zum Beispiel alle Kopfkohle.
+
+Die Quellen widersprechen sich zum Teil: Bei Paprika nennt die Tabelle 2 bis 5 Jahre, der Bundesverband 4 bis 6.
+Deshalb gilt der kürzeste Wert nur als „noch gut“ und nicht als Verfallsdatum. Dazwischen rät Beetzeit zum Test auf
+feuchtem Küchenpapier nach
+[ÖKO-TEST](https://www.oekotest.de/bauen-wohnen/Keimprobe-Kann-ich-Samen-vom-Vorjahr-noch-verwenden_13595_1.html).
+
+Keine Angabe gibt es für Andenbeere (Physalis), Löffelkraut, Zuckerwurzel, Cardy (Gemüseartischocke), Kornblume, Dicke
+Bohne, Inkarnatklee (für den Boden), Adzukibohne, Spargelbohne, Kichererbse, Perserklee (für den Boden), Sommerwicke
+(für den Boden), Phacelia (für den Boden), Gartenmelde, Buchweizen (für den Boden), Winterportulak, Erdbeerspinat,
+Sauerampfer, Pimpinelle, Neuseeländer Spinat, Eiskraut, Malabarspinat. Bei ihnen rät Beetzeit ab dem zweiten Jahr zum
+Test.
+
+## Wie gut die Sorten belegt sind
+
+Name und Beschreibung der Gemüsesorten stammen aus dem Merkblatt 2103 „Gemüsesorten für den Freizeitgärtner“ der
+[Bayerischen Gartenakademie](https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/2103.pdf) von 2016. Harzfeuer und
+Matina fehlen dort und kommen aus der Übersicht von [Plantura](https://www.plantura.garden/gemuese/tomatensorten/tomatensorten-uebersicht).
+„Früh reif“ steht nur im Text: Tage nennt das Merkblatt nicht, also rechnet Beetzeit mit denen der Pflanze.
+
+Bei Kartoffeln gibt es mehr: Reifezeit und Kocheigenschaft nennt der
+[Kartoffel-Ratgeber](https://kartoffel-ratgeber.de/daten-kartoffelsorten.html), nach eigener Angabe abgeglichen mit der
+Sortenliste 2024 des Bundessortenamts. Diese selbst war beim Eintragen nicht abrufbar. Die Erntemonate je Reifezeit
+stehen in der [Broschüre des Freistaats Sachsen](https://publikationen.sachsen.de/bdb/artikel/13766/documents/38377). Die Tage
+bis zur Ernte (90, 110 und 130) sind die kürzesten Werte bei [Hausgarten.net](https://www.hausgarten.net/kartoffelsorten-in-deutschland/).
+
+Die Farbtöne im Bild sind nach der Beschreibung gewählt, nicht gemessen.
+
 ## Wie gut die Hilfe bei Problemen belegt ist
 
 Die Ursachen in `troubles.ts` stützen sich vor allem auf zwei Merkblätter der Bayerischen Gartenakademie zu
@@ -80,6 +157,22 @@ und Radieschen ab Anfang März. Tomaten ab Mitte April im ungeheizten Folienhaus
 für Betriebe mit doppelter Folie. Alles dazwischen ist geschätzt, vor allem die Werte fürs Frühbeet. Vor März beginnt nichts
 früher als im Freien. Kürbisgewächse bekommen keinen Vorsprung, weil ihnen schon kühle Nächte schaden. Dass ein Schutz
 auch die Ernte im Herbst verlängert, rechnet Beetzeit nicht mit.
+
+## Wie gut die Frostwarnung belegt ist
+
+Gewarnt wird ab 3 Grad Lufttemperatur. In klaren, windstillen Nächten ist Frost am Boden laut
+[daswetter.com](https://www.daswetter.com/nachrichten/pflanzen/bodenfrost-plusgrade-in-der-vorhersage-frost-im-beet.html) schon bei
+drei bis fünf Grad möglich. Der kleinere Wert vermeidet Fehlalarme. Ob die Nacht klar wird, prüft Beetzeit nicht, deshalb
+steht dort „kann“. Dieselbe Quelle nennt das Abdecken mit Vlies und den Platz an der Hauswand für Töpfe.
+
+Welche Pflanzen keinen Frost vertragen, steht in `src/domain/catalog/frostTender.ts`. Genannt fanden wir Tomaten, Paprika,
+Gurken, Zucchini, Bohnen, Auberginen, Chili, Kürbis und Basilikum, dazu Zinnie, Tagetes, Dahlie und Sonnenblume, in
+allgemeinen Ratgebern, nicht in einem amtlichen Merkblatt. **Alles andere in der Liste ist eingeschätzt**, meist
+weil es erst ab Mitte Mai hinausdarf und vor dem Winter abgeerntet ist. Ein Schutz über dem Beet gilt nur bei Plusgraden
+als ausreichend, auch das ist eine Einschätzung.
+
+Regen ersetzt das Gießen ab 15 Litern je Quadratmeter an zwei Tagen. Das ist die Menge, die Beetzeit auch zum Gießen
+empfiehlt.
 
 ## Wie viel Sonne eine Pflanze braucht
 

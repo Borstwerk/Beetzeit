@@ -1,13 +1,13 @@
-import { formatDayIn, yearOf } from '../../domain/calendar';
-import { isDone } from '../../domain/progress';
-import type { Task } from '../../domain/season';
+import { formatDayIn } from '../../domain/calendar';
+import { choreId, isChoreDone, type Chore } from '../../domain/chores';
 import type { CatchUpNote } from '../catchUpText';
 import { button, h, withFocusKey } from '../dom';
 import { taskText } from '../wording';
 import type { PanelActions } from './panel';
 
 /** Eine Aufgabe, bei Verpasstem mit dem Hinweis, ob sie noch geht. */
-export interface AgendaItem extends Task {
+interface AgendaItem {
+  readonly task: Chore;
   readonly note?: CatchUpNote | undefined;
   /** In welchem Topf, falls mehrere im Bild stehen. */
   readonly place?: string;
@@ -15,17 +15,17 @@ export interface AgendaItem extends Task {
 
 /** Aufgaben mit Datum. Ein Tipp auf eine Zeile zeigt, wie es geht, das Kästchen hakt sie ab. */
 export function agenda(
-  { onShowGuide, onSetDone }: PanelActions,
+  { onOpenTask, onSetDone }: PanelActions,
   items: readonly AgendaItem[],
   shownYear: number,
 ): HTMLElement {
   return h(
     'ul',
     { class: 'agenda' },
-    ...items.map(({ note, place, ...task }) => {
-      const key = [task.day, task.kind, task.plantings[0].id].join('|');
+    ...items.map(({ task, note, place }) => {
+      const key = `${task.day}|${choreId(task)}`;
       const row = button('', 'agenda-task', () => {
-        onShowGuide(task);
+        onOpenTask(task);
       });
       row.append(
         h(
@@ -48,9 +48,9 @@ export function agenda(
   );
 }
 
-function doneBox(task: Task, onSetDone: PanelActions['onSetDone']): HTMLInputElement {
+function doneBox(task: Chore, onSetDone: PanelActions['onSetDone']): HTMLInputElement {
   const box = h('input', { attributes: { type: 'checkbox', 'aria-label': `Erledigt: ${taskText(task)}` } });
-  box.checked = task.plantings.every((planting) => isDone(planting, task.kind, yearOf(task.day)));
+  box.checked = isChoreDone(task);
   box.addEventListener('change', () => {
     onSetDone(task, box.checked);
   });

@@ -1,5 +1,5 @@
 import { yearOf } from '../../domain/calendar';
-import { familyOf } from '../../domain/catalog';
+import { familyOf, varietyById } from '../../domain/catalog';
 import { isLocal } from '../../domain/region';
 import {
   suggestPlants,
@@ -87,7 +87,10 @@ function resultGroups(
   year: number,
 ): HTMLElement[] {
   const wanted = query.trim().toLocaleLowerCase('de');
-  const matches = suggestions.filter(({ plant }) => plant.name.toLocaleLowerCase('de').includes(wanted));
+  // Sorten zeigen sich erst beim Suchen, sonst wäre die Liste doppelt so lang.
+  const matches = suggestions.filter(({ plant }) =>
+    wanted === '' ? !varietyById(plant.id) : plant.name.toLocaleLowerCase('de').includes(wanted),
+  );
   if (matches.length === 0) return [h('p', { class: 'quiet' }, `Keine Pflanze mit „${query.trim()}“.`)];
 
   const groups = GROUPS.flatMap(({ rating, title, isOpen }) => {

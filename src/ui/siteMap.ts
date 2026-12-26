@@ -3,7 +3,7 @@ import type { GardenLayout, PlacedBed } from '../domain/site';
 import type { Area, SiteThing } from '../domain/types';
 import { bedShapes } from './bedDrawing';
 import { svg } from './dom';
-import { THING_LABEL } from './wording';
+import { thingLabel } from './wording';
 
 /** So viel Sonne gilt auf der Karte als volle Sonne. */
 const FULL_SUN_HOURS = 9;
@@ -17,7 +17,7 @@ const SLAB = 2;
 /** Wege unten, Baumkronen oben. */
 const PAINT_ORDER: readonly SiteThing['kind'][] = ['path', 'house', 'shed', 'hedge', 'fence', 'tree'];
 
-export interface SiteMapState {
+interface SiteMapState {
   readonly layout: GardenLayout;
   readonly selectedId: string | undefined;
   /** Steht gerade dort, wo es nicht stehen kann. */
@@ -31,7 +31,7 @@ export function siteMapContent({ layout, selectedId, isBlocked, hoursOf }: SiteM
   const fontSize = Math.max(SMALLEST_FONT, Math.max(cols, rows) / CELLS_PER_FONT);
   const ordered = [...things].sort((a, b) => PAINT_ORDER.indexOf(a.kind) - PAINT_ORDER.indexOf(b.kind));
   const drawn = ordered.map((thing) =>
-    item(thing.id, THING_LABEL[thing.kind], thing.area, `thing-${thing.kind}`, thingShapes(thing)),
+    item(thing.id, thingLabel(thing), thing.area, `thing-${thing.kind}`, thingShapes(thing)),
   );
   const firstTree = ordered.findIndex(({ kind }) => kind === 'tree');
   const trees = firstTree === -1 ? [] : drawn.splice(firstTree);

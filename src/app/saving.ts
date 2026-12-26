@@ -14,7 +14,14 @@ const UNREADABLE =
 /** `undefined`, wenn der Browser das Speichern verbietet, etwa durch strenge Datenschutzeinstellungen. */
 const storage = openStorage();
 
-export function loadGarden(): { garden?: Garden; problem: string } {
+export interface LoadedGarden {
+  /** Fehlt, wenn noch nichts gespeichert ist oder es sich nicht lesen lässt. */
+  readonly garden?: Garden;
+  /** Was dabei schiefging. Sonst leer. */
+  readonly problem: string;
+}
+
+export function loadGarden(): LoadedGarden {
   if (!storage) return { problem: CANNOT_SAVE };
   const stored = storage.load();
   if (stored.kind === 'garden') return { garden: stored.garden, problem: '' };

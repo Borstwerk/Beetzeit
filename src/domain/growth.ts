@@ -3,7 +3,7 @@ import { localDay, type Region } from './region';
 import type { GardenDay, Plant, Planting } from './types';
 
 /** `resting`: Die Pflanze lebt, hat aber gerade keine Blätter. */
-export type GrowthPhase = 'growing' | 'harvest' | 'fading' | 'resting';
+type GrowthPhase = 'growing' | 'harvest' | 'fading' | 'resting';
 
 export interface GrowthState {
   readonly phase: GrowthPhase;

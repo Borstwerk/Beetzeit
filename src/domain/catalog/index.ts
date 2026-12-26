@@ -1,12 +1,19 @@
-import type { Plant, PlantFamily, Relation, Source } from '../types';
+import type { Plant, PlantFamily, Relation, Source, Variety } from '../types';
+import { derivePlant } from './derivePlant';
 import { FAMILIES } from './families';
 import { PLANTS } from './plants';
 import { RELATIONS } from './relations';
 import { SOURCES } from './sources';
+import { VARIETIES } from './varieties';
 
-export { FAMILIES, PLANTS, RELATIONS, SOURCES };
+export { FAMILIES, PLANTS, RELATIONS, SOURCES, VARIETIES };
 
 const plantsById = new Map(PLANTS.map((plant) => [plant.id, plant]));
+const varietiesById = new Map(VARIETIES.map((variety) => [variety.id, variety]));
+for (const variety of VARIETIES) {
+  const plant = derivePlant(plantById(variety.basedOn), variety);
+  learnPlant({ ...plant, sources: [...variety.sources, ...plant.sources] });
+}
 const relationsByPair = new Map(RELATIONS.map((relation) => [pairKey(...relation.plants), relation]));
 
 /**
@@ -26,6 +33,11 @@ export function plantById(id: string): Plant {
   const plant = plantsById.get(id);
   if (!plant) throw new Error(`Unbekannte Pflanze: ${id}`);
   return plant;
+}
+
+/** `undefined` bei allem, was keine bekannte Sorte ist. */
+export function varietyById(id: string): Variety | undefined {
+  return varietiesById.get(id);
 }
 
 /** „Phacelia (für den Boden)“ → „Phacelia“ */

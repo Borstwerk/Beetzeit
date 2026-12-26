@@ -5,9 +5,10 @@ import { button, h } from '../dom';
 import { signPicture } from '../signPictures';
 import { sourceList } from '../sources';
 import { openDialog } from './dialog';
+import { closeButton, dialogActions } from './formParts';
 
 /** Um welche Pflanzen es geht: eine bestimmte oder alles, was dieses Jahr wächst. */
-export interface HelpTopic {
+interface HelpTopic {
   readonly plant?: Plant;
   readonly grown: readonly Plant[];
 }
@@ -48,16 +49,7 @@ export function openHelpDialog({ plant, grown }: HelpTopic): Promise<void> {
       heading.focus();
     };
     showSigns();
-    return [
-      content,
-      h(
-        'div',
-        { class: 'dialog-actions' },
-        button('Schließen', 'plain-button', () => {
-          close();
-        }),
-      ),
-    ];
+    return [content, dialogActions(closeButton('Schließen', close))];
   });
 }
 

@@ -4,6 +4,7 @@ import { button, h } from '../dom';
 import { sourceList } from '../sources';
 import { wateringTexts } from '../wateringText';
 import { openDialog } from './dialog';
+import { dialogActions } from './formParts';
 
 const SOURCES = ['lwg-bewaesserung', 'lwg-biogarten', 'lwg-stadtgarten'];
 
@@ -19,9 +20,7 @@ export function openWateringDialog(bed: Bed, plan: WateringPlan): Promise<void> 
     ...(thirsty ? [h('p', { class: 'note note-good' }, thirsty)] : []),
     ...(frugal ? [h('p', { class: 'note note-good' }, frugal)] : []),
     h('div', {}, ...sourceList(SOURCES, '')),
-    h(
-      'div',
-      { class: 'dialog-actions' },
+    dialogActions(
       button('Alles klar', 'primary-button', () => {
         close();
       }),

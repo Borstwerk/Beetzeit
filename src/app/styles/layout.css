@@ -1,0 +1,42 @@
+/* Wo Kopf, Bühne, Jahresregler und Seitenleiste stehen. */
+
+:root {
+  /* Der Jahresregler bleibt am unteren Rand stehen. Was darüber schwebt, hält so viel Abstand. */
+  --timeline: 132px;
+}
+
+#app {
+  display: grid;
+  grid-template:
+    'masthead' auto
+    'stage' minmax(max(320px, 56svh), auto)
+    'timeline' auto
+    'panel' auto
+    / minmax(0, 1fr);
+}
+
+@media (min-width: 900px) {
+  :root {
+    --gap: 20px;
+    --sidebar: 372px;
+    --timeline: 134px;
+  }
+
+  #app {
+    height: 100svh;
+    padding: var(--gap);
+    column-gap: var(--gap);
+    grid-template:
+      '. masthead' auto
+      '. panel' minmax(0, 1fr)
+      'timeline panel' var(--timeline)
+      / minmax(0, 1fr) var(--sidebar);
+  }
+}
+
+/* Hier rollt der Jahresregler mit der Seite, siehe timeline.css. */
+@media (max-height: 500px) and (max-width: 899px) {
+  :root {
+    --timeline: 0px;
+  }
+}

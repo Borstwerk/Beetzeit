@@ -13,7 +13,6 @@ import {
 } from '../domain/seasonReports';
 import { countedText } from '../ui/wording';
 import { readSetting, writeSetting } from './browserStorage';
-import { EXAMPLE_GARDEN } from './exampleGarden';
 import type { Announce, GardenEditor } from './gardenEditor';
 import type { AppState, Store } from './state';
 import { today } from './clock';
@@ -30,7 +29,7 @@ export function questionFor({ region, reports }: AppState, year: number): Nature
   return year === yearOf(today()) ? currentQuestion(region, reports, today()) : undefined;
 }
 
-export interface Reporting {
+interface Reporting {
   /** „Ja, das sehe ich“: stellt die Naturuhr für dieses Jahr nach und rückt die geplanten Termine mit. */
   readonly confirm: (season: NatureSeason) => void;
   /** Vergisst die letzte Beobachtung dieses Jahres. */
@@ -49,9 +48,7 @@ export function createReporting(store: Store, editor: GardenEditor, announce: An
       const updated = addReport(reports, { season, day: seenThisWeek(now) });
       const [before, after] = [reports, updated].map((known) => regionInYear(region, known, yearOf(now)));
       save(updated);
-      // Das Beispiel bleibt unberührt, sonst gälte es als eigener Garten.
-      const isExample = garden === EXAMPLE_GARDEN;
-      const moves = isExample || !before || !after ? [] : followNature(garden, before, after, now);
+      const moves = !before || !after ? [] : followNature(garden, before, after, now);
       if (moves.length === 0) {
         announce('Danke! Neue Vorschläge richten sich danach.');
         return;

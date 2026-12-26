@@ -1,64 +1,63 @@
-import type { BedGroup } from '../../domain/bedGroup';
-import { formatDay, yearOf } from '../../domain/calendar';
+import { yearOf } from '../../domain/calendar';
 import { familyOf, plantById } from '../../domain/catalog';
-import { missedTasks, type Situation } from '../../domain/catchUp';
-import { journalOf, latestFirst } from '../../domain/journal';
-import { isLocal, type CurrentSeason, type NatureSeason, type Region } from '../../domain/region';
-import { soilIssues } from '../../domain/rotation';
-import { tasksFrom, type SeasonEvent } from '../../domain/season';
-import { groundProblem } from '../../domain/soilDepth';
-import type { Garden, JournalEntry, Planting } from '../../domain/types';
-import { button, h, swatch, withFocusKey } from '../dom';
-import { catchUpNote } from '../catchUpText';
-import { natureColor } from '../natureColors';
-import { FRESH_SOIL_IN_POTS, harvestText, placeText, plantingLabel, springText, whereText } from '../wording';
-import { agenda } from './agenda';
+import { isLocal, type CurrentSeason } from '../../domain/region';
+import type { Planting } from '../../domain/types';
+import { button, h, swatch } from '../dom';
+import { FRESH_SOIL_IN_POTS, whereText } from '../wording';
+import { helpSection, journalSection, printSection } from './helperSections';
+import {
+  backupSection,
+  invitation,
+  nextYearSection,
+  planOffer,
+  questionSection,
+  repeatOffer,
+} from './offers';
 import type { PanelActions, PanelState } from './panel';
-
-const NO_PLACE_YET =
-  'Sag Beetzeit, wo dein Garten liegt. Dann passen die Termine zu deiner Gegend. Mehr musst du nicht einstellen.';
-const SUMMARY_LENGTH = 90;
-const NEW_PLACES =
-  'Beetzeit übernimmt deine Pflanzen und sucht für jede einen Platz, an dem sich der Boden erholt hat.';
+import { presentSection } from './presentSection';
+import { regionSection } from './regionSection';
+import { overdueSection, upcomingSection, type DueTasks } from './taskSections';
+import { weatherSection } from './weatherSection';
 
 /** Was sich mit dem gezeigten Tag ändert. */
-interface Today {
+interface Today extends DueTasks {
   readonly present: readonly Planting[];
-  /** Verpasst und noch nicht abgehakt. */
-  readonly overdue: readonly SeasonEvent[];
-  readonly upcoming: readonly SeasonEvent[];
   readonly nature: CurrentSeason;
 }
 
 /** Was steht im Beet, und was ist in nächster Zeit zu tun? */
 export function seasonOverview(
   actions: PanelActions,
-  { garden, group, bedYear, today, isExample, canFillBed, repeatInto, needsBackup, question }: PanelState,
-  { present, overdue, upcoming, nature }: Today,
+  state: PanelState,
+  { present, nature, ...chores }: Today,
 ): HTMLElement[] {
+  const { garden, group, bedYear, today, isExample, canFillBed, repeatInto, needsBackup, question } = state;
   const { plantings, year } = bedYear;
   // Aufgaben gelten für alles im Bild, das Bepflanzen nur für den gewählten Topf.
   const chosen = group.members.length > 1 ? `„${bedYear.bed.name}“` : undefined;
   // Was noch vom Vorjahr steht, ist kein Plan für dieses Jahr.
   const isUnplanned = plantings.every((planting) => yearOf(planting.from) < year);
   const isPlaceKnown = isLocal(bedYear.region);
-  const place = regionSection(actions, bedYear.region, nature);
+  const place = regionSection(actions, bedYear.region, nature, state.weather);
   return [
-    ...(isExample ? [invitation(actions)] : []),
+    ...(state.hasOwnBed ? [] : [invitation(actions)]),
+    ...(state.weather && year === yearOf(today) ? weatherSection(state.weather, garden, today) : []),
     ...(repeatInto === year ? [repeatOffer(actions, repeatInto)] : []),
     ...(canFillBed && isUnplanned ? [planOffer(actions, chosen)] : []),
     // Der Ort ist die einzige Einstellung. Solange er fehlt, steht er oben, danach stört er nicht mehr.
     ...(isPlaceKnown ? [] : [place]),
-    ...(overdue.length
-      ? [overdueSection(actions, overdue, { garden, today, region: bedYear.region }, group)]
+    ...(chores.overdue.length + chores.otherOverdue.length > 0
+      ? [overdueSection(actions, chores, { garden, today, region: bedYear.region }, group)]
       : []),
-    ...(group.plantings.length ? [upcomingSection(actions, upcoming, group)] : []),
+    ...(group.plantings.length + chores.otherUpcoming.length > 0
+      ? [upcomingSection(actions, chores, group, isExample)]
+      : []),
     ...(needsBackup ? [backupSection(actions)] : []),
     ...(question ? [questionSection(actions, question)] : []),
     presentSection(actions, group, present, `Gerade ${whereText(group)}`),
-    ...(group.plantings.length ? [helpSection(actions)] : []),
+    ...(group.plantings.length ? [helpSection(actions, state.hasOwnBed)] : []),
     ...(isExample ? [] : [journalSection(actions, garden)]),
-    ...(group.plantings.length ? [printSection(actions)] : []),
+    ...(group.plantings.length ? [printSection(actions, state.canSavePicture)] : []),
     ...(repeatInto !== undefined && repeatInto > year ? [nextYearSection(actions, repeatInto)] : []),
     ...(isPlaceKnown ? [place] : []),
     ...(canFillBed && !isUnplanned
@@ -137,278 +136,4 @@ export function soilOverview(
       ),
     ),
   ];
-}
-
-function invitation(actions: PanelActions): HTMLElement {
-  return h(
-    'section',
-    { class: 'invitation' },
-    h('h2', {}, 'Das ist ein Beispiel'),
-    h(
-      'p',
-      {},
-      'Probier es aus, oder leg gleich dein eigenes Beet an. Beetzeit füllt es auf Wunsch fürs ganze Jahr. Ohne Konto, kostenlos.',
-    ),
-    button('Eigenes Beet anlegen', 'primary-button', actions.onNewBed),
-  );
-}
-
-function planOffer(actions: PanelActions, chosen: string | undefined): HTMLElement {
-  return h(
-    'section',
-    { class: 'invitation' },
-    h('h2', {}, 'Was isst du gern?'),
-    h(
-      'p',
-      {},
-      `Wähle deine Lieblinge, und Beetzeit plant damit ${chosen ? `${chosen} für ` : ''}das ganze Jahr.`,
-    ),
-    button('Plan vorschlagen lassen', 'primary-button', actions.onFillBed),
-  );
-}
-
-function repeatOffer(actions: PanelActions, year: number): HTMLElement {
-  return h(
-    'section',
-    { class: 'invitation' },
-    h('h2', {}, `Wieder wie ${year - 1}?`),
-    h('p', {}, NEW_PLACES),
-    button(`${year} planen lassen`, 'primary-button', () => {
-      actions.onRepeatInto(year);
-    }),
-  );
-}
-
-function nextYearSection(actions: PanelActions, year: number): HTMLElement {
-  return h(
-    'section',
-    {},
-    h('h2', {}, `Schon an ${year} denken`),
-    h('p', {}, NEW_PLACES),
-    h(
-      'div',
-      { class: 'button-row' },
-      withFocusKey(
-        button(`${year} planen lassen`, 'plain-button', () => {
-          actions.onRepeatInto(year);
-        }),
-        'next-year',
-      ),
-    ),
-  );
-}
-
-function helpSection(actions: PanelActions): HTMLElement {
-  return h(
-    'section',
-    {},
-    h('h2', {}, 'Hilfe'),
-    h('p', {}, 'Gelbe Blätter, Schnecken oder nicht sicher, wie viel Wasser? Hier steht, was zu tun ist.'),
-    h(
-      'div',
-      { class: 'button-row' },
-      withFocusKey(
-        button('Pflanze sieht krank aus', 'plain-button', () => {
-          actions.onFindCause();
-        }),
-        'find-cause',
-      ),
-      withFocusKey(button('Richtig gießen', 'plain-button', actions.onExplainWatering), 'watering'),
-    ),
-  );
-}
-
-/** Zeigt den letzten Eintrag, damit man sieht, wie es weiterging. */
-function journalSection(actions: PanelActions, garden: Garden): HTMLElement {
-  const [latest] = latestFirst(journalOf(garden));
-  return h(
-    'section',
-    {},
-    h('h2', {}, 'Tagebuch'),
-    h('p', {}, latest ? entrySummary(latest) : 'Halte fest, was du erlebst und erntest, gern mit Fotos.'),
-    h(
-      'div',
-      { class: 'button-row' },
-      withFocusKey(
-        button('Etwas aufschreiben', 'plain-button', () => {
-          actions.onWriteEntry();
-        }),
-        'write-entry',
-      ),
-      latest && withFocusKey(button('Alles ansehen', 'plain-button', actions.onOpenJournal), 'journal'),
-    ),
-  );
-}
-
-function entrySummary({ day, plantId, harvest, text }: JournalEntry): string {
-  const title = [formatDay(day), plantId && plantById(plantId).name].filter(Boolean).join(', ');
-  const details = [harvest && `${harvestText(harvest)} geerntet.`, text].filter(Boolean).join(' ');
-  const short = details.length > SUMMARY_LENGTH ? `${details.slice(0, SUMMARY_LENGTH).trimEnd()} …` : details;
-  return short ? `${title}: ${short}` : `${title}: ein Foto`;
-}
-
-function printSection(actions: PanelActions): HTMLElement {
-  return h(
-    'section',
-    {},
-    h('h2', {}, 'Zum Mitnehmen'),
-    h('p', {}, 'Einkaufsliste und Beetplan auf Papier, die Termine in deinem Kalender.'),
-    h(
-      'div',
-      { class: 'button-row' },
-      withFocusKey(button('Einkaufen und Drucken', 'plain-button', actions.onPrint), 'print'),
-      withFocusKey(button('Termine in den Kalender', 'plain-button', actions.onRemind), 'remind'),
-    ),
-  );
-}
-
-function backupSection(actions: PanelActions): HTMLElement {
-  return h(
-    'section',
-    { class: 'invitation' },
-    h('h2', {}, 'Sichere deinen Garten'),
-    h(
-      'p',
-      {},
-      'Du hast viel eingetragen. Das liegt bisher nur in diesem Browser. Als Datei geht es nicht verloren.',
-    ),
-    h(
-      'div',
-      { class: 'button-row' },
-      button('Als Datei sichern', 'plain-button', actions.onBackUp),
-      button('Später', 'plain-button', actions.onPostponeBackup),
-    ),
-  );
-}
-
-/** Die Gegend steckt schon in den Terminen. Hier steht nur, was sie ausmacht. */
-function regionSection(actions: PanelActions, region: Region, { season }: CurrentSeason): HTMLElement {
-  const { usual } = region;
-  return h(
-    'section',
-    {},
-    h('h2', {}, 'Deine Gegend'),
-    h('p', { class: 'nature-season' }, swatch(natureColor(season)), h('strong', {}, season.name)),
-    h('p', {}, isLocal(region) ? localText(usual ?? region) : NO_PLACE_YET),
-    usual && h('p', {}, 'Dieses Jahr rechnet Beetzeit mit dem, was du draußen gesehen hast.'),
-    h(
-      'div',
-      { class: 'button-row' },
-      withFocusKey(
-        button(isLocal(region) ? 'Ort ändern' : 'Ort wählen', 'plain-button', actions.onChooseRegion),
-        'region',
-      ),
-      usual && button('Doch nicht gesehen', 'plain-button', actions.onForgetSeason),
-    ),
-  );
-}
-
-function localText(region: Region): string {
-  return `${springText(region)} Neue Termine berücksichtigen das schon, du musst nichts weiter tun.`;
-}
-
-/** Freiwillig und ohne Fachwissen: Wer nichts sieht oder nicht hinschaut, lässt die Frage einfach stehen. */
-function questionSection(actions: PanelActions, season: NatureSeason): HTMLElement {
-  return h(
-    'section',
-    { class: 'invitation' },
-    h('h2', {}, season.question ?? ''),
-    h(
-      'p',
-      {},
-      'Wenn ja, passt Beetzeit deine nächsten Termine an dieses Jahr an. Wenn nicht, lass die Frage einfach stehen.',
-    ),
-    button('Ja, seit dieser Woche', 'plain-button', () => {
-      actions.onConfirmSeason(season);
-    }),
-  );
-}
-
-function overdueSection(
-  actions: PanelActions,
-  events: readonly SeasonEvent[],
-  situation: Situation,
-  group: BedGroup,
-): HTMLElement {
-  return h(
-    'section',
-    { class: 'overdue' },
-    h('h2', {}, 'Noch offen'),
-    h(
-      'p',
-      { class: 'quiet' },
-      'Hak ab, was du schon gemacht hast. Beim Rest steht, ob es noch geht. Tippe darauf, um mehr zu erfahren.',
-    ),
-    agenda(
-      actions,
-      missedTasks(events, situation).map((task) => ({
-        ...task,
-        note: catchUpNote(task.catchUp, situation.today),
-        place: placeText(task.plantings, group),
-      })),
-      group.year,
-    ),
-  );
-}
-
-function upcomingSection(
-  actions: PanelActions,
-  events: readonly SeasonEvent[],
-  group: BedGroup,
-): HTMLElement {
-  const tasks = tasksFrom(events).map((task) => ({ ...task, place: placeText(task.plantings, group) }));
-  return h(
-    'section',
-    {},
-    h('h2', {}, 'In den nächsten zwei Wochen'),
-    events.length > 0 && h('p', { class: 'quiet' }, 'Tippe auf eine Aufgabe, dann siehst du, wie es geht.'),
-    events.length > 0
-      ? agenda(actions, tasks, group.year)
-      : h('p', { class: 'quiet' }, 'Nichts zu tun. Deine Pflanzen arbeiten für dich.'),
-  );
-}
-
-function presentSection(
-  actions: PanelActions,
-  group: BedGroup,
-  present: readonly Planting[],
-  title: string,
-): HTMLElement {
-  return h(
-    'section',
-    {},
-    h('h2', {}, title),
-    present.length > 0 &&
-      h(
-        'ul',
-        { class: 'plant-list' },
-        ...present.map((planting) => h('li', {}, plantButton(actions, group, planting))),
-      ),
-    present.length === 0 &&
-      h(
-        'p',
-        {},
-        group.plantings.length ? 'An diesem Tag nichts. ' : 'Noch nichts. ',
-        `Tippe ${whereText(group)} auf eine freie Stelle, um etwas zu pflanzen.`,
-      ),
-  );
-}
-
-function plantButton(actions: PanelActions, group: BedGroup, planting: Planting): HTMLElement {
-  const home = group.members.find(({ bed }) => bed.id === planting.bedId);
-  const hasIssue =
-    home !== undefined &&
-    (soilIssues(home.bed, planting, home.allPlantings).length > 0 ||
-      groundProblem(home.bed, plantById(planting.plantId), planting.area) !== undefined);
-  const place = placeText([planting], group);
-  const element = button('', 'plant-button', () => {
-    actions.onSelect(planting.id);
-  });
-  element.append(
-    swatch(familyOf(plantById(planting.plantId)).color),
-    plantingLabel(planting, home?.plantings ?? []),
-    ...(place ? [h('span', { class: 'quiet' }, place)] : []),
-    ...(hasIssue ? [h('span', { class: 'tag tag-bad' }, 'Boden prüfen')] : []),
-  );
-  return element;
 }

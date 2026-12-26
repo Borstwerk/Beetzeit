@@ -1,6 +1,7 @@
 import { formatDayIn, yearOf } from '../domain/calendar';
 import { plantById } from '../domain/catalog';
 import type { CatchUp } from '../domain/catchUp';
+import type { TreeChore } from '../domain/fruitTrees';
 import type { GardenDay, Planting } from '../domain/types';
 
 /** Kurzer Hinweis neben einer verpassten Aufgabe. */
@@ -16,6 +17,11 @@ export function catchUpNote(catchUp: CatchUp, today: GardenDay): CatchUpNote {
   };
 }
 
+/** Am Baum ist nichts im Weg: Es geht, bis die Zeit vorbei ist. */
+export function treeCatchUp({ work, until }: TreeChore): CatchUp {
+  return { kind: work === 'harvest' ? 'harvest' : 'care', until };
+}
+
 function shortText(catchUp: CatchUp, today: GardenDay): string {
   const date = (day: GardenDay): string => formatDayIn(day, yearOf(today));
   switch (catchUp.kind) {
@@ -24,6 +30,8 @@ function shortText(catchUp: CatchUp, today: GardenDay): string {
       return catchUp.until === today ? 'Geht nur noch heute' : `Geht noch bis ${date(catchUp.until)}`;
     case 'tooLate':
       return 'Zu spät für dieses Jahr';
+    case 'care':
+      return `Geht noch bis etwa ${date(catchUp.until)}`;
     case 'harvest':
       return `Geht noch bis etwa ${date(catchUp.until)}`;
     case 'harvestOver':
@@ -54,6 +62,8 @@ export function catchUpAdvice(catchUp: CatchUp, today: GardenDay): string {
         : 'Dafür ist es dieses Jahr zu spät.';
       return `${reason} ${ALREADY_THERE} Sonst nimm die Pflanze aus dem Plan. Dann ist der Platz frei für etwas anderes.`;
     }
+    case 'care':
+      return `Das lohnt sich noch bis etwa ${date(catchUp.until)}. Danach lass es, nächstes Jahr ist wieder Gelegenheit.`;
     case 'harvest':
       return `Du kannst noch bis etwa ${date(catchUp.until)} ernten. Sieh bald nach, ob schon etwas reif ist.`;
     case 'harvestOver':

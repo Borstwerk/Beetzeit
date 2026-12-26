@@ -63,7 +63,9 @@ describe('Dauerkulturen', () => {
   });
 
   it('werden in Folgejahren weder neu gepflanzt noch abgeräumt', () => {
-    expect(seasonEvents([planting], 2027, GERMANY).map((event) => event.kind)).toEqual(['harvest']);
+    const kinds = seasonEvents([planting], 2027, GERMANY).map((event) => event.kind);
+    expect(kinds).toContain('harvest');
+    expect(kinds.filter((kind) => ['sow', 'plantOut', 'clear'].includes(kind))).toEqual([]);
     expect(standsIn(planting, 2040)).toBe(true);
     expect(standsIn(planting, 2025)).toBe(false);
   });

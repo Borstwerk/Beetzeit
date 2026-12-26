@@ -1,4 +1,5 @@
 import { button, h } from '../dom';
+import { dialogActions } from './formParts';
 
 /**
  * Öffnet ein Dialogfenster und wartet auf das Ergebnis. `build` bekommt eine Funktion, die das Fenster mit
@@ -31,9 +32,7 @@ export function openDialog<Result>(
 export async function askToConfirm(title: string, text: string, action: string): Promise<boolean> {
   const answer = await openDialog<boolean>(title, (close) => [
     h('p', {}, text),
-    h(
-      'div',
-      { class: 'dialog-actions' },
+    dialogActions(
       button('Abbrechen', 'plain-button', () => {
         close(false);
       }),

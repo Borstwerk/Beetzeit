@@ -1,12 +1,14 @@
 import { plantById, kindOf } from '../domain/catalog';
-import { formatDayIn, formatMonths, toDate, yearOf } from '../domain/calendar';
+import { formatDay, formatDayIn, formatMonths, toDate, weekdayName, yearOf } from '../domain/calendar';
 import type { BedGroup } from '../domain/bedGroup';
 import { recognizeShape, type BedShape } from '../domain/bedShape';
 import { CELL_CM, isOpenEnded, plantCount } from '../domain/garden';
 import { soilNeedOf } from '../domain/catalog/soilNeeds';
 import { firstHarvestDay, growthAt } from '../domain/growth';
 import { springShift, type Region } from '../domain/region';
-import type { Task } from '../domain/season';
+import type { Chore } from '../domain/chores';
+import { FRUIT_TREES } from '../domain/catalog/fruitTrees';
+import type { TreeChore } from '../domain/fruitTrees';
 import type {
   Area,
   Bed,
@@ -15,9 +17,11 @@ import type {
   Garden,
   GardenDay,
   Harvest,
+  OwnTask,
   Plant,
   PlantCalendar,
   Planting,
+  SiteThing,
   SiteThingKind,
   RelationKind,
   SeasonEventKind,
@@ -49,7 +53,6 @@ export const SHAPE_LABEL: Readonly<Record<BedShape, string>> = {
 export const FRESH_SOIL_IN_POTS =
   'Füll den Topf jedes Jahr mit frischer Erde. Dann braucht hier keine Pflanze eine Pause.';
 
-/** Name der 3D-Ansicht. */
 /** Was aus der Nähe zu sehen ist: ein Beet oder alle Töpfe. */
 export function gardenLabel({ kind }: Bed, { beds }: Pick<Garden, 'beds'>): string {
   if (kind !== 'pot') return 'Beet';
@@ -62,10 +65,10 @@ export function whereText({ members }: BedGroup): string {
 }
 
 /** In welchen Töpfen etwas zu tun ist. Steht nur ein Beet im Bild, ist das klar und bleibt leer. */
-export function placeText(plantings: readonly Planting[], { members }: BedGroup): string {
+export function placeText(bedIds: readonly string[], { members }: BedGroup): string {
   if (members.length < 2) return '';
   return members
-    .filter(({ bed }) => plantings.some(({ bedId }) => bedId === bed.id))
+    .filter(({ bed }) => bedIds.includes(bed.id))
     .map(({ bed }) => bed.name)
     .join(', ');
 }
@@ -76,10 +79,36 @@ const TASK_TEXT: Readonly<Record<SeasonEventKind, (name: string) => string>> = {
   harvest: (name) => `${name} ernten`,
   bloom: (name) => `${name} blüht`,
   clear: (name) => `${name} abräumen`,
+  cut: (name) => `${name} schneiden`,
+  feed: (name) => `${name} düngen`,
+  protect: (name) => `${name} vor Frost schützen`,
 };
 
-export function taskText({ kind, plantings }: Task): string {
-  return TASK_TEXT[kind](plantById(plantings[0].plantId).name);
+export function taskText(chore: Chore): string {
+  if (chore.kind === 'own') return chore.task.text;
+  if (chore.kind === 'tree') return treeTaskText(chore);
+  return TASK_TEXT[chore.kind](plantById(chore.plantings[0].plantId).name);
+}
+
+function treeTaskText({ work, trees }: TreeChore): string {
+  const { name, many, fruits } = FRUIT_TREES[trees[0].fruit];
+  if (work === 'harvest') return TASK_TEXT.harvest(fruits);
+  return TASK_TEXT[work](trees.length > 1 ? many : name);
+}
+
+/** Wie „jeden Samstag“ oder „jeden Monat am 15.“. Leer bei allem, was nur einmal vorkommt. */
+export function repeatText({ day, repeat }: Pick<OwnTask, 'day' | 'repeat'>): string {
+  if (!repeat) return '';
+  switch (repeat) {
+    case 'weekly':
+      return `jeden ${weekdayName(day)}`;
+    case 'everyTwoWeeks':
+      return `jeden zweiten ${weekdayName(day)}`;
+    case 'monthly':
+      return `jeden Monat am ${toDate(day).day}.`;
+    case 'yearly':
+      return `jedes Jahr am ${formatDay(day)}`;
+  }
 }
 
 /** Was macht die Pflanze an diesem Tag? */
@@ -175,6 +204,11 @@ export const THING_LABEL: Readonly<Record<SiteThingKind, string>> = {
   path: 'Weg oder Terrasse',
 };
 
+/** Bei Obstbäumen steht da, welcher es ist. */
+export function thingLabel({ kind, fruit }: Pick<SiteThing, 'kind' | 'fruit'>): string {
+  return fruit ? FRUIT_TREES[fruit].name : THING_LABEL[kind];
+}
+
 /** Die Sonne steht hierzulande erst gegen 12:20 Uhr am höchsten, im Sommer nach der Uhr eine Stunde später. */
 export function clockText(solarHour: number, day: GardenDay): string {
   const { month } = toDate(day);
@@ -193,7 +227,7 @@ export function sunText(hours: number): string {
   return 'Hier ist es für Gemüse zu schattig. Ein anderer Platz lohnt sich.';
 }
 
-export const COVER_LABEL: Readonly<Record<BedCover, string>> = {
+const COVER_LABEL: Readonly<Record<BedCover, string>> = {
   fleece: 'mit Vlies',
   coldFrame: 'Frühbeet',
   greenhouse: 'im Gewächshaus',

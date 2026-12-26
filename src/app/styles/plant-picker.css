@@ -1,0 +1,58 @@
+/* Pflanze für eine freie Stelle wählen. */
+
+.picker-results {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.picker-group summary {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font: 700 1.05rem/1.3 var(--display);
+  cursor: pointer;
+}
+
+.picker-good summary {
+  color: var(--good);
+}
+
+.picker-unfavourable summary {
+  color: var(--bad);
+}
+
+.suggestion {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 8px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  text-align: left;
+}
+
+.suggestion:hover:enabled {
+  background: var(--surface-tint);
+}
+
+.suggestion .swatch {
+  margin-top: 6px;
+}
+
+.suggestion-text {
+  display: grid;
+}
+
+.suggestion-text .quiet {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.missing-plant {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}

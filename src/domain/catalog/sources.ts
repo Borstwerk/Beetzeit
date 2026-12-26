@@ -257,4 +257,110 @@ export const SOURCES: Readonly<Record<string, Source>> = {
     url: 'https://www.gartenjournal.net/fruehbeet-anlegen',
   },
   praxis: { title: 'Erfahrungswerte aus verbreiteten Gartentabellen, Wirkung nicht nachgewiesen' },
+  'lwg-3165': {
+    title: 'Infoschrift 3165 „Schnitt des Beerenobstes: Johannisbeere“, Bayerische Gartenakademie, 2014',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/schnitt_johannisbeere_infoschrift_3165.pdf',
+  },
+  'lwg-3167': {
+    title: 'Infoschrift 3167 „Schnitt des Beerenobstes: Stachelbeere“, Bayerische Gartenakademie, 2017',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/3167-schnitt_stachelbeere.pdf',
+  },
+  'lwg-3168': {
+    title: 'Infoschrift 3168 „Schnitt des Beerenobstes: Himbeere“, Bayerische Gartenakademie, 2014',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/schnitt_beerenobst_himbeere_infoschrift.pdf',
+  },
+  'lwg-3171': {
+    title: 'Infoschrift 3171 „Schnitt des Beerenobstes: Brombeere“, Bayerische Gartenakademie, 2017',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/brombeere_schnitt_3171.pdf',
+  },
+  'lwg-3201': {
+    title:
+      'Merkblatt 3201 „Hinweise zur Düngung von Obstgehölzen im Garten“, Bayerische Gartenakademie, 2015',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/3201-duengung_obstgehoelze.pdf',
+  },
+  'sachsen-lavendel': {
+    title: 'Gartentipp „Lavendel, ein Stück Provence im eigenen Garten“, Sächsische Gartenakademie, 2016',
+    url: 'https://www.gartenakademie.sachsen.de/download/Lavendel_ein_Stueck_Provence_im_eigenen_Garten.pdf',
+  },
+  'gartenjournal-spargel': {
+    title: '„Spargel“, Gartenjournal',
+    url: 'https://www.gartenjournal.net/gemuese/blattgemuese/spargel',
+  },
+  'gartenjournal-spargel-duengen': {
+    title: '„Spargel düngen“, Gartenjournal',
+    url: 'https://www.gartenjournal.net/spargel-duengen',
+  },
+  'lwg-3164': {
+    title: 'Infoschrift 3164 „Winterschnitt bei Apfelbäumen“, Bayerische Gartenakademie, 2014',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/winterschnitt_apfel_infoschrift_3164.pdf',
+  },
+  'lwg-3162': {
+    title: 'Merkblatt 3162 „Apfelsorten für den Haus- und Kleingarten“, Bayerische Gartenakademie',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/apfelsorten__hausgarten_3162.pdf',
+  },
+  'lwg-3152': {
+    title: 'Infoschrift 3152 „Birnensorten für den Garten“, Bayerische Gartenakademie, 2016',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/infoschrift_birne_3152.pdf',
+  },
+  'lwg-3154': {
+    title: 'Infoschrift 3154 „Die Quitte“, Bayerische Gartenakademie',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/3154_info_bf.pdf',
+  },
+  'lwg-3160': {
+    title: 'Infoschrift 3160 „Empfehlenswerte Steinobst-Sorten“, Bayerische Gartenakademie, 2016',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/steinobstsorten_infoschrift_3160.pdf',
+  },
+  'lwg-3191': {
+    title: 'Merkblatt 3191 „Echte Walnuss“, Bayerische Gartenakademie, 2016',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/3191-echte_walnuss.pdf',
+  },
+  'sachsen-apfelschnitt': {
+    title: '„Schnitt von Apfelbäumen“, Sächsische Gartenakademie',
+    url: 'https://publikationen.sachsen.de/bdb/artikel/41193/documents/62866',
+  },
+  'blgl-obstbluete': {
+    title:
+      'Merkblatt „Bestäubung im Obstgarten“, Bayerischer Landesverband für Gartenbau und Landespflege, 2005',
+    url: 'https://www.garten-traunstein.de/wp-content/uploads/2023/04/MB_Bestaeubung_im_Obstgarten.pdf',
+  },
+  'dwd-obst': {
+    title: 'Pflanzenbeobachtungen an Obstbäumen, Deutscher Wetterdienst, CC BY 4.0',
+    url: 'https://opendata.dwd.de/climate_environment/CDC/observations_germany/phenology/annual_reporters/fruit/',
+  },
+  'gartenjournal-pfirsich': {
+    title: 'Ratgeber „Pfirsichbaum richtig schneiden“, Gartenjournal',
+    url: 'https://www.gartenjournal.net/pfirsichbaum-schneiden',
+  },
+  'gartenjournal-aprikose': {
+    title: 'Ratgeber „Aprikosenbaum“, Gartenjournal',
+    url: 'https://www.gartenjournal.net/aprikosenbaum',
+  },
+  'ucanr-samen': {
+    title: '„Seed Viability Chart“, University of California Master Gardeners, Nevada County',
+    url: 'https://ucanr.edu/sites/ucmgnevada/files/403269.pdf',
+  },
+  'gartenfreunde-samen': {
+    title: '„So lange sind Gemüsesamen haltbar“, Bundesverband der Kleingartenvereine, 2020',
+    url: 'https://www.gartenfreunde.de/gartenpraxis/gut-zu-wissen/so-lange-sind-gemuesesamen-haltbar/',
+  },
+  'oekotest-samen': {
+    title: '„Kann ich Samen vom Vorjahr noch verwenden?“, Öko-Test',
+    url: 'https://www.oekotest.de/bauen-wohnen/Keimprobe-Kann-ich-Samen-vom-Vorjahr-noch-verwenden_13595_1.html',
+  },
+  'lwg-2103': {
+    title: 'Merkblatt 2103 „Gemüsesorten für den Freizeitgärtner“, Bayerische Gartenakademie, 2016',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/2103.pdf',
+  },
+  'plantura-tomaten': {
+    title: 'Ratgeber „Tomatensorten: Die 60 besten Sorten“, Plantura',
+    url: 'https://www.plantura.garden/gemuese/tomatensorten/tomatensorten-uebersicht',
+  },
+  'kartoffel-ratgeber': {
+    title: '„Kartoffelsorten-Datenbank“, Kartoffel-Ratgeber, nach der Sortenliste 2024 des Bundessortenamts',
+    url: 'https://kartoffel-ratgeber.de/daten-kartoffelsorten.html',
+  },
+  'sachsen-kartoffeln': {
+    title: 'Broschüre „Kartoffeln – Anbau im Haus- und Kleingarten“, Freistaat Sachsen',
+    url: 'https://publikationen.sachsen.de/bdb/artikel/13766/documents/38377',
+  },
 };

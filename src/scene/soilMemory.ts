@@ -7,7 +7,7 @@ import {
   MeshStandardMaterial,
   type CanvasTexture,
 } from 'three';
-import type { SoilLayer } from '../domain/bedYear';
+import type { BedYear, SoilLayer } from '../domain/bedYear';
 import { familyOf, plantById, shortName } from '../domain/catalog';
 import type { RotationIssue } from '../domain/rotation';
 import type { Area, Bed, Planting } from '../domain/types';
@@ -174,6 +174,14 @@ export class SoilMemory {
     redraw(undefined);
     return { texture, redraw };
   }
+}
+
+/** Steht in den Vorjahren dasselbe? Dann müssen die Schichten nicht neu gezeichnet werden. */
+export function haveSameSoil(a: BedYear, b: BedYear): boolean {
+  const contents = ({ soilLayers }: BedYear): unknown[] =>
+    soilLayers.flatMap(({ year, plantings }) => [year, ...plantings]);
+  const [left, right] = [contents(a), contents(b)];
+  return left.length === right.length && left.every((entry, index) => entry === right[index]);
 }
 
 function topOf(layer: Layer): number {

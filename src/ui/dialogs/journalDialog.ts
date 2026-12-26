@@ -5,12 +5,13 @@ import type { Bed, JournalEntry } from '../../domain/types';
 import { button, h, swatch } from '../dom';
 import { harvestText } from '../wording';
 import { openDialog } from './dialog';
-import { photoElement } from './entryDialog';
+import { closeButton, dialogActions } from './formParts';
+import { photoElement } from './photoPicker';
 
-export type JournalDialogResult =
+type JournalDialogResult =
   { readonly kind: 'write' } | { readonly kind: 'edit'; readonly entry: JournalEntry };
 
-export interface JournalDialogOptions {
+interface JournalDialogOptions {
   readonly entries: readonly JournalEntry[];
   readonly beds: readonly Bed[];
   readonly loadPhoto: (id: string) => Promise<string | undefined>;
@@ -48,13 +49,7 @@ export function openJournalDialog(options: JournalDialogOptions): Promise<Journa
           ),
         ),
       ),
-      h(
-        'div',
-        { class: 'dialog-actions' },
-        button('Schließen', 'plain-button', () => {
-          close();
-        }),
-      ),
+      dialogActions(closeButton('Schließen', close)),
     ];
   });
 }

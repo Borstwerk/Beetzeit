@@ -16,7 +16,7 @@ type Size = Pick<Bed, 'cols' | 'rows'>;
 type CellTest = (x: number, y: number) => boolean;
 
 export const SOIL = '#';
-export const NO_SOIL = '.';
+const NO_SOIL = '.';
 /** Ein Meter: So breite Streifen lassen sich von einer Seite noch bearbeiten. */
 const MAX_ARM = 4;
 /** So viele Felder weit reicht ein Arm vom Rand aus, also 75 cm. */
@@ -30,6 +30,12 @@ export const ROUND_MARGIN = 0.42;
 export function isSoil({ cols, rows, soil }: BedGround, x: number, y: number): boolean {
   if (x < 0 || y < 0 || x >= cols || y >= rows) return false;
   return soil === undefined || soil[y]?.[x] === SOIL;
+}
+
+/** Hört die Erde höchstens `reach` Felder entfernt auf, auch schräg? */
+export function isNearEdge(ground: BedGround, { x, y }: { x: number; y: number }, reach: number): boolean {
+  const steps = Array.from({ length: 2 * reach + 1 }, (_, i) => i - reach);
+  return steps.some((dx) => steps.some((dy) => !isSoil(ground, x + dx, y + dy)));
 }
 
 export function soilCells(ground: BedGround): { readonly x: number; readonly y: number }[] {

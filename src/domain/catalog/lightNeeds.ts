@@ -1,5 +1,5 @@
 /** Direkte Sonne am Tag, die eine Pflanze für eine gute Ernte braucht, in Stunden. */
-export type LightNeed = 3 | 4 | 6;
+type LightNeed = 3 | 4 | 6;
 
 /** Was keine der Listen nennt, braucht volle Sonne, so wie Tomaten und die meisten anderen Gemüse. */
 const FULL_SUN: LightNeed = 6;

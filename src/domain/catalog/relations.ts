@@ -1,6 +1,6 @@
 import type { Evidence, Relation, RelationKind } from '../types';
 
-export interface CatalogRelation extends Relation {
+interface CatalogRelation extends Relation {
   readonly plants: readonly [string, string];
 }
 

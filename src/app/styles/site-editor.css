@@ -1,0 +1,155 @@
+/* Garten von oben zum Anordnen. */
+
+.dialog:has(.site-editor) {
+  width: min(1080px, 100vw - 24px);
+}
+
+.site-editor {
+  display: grid;
+  gap: 18px;
+}
+
+@media (min-width: 860px) {
+  .site-editor {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    /* So hoch wie die längste Auswahl, sonst rutschte die Karte beim Antippen unter dem Finger weg. */
+    min-height: 700px;
+  }
+}
+
+.site-canvas,
+.site-tools {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.site-tools {
+  gap: 18px;
+}
+
+.site-details {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--surface-tint);
+}
+
+.site-compass {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.site-map {
+  width: 100%;
+  overflow: visible;
+  max-height: min(62svh, 640px);
+  user-select: none;
+  /* Hier wird geschoben, nicht gescrollt. */
+  touch-action: none;
+}
+
+.site-lawn {
+  fill: #93bf5f;
+}
+
+.site-shade {
+  fill: #14324a;
+  pointer-events: none;
+}
+
+.site-item {
+  cursor: grab;
+  outline: none;
+}
+
+.site-item:active {
+  cursor: grabbing;
+}
+
+.site-frame {
+  fill: transparent;
+  stroke: none;
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+}
+
+.site-item:hover .site-frame {
+  stroke: rgb(255 255 255 / 0.7);
+}
+
+.site-item[aria-pressed='true'] .site-frame {
+  stroke: var(--sun);
+}
+
+.site-item:focus-visible .site-frame {
+  stroke: var(--ink);
+}
+
+.site-item.blocked .site-frame {
+  fill: rgb(179 44 24 / 0.35);
+  stroke: var(--bad);
+}
+
+.site-bed .bed-soil {
+  fill: #5b4030;
+  fill-rule: evenodd;
+  stroke: #a57c52;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.site-bed.pot .bed-soil {
+  stroke: #b8683f;
+}
+
+.site-bed text {
+  fill: #fff;
+  stroke: #33241a;
+  stroke-width: 3px;
+  paint-order: stroke;
+  vector-effect: non-scaling-stroke;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.thing-house rect:first-child {
+  fill: #c06a4b;
+}
+
+.thing-shed rect:first-child {
+  fill: #98704a;
+}
+
+.thing-house line,
+.thing-shed line {
+  stroke: rgb(255 255 255 / 0.55);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+.thing-tree ellipse {
+  fill: rgb(46 110 52 / 0.62);
+}
+
+.thing-tree .site-crown {
+  fill: rgb(84 150 70 / 0.6);
+}
+
+.site-trunk {
+  fill: #6b4a33;
+}
+
+.thing-hedge rect:first-child {
+  fill: #3f7a3c;
+}
+
+.thing-fence rect:first-child {
+  fill: #8a7a63;
+}
+
+.thing-path rect:not(.site-frame) {
+  fill: #d8cfbd;
+}

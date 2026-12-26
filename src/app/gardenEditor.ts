@@ -12,9 +12,13 @@ import {
   replacePlanting,
   resizeProblem,
 } from '../domain/garden';
+import { withCopiedBed } from '../domain/copyBed';
 import { followCover } from '../domain/followCover';
+import { withTreeChoreDone } from '../domain/fruitTrees';
 import { withEntry, withoutEntry } from '../domain/journal';
+import type { Chore } from '../domain/chores';
 import { withOwnPlant, withoutOwnPlant } from '../domain/ownPlants';
+import { withOwnTask, withOwnTaskDone, withoutOwnTask } from '../domain/ownTasks';
 import { withDone, withNewDates, withPastDone } from '../domain/progress';
 import type { Task } from '../domain/season';
 import { regionInYear } from '../domain/seasonReports';
@@ -26,8 +30,11 @@ import type {
   GardenSite,
   JournalEntry,
   OwnPlant,
+  OwnTask,
   Planting,
+  SeedPacket,
 } from '../domain/types';
+import { withSeedPacket, withoutSeedPacket } from '../domain/seeds';
 import { countedText, taskText } from '../ui/wording';
 import { today } from './clock';
 import { EXAMPLE_GARDEN, EXAMPLE_YEAR } from './exampleGarden';
@@ -89,9 +96,14 @@ export class GardenEditor {
   }
 
   /** Hakt eine Aufgabe ab, bei mehreren gleichen Pflanzungen für alle zusammen. */
-  setDone(task: Task, done: boolean): void {
-    const plantings = task.plantings.map((planting) => withDone(planting, task, done));
-    this.commit(plantings.reduce(replacePlanting, this.store.state.garden));
+  setDone(task: Chore, done: boolean): void {
+    const { garden } = this.store.state;
+    if (task.kind === 'own') this.commit(withOwnTask(garden, withOwnTaskDone(task, done)));
+    else if (task.kind === 'tree') this.commit(withTreeChoreDone(garden, task, done));
+    else {
+      const plantings = task.plantings.map((planting) => withDone(planting, task, done));
+      this.commit(plantings.reduce(replacePlanting, garden));
+    }
     if (done) this.announce(`Erledigt: ${taskText(task)}.`, { undo: true });
   }
 
@@ -176,6 +188,14 @@ export class GardenEditor {
     this.announce(`Geändert. ${count} jetzt zum neuen Schutz.`, { undo: true });
   }
 
+  /** Stellt ein gleiches Beet daneben, mit allem, was darin wächst. */
+  copyBed(bed: Bed): void {
+    const { garden, region } = this.store.state;
+    const copy = { ...bed, id: createId(), name: unusedName(bed.name, garden.beds) };
+    this.commit(withCopiedBed({ garden, bed, copy, today: today(), region, createId }), { bedId: copy.id });
+    this.announce(`„${copy.name}“ angelegt, bepflanzt wie „${bed.name}“.`, { undo: true });
+  }
+
   removeBed(bed: Bed): void {
     const remaining = removeBed(this.store.state.garden, bed.id);
     if (remaining.beds.length === 0) {
@@ -223,6 +243,29 @@ export class GardenEditor {
   removeEntry(entry: JournalEntry): void {
     this.commit(withoutEntry(this.store.state.garden, entry.id));
     this.announce('Eintrag gelöscht.', { undo: true });
+  }
+
+  /** Legt eine eigene Aufgabe an oder ersetzt sie. */
+  saveOwnTask(task: OwnTask): void {
+    this.commit(withOwnTask(this.store.state.garden, task));
+    const first = formatDayIn(task.day, yearOf(today()));
+    this.announce(`Gespeichert, zum ersten Mal am ${first}.`, { undo: true });
+  }
+
+  removeOwnTask({ id }: OwnTask): void {
+    this.commit(withoutOwnTask(this.store.state.garden, id));
+    this.announce('Aufgabe gelöscht.', { undo: true });
+  }
+
+  /** Trägt eine Tüte Samen ein oder ersetzt sie. */
+  saveSeedPacket(packet: SeedPacket): void {
+    this.commit(withSeedPacket(this.store.state.garden, packet));
+    this.announce(`Samen eingetragen: ${plantById(packet.plantId).name}.`, { undo: true });
+  }
+
+  removeSeedPacket({ id, plantId }: SeedPacket): void {
+    this.commit(withoutSeedPacket(this.store.state.garden, id));
+    this.announce(`Samen gelöscht: ${plantById(plantId).name}.`, { undo: true });
   }
 
   /** Legt eine eigene Pflanze an oder ersetzt eine. Die gewählte Stelle im Beet bleibt gewählt. */

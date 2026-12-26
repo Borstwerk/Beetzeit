@@ -3,7 +3,7 @@ import { OPEN_END, toDate, yearOf } from '../src/domain/calendar';
 import { GERMANY } from '../src/domain/region';
 import { standsOn } from '../src/domain/season';
 import { pictureDays, tasksByMonth } from '../src/domain/yearPlan';
-import { aPlanting, on } from './builders';
+import { BED, aGarden, aPlanting, on } from './builders';
 
 const radish = aPlanting({ plantId: 'radieschen', from: on(20, 3), to: on(8, 5) });
 const tomato = aPlanting();
@@ -31,7 +31,7 @@ describe('Bilder für den Beetplan', () => {
 
 describe('Gartenkalender', () => {
   it('ordnet jede Aufgabe ihrem Monat zu und lässt leere Monate weg', () => {
-    const months = tasksByMonth([tomato], 2027, GERMANY);
+    const months = tasksByMonth(aGarden(tomato), [BED], 2027, GERMANY);
     expect(months.map(({ month }) => month)).toEqual([5, 7, 10]);
     for (const { month, tasks } of months) {
       for (const { day } of tasks) expect(toDate(day)).toMatchObject({ month, year: 2027 });
@@ -40,7 +40,7 @@ describe('Gartenkalender', () => {
 
   it('führt keine Blüte auf, denn dabei ist nichts zu tun', () => {
     const marigold = aPlanting({ plantId: 'ringelblume', from: on(15, 4), to: on(20, 9) });
-    const kinds = tasksByMonth([marigold], 2027, GERMANY).flatMap(({ tasks }) =>
+    const kinds = tasksByMonth(aGarden(marigold), [BED], 2027, GERMANY).flatMap(({ tasks }) =>
       tasks.map(({ kind }) => kind),
     );
     expect(kinds).not.toContain('bloom');

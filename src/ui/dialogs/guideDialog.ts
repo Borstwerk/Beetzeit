@@ -1,34 +1,46 @@
 import { formatDay, formatDayIn, yearOf } from '../../domain/calendar';
 import type { CatchUp } from '../../domain/catchUp';
-import { guideFor } from '../../domain/guide';
+import { isTreeChoreDone, type TreeChore } from '../../domain/fruitTrees';
+import { guideFor, treeGuide, type Guide } from '../../domain/guide';
 import type { Task } from '../../domain/season';
-import type { Bed, GardenDay, Planting, SeasonEventKind } from '../../domain/types';
-import { catchUpAdvice, catchUpNote } from '../catchUpText';
+import type { Bed, GardenDay, Planting, SeasonEventKind, TreeWork } from '../../domain/types';
+import { catchUpAdvice, catchUpNote, treeCatchUp } from '../catchUpText';
 import { button, h } from '../dom';
 import { sourceList } from '../sources';
 import { taskText } from '../wording';
 import { openDialog } from './dialog';
+import { dialogActions } from './formParts';
 
 const START_TIMING = (day: string): string => `Geplant für den ${day}. Ein paar Tage später ist auch gut.`;
+
+const CARE_TIMING = (day: string): string => `Etwa ab dem ${day}. Auf ein paar Tage kommt es nicht an.`;
 
 /** Termine sind Richtwerte. Was am Ende zählt, steht gleich daneben. */
 const TIMING: Readonly<Record<SeasonEventKind, (day: string) => string>> = {
   sow: START_TIMING,
   plantOut: START_TIMING,
   harvest: (day) => `Etwa ab dem ${day}. Entscheidend ist, wie die Pflanze aussieht.`,
+  cut: CARE_TIMING,
+  feed: CARE_TIMING,
+  protect: CARE_TIMING,
   bloom: (day) => `Etwa ab dem ${day}.`,
   clear: (day) =>
     `Geplant für den ${day}. Trägt die Pflanze noch gut, lass sie stehen, bis du den Platz brauchst.`,
 };
 
+const TREE_TIMING: Readonly<Record<TreeWork, (day: string) => string>> = {
+  ...TIMING,
+  harvest: (day) => `Etwa ab dem ${day}. Entscheidend ist, wie die Früchte aussehen.`,
+};
+
 /** Verpasst, und was sich daran noch ändern lässt. */
-export interface Missed {
+interface Missed {
   readonly catchUp: CatchUp;
   readonly today: GardenDay;
 }
 
 /** Stelle im Beet zeigen, neuen Termin setzen oder die Pflanze aus dem Plan nehmen. */
-export type GuideAnswer = 'show' | 'restart' | 'remove';
+type GuideAnswer = 'show' | 'restart' | 'remove';
 
 /** Erklärt eine Aufgabe und bei Verpasstem, ob sie noch geht. */
 export function openGuideDialog(
@@ -37,20 +49,11 @@ export function openGuideDialog(
   missed: Missed | undefined,
 ): Promise<GuideAnswer | undefined> {
   return openDialog<GuideAnswer>(taskText(task), (close) => [
-    // Ohne eigenes Ziel spränge der Fokus auf den ersten Link weit unten und nähme die Ansicht mit.
-    h(
-      'p',
-      { class: 'timing', attributes: { tabindex: '-1', autofocus: '' } },
-      missed
-        ? `War für den ${formatDayIn(task.day, yearOf(missed.today))} geplant.`
-        : TIMING[task.kind](formatDay(task.day)),
-    ),
+    timing(missed ? missedText(task.day, missed) : TIMING[task.kind](formatDay(task.day))),
     ...(missed ? [missedNote(missed, close)] : []),
     // Wofür es zu spät ist, braucht niemand mehr eine Anleitung.
-    ...(missed && isTooLate(missed) ? [] : instructions(atNewDate(task, missed), bed)),
-    h(
-      'div',
-      { class: 'dialog-actions' },
+    ...(missed && isTooLate(missed) ? [] : instructions(guideFor(atNewDate(task, missed), bed))),
+    dialogActions(
       button('Im Beet zeigen', 'plain-button', () => {
         close('show');
       }),
@@ -61,8 +64,33 @@ export function openGuideDialog(
   ]);
 }
 
-function instructions(task: Task, bed: Bed): HTMLElement[] {
-  const { needs, steps, caution, sources } = guideFor(task, bed);
+/** Erklärt eine Arbeit an einem Obstbaum. */
+export function openTreeGuideDialog(chore: TreeChore, today: GardenDay): Promise<undefined> {
+  const { day, work } = chore;
+  const isMissed = day < today && today <= chore.until && !isTreeChoreDone(chore);
+  const missed = isMissed ? { catchUp: treeCatchUp(chore), today } : undefined;
+  return openDialog<undefined>(taskText(chore), (close) => [
+    timing(missed ? missedText(day, missed) : TREE_TIMING[work](formatDay(day))),
+    ...(missed ? [h('p', { class: 'note note-good' }, catchUpAdvice(missed.catchUp, today))] : []),
+    ...instructions(treeGuide(chore)),
+    dialogActions(
+      button('Alles klar', 'primary-button', () => {
+        close();
+      }),
+    ),
+  ]);
+}
+
+/** Ohne eigenes Ziel spränge der Fokus auf den ersten Link weit unten und nähme die Ansicht mit. */
+function timing(text: string): HTMLElement {
+  return h('p', { class: 'timing', attributes: { tabindex: '-1', autofocus: '' } }, text);
+}
+
+function missedText(day: GardenDay, { today }: Missed): string {
+  return `War für den ${formatDayIn(day, yearOf(today))} geplant.`;
+}
+
+function instructions({ needs, steps, caution, sources }: Guide): HTMLElement[] {
   return [
     ...(needs.length > 0
       ? [
