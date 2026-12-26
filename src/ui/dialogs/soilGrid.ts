@@ -1,7 +1,7 @@
 import { isSoil, type BedGround } from '../../domain/bedShape';
-import type { StoneFields } from '../../domain/types';
 import { bedDrawing } from '../bedDrawing';
 import { button, h } from '../dom';
+import type { StoneBorder } from './edgeSelect';
 import { cellUnder, handleArrowKeys, keepOneCellReachable, type GridCell } from '../gridKeys';
 
 type Cell = Pick<GridCell, 'x' | 'y'>;
@@ -16,7 +16,7 @@ interface SoilGrid {
   readonly element: HTMLElement;
   /** Ein Zug mit Finger oder Maus ist gerade im Gang. */
   readonly isPainting: boolean;
-  draw(ground: BedGround, stoneFields: StoneFields | undefined): void;
+  draw(ground: BedGround, stones: StoneBorder): void;
 }
 
 /** Das Beet von oben, Feld für Feld zu malen oder zu radieren. Erst `draw` füllt es. */
@@ -43,10 +43,10 @@ export function createSoilGrid({ onPaint, onStrokeEnd }: PaintHandlers): SoilGri
     get isPainting() {
       return stroke.isActive();
     },
-    draw(next, stoneFields) {
+    draw(next, stones) {
       const isResized = next.cols !== ground.cols || next.rows !== ground.rows;
       ground = next;
-      const drawing = bedDrawing({ ...ground, ...(stoneFields ? { stoneFields } : {}) });
+      const drawing = bedDrawing({ ...ground, ...stones });
       if (isResized) {
         element.style.setProperty('--cols', String(ground.cols));
         element.style.setProperty('--rows', String(ground.rows));

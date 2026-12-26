@@ -16,6 +16,7 @@ import type { Region } from '../../domain/region';
 import type { Bed, GardenDay, Plant, Planting } from '../../domain/types';
 import { noise, plantSpots } from '../layout';
 import type { VisiblePlants } from '../life/surroundings';
+import { keepInRings } from '../stoneSoil';
 import type { PlantBlueprint } from './blueprint';
 import { buildPlant } from './builders';
 
@@ -67,7 +68,7 @@ export class PlantingModel {
     const { form, heightCm, spreadCm, foliage, accent } = this.plant.growth;
     this.blueprint = buildPlant(form, { height: heightCm / 100, spread: spreadCm / 100, foliage, accent });
     this.freshColors = Array.from(this.blueprint.foliage.getAttribute('color').array);
-    this.spots = plantSpots(bed, planting.area, this.plant.spacing).map(toSpot);
+    this.spots = plantSpots(bed, planting.area, this.plant.spacing).map(keepInRings(bed)).map(toSpot);
 
     this.foliage = this.addMesh(this.blueprint.foliage, this.spots.length);
     this.produce = this.blueprint.produce

@@ -73,8 +73,12 @@
   font-weight: 700;
 }
 
-.print-soil path {
+.print-soil .bed-soil,
+.print-soil .stone-round {
   fill: #f7f1ea;
+}
+
+.print-soil .bed-soil {
   fill-rule: evenodd;
   stroke: #a57c52;
   stroke-width: 2px;

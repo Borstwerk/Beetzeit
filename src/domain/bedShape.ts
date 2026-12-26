@@ -32,6 +32,12 @@ export function isSoil({ cols, rows, soil }: BedGround, x: number, y: number): b
   return soil === undefined || soil[y]?.[x] === SOIL;
 }
 
+/** Hört die Erde höchstens `reach` Felder entfernt auf, auch schräg? */
+export function isNearEdge(ground: BedGround, { x, y }: { x: number; y: number }, reach: number): boolean {
+  const steps = Array.from({ length: 2 * reach + 1 }, (_, i) => i - reach);
+  return steps.some((dx) => steps.some((dy) => !isSoil(ground, x + dx, y + dy)));
+}
+
 export function soilCells(ground: BedGround): { readonly x: number; readonly y: number }[] {
   return Array.from({ length: ground.cols * ground.rows }, (_, i) => ({
     x: i % ground.cols,

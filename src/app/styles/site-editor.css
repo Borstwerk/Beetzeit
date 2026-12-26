@@ -92,7 +92,7 @@
   stroke: var(--bad);
 }
 
-.site-bed path {
+.site-bed .bed-soil {
   fill: #5b4030;
   fill-rule: evenodd;
   stroke: #a57c52;
@@ -101,7 +101,7 @@
   vector-effect: non-scaling-stroke;
 }
 
-.site-bed.pot path {
+.site-bed.pot .bed-soil {
   stroke: #b8683f;
 }
 

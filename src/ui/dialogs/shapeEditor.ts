@@ -11,10 +11,11 @@ import {
   type BedShape,
   type ShapeChoice,
 } from '../../domain/bedShape';
-import type { Bed, StoneFields } from '../../domain/types';
+import type { Bed } from '../../domain/types';
 import { bedDrawing } from '../bedDrawing';
 import { button, h } from '../dom';
 import { SHAPE_LABEL } from '../wording';
+import type { StoneBorder } from './edgeSelect';
 import { createSoilGrid } from './soilGrid';
 
 interface ShapeEditor {
@@ -22,7 +23,7 @@ interface ShapeEditor {
   readonly ground: BedGround;
   readonly resize: (size: Pick<Bed, 'cols' | 'rows'>) => void;
   /** Zeichnet Pflanzsteine ein oder nimmt sie wieder weg. */
-  readonly showStones: (fields: StoneFields | undefined) => void;
+  readonly showStones: (stones: StoneBorder) => void;
 }
 
 const ICON_SIZE = { cols: 8, rows: 6 };
@@ -36,7 +37,7 @@ export function createShapeEditor(initial: BedGround): ShapeEditor {
   let ground = initial;
   /** `undefined`, sobald die Form von Hand geändert ist. */
   let choice: ShapeChoice | undefined = recognizeShape(initial);
-  let stoneFields: StoneFields | undefined;
+  let stones: StoneBorder = {};
 
   const show = (next: BedGround, nextChoice: ShapeChoice | undefined): void => {
     ground = next;
@@ -65,7 +66,7 @@ export function createShapeEditor(initial: BedGround): ShapeEditor {
     onStrokeEnd: showAdvice,
   });
   const draw = (): void => {
-    grid.draw(ground, stoneFields);
+    grid.draw(ground, stones);
     templates.mark(choice?.shape);
     turnButton.disabled = !choice || nextTurn(ground, choice).turns === choice.turns;
     // Mitten im Strich bliebe das Raster sonst nicht unter dem Finger, weil der Text Platz braucht.
@@ -81,8 +82,8 @@ export function createShapeEditor(initial: BedGround): ShapeEditor {
     resize: (size) => {
       show(choice ? shapedGround(size, choice) : resizedGround(ground, size), choice);
     },
-    showStones: (fields) => {
-      stoneFields = fields;
+    showStones: (next) => {
+      stones = next;
       draw();
     },
   };

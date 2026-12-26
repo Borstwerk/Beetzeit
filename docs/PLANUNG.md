@@ -91,6 +91,7 @@ Dienstes schon verbraucht. Kostenlos ist er nur ohne Werbung und Verkauf.
 
 ## Schon erledigt
 
+- [x] Fünf Sorten Pflanzsteine: schmal, mit Strebe wie eine 8, groß, rund und halbrund (26. Dezember 2026)
 - [x] Hochbeete mit Rand aus Pflanzsteinen, ringsum und mit Reihen quer durchs Beet (26. Dezember 2026)
 
 ## Bewusst nicht dabei

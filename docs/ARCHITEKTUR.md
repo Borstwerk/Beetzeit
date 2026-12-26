@@ -51,8 +51,12 @@ dadurch lesbar.
 **Pflanzsteine sind eine Zahl, kein zweites Raster.** Gespeichert wird nur, in wie viele Felder sie die Erde teilen
 (`stoneFields`). Wo sie liegen, rechnet `plantingStones.ts` aus der Beetform aus: am Rand und in Reihen quer zur längeren
 Seite. Ändert sich Größe oder Form, stimmen sie deshalb von selbst. Eine Pflanzung liegt ganz im Stein oder ganz daneben,
-das prüft `fitsInBed` für alle. In den Stein darf, was mit 20 cm Erde und wenig Nahrung auskommt und kein ganzes Feld für
+das prüft `fitsInBed` für alle. In den Stein darf, was mit 20 oder 25 cm Erde und wenig Nahrung auskommt und kein ganzes Feld für
 sich braucht. Der Planer setzt Kräuter und Blumen lieber dorthin und Gemüse lieber daneben.
+
+Die Sorte (`stoneKind`) ändert nur Tiefe und Aussehen: Schmale Steine sind ein Feld tief, große, runde und halbrunde zwei.
+Geht die Länge nicht auf, füllen kleinere Steine den Rest. Zwischen runden Steinen reicht die Erde bis zur halben Tiefe
+(`soilOutline`), und Pflanzen rücken aus den Ecken der Felder in den Ring (`stoneSoil.ts`).
 
 **Ein Topf ist ein Beet mit drei Eigenheiten.** Er heißt `kind: 'pot'` und nutzt sonst alles, was Beete schon können. Seine
 Erde wird jedes Jahr erneuert, deshalb entfällt die Anbaupause (`soilIssues` in `rotation.ts`). Große Pflanzen wachsen
@@ -260,7 +264,8 @@ der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZE
   im Gartenplan, nicht im Beet: Sie haben Termine und Früchte, aber Beetzeit prüft nicht, ob ihr Platz passt.
 - Runde Beete werden beim Planen in 25-cm-Feldern angenähert. Am Rand bleibt dadurch etwas Erde ungenutzt, gezeichnet
   ist der Rand rund 10 cm weiter außen als eingegeben.
-- Pflanzsteine zählen wie alles andere in 25-cm-Feldern. Ein Beet von 154 × 506 cm wird als 150 × 525 cm eingetragen.
+- Pflanzsteine zählen wie alles andere in 25-cm-Feldern. Große (60 × 40 cm) und halbrunde (40 × 35 cm) werden deshalb als
+  50 × 50 cm gerechnet, zwischen den Steinen ist in echt also etwas mehr Platz als im Plan. Ein Beet von 154 × 506 cm wird als 150 × 525 cm eingetragen.
   Welche Pflanzen in einen Stein passen, folgt aus Erdtiefe und Nährstoffbedarf, eine eigene Quelle dafür gibt es nicht.
 - Auch Töpfe rechnen in 25-cm-Feldern. Ein Topf von 30 bis 50 cm zählt als 50 × 50 cm. Bei kleinen Pflanzen nennt
   Beetzeit dadurch eher zu viele Stück für einen kleinen Topf.

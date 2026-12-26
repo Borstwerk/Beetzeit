@@ -7,12 +7,13 @@ import {
   MeshStandardMaterial,
   PlaneGeometry,
 } from 'three';
-import { bedOutline, isInside, type Corner, type Loop } from '../domain/bedOutline';
+import { soilOutline, type Corner, type Loop } from '../domain/bedOutline';
 import type { Bed } from '../domain/types';
 import { bedSlab } from './bedSlab';
 import { CELL, noise, soilLevel } from './layout';
 import { createPotShell } from './potShell';
 import { createStones } from './stoneBorder';
+import { soilTest } from './stoneSoil';
 
 const PLANK_COUNT = 3;
 const PLANK_THICKNESS = 0.035;
@@ -23,12 +24,10 @@ const RIM = 0.04;
 /** Runde Beete ragen etwas über das Raster hinaus, in Feldern. */
 const OVERHANG = 0.5;
 const CRUMBS_PER_CELL = 10;
-/** So weit bleibt die Erde hinter der Außenseite von Pflanzsteinen zurück, in Feldern. */
-const STONE_MARGIN = 0.12;
 
 /** Hochbeet aus Brettern oder Pflanzsteinen, ein Beet am Boden oder ein Topf, jeweils mit Erde. */
 export function createBedModel(bed: Bed): Group {
-  const outline = bedOutline(bed);
+  const outline = soilOutline(bed);
   const group = new Group();
   const level = soilLevel(bed);
   const inMetres = outline.map((loop) =>
@@ -187,15 +186,11 @@ function trianglesInside(geometry: PlaneGeometry, bed: Bed, outline: readonly Lo
   const position = geometry.getAttribute('position');
   const all = Array.from(geometry.getIndex()?.array ?? []);
   const triangles = Array.from({ length: all.length / 3 }, (_, i) => all.slice(i * 3, i * 3 + 3));
+  const isSoilAt = soilTest(bed, outline);
   const isWithin = (corners: readonly number[]): boolean => {
     const x = corners.reduce((sum, corner) => sum + position.getX(corner), 0) / 3;
     const z = corners.reduce((sum, corner) => sum + position.getZ(corner), 0) / 3;
-    const margin = bed.stoneFields ? STONE_MARGIN : 0;
-    return [-margin, margin].every((dx) =>
-      [-margin, margin].every((dy) =>
-        isInside(outline, x / CELL + bed.cols / 2 + dx, z / CELL + bed.rows / 2 + dy),
-      ),
-    );
+    return isSoilAt(x / CELL + bed.cols / 2, z / CELL + bed.rows / 2);
   };
   return triangles.filter(isWithin).flat();
 }

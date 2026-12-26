@@ -22,6 +22,11 @@
   font-weight: 400;
 }
 
+.edge-fields {
+  display: grid;
+  gap: 16px;
+}
+
 .field-row {
   display: grid;
   grid-template-columns: 1fr 1fr;

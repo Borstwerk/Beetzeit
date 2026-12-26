@@ -18,7 +18,8 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
   Finger auf. Der Planer hält sich daran: Gepflanzt wird nur, wo Erde ist, und über einen Weg hinweg gibt es keine
   Nachbarn.
 - **Rand aus Pflanzsteinen.** Ist dein Hochbeet aus hohlen Pflanzsteinen gebaut, plant Beetzeit sie mit ein: ringsum und
-  auf Wunsch mit Reihen quer durchs Beet. In die Steine kommen Kräuter, Salat und Blumen, alles Größere wächst daneben.
+  auf Wunsch mit Reihen quer durchs Beet. Fünf Sorten stehen zur Wahl: schmal mit einer Öffnung oder mit Strebe wie eine
+  8, groß und eckig, rund und halbrund. In die Steine kommen Kräuter, Salat und Blumen, alles Größere wächst daneben.
 - **Töpfe und flache Erde.** Auch Balkonkasten, Eimer und Kübel lassen sich bepflanzen. Du gibst an, wie tief die Erde
   ist, und Beetzeit schlägt nur vor, was darin wächst: im 15-cm-Kasten Salat und Radieschen, aber keine Tomate.
 - **Der ganze Balkon in einem Bild.** Mehrere Töpfe stehen zusammen auf einer Terrasse, jeder mit seinem Namen. Tippe

@@ -48,7 +48,13 @@ describe('Sicherung', () => {
   });
 
   it('merkt sich einen Rand aus Pflanzsteinen', () => {
-    const garden = { beds: [{ ...BED, stoneFields: 2 } satisfies Bed], plantings: [] };
+    const garden = {
+      beds: [
+        { ...BED, stoneFields: 2 },
+        { ...BED, id: 'rund', stoneFields: 1, stoneKind: 'round' },
+      ] satisfies Bed[],
+      plantings: [],
+    };
     expect(readGarden(writeGarden(garden))).toEqual(garden);
   });
 
@@ -72,6 +78,7 @@ describe('Sicherung', () => {
     ['Form mit fremden Zeichen', withSoil(['#######?', ...FULL_ROWS]), 'beschädigt'],
     ['Form ganz ohne Erde', withSoil(Array<string>(4).fill('........')), 'beschädigt'],
     ['unbekannte Tiefe', firstBed({ depthCm: 17 }), 'beschädigt'],
+    ['unbekannte Pflanzsteine', firstBed({ stoneFields: 1, stoneKind: 'oval' }), 'beschädigt'],
     ['unmögliche Zahl an Steinreihen', firstBed({ stoneFields: 9 }), 'beschädigt'],
     ['krumme Maße', firstPlanting({ area: { x: 0.5, y: 0, w: 1, h: 1 } }), 'beschädigt'],
     ['unbekannte Aufgabe', firstPlanting({ done: [{ kind: 'gießen', year: 2027 }] }), 'beschädigt'],

@@ -152,6 +152,9 @@ export type ShallowDepth = 15 | 20 | 30 | 40;
 /** In wie viele Felder Pflanzsteine die Erde eines Beets teilen. */
 export type StoneFields = 1 | 2 | 3 | 4;
 
+/** Pflanzsteine, die anders aussehen als der schmale, eckige mit einer Öffnung. `divided` hat innen eine Strebe. */
+export type StoneKind = 'divided' | 'large' | 'round' | 'halfRound';
+
 export interface Bed {
   readonly id: string;
   readonly name: string;
@@ -167,6 +170,8 @@ export interface Bed {
   readonly depthCm?: ShallowDepth;
   /** Fehlt, wenn der Rand nicht aus Pflanzsteinen besteht. */
   readonly stoneFields?: StoneFields;
+  /** Fehlt ohne Pflanzsteine und bei schmalen, eckigen mit einer Öffnung. */
+  readonly stoneKind?: StoneKind;
   /** Fehlt, wenn das Beet im Freien liegt. */
   readonly cover?: BedCover;
 }

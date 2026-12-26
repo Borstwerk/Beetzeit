@@ -1,11 +1,11 @@
 import type { BedGround } from '../../domain/bedShape';
 import { MAX_BED } from '../../domain/garden';
 import { hasRoomForStones } from '../../domain/plantingStones';
-import type { Bed, BedKind, StoneFields } from '../../domain/types';
+import type { Bed, BedKind } from '../../domain/types';
 import { button, h } from '../dom';
 import { createCoverField, createDepthField, createKindField, createSizeFields } from './bedFields';
 import { openDialog } from './dialog';
-import { createEdgeSelect } from './edgeSelect';
+import { createEdgeSelect, type StoneBorder } from './edgeSelect';
 import { closeButton, dialogActions, dialogForm, field, problemLine, submitButton } from './formParts';
 import { USUAL_POT, createPotSizes, type BedSize } from './potSizes';
 import { createShapeEditor, hasSoil } from './shapeEditor';
@@ -65,24 +65,23 @@ interface BedFields {
 
 /** Alle Felder des Dialogs. Welche davon zu sehen sind, hängt von der Art des Beets ab. */
 function createBedFields(bed: Bed | undefined): BedFields {
-  const { name, kind: firstKind, depthCm, stoneFields, cover: firstCover, ...ground } = bed ?? NEW_BED;
+  const initial = bed ?? NEW_BED;
   const nameInput = h('input', {
-    attributes: { value: name, maxlength: '60', placeholder: 'zum Beispiel Beet am Zaun' },
+    attributes: { value: initial.name, maxlength: '60', placeholder: 'zum Beispiel Beet am Zaun' },
   });
-  const kind = createKindField(firstKind, (chosen) => {
+  const kind = createKindField(initial.kind, (chosen) => {
     // Ein Topf fängt klein an. Ein vorhandenes Beet behält dagegen seine Größe.
     if (!bed) applySize(chosen === 'pot' ? USUAL_POT : NEW_BED);
     showKind();
   });
-  const depth = createDepthField(depthCm);
-  const cover = createCoverField(firstCover);
-  const shape = createShapeEditor(ground);
-  const size = createSizeFields(ground, MAX_BED, shape.resize);
-  const edge = createEdgeSelect(stoneFields, () => {
-    shape.showStones(edge.stoneFields);
+  const depth = createDepthField(initial.depthCm);
+  const cover = createCoverField(initial.cover);
+  const shape = createShapeEditor(groundOf(initial));
+  const size = createSizeFields(initial, MAX_BED, shape.resize);
+  const edge = createEdgeSelect(initial, () => {
+    shape.showStones(edge.stones);
   });
-  const chosenStones = (): StoneFields | undefined =>
-    kind.value() === 'raised' ? edge.stoneFields : undefined;
+  const chosenStones = (): StoneBorder => (kind.value() === 'raised' ? edge.stones : {});
   const applySize = (chosen: BedSize): void => {
     size.show(chosen);
     depth.show(chosen.depthCm);
@@ -119,10 +118,14 @@ function createBedFields(bed: Bed | undefined): BedFields {
         kind: kind.value(),
         ground: shape.ground,
         depthCm: depth.value(),
-        stoneFields: chosenStones(),
+        stones: chosenStones(),
         cover: cover.value(),
       }),
   };
+}
+
+function groundOf({ cols, rows, soil }: BedDetails): BedGround {
+  return { cols, rows, ...(soil && { soil }) };
 }
 
 interface Entered {
@@ -130,19 +133,19 @@ interface Entered {
   readonly kind: BedKind;
   readonly ground: BedGround;
   readonly depthCm: Bed['depthCm'] | undefined;
-  readonly stoneFields: StoneFields | undefined;
+  readonly stones: StoneBorder;
   readonly cover: Bed['cover'] | undefined;
 }
 
 /** Lässt weg, was zu dieser Art von Beet nicht passt. */
-function detailsOf({ name, kind, ground, depthCm, stoneFields, cover }: Entered): BedDetails {
+function detailsOf({ name, kind, ground, depthCm, stones, cover }: Entered): BedDetails {
   const { cols, rows } = ground;
   return {
     name: name || DEFAULT_NAME[kind],
     kind,
     ...(kind === 'pot' ? { cols, rows } : ground),
     ...(depthCm && kind !== 'ground' ? { depthCm } : {}),
-    ...(stoneFields ? { stoneFields } : {}),
+    ...stones,
     ...(cover && kind !== 'pot' ? { cover } : {}),
   };
 }
@@ -151,7 +154,7 @@ function detailsOf({ name, kind, ground, depthCm, stoneFields, cover }: Entered)
 function groundProblem(details: BedDetails): string | undefined {
   if (!hasSoil(details)) return 'Lass mindestens ein Feld Erde übrig.';
   if (details.stoneFields && !hasRoomForStones(details)) {
-    return 'Zwischen den Pflanzsteinen bleibt keine Erde übrig. Nimm weniger Reihen oder ein größeres Beet.';
+    return 'Zwischen den Pflanzsteinen bleibt keine Erde übrig. Nimm weniger Reihen, schmalere Steine oder ein größeres Beet.';
   }
   return undefined;
 }
