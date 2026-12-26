@@ -335,4 +335,16 @@ export const SOURCES: Readonly<Record<string, Source>> = {
     title: 'Ratgeber „Aprikosenbaum“, Gartenjournal',
     url: 'https://www.gartenjournal.net/aprikosenbaum',
   },
+  'ucanr-samen': {
+    title: '„Seed Viability Chart“, University of California Master Gardeners, Nevada County',
+    url: 'https://ucanr.edu/sites/ucmgnevada/files/403269.pdf',
+  },
+  'gartenfreunde-samen': {
+    title: '„So lange sind Gemüsesamen haltbar“, Bundesverband der Kleingartenvereine, 2020',
+    url: 'https://www.gartenfreunde.de/gartenpraxis/gut-zu-wissen/so-lange-sind-gemuesesamen-haltbar/',
+  },
+  'oekotest-samen': {
+    title: '„Kann ich Samen vom Vorjahr noch verwenden?“, Öko-Test',
+    url: 'https://www.oekotest.de/bauen-wohnen/Keimprobe-Kann-ich-Samen-vom-Vorjahr-noch-verwenden_13595_1.html',
+  },
 };

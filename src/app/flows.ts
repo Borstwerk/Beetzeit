@@ -17,6 +17,7 @@ import { createRegionChoice } from './regionChoice';
 import { createReminding } from './reminding';
 import { createRepeating } from './repeating';
 import { createReporting } from './reporting';
+import { createSeedKeeping } from './seedKeeping';
 import type { Store } from './state';
 
 export interface Flows {
@@ -45,17 +46,15 @@ export function createFlows(
   const reporting = createReporting(store, editor, announce);
 
   return {
-    openGarden: createGardenMenu(store, editor, { beds, ownPlants, backups, arrangeGarden }),
+    openGarden: createGardenMenu(store, editor, {
+      beds,
+      ownPlants,
+      backups,
+      arrangeGarden,
+      openSeeds: createSeedKeeping(store, editor),
+    }),
     panelActions: {
-      onSelect: navigation.select,
-      onSelectBed: navigation.openBed,
-      onMove: navigation.setMoving,
-      onCancelPick: () => {
-        navigation.select();
-      },
-      onShowSoil: () => {
-        navigation.changeView('soil');
-      },
+      ...navigating(navigation),
       onChangeHour: (hour) => {
         store.update({ hour });
       },
@@ -83,6 +82,23 @@ export function createFlows(
       onChooseRegion: createRegionChoice(store, announce),
       onConfirmSeason: reporting.confirm,
       onForgetSeason: reporting.forgetLast,
+    },
+  };
+}
+
+/** Was nur ändert, was zu sehen ist. */
+function navigating(
+  navigation: Navigation,
+): Pick<PanelActions, 'onSelect' | 'onSelectBed' | 'onMove' | 'onCancelPick' | 'onShowSoil'> {
+  return {
+    onSelect: navigation.select,
+    onSelectBed: navigation.openBed,
+    onMove: navigation.setMoving,
+    onCancelPick: () => {
+      navigation.select();
+    },
+    onShowSoil: () => {
+      navigation.changeView('soil');
     },
   };
 }

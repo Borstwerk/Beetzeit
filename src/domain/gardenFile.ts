@@ -17,6 +17,7 @@ import { journalOf } from './journal';
 import { ownTasksOf } from './ownTasks';
 import { ownPlantsOf, withOwnPlant } from './ownPlants';
 import { MAX_BED, fitsInBed, isOpenEnded } from './garden';
+import { seedPacketsOf } from './seeds';
 import { STONE_FIELDS } from './plantingStones';
 import { MAX_THINGS, THING_KINDS, isInside } from './site';
 import { SHALLOW_DEPTHS } from './soilDepth';
@@ -37,6 +38,7 @@ import type {
   Planting,
   Repeat,
   SeasonEventKind,
+  SeedPacket,
   ShallowDepth,
   StoneFields,
   SiteThing,
@@ -72,6 +74,7 @@ const MAX_HEIGHT_CM = 500;
 const MAX_DAYS_TO_HARVEST = 400;
 const MAX_NOTE_LENGTH = 500;
 const MAX_TASK_LENGTH = 120;
+const MAX_SEED_PLANTS = 100_000;
 const MAX_PER_CELL = 36;
 const MAX_SIDE = 6;
 const catalogIds: ReadonlySet<string> = new Set(PLANTS.map((plant) => plant.id));
@@ -85,6 +88,7 @@ export function writeGarden(garden: Garden, photos?: Photos): string {
   const journal = journalOf(garden);
   const ownPlants = ownPlantsOf(garden);
   const ownTasks = ownTasksOf(garden);
+  const seeds = seedPacketsOf(garden);
   const { site } = garden;
   const file = {
     format: FORMAT,
@@ -101,6 +105,7 @@ export function writeGarden(garden: Garden, photos?: Photos): string {
       ? { journal: journal.map((entry) => ({ ...entry, day: toIsoDate(entry.day) })) }
       : {}),
     ...(ownTasks.length > 0 ? { ownTasks: ownTasks.map(writeOwnTask) } : {}),
+    ...(seeds.length > 0 ? { seeds } : {}),
     ...(photos && Object.keys(photos).length > 0 ? { photos } : {}),
   };
   return JSON.stringify(file, null, 1);
@@ -129,7 +134,13 @@ export function readGarden(text: string): Garden {
   });
   const journal = readOptional(file.journal, (entry) => readJournalEntry(entry, bedsById, known));
   const ownTasks = readOptional(file.ownTasks, (entry) => readOwnTask(entry, bedsById));
-  return { ...garden, ...(journal ? { journal } : {}), ...(ownTasks ? { ownTasks } : {}) };
+  const seeds = readOptional(file.seeds, (entry) => readSeedPacket(entry, known));
+  return {
+    ...garden,
+    ...(journal ? { journal } : {}),
+    ...(ownTasks ? { ownTasks } : {}),
+    ...(seeds ? { seeds } : {}),
+  };
 }
 
 /** Liste, die in Sicherungen älterer Versionen fehlt. */
@@ -166,6 +177,16 @@ function readOwnTask(entry: unknown, beds: ReadonlyMap<string, Bed>): OwnTask {
     ...(until === undefined ? {} : { until: asDay(until) }),
     ...(bedId === undefined ? {} : { bedId: asText(bedId) }),
     ...(doneDays === undefined ? {} : { doneDays: asList(doneDays).map(asDay) }),
+  };
+}
+
+function readSeedPacket(entry: unknown, knownPlants: ReadonlySet<string>): SeedPacket {
+  const { id, plantId, year, plants } = asRecord(entry);
+  return {
+    id: asText(id),
+    plantId: asPlantId(plantId, knownPlants),
+    year: asCount(year, LAST_YEAR),
+    ...(plants === undefined ? {} : { plants: asCount(plants, MAX_SEED_PLANTS) }),
   };
 }
 

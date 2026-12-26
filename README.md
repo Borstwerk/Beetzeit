@@ -44,6 +44,8 @@ Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verläs
   Sie stehen in derselben Liste und lassen sich genauso abhaken.
 - **Einkaufsliste, Kalender und Beetplan auf Papier.** Beetzeit zählt zusammen, was du bis wann brauchst: Samen, junge
   Pflanzen, Stäbe und Erde für die Töpfe. Dazu kommen alle Aufgaben des Jahres zum Abhaken und jedes Beet von oben.
+- **Samenvorrat.** Trag ein, welche Samen noch im Schrank liegen. Beetzeit sagt, ob sie noch gut sind, wie du ältere
+  testest, und zieht sie von der Einkaufsliste ab.
 - **Eigene Sorten und Pflanzen.** Fehlt deine Lieblingstomate, legst du sie an: Name eintippen, ähnlichste Pflanze
   wählen, fertig. Wer mag, übernimmt Höhe, Monate und Abstand von der Samentüte.
 - **Der Garten lebt.** Im Frühling fliegen Bienen zu den Blüten, im Sommer perlen Tropfen von den Blättern, im Herbst

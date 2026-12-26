@@ -24,6 +24,7 @@ export interface PrintContent {
 
 const SHOPPING_TITLE: Readonly<Record<ShoppingKind, string>> = {
   seed: 'Samen',
+  inStock: 'Samen, die du schon hast',
   seedling: 'Junge Pflanzen',
   piece: 'Zum Einpflanzen',
   support: 'Zum Festbinden und Klettern',
@@ -31,6 +32,7 @@ const SHOPPING_TITLE: Readonly<Record<ShoppingKind, string>> = {
 };
 const SHOPPING_HINT: Partial<Readonly<Record<ShoppingKind, string>>> = {
   seed: 'Samen halten sich trocken und kühl. Du kannst alle auf einmal kaufen.',
+  inStock: 'Schau vorher nach, ob die Tüten noch voll genug sind.',
   seedling: 'Kauf sie erst kurz vor dem Tag, an dem sie in die Erde kommen.',
 };
 
@@ -146,7 +148,7 @@ export function shoppingSheet({ shopping, year }: PrintContent): HTMLElement[] {
   ];
 }
 
-function itemRow({ what, amount, day, growFrom }: ShoppingItem, year: number): HTMLElement {
+function itemRow({ what, amount, day, growFrom, hasSeeds }: ShoppingItem, year: number): HTMLElement {
   return h(
     'li',
     {},
@@ -157,7 +159,11 @@ function itemRow({ what, amount, day, growFrom }: ShoppingItem, year: number): H
       h('strong', {}, what),
       ` ${amount}`,
       growFrom !== undefined &&
-        h('span', { class: 'print-hint' }, ` oder ab ${monthName(growFrom)} selbst aus Samen ziehen`),
+        h(
+          'span',
+          { class: 'print-hint' },
+          ` oder ab ${monthName(growFrom)} selbst aus ${hasSeeds ? 'deinen ' : ''}Samen ziehen`,
+        ),
     ),
     h('span', { class: 'print-date' }, `bis ${formatDayIn(day, year)}`),
   );

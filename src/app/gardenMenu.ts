@@ -1,4 +1,5 @@
 import { ownPlantsOf } from '../domain/ownPlants';
+import { seedPacketsOf } from '../domain/seeds';
 import { openGardenDialog } from '../ui/dialogs/gardenDialog';
 import type { BackingUp } from './backingUp';
 import type { BedManaging } from './bedManaging';
@@ -13,19 +14,21 @@ interface GardenMenuFlows {
   readonly ownPlants: OwnPlanting;
   readonly backups: BackingUp;
   readonly arrangeGarden: () => void;
+  readonly openSeeds: () => void;
 }
 
 /** „Mein Garten“: zeigt die Übersicht und startet, was darin gewählt wird. */
 export function createGardenMenu(
   store: Store,
   editor: GardenEditor,
-  { beds, ownPlants, backups, arrangeGarden }: GardenMenuFlows,
+  { beds, ownPlants, backups, arrangeGarden, openSeeds }: GardenMenuFlows,
 ): () => void {
   const open = async (): Promise<void> => {
     const { garden, showsLife } = store.state;
     const result = await openGardenDialog({
       beds: garden.beds,
       ownPlants: ownPlantsOf(garden),
+      seedPacketCount: seedPacketsOf(garden).length,
       isExample: garden === EXAMPLE_GARDEN,
       showsLife,
       onShowLife: (isShown) => {
@@ -48,6 +51,9 @@ export function createGardenMenu(
         return;
       case 'editPlant':
         ownPlants.edit(result.own);
+        return;
+      case 'seeds':
+        openSeeds();
         return;
       case 'showExample':
         editor.addExample();

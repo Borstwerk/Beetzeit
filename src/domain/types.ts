@@ -252,6 +252,23 @@ export interface GardenSite {
   readonly things: readonly SiteThing[];
 }
 
+/** Eine Tüte oder ein Glas Samen im Schrank. */
+export interface SeedPacket {
+  readonly id: string;
+  readonly plantId: string;
+  /** Aus diesem Jahr stammen die Samen. */
+  readonly year: number;
+  /** Für so viele Pflanzen reicht sie. Fehlt, wenn sie auf jeden Fall reicht. */
+  readonly plants?: number;
+}
+
+/** Wie lange Samen einer Pflanze halten. */
+export interface SeedLife {
+  /** Jahre vom kürzesten bis zum längsten Wert der Quelle. */
+  readonly years: readonly [number, number];
+  readonly source: string;
+}
+
 /** Alles, was gespeichert wird. */
 export interface Garden {
   readonly beds: readonly Bed[];
@@ -264,4 +281,6 @@ export interface Garden {
   readonly journal?: readonly JournalEntry[];
   /** Fehlt, solange keine eingetragen ist. */
   readonly ownTasks?: readonly OwnTask[];
+  /** Fehlt, solange keine eingetragen sind. */
+  readonly seeds?: readonly SeedPacket[];
 }

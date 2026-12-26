@@ -1,17 +1,10 @@
-import { FAMILIES, PLANTS, plantById } from '../../domain/catalog';
+import { PLANTS, plantById } from '../../domain/catalog';
 import { guessBase } from '../../domain/ownPlants';
 import type { OwnPlant } from '../../domain/types';
 import { button, h } from '../dom';
 import { openDialog } from './dialog';
-import {
-  closeButton,
-  dialogActions,
-  dialogForm,
-  field,
-  optionElement,
-  problemLine,
-  submitButton,
-} from './formParts';
+import { closeButton, dialogActions, dialogForm, field, problemLine, submitButton } from './formParts';
+import { plantSelect } from './plantSelect';
 import { createValueFields, type OwnPlantDetails, type ValueFields } from './ownPlantFields';
 
 type OwnPlantDialogResult =
@@ -69,7 +62,7 @@ interface PlantFields {
 
 function createPlantFields({ own, suggestedName = '' }: OwnPlantDialogOptions): PlantFields {
   const name = nameInput(own?.name ?? suggestedName);
-  const base = baseSelect(own?.basedOn ?? guessBase(suggestedName)?.id);
+  const base = plantSelect(PLANTS, own?.basedOn ?? guessBase(suggestedName)?.id);
   const note = h('textarea', { attributes: { rows: '2', maxlength: '500' } });
   note.value = own?.note ?? '';
   const values = h('div', { class: 'form' });
@@ -132,27 +125,4 @@ function nameInput(name: string): HTMLInputElement {
   });
   input.required = true;
   return input;
-}
-
-/** Alle Pflanzen des Katalogs, nach Familien geordnet. */
-function baseSelect(chosen: string | undefined): HTMLSelectElement {
-  const byName = PLANTS.toSorted((a, b) => a.name.localeCompare(b.name, 'de'));
-  const groups = Object.entries(FAMILIES)
-    .map(([id, { name }]) => ({ name, plants: byName.filter(({ family }) => family === id) }))
-    .sort((a, b) => a.name.localeCompare(b.name, 'de'));
-  const select = h(
-    'select',
-    {},
-    optionElement({ value: '', label: 'Bitte wählen' }),
-    ...groups.map(({ name, plants }) =>
-      h(
-        'optgroup',
-        { attributes: { label: name } },
-        ...plants.map((plant) => optionElement({ value: plant.id, label: plant.name })),
-      ),
-    ),
-  );
-  select.required = true;
-  select.value = chosen ?? '';
-  return select;
 }

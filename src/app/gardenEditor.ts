@@ -31,7 +31,9 @@ import type {
   OwnPlant,
   OwnTask,
   Planting,
+  SeedPacket,
 } from '../domain/types';
+import { withSeedPacket, withoutSeedPacket } from '../domain/seeds';
 import { countedText, taskText } from '../ui/wording';
 import { today } from './clock';
 import { EXAMPLE_GARDEN, EXAMPLE_YEAR } from './exampleGarden';
@@ -244,6 +246,17 @@ export class GardenEditor {
   removeOwnTask({ id }: OwnTask): void {
     this.commit(withoutOwnTask(this.store.state.garden, id));
     this.announce('Aufgabe gelöscht.', { undo: true });
+  }
+
+  /** Trägt eine Tüte Samen ein oder ersetzt sie. */
+  saveSeedPacket(packet: SeedPacket): void {
+    this.commit(withSeedPacket(this.store.state.garden, packet));
+    this.announce(`Samen eingetragen: ${plantById(packet.plantId).name}.`, { undo: true });
+  }
+
+  removeSeedPacket({ id, plantId }: SeedPacket): void {
+    this.commit(withoutSeedPacket(this.store.state.garden, id));
+    this.announce(`Samen gelöscht: ${plantById(plantId).name}.`, { undo: true });
   }
 
   /** Legt eine eigene Pflanze an oder ersetzt eine. Die gewählte Stelle im Beet bleibt gewählt. */

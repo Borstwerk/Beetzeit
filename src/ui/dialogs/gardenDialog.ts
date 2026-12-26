@@ -1,7 +1,7 @@
 import { plantById } from '../../domain/catalog';
 import type { Bed, OwnPlant } from '../../domain/types';
 import { button, h } from '../dom';
-import { bedText } from '../wording';
+import { bedText, countedText } from '../wording';
 import { openDialog } from './dialog';
 import { checkbox, closeButton, dialogActions } from './formParts';
 
@@ -11,6 +11,7 @@ type GardenDialogResult =
   | { readonly kind: 'arrange' }
   | { readonly kind: 'editPlant'; readonly own: OwnPlant }
   | { readonly kind: 'newPlant' }
+  | { readonly kind: 'seeds' }
   | { readonly kind: 'showExample' }
   | { readonly kind: 'download' }
   | { readonly kind: 'restore'; readonly file: File };
@@ -18,6 +19,7 @@ type GardenDialogResult =
 interface GardenDialogOptions {
   readonly beds: readonly Bed[];
   readonly ownPlants: readonly OwnPlant[];
+  readonly seedPacketCount: number;
   readonly isExample: boolean;
   readonly showsLife: boolean;
   /** Gilt sofort, der Dialog bleibt offen. */
@@ -32,6 +34,7 @@ export function openGardenDialog(options: GardenDialogOptions): Promise<GardenDi
   return openDialog<GardenDialogResult>('Mein Garten', (close) => [
     ...bedElements(options, close),
     ownPlantSection(options.ownPlants, close),
+    seedSection(options.seedPacketCount, close),
     lifeSection(options),
     backupSection(options.isExample, close),
     dialogActions(closeButton('Schließen', close)),
@@ -85,6 +88,26 @@ function ownPlantSection(ownPlants: readonly OwnPlant[], choose: Choose): HTMLEl
       { class: 'button-row' },
       button('Eigene Pflanze anlegen', 'plain-button', () => {
         choose({ kind: 'newPlant' });
+      }),
+    ),
+  );
+}
+
+function seedSection(packetCount: number, choose: Choose): HTMLElement {
+  const text =
+    packetCount === 0
+      ? 'Hast du noch Samen im Schrank? Trag sie ein. Dann siehst du, ob sie noch gut sind, und kaufst nichts doppelt.'
+      : `Eingetragen: ${countedText(packetCount, 'Tüte', 'Tüten')}.`;
+  return h(
+    'section',
+    {},
+    h('h3', {}, 'Samen'),
+    h('p', {}, text),
+    h(
+      'div',
+      { class: 'button-row' },
+      button(packetCount === 0 ? 'Samen eintragen' : 'Samen ansehen', 'plain-button', () => {
+        choose({ kind: 'seeds' });
       }),
     ),
   );

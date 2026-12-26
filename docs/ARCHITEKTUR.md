@@ -90,6 +90,12 @@ Beet braucht, rechnet `pictureDays` in `yearPlan.ts` aus: so wenige wie möglich
 `catchUp.ts`, ob es noch lohnt. Samen halten sich und stehen einmal auf der Liste. Junge Pflanzen welken, deshalb wird
 nur zusammengefasst, was in derselben Woche in die Erde kommt.
 
+**Der Samenvorrat hat drei Stufen statt eines Ablaufdatums.** Die Quellen nennen Spannen, keine festen Jahre
+(`catalog/seedLife.ts`). `seeds.ts` macht daraus: bis zum kürzesten Wert gut, bis zum längsten testen, danach zu alt.
+Ohne Angabe zur Pflanze wird ab dem zweiten Jahr der Test empfohlen. Die Einkaufsliste nimmt erst frische, dann ältere
+Samen. Beetzeit zählt nicht mit, wie viel beim Säen verbraucht wird: Das wüsste niemand genau, also löscht man leere
+Tüten selbst.
+
 **Flache Erde ist eine Regel, kein Hinweis.** `soilDepth.ts` vergleicht die Tiefe des Beets mit `catalog/soilNeeds.ts`.
 Vorschläge und Planer fragen dort nach, bevor sie einen Platz suchen. Was schon eingetragen ist, bleibt aber stehen und
 bekommt nur einen Hinweis: Der Garten draußen ist, wie er ist. Fehlt die Angabe, reicht die Erde für alles.
@@ -213,8 +219,8 @@ der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](PFLANZE
 - Haus, Bäume und Beete stehen immer gerade nach Norden ausgerichtet. Schräg stellen lassen sie sich nicht.
 - Wachstum folgt Richtwerten, nicht dem Wetter. Auch Schnee und Hitze im Bild sind Schmuck, keine Vorhersage.
 - Eigene Pflanzen gleichen im 3D-Bild ihrer Grundlage. Ändern lassen sich Höhe und Farbe, nicht die Wuchsform.
-- Beerensträucher rechnen wie alles andere im Beet mit 25-cm-Feldern. Bäume lassen sich nur als
-  Schattenspender in den Garten stellen, nicht als Pflanzung mit Ernte.
+- Beerensträucher rechnen wie alles andere im Beet mit 25-cm-Feldern. Obstbäume stehen
+  im Gartenplan, nicht im Beet: Sie haben Termine und Früchte, aber Beetzeit prüft nicht, ob ihr Platz passt.
 - Runde Beete werden beim Planen in 25-cm-Feldern angenähert. Am Rand bleibt dadurch etwas Erde ungenutzt, gezeichnet
   ist der Rand rund 10 cm weiter außen als eingegeben.
 - Pflanzsteine zählen wie alles andere in 25-cm-Feldern. Ein Beet von 154 × 506 cm wird als 150 × 525 cm eingetragen.

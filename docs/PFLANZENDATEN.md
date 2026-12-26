@@ -96,6 +96,25 @@ Die Daten stehen in `src/domain/catalog/fruitTrees.ts`. Gemessene Werte sind Mit
 
 Welche Sorte im Garten steht, weiß Beetzeit nicht. Deshalb erklärt die Anleitung, woran man reife Früchte erkennt.
 
+## Wie gut die Haltbarkeit von Samen belegt ist
+
+Von 122 Pflanzen, die sich aus Samen ziehen lassen, haben 100 eine belegte Haltbarkeit. Fast alle Werte stammen aus
+dem [Seed Viability Chart](https://ucanr.edu/sites/ucmgnevada/files/403269.pdf) der University of California Master
+Gardeners, Feldsalat und Schwarzwurzel vom [Bundesverband der
+Kleingartenvereine](https://www.gartenfreunde.de/gartenpraxis/gut-zu-wissen/so-lange-sind-gemuesesamen-haltbar/).
+Sorten einer Art teilen sich einen Wert, zum Beispiel alle Kopfkohle.
+
+Die Quellen widersprechen sich zum Teil: Bei Paprika nennt die Tabelle 2 bis 5 Jahre, der Bundesverband 4 bis 6.
+Deshalb gilt der kürzeste Wert nur als „noch gut“ und nicht als Verfallsdatum. Dazwischen rät Beetzeit zum Test auf
+feuchtem Küchenpapier nach
+[ÖKO-TEST](https://www.oekotest.de/bauen-wohnen/Keimprobe-Kann-ich-Samen-vom-Vorjahr-noch-verwenden_13595_1.html).
+
+Keine Angabe gibt es für Andenbeere (Physalis), Löffelkraut, Zuckerwurzel, Cardy (Gemüseartischocke), Kornblume, Dicke
+Bohne, Inkarnatklee (für den Boden), Adzukibohne, Spargelbohne, Kichererbse, Perserklee (für den Boden), Sommerwicke
+(für den Boden), Phacelia (für den Boden), Gartenmelde, Buchweizen (für den Boden), Winterportulak, Erdbeerspinat,
+Sauerampfer, Pimpinelle, Neuseeländer Spinat, Eiskraut, Malabarspinat. Bei ihnen rät Beetzeit ab dem zweiten Jahr zum
+Test.
+
 ## Wie gut die Hilfe bei Problemen belegt ist
 
 Die Ursachen in `troubles.ts` stützen sich vor allem auf zwei Merkblätter der Bayerischen Gartenakademie zu

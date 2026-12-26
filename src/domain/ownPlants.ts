@@ -73,6 +73,7 @@ export function withOwnPlant(garden: Garden, own: OwnPlant, replacedId?: string)
     ownPlants: known.map((other) => (other.id === replacedId ? own : other)),
     plantings: garden.plantings.map(rename),
     ...(garden.journal ? { journal: garden.journal.map(rename) } : {}),
+    ...(garden.seeds ? { seeds: garden.seeds.map(rename) } : {}),
   };
 }
 
@@ -80,9 +81,11 @@ export function withoutOwnPlant(garden: Garden, plantId: string): Garden {
   return { ...garden, ownPlants: ownPlantsOf(garden).filter(({ id }) => id !== plantId) };
 }
 
-/** Steht sie in einem Beet oder im Tagebuch? Dann darf sie nicht verschwinden. */
+/** Steht sie in einem Beet, im Tagebuch oder auf einer Samentüte? Dann darf sie nicht verschwinden. */
 export function isInUse(garden: Garden, plantId: string): boolean {
-  return [...garden.plantings, ...journalOf(garden)].some((entry) => entry.plantId === plantId);
+  return [...garden.plantings, ...journalOf(garden), ...(garden.seeds ?? [])].some(
+    (entry) => entry.plantId === plantId,
+  );
 }
 
 /** „Harzfeuer-Tomate“ ist wohl eine Tomate. Es zählt der längste Name, der darin vorkommt. */

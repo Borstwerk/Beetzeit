@@ -38,9 +38,9 @@ Fertig, wenn sich für Nutzer nichts geändert hat und alle Prüfungen grün sin
 
 ### 4. Samenvorrat
 
-- [ ] Vorhandene Samen mit Menge und Jahr eintragen
-- [ ] Haltbarkeit je Pflanze mit Quelle, Hinweis auf zu alte Samen
-- [ ] Die Einkaufsliste zieht den Vorrat ab
+- [x] Vorhandene Samen mit Menge und Jahr eintragen
+- [x] Haltbarkeit je Pflanze mit Quelle, Hinweis auf zu alte Samen
+- [x] Die Einkaufsliste zieht den Vorrat ab
 
 ### 5. Bekannte Sorten
 

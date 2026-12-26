@@ -9,6 +9,7 @@ import { handlingOf } from '../src/domain/catalog/handling';
 import { SIGNS } from '../src/domain/catalog/troubles';
 import { wateringTexts } from '../src/ui/wateringText';
 import { catchUpAdvice, catchUpNote } from '../src/ui/catchUpText';
+import { SEED_TEST } from '../src/ui/seedText';
 import { aPlanting, on } from './builders';
 
 /** Wörter, die nur versteht, wer schon gärtnert. */
@@ -39,6 +40,7 @@ const COVERED = (['fleece', 'coldFrame', 'greenhouse'] as const).map((cover) => 
 const FRUIT_KINDS = Object.keys(FRUIT_TREES) as FruitTreeKind[];
 
 const texts = [
+  SEED_TEST,
   ...FRUIT_KINDS.flatMap((kind) => {
     const { hint, jobs } = FRUIT_TREES[kind];
     const work = Object.values(jobs).flatMap(({ needs, steps, caution }) => [
