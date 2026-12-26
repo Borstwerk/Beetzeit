@@ -77,7 +77,8 @@ export class GardenPage {
     await this.press('Eigenes Beet anlegen');
     await this.dialog.getByLabel('Name').fill(name);
     await this.pressInDialog('Anlegen');
-    await expect(this.dialog).toBeHidden();
+    // Das Fenster ist einen Moment früher zu, als das Beet angelegt und gespeichert ist.
+    await expect(this.page.locator('option', { hasText: name })).toBeAttached();
   }
 
   /** Feld im Plan, gezählt ab 1 wie in seiner Beschriftung. */
