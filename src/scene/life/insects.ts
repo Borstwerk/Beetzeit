@@ -52,6 +52,8 @@ export class Insects {
   readonly group = new Group();
   /** Von 0 (keine) bis 1 (alle). */
   amount = 0;
+  /** Größer gezeichnet fliegen sie auch entsprechend schneller. */
+  scale = 1;
   private spots: readonly Vector3[] = [new Vector3()];
   private readonly insects: readonly Insect[];
   private readonly bodies: InstancedMesh;
@@ -92,6 +94,14 @@ export class Insects {
     if (spots.length > 0) this.spots = spots;
   }
 
+  /** Verteilt sie sofort auf ihre Stellen. Nach einem Ortswechsel kämen sie sonst alle aus derselben Ecke. */
+  scatter(): void {
+    this.insects.forEach((insect) => {
+      insect.position.copy(this.spots[this.choose(insect)] ?? insect.position);
+      insect.restsUntil = 0;
+    });
+  }
+
   update(seconds: number, time: number): void {
     const { count } = this.kind;
     this.insects.forEach((insect, i) => {
@@ -108,20 +118,25 @@ export class Insects {
 
   private takeOff(insect: Insect): void {
     insect.trips++;
-    const choice = Math.floor(noise(insect.seed + insect.trips * 1.7) * this.spots.length);
-    insect.target = this.spots[choice] ?? insect.target;
+    insect.target = this.spots[this.choose(insect)] ?? insect.target;
     insect.restsUntil = undefined;
+  }
+
+  private choose({ seed, trips }: Insect): number {
+    return Math.floor(noise(seed + trips * 1.7) * this.spots.length);
   }
 
   private fly(insect: Insect, seconds: number, time: number): void {
     const { position, target } = insect;
     const [dx, dz] = [target.x - position.x, target.z - position.z];
     const distance = Math.hypot(dx, dz);
-    const isLanding = distance < LANDING_DISTANCE;
-    const height = isLanding ? target.y : Math.max(target.y, position.y) + CRUISE_CLEARANCE * 0.5;
-    position.y = MathUtils.damp(position.y, Math.min(height, target.y + CRUISE_CLEARANCE), 3, seconds);
+    const clearance = CRUISE_CLEARANCE * this.scale;
+    const isLanding = distance < LANDING_DISTANCE * this.scale;
+    const height = isLanding ? target.y : Math.max(target.y, position.y) + clearance * 0.5;
+    position.y = MathUtils.damp(position.y, Math.min(height, target.y + clearance), 3, seconds);
     if (distance > 0.004) {
-      const step = Math.min(distance, this.kind.speed * MathUtils.clamp(distance * 5, 0.15, 1) * seconds);
+      const speed = this.kind.speed * this.scale * MathUtils.clamp(distance * 5, 0.15, 1);
+      const step = Math.min(distance, speed * seconds);
       const course = Math.atan2(-dz, dx) + (isLanding ? 0 : Math.sin(time * 2.3 + insect.seed) * 0.9);
       position.x += Math.cos(course) * step;
       position.z -= Math.sin(course) * step;
@@ -139,7 +154,7 @@ export class Insects {
     const place = new Matrix4().compose(
       insect.position.clone().setY(insect.position.y + hover),
       new Quaternion().setFromAxisAngle(UP, insect.heading),
-      new Vector3().setScalar(this.kind.size * insect.presence),
+      new Vector3().setScalar(this.kind.size * this.scale * insect.presence),
     );
     this.bodies.setMatrixAt(index, place);
     const beat = time * Math.PI * 2 * (isResting ? restingFlapsPerSecond : flapsPerSecond) + insect.seed;

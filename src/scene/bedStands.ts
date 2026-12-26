@@ -11,7 +11,7 @@ import { BedMarker } from './bedMarker';
 import { BedStand } from './bedStand';
 import { coverHeight } from './covers/cover';
 import { CELL, distanceToCell, soilLevel } from './layout';
-import type { VisiblePlants } from './life/surroundings';
+import type { Ground, VisiblePlants } from './life/surroundings';
 import type { Subject } from './shots';
 import { SiteModel } from './site/siteModel';
 import { DECK_HEIGHT, DECK_MARGIN, Terrace } from './terrace';
@@ -135,10 +135,22 @@ export class BedStands {
     );
   }
 
-  /** Höhe der Oberfläche: Rasen, Holzboden oder Erde im Beet. */
-  heightAt(x: number, z: number): number {
+  /** Worauf Schnee und Laub fallen. */
+  get ground(): Ground {
+    return {
+      ...this.placement.plot,
+      heightAt: (x, z) => this.heightAt(x, z),
+      isWholeGarden: this.siteModel !== undefined,
+      highest: this.siteModel?.height ?? 0,
+      canopies: this.siteModel?.canopies ?? [],
+    };
+  }
+
+  /** Höhe der Oberfläche: Rasen, Holzboden, Erde im Beet oder was sonst im Garten steht. */
+  private heightAt(x: number, z: number): number {
     const place = this.placeAt(x, z, 0);
-    return (this.isOnDeck(x, z) ? DECK_HEIGHT : 0) + (place ? soilLevel(place.bed) : 0);
+    const base = this.isOnDeck(x, z) ? DECK_HEIGHT : (this.siteModel?.topAt(x, z) ?? 0);
+    return base + (place ? soilLevel(place.bed) : 0);
   }
 
   /** Stellt auf, was dazukommt, und räumt weg, was fehlt. Gibt zurück, ob es danach andere Beete sind. */

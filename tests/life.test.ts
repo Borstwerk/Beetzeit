@@ -1,12 +1,28 @@
-import { Vector3 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { GERMANY, type Region } from '../src/domain/region';
 import { Drift } from '../src/scene/life/drift';
 import { Insects } from '../src/scene/life/insects';
 import { lifeAt } from '../src/scene/life/lifeAt';
 import { BEE, LEAVES } from '../src/scene/life/models';
+import type { Ground } from '../src/scene/life/surroundings';
 import { Pace } from '../src/scene/life/pace';
 import { on } from './builders';
+
+const BED: Ground = {
+  width: 3,
+  depth: 2,
+  heightAt: () => 0.2,
+  isWholeGarden: false,
+  highest: 0,
+  canopies: [],
+};
+
+function placesOf({ mesh }: Drift): Vector3[] {
+  return Array.from({ length: mesh.count }, (_, i) =>
+    new Vector3().setFromMatrixPosition(new Matrix4().fromArray(mesh.instanceMatrix.array, i * 16)),
+  );
+}
 
 describe('Leben im Garten', () => {
   it.each([
@@ -44,12 +60,25 @@ describe('Leben im Garten', () => {
   it('lässt Laub nur über dem Garten fallen und auf ihm liegen', () => {
     const leaves = new Drift(LEAVES);
     leaves.amount = 1;
-    leaves.setGround({ width: 3, depth: 2, heightAt: () => 0.2 });
+    leaves.setGround(BED);
     leaves.update(12.3);
-    const { array } = leaves.mesh.instanceMatrix;
-    for (let i = 0; i < LEAVES.count; i++) {
-      expect(array[i * 16 + 13]).toBeGreaterThanOrEqual(0.2);
-      expect(Math.abs(array[i * 16 + 12] ?? NaN)).toBeLessThan(2);
+    expect(leaves.mesh.count).toBe(LEAVES.count);
+    for (const { x, y } of placesOf(leaves)) {
+      expect(y).toBeGreaterThanOrEqual(0.2);
+      expect(Math.abs(x)).toBeLessThan(2);
+    }
+  });
+
+  it('lässt Laub im ganzen Garten rund um den Baum fallen', () => {
+    const leaves = new Drift(LEAVES);
+    leaves.amount = 1;
+    const tree = { x: 3, z: -2, reach: 1, height: 5, shedsLeaves: true, shedsPetals: false };
+    leaves.setGround({ ...BED, width: 12, depth: 10, isWholeGarden: true, highest: 6 }, [tree]);
+    leaves.update(12.3);
+    expect(leaves.mesh.count).toBeGreaterThan(LEAVES.count);
+    for (const { x, y, z } of placesOf(leaves)) {
+      expect(Math.hypot(x - tree.x, z - tree.z)).toBeLessThan(3);
+      expect(y).toBeLessThan(tree.height);
     }
   });
 });

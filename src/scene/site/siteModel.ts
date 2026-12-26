@@ -1,14 +1,17 @@
 import { Group, type Camera, type Object3D } from 'three';
+import { WOODY_PLANTS } from '../../domain/catalog/woodyPlants';
 import type { GardenLayout } from '../../domain/site';
 import type { Area, DayOfYear, SiteThing } from '../../domain/types';
 import type { Arrangement, Place } from '../arrangement';
 import { disposeTree } from '../dispose';
 import { CELL } from '../layout';
+import type { Canopy } from '../life/surroundings';
 import { createSign } from '../sign';
 import { HOUSE, SHED, createBuilding } from './building';
 import { PATH_HEIGHT, createFence, createPath } from './flatThings';
 import { createHedge } from './hedge';
 import { createTree, type SeasonalModel } from './tree';
+import { treeLookOf } from './woodyLook';
 
 /** Schilder bleiben im Bild immer gleich groß, egal wie weit der Garten weg ist. */
 const SIGN_HEIGHT_PER_DISTANCE = 0.024;
@@ -26,12 +29,8 @@ export class SiteModel {
   ) {
     this.models = layout.things.map((thing) => {
       const model = createModel(thing);
-      const { area } = thing;
-      model.object.position.set(
-        (area.x + area.w / 2 - layout.cols / 2) * CELL,
-        0,
-        (area.y + area.h / 2 - layout.rows / 2) * CELL,
-      );
+      const { x, z } = this.middleOf(thing);
+      model.object.position.set(x, 0, z);
       return model;
     });
     this.group.add(...this.models.map(({ object }) => object), this.signs);
@@ -43,12 +42,37 @@ export class SiteModel {
     return Math.max(0, ...this.layout.things.map(({ heightM = 0 }) => heightM));
   }
 
+  get canopies(): readonly Canopy[] {
+    return this.layout.things
+      .filter(({ kind }) => kind === 'tree')
+      .map((tree) => ({
+        ...this.middleOf(tree),
+        reach: (Math.min(tree.area.w, tree.area.h) / 2) * CELL,
+        height: tree.heightM ?? 0,
+        shedsLeaves: 'autumn' in treeLookOf(tree.plant).foliage,
+        shedsPetals: tree.plant !== undefined && WOODY_PLANTS[tree.plant].blossom?.color !== undefined,
+      }));
+  }
+
   get signObjects(): readonly Object3D[] {
     return this.signs.children;
   }
 
   setDay(day: DayOfYear): void {
     for (const { setDay } of this.models) setDay?.(day);
+  }
+
+  /** Von 0 (kein Schnee) bis 1. */
+  setSnow(cover: number): void {
+    for (const { setSnow } of this.models) setSnow?.(cover);
+  }
+
+  /** Höhe von allem, worauf etwas liegen bleibt. Durch Baumkronen fällt es hindurch. */
+  topAt(x: number, z: number): number {
+    const tops = this.models.map(
+      ({ object: { position }, topAt }) => topAt?.(x - position.x, z - position.z) ?? 0,
+    );
+    return Math.max(this.groundUnder({ x, z }), ...tops);
   }
 
   /** Dreht die Schilder zur Kamera. */
@@ -73,6 +97,11 @@ export class SiteModel {
     disposeTree(this.group);
   }
 
+  private middleOf({ area }: SiteThing): Pick<Place, 'x' | 'z'> {
+    const { cols, rows } = this.layout;
+    return { x: (area.x + area.w / 2 - cols / 2) * CELL, z: (area.y + area.h / 2 - rows / 2) * CELL };
+  }
+
   private isOn(x: number, z: number, isMeant: (thing: SiteThing) => boolean): boolean {
     const { cols, rows, things } = this.layout;
     const [column, row] = [x / CELL + cols / 2, z / CELL + rows / 2];
@@ -86,15 +115,15 @@ function createModel({ kind, area, heightM = 0, plant }: SiteThing): SeasonalMod
     case 'tree':
       return createTree(extent, plant);
     case 'house':
-      return { object: createBuilding(extent, HOUSE) };
+      return createBuilding(extent, HOUSE);
     case 'shed':
-      return { object: createBuilding(extent, SHED) };
+      return createBuilding(extent, SHED);
     case 'hedge':
       return createHedge(extent, plant);
     case 'fence':
       return { object: createFence(extent) };
     case 'path':
-      return { object: createPath(extent) };
+      return createPath(extent);
   }
 }
 

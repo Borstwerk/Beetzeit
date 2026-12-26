@@ -31,8 +31,8 @@ interface GardenSceneOptions {
 }
 
 const FROST = new Color('#eef3f4');
-/** So weiß wird der Rasen, wenn es schneit. */
-const FROST_COVER = 0.55;
+/** So weiß wird der Rasen, wenn es schneit. Neben einem verschneiten Dach fiele Gras auf, das noch durchscheint. */
+const FROST_COVER = { bed: 0.55, wholeGarden: 0.85 } as const;
 
 /**
  * Ein Beet, alle Töpfe oder der ganze Garten in 3D. Zeichnet nur, wenn sich etwas ändert, und schont so den Akku. Solange
@@ -178,7 +178,7 @@ export class GardenScene {
     const { stands } = this;
     const { width, depth, plot } = stands.arrangement;
     this.plot.fit(plot, (x, z) => stands.coversLawn(x, z));
-    this.life.setGround({ ...plot, heightAt: (x, z) => stands.heightAt(x, z) });
+    this.life.setGround(stands.ground);
     this.daylight.fit(Math.hypot(width, depth) / 2, stands.site?.height ?? 0);
     this.applySeason();
   }
@@ -200,13 +200,14 @@ export class GardenScene {
   private applySeason(): void {
     const look = seasonLook(dayOfYear(this.day), this.hour, this.options.latitude);
     this.daylight.show(look);
-    const { snow } = lifeAt(this.beds.current.region, this.day);
-    this.plot.setColor(look.lawn.lerp(FROST, this.showsLife ? snow * FROST_COVER : 0));
+    const snow = this.showsLife ? lifeAt(this.beds.current.region, this.day).snow : 0;
+    const { site } = this.stands;
+    this.plot.setColor(look.lawn.lerp(FROST, snow * (site ? FROST_COVER.wholeGarden : FROST_COVER.bed)));
+    site?.setSnow(snow);
   }
 
-  /** Im ganzen Garten wären Insekten kaum zu sehen, das Bild liefe trotzdem dauernd mit. */
   private get isLively(): boolean {
-    const isStillGarden = this.view === 'garden' && !this.beds.layout && !this.unfolding.isMoving;
+    const isStillGarden = this.view === 'garden' && !this.unfolding.isMoving;
     return this.showsLife && isStillGarden && !this.pace.isTooSlow;
   }
 

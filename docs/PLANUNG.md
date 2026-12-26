@@ -109,7 +109,8 @@ Dienstes schon verbraucht. Kostenlos ist er nur ohne Werbung und Verkauf.
 So geht das Veröffentlichen, in dieser Reihenfolge:
 
 1. Auf `main` einen Tag wie `v0.1.0` setzen, passend zur Version in `package.json`. GitHub baut das ZIP und legt unter
-   „Releases“ einen Entwurf an, den nur Mitarbeitende sehen.
+   „Releases“ einen Entwurf an, den nur Mitarbeitende sehen. Ist der Entwurf veraltet, den Tag auf den neuen Stand
+   setzen: Dann tauscht GitHub das ZIP darin aus. Eine veröffentlichte Version bleibt immer, wie sie ist.
 2. Das ZIP aus dem Entwurf herunterladen und einmal starten.
 3. Das Repo unter „Settings“ öffentlich stellen. Damit ist auch die ganze Historie zu sehen.
 4. Den Entwurf veröffentlichen. Erst danach führt der Link im README zum ZIP.
@@ -117,6 +118,8 @@ So geht das Veröffentlichen, in dieser Reihenfolge:
 
 ## Schon erledigt
 
+- [x] Jahreszeiten auch rund ums Haus: Schnee auf Dach und Hecke, Laub und Blüten von den eigenen Bäumen, Bienen und
+      Hitzetropfen. Dazu neue Bilder in der Beschreibung (26. Dezember 2026)
 - [x] „Beet neu planen“ ersetzt den Plan eines Jahres. Was schon in der Erde ist, bleibt (26. Dezember 2026)
 - [x] Beete nach Erntezeit: Frühling, Sommer, Herbst oder Winter, als fertige Idee und für die eigene Auswahl. Dazu 24 statt 6 Beet-Ideen in vier Gruppen (26. Dezember 2026)
 - [x] Hecken aus Beeren und bekannte Bäume ohne Ernte wie die Korkenzieherweide, mit eigenem Aussehen und eigenen

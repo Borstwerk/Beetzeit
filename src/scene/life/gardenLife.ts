@@ -4,10 +4,12 @@ import { Drift } from './drift';
 import { Insects } from './insects';
 import type { Liveliness } from './lifeAt';
 import { BEE, BUTTERFLY, LEAVES, PETALS, SNOW } from './models';
-import type { Ground, VisiblePlants } from './surroundings';
+import { scaleOn, type Ground, type VisiblePlants } from './surroundings';
 import { Sweat } from './sweat';
 
 const LAWN_SPOTS = 6;
+/** Höher landet kein Insekt auf dem Boden. Dort steht eine Hecke oder ein Haus. */
+const HIGHEST_LAWN_SPOT = 0.9;
 /** Nach einer Pause geht es weiter, statt alles auf einmal nachzuholen. */
 const LONGEST_STEP = 0.1;
 
@@ -21,6 +23,7 @@ export class GardenLife {
   private readonly snow = new Drift(SNOW);
   private readonly sweat = new Sweat();
   private lawnSpots: readonly Vector3[] = [];
+  private isNewPlace = true;
   private time = 0;
   private lastUpdate: number | undefined;
 
@@ -30,18 +33,33 @@ export class GardenLife {
   }
 
   setGround(ground: Ground): void {
-    for (const drift of [this.petals, this.leaves, this.snow]) drift.setGround(ground);
+    this.isNewPlace = true;
+    const { canopies } = ground;
+    this.petals.setGround(
+      ground,
+      canopies.filter(({ shedsPetals }) => shedsPetals),
+    );
+    this.leaves.setGround(
+      ground,
+      canopies.filter(({ shedsLeaves }) => shedsLeaves),
+    );
+    this.snow.setGround(ground);
+    for (const swarm of [this.bees, this.butterflies, this.sweat]) swarm.scale = scaleOn(ground);
     this.lawnSpots = Array.from({ length: LAWN_SPOTS }, (_, i) => {
       const x = (noise(i + 0.15) - 0.5) * ground.width * 0.9;
       const z = (noise(i + 0.65) - 0.5) * ground.depth * 0.9;
       return new Vector3(x, ground.heightAt(x, z) + 0.05, z);
-    });
+    }).filter(({ y }) => y < HIGHEST_LAWN_SPOT);
   }
 
   setPlants({ tops, blossoms }: VisiblePlants): void {
     // Offene Blüten ziehen an. Blüht nichts, wird überall geschaut.
     const spots = blossoms.length > 0 ? blossoms : tops.map(({ position }) => position);
-    for (const insects of [this.bees, this.butterflies]) insects.setSpots([...spots, ...this.lawnSpots]);
+    for (const insects of [this.bees, this.butterflies]) {
+      insects.setSpots([...spots, ...this.lawnSpots]);
+      if (this.isNewPlace) insects.scatter();
+    }
+    this.isNewPlace = false;
     this.sweat.setPlants(tops);
   }
 

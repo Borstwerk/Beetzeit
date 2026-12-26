@@ -12,7 +12,7 @@ import {
   type BufferGeometry,
 } from 'three';
 import { noise } from '../layout';
-import type { Ground } from './surroundings';
+import { scaleOn, type Canopy, type Ground } from './surroundings';
 
 export interface DriftKind {
   /** Ein Teilchen, flach in der Waagerechten. Mit Weiß gefärbt, die Farbe kommt aus `colors`. */
@@ -28,41 +28,58 @@ export interface DriftKind {
   readonly isBright: boolean;
 }
 
-const FALL_HEIGHT = 1.7;
+const LEAST_FALL_HEIGHT = 1.7;
+/** Im ganzen Garten ist mehr Platz zu füllen. */
+const WHOLE_GARDEN_FACTOR = 5;
+/** So weit unten in der Krone lösen sich Blätter, im Verhältnis zur Baumhöhe. */
+const LOWEST_BRANCH = 0.35;
 /** Der Wind trägt alles etwas nach rechts. */
 const WIND = 0.35;
 const APPEAR_SECONDS = 0.7;
+
+/** Der Weg eines Teilchens. */
+interface Fall {
+  readonly landing: Vector3;
+  readonly height: number;
+}
 
 /** Was sacht vom Himmel fällt und kurz liegen bleibt: Blütenblätter, Laub, Schneeflocken. */
 export class Drift {
   readonly mesh: InstancedMesh;
   /** Von 0 (nichts) bis 1 (alle Teilchen). */
   amount = 0;
-  private landings: readonly Vector3[] = [];
+  private falls: readonly Fall[] = [];
+  private scale = 1;
 
   constructor(private readonly kind: DriftKind) {
     const { geometry, colors, count, isBright } = kind;
     const look = { vertexColors: true, side: DoubleSide };
     const material = isBright ? new MeshBasicMaterial(look) : new MeshStandardMaterial(look);
-    this.mesh = new InstancedMesh(geometry, material, count);
+    this.mesh = new InstancedMesh(geometry, material, count * WHOLE_GARDEN_FACTOR);
     this.mesh.frustumCulled = false;
-    for (let i = 0; i < count; i++) this.mesh.setColorAt(i, new Color(colors[i % colors.length]));
+    for (let i = 0; i < this.mesh.count; i++) {
+      this.mesh.setColorAt(i, new Color(colors[i % colors.length]));
+    }
   }
 
-  setGround({ width, depth, heightAt }: Ground): void {
-    this.landings = Array.from({ length: this.kind.count }, (_, i) => {
-      const x = (noise(i + 0.11) - 0.5) * width * 0.92;
-      const z = (noise(i + 0.53) - 0.5) * depth * 0.92;
-      return new Vector3(x, heightAt(x, z) + 0.008, z);
+  /** Mit `canopies` fällt es nur von diesen Bäumen, sonst überall vom Himmel. */
+  setGround(ground: Ground, canopies: readonly Canopy[] = []): void {
+    this.scale = scaleOn(ground);
+    this.mesh.count = this.kind.count * (ground.isWholeGarden ? WHOLE_GARDEN_FACTOR : 1);
+    this.falls = Array.from({ length: this.mesh.count }, (_, i) => {
+      const canopy = canopies[i % canopies.length];
+      return canopy ? fallFromTree(canopy, ground, i) : fallFromSky(ground, i);
     });
   }
 
   update(time: number): void {
-    const { count, fallSeconds, restSeconds, sway } = this.kind;
-    const period = fallSeconds + restSeconds;
+    const { restSeconds } = this.kind;
+    const sway = this.kind.sway * this.scale;
     this.mesh.visible = this.amount > 0;
     if (!this.mesh.visible) return;
-    this.landings.forEach((landing, i) => {
+    this.falls.forEach(({ landing, height }, i) => {
+      const fallSeconds = (this.kind.fallSeconds * height) / (LEAST_FALL_HEIGHT * this.scale);
+      const period = fallSeconds + restSeconds;
       const phase = noise(i + 0.77);
       const age = (time + phase * period) % period;
       /** 1 beim Start in der Höhe, 0 am Boden. */
@@ -70,8 +87,8 @@ export class Drift {
       const loose = Math.min(1, aloft * 5);
       const swing = age * 1.9 + phase * 20;
       const position = new Vector3(
-        landing.x - aloft * WIND + Math.sin(swing) * sway * loose,
-        landing.y + aloft * FALL_HEIGHT,
+        landing.x - aloft * WIND * this.scale + Math.sin(swing) * sway * loose,
+        landing.y + aloft * height,
         landing.z + Math.cos(swing * 0.7) * sway * 0.6 * loose,
       );
       const tilt = new Euler(
@@ -79,17 +96,40 @@ export class Drift {
         phase * Math.PI * 2 + aloft * 4,
         Math.sin(swing) * 1.1 * loose,
       );
-      const isPresent = MathUtils.clamp(this.amount * count - i, 0, 1);
+      const isPresent = MathUtils.clamp(this.amount * this.falls.length - i, 0, 1);
       const size = isPresent * Math.min(1, age / APPEAR_SECONDS, (period - age) / APPEAR_SECONDS);
       this.mesh.setMatrixAt(
         i,
         new Matrix4().compose(
           position,
           new Quaternion().setFromEuler(tilt),
-          new Vector3().setScalar(size * (0.75 + phase * 0.5)),
+          new Vector3().setScalar(size * this.scale * (0.75 + phase * 0.5)),
         ),
       );
     });
     this.mesh.instanceMatrix.needsUpdate = true;
   }
+}
+
+function fallFromSky(ground: Ground, index: number): Fall {
+  const x = (noise(index + 0.11) - 0.5) * ground.width * 0.92;
+  const z = (noise(index + 0.53) - 0.5) * ground.depth * 0.92;
+  return fallTo(x, z, ground.highest + 1, ground);
+}
+
+/** Landet rund um den Stamm, auch etwas neben der Krone, aber nicht jenseits des Gartens. */
+function fallFromTree(canopy: Canopy, ground: Ground, index: number): Fall {
+  const angle = noise(index + 0.11) * 2 * Math.PI;
+  const distance = Math.sqrt(noise(index + 0.53)) * canopy.reach * 1.25;
+  const within = (position: number, extent: number): number =>
+    MathUtils.clamp(position, -extent * 0.48, extent * 0.48);
+  const x = within(canopy.x + Math.cos(angle) * distance, ground.width);
+  const z = within(canopy.z + Math.sin(angle) * distance, ground.depth);
+  const branch = LOWEST_BRANCH + noise(index + 0.91) * 0.5;
+  return fallTo(x, z, canopy.height * branch, ground);
+}
+
+function fallTo(x: number, z: number, from: number, { heightAt }: Ground): Fall {
+  const y = heightAt(x, z);
+  return { landing: new Vector3(x, y + 0.008, z), height: Math.max(LEAST_FALL_HEIGHT, from - y) };
 }

@@ -147,6 +147,10 @@ Dasselbe gilt im Bodengedächtnis, im Plan, auf Wunsch unter „Mein Garten“ u
 fällt. Insekten steuern offene Blüten an. Laub verlieren Dauerkulturen, die nicht als immergrün eingetragen sind
 (`growth.ts`): Stauden ziehen sich zurück, bei Sträuchern bleiben die Äste stehen.
 
+Im Bild des ganzen Gartens gilt dasselbe. Weil die Kamera dort weiter weg ist, zeichnet `scene/life` alles größer und
+dichter (`scaleOn`). Laub und Blütenblätter fallen von den Bäumen, die sie verlieren. Schnee bleibt auf Dächern und
+Hecken liegen: Jedes Modell sagt über `topAt`, wie hoch es an einer Stelle ist, und wird über `setSnow` weiß.
+
 **Ohne 3D bleibt alles Wichtige nutzbar.** Die Szene wird nachgeladen. Kann der Browser kein WebGL, übernimmt der Plan
 von oben. Er lässt sich auch mit der Tastatur bedienen.
 

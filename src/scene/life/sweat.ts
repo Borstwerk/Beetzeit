@@ -24,6 +24,7 @@ export class Sweat {
   );
   /** Von 0 (kühl) bis 1 (heiß). */
   amount = 0;
+  scale = 1;
   private plants: readonly PlantTop[] = [];
 
   constructor() {
@@ -54,7 +55,7 @@ export class Sweat {
     const outward = around(choice * 50, reach * (0.45 + 0.4 * noise(choice * 7) + falling * 0.3), 0);
     const drop = new Vector3(position.x, position.y * leafHeight - GRAVITY * falling * falling, position.z);
     const isPresent = MathUtils.clamp(this.amount * COUNT - index, 0, 1);
-    const size = isPresent * Math.min(1, age / SWELL_SECONDS) * Math.max(0, 1 - falling / 0.9);
+    const size = isPresent * Math.min(1, age / SWELL_SECONDS) * Math.max(0, 1 - falling / 0.9) * this.scale;
     return new Matrix4().compose(drop.add(outward), new Quaternion(), new Vector3().setScalar(size));
   }
 }

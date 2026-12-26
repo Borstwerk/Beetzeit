@@ -28,7 +28,7 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
   Boden erholt hat, auch in einem anderen Beet.
 - **Zeig mir, wie es geht.** Eine kurze Führung erklärt in fünf Schritten, was wo zu finden ist.
 
-![Pflanzvorschläge für eine freie Stelle](docs/bilder/plan.jpg)
+![Ideen für ein ganzes Beet, sortiert nach Erntezeit und Vorliebe](docs/bilder/ideen.jpg)
 
 ### Dein Garten, wie er wirklich ist
 
@@ -67,12 +67,14 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
 ### Das Jahr sehen
 
 - **Das Gartenjahr als Film.** Zieh den Regler durch das Jahr: Pflanzen keimen, wachsen, reifen und machen Platz für die
-  nächsten. Im Frühling fliegen Bienen, im Herbst fällt das Laub, im Winter schneit es.
+  nächsten. Im Frühling fliegen Bienen, im Herbst fällt das Laub, im Winter schneit es, im Beet und rund ums Haus.
 - **Das Bodengedächtnis.** Das Beet hebt sich an, darunter liegen die Vorjahre als Erdschichten. So wird sichtbar, warum
   Tomaten nicht dorthin sollten, wo vor zwei Jahren Kartoffeln standen.
 - **Die Naturuhr.** An der Küste kommt der Frühling später als am Rhein. Einmal den Ort wählen, dann passen die Termine
   zur Gegend. Grundlage sind Beobachtungen des Deutschen Wetterdienstes an rund 1.100 Orten.
 - **Tagebuch und Bilder.** Aufschreiben, was war, mit Fotos und Ernte. Dein Beet in 3D lässt sich als Bild speichern.
+
+![Derselbe Garten im Mai, Juli, Oktober und Januar](docs/bilder/jahreszeiten.jpg)
 
 ![Das Bodengedächtnis](docs/bilder/boden.jpg)
 
@@ -88,7 +90,7 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
 <details>
 <summary><strong>Mehr Bilder</strong></summary>
 
-![Dasselbe Beet im Mai, August, Oktober und Dezember](docs/bilder/jahreszeiten.jpg)
+![Pflanzvorschläge für eine freie Stelle](docs/bilder/plan.jpg)
 
 ![Der Garten von oben beim Einzeichnen, dunkle Stellen haben weniger Sonne](docs/bilder/garten-von-oben.jpg)
 
@@ -98,7 +100,7 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
 
 ![Fünf Töpfe auf einer Terrasse, jeder mit Namensschild](docs/bilder/toepfe.jpg)
 
-![Balkonkasten mit Salat und Schnittlauch](docs/bilder/topf.jpg)
+![Balkonkasten mit Salat und Radieschen](docs/bilder/topf.jpg)
 
 ![Die Naturuhr: wo der Frühling früh und wo er spät kommt](docs/bilder/naturuhr.jpg)
 

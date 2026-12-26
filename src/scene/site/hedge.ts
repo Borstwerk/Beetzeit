@@ -4,7 +4,7 @@ import type { WoodyKind } from '../../domain/types';
 import { noise } from '../layout';
 import { GOLDEN_ANGLE, combine, stem } from '../plants/geometryKit';
 import { createLeaves, type Sprig } from './leaves';
-import { setFoliage, type Extent, type SeasonalModel } from './tree';
+import { seasonsOf, type Extent, type SeasonalModel } from './tree';
 import { createCrop } from './treeCrop';
 import { hedgeFoliageOf } from './woodyLook';
 
@@ -32,10 +32,8 @@ export function createHedge(extent: Extent, kind?: WoodyKind): SeasonalModel {
   object.add(isEvergreen ? denseCore(extent) : twigs(extent), leaves, ...(crop ? [crop.object] : []));
   return {
     object,
-    setDay: (day) => {
-      setFoliage(leaves, day, foliage);
-      crop?.setDay(day);
-    },
+    topAt: (x, z) => (Math.abs(x) <= extent.width / 2 && Math.abs(z) <= extent.depth / 2 ? extent.height : 0),
+    ...seasonsOf(leaves, foliage, crop),
   };
 }
 

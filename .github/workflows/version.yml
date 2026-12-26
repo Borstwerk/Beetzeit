@@ -1,6 +1,7 @@
 name: Version bauen
 
 # Ein Tag wie v0.1.0 baut das ZIP und legt einen Entwurf an. Sichtbar wird er erst, wenn ihn jemand von Hand freigibt.
+# Gibt es den Entwurf schon, wird er erneuert. An einer veröffentlichten Version ändert sich nichts, der Lauf schlägt fehl.
 on:
   push:
     tags: ['v*']
@@ -20,7 +21,13 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run zip
-      - run: gh release create "$TAG" dist/Beetzeit.zip --draft --verify-tag --title "Beetzeit ${TAG#v}" --notes-file .github/versionstext.md
+      - run: |
+          if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null)" = true ]; then
+            gh release upload "$TAG" dist/Beetzeit.zip --clobber
+            gh release edit "$TAG" --draft --notes-file .github/versionstext.md
+          else
+            gh release create "$TAG" dist/Beetzeit.zip --draft --verify-tag --title "Beetzeit ${TAG#v}" --notes-file .github/versionstext.md
+          fi
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
