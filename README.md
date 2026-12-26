@@ -20,8 +20,10 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
 - **Fertiger Plan.** Tippe an, was du gern isst. Beetzeit sucht für alles Platz und Zeit, sät Schnelles in Sätzen nach
   und füllt auf Wunsch die Lücken. Was nicht hineinpasst, wird mit Grund genannt.
 - **Vorschläge für jede freie Stelle.** Tippe ins Beet, und du siehst, was dort passt, gute Nachbarn zuerst.
-- **Ideen für ein ganzes Beet.** Naschbeet für Kinder, Kräuter für den Balkon, jeden Tag Salat: aussuchen, fertig. Ein
+- **Ideen für ein ganzes Beet.** Naschbeet für Kinder, Pizzabeet, Teegarten oder Vorratskeller: aussuchen, fertig. Ein
   fertiges Beet kopierst du mit einem Tipp.
+- **Ernten, wann du willst.** Ein Beet für den Frühling, eins für den Sommer, eins für den Winter: Sag, wann du ernten
+  möchtest, und Beetzeit zeigt nur, was dann reif wird.
 - **Nächstes Jahr mit einem Tipp.** Beetzeit übernimmt deine Pflanzen und sucht für jede einen Platz, an dem sich der
   Boden erholt hat, auch in einem anderen Beet.
 - **Zeig mir, wie es geht.** Eine kurze Führung erklärt in fünf Schritten, was wo zu finden ist.

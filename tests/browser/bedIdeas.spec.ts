@@ -19,6 +19,21 @@ test('eine Idee füllt das Beet, und das Beet lässt sich kopieren', async ({ ga
   await expect(garden.tiles).toHaveCount(planted);
 });
 
+test('ein Beet lässt sich nach der Erntezeit füllen', async ({ garden }) => {
+  await garden.createBed('Testbeet');
+  await garden.press('Plan vorschlagen lassen');
+  await garden.dialog.getByText('Keine Idee? Such dir eine aus').click();
+  await garden.dialog.getByRole('button', { name: /Winterbeet/ }).click();
+  await expect(garden.dialog.getByLabel('Wann möchtest du ernten?')).toHaveValue('winter');
+  await expect(garden.dialog.getByRole('status')).toContainText('Grünkohl');
+  await expect(garden.dialog.getByRole('checkbox', { name: 'Radieschen' })).toBeHidden();
+  await garden.pressInDialog('Plan vorschlagen');
+  await expect(garden.dialog.getByText(/Ernte etwa ab .* November/).first()).toBeVisible();
+  await garden.pressInDialog('So anlegen');
+  await garden.press('Plan');
+  expect(await garden.tiles.count()).toBeGreaterThan(0);
+});
+
 test('das 3D-Bild lässt sich als Datei speichern', async ({ garden }) => {
   await garden.createBed('Beet: links/rechts');
   await garden.press('Plan');

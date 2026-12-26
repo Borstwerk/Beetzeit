@@ -163,6 +163,11 @@ vielen Beeten statt an einem festen Ergebnis.
 Planer, deshalb passt jede Idee in jede Beetform. Die Auswahl ist unsere eigene. Ein Test prüft, dass jede Idee in ein
 übliches Beet passt und sich darin verträgt.
 
+**Die gewünschte Erntezeit verschiebt den Beginn, nicht die Ernte.** `harvestSeasons.ts` kennt vier Zeiten, in denen die
+Ernte beginnen kann. `schedule.ts` rechnet von dort um die übliche Dauer bis zur Ernte zurück und bleibt dabei in der
+Pflanzzeit des Katalogs. Was dann nicht reif würde, blendet die Auswahl aus. Der Wunsch gilt nur für die gewählten
+Pflanzen: Davor und danach füllt der Planer die Lücken wie immer, damit kein Beet monatelang leer steht.
+
 **Ein kopiertes Beet hat keine Vergangenheit.** `copyBed.ts` übernimmt, was in diesem Jahr oder später wächst. Frühere
 Jahre bleiben beim alten Beet, sonst warnte die Fruchtfolge vor Pflanzen, die dort nie standen.
 

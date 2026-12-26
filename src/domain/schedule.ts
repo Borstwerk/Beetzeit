@@ -9,10 +9,12 @@ export interface Period {
   readonly to: GardenDay;
 }
 
-/** Was den Beginn an einem Ort bestimmt: das Klima und der Schutz über dem Beet. */
+/** Was den Beginn an einem Ort bestimmt: das Klima, der Schutz über dem Beet und der Wunsch, wann geerntet wird. */
 export interface Site {
   readonly region: Region;
   readonly cover?: BedCover | undefined;
+  /** Wunsch: Die Ernte soll in dieser Zeit beginnen. Mehrjähriges richtet sich nicht danach. */
+  readonly harvest?: Period | undefined;
 }
 
 type Schedule = { readonly period: Period } | { readonly reason: string };
@@ -107,6 +109,7 @@ function scheduleWithin(plant: Plant, day: GardenDay, gap: Period, months: Month
   }
   const latestStart = Math.min(window.to, latestStartBefore(plant, year, months, gap.to));
   const earliestStart = Math.max(window.from, gap.from);
+  if (window.from > window.to) return { reason: 'Zu der gewünschten Zeit wird es hier nicht reif.' };
   if (earliestStart > window.to) return { reason: 'Der Platz wird erst nach der Pflanzzeit frei.' };
   if (earliestStart > latestStart) return { reason: 'Die Zeit reicht hier nicht bis zur Ernte.' };
 
@@ -140,11 +143,20 @@ function startDay(plant: Plant, day: DayOfYear, firstMonth: number, { region, co
 }
 
 /** Ein Schutz lässt früher anfangen, aber nicht früher aufhören. */
-function startWindow(plant: Plant, [first, last]: MonthRange, year: number, site: Site): Period {
+function startWindow(plant: Plant, months: MonthRange, year: number, site: Site): Period {
+  const [first, last] = months;
   const wraps = last < first;
-  return {
+  const usual = {
     from: gardenDay(year, startDay(plant, dayOf(1, first), first, site)),
     to: gardenDay(wraps ? year + 1 : year, localPlantingDay(site.region, lastDayOf(last), first)),
+  };
+  if (!site.harvest || plant.perennial) return usual;
+  const { daysToHarvest } = plant.growth;
+  // Für eine frühe Ernte darf nichts vorrücken, solange noch Frost droht.
+  const safeDay = gardenDay(year, withHeadStart(plant, site.cover, earliestPlantingDay(first)));
+  return {
+    from: Math.max(usual.from, safeDay, site.harvest.from - daysToHarvest),
+    to: Math.min(usual.to, site.harvest.to - daysToHarvest),
   };
 }
 

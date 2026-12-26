@@ -7,7 +7,7 @@ import { growTogether, neighboursOf } from './neighbours';
 import { isStone, stoneProblem } from './plantingStones';
 import type { Region } from './region';
 import { soilIssues } from './rotation';
-import { freeGaps, schedulePlant } from './schedule';
+import { freeGaps, schedulePlant, type Period } from './schedule';
 import { lightProblem } from './shade';
 import { depthProblem } from './soilDepth';
 import type { Area, Bed, Garden, GardenDay, Plant, Planting } from './types';
@@ -19,6 +19,8 @@ interface SpotRequest {
   readonly plant: Plant;
   /** Gesucht wird ab diesem Tag bis zum Ende seines Jahres. */
   readonly from: GardenDay;
+  /** Dann soll die Ernte beginnen. */
+  readonly harvest?: Period | undefined;
   readonly minCells: number;
   readonly maxCells: number;
   /** Für Kulturen in Sätzen: lieber der frühe als der schönere Platz. */
@@ -134,7 +136,7 @@ function patches(bed: Bed, plant: Plant, minCells: number, maxCells: number): Ar
 
 /** Alle erlaubten Plätze auf diesen Flächen. `obstacle` nennt, woran es sonst gescheitert ist. */
 function candidatesFor(
-  { garden, bed, region, plant, from, prefersEarly }: SpotRequest,
+  { garden, bed, region, plant, from, harvest, prefersEarly }: SpotRequest,
   areas: readonly Area[],
 ): { candidates: Candidate[]; obstacle: string | undefined } {
   const until = gardenDay(yearOf(from), LAST_DAY);
@@ -143,10 +145,10 @@ function candidatesFor(
   let timeObstacle: string | undefined;
   for (const area of areas) {
     for (const gap of freeGaps(occupantsOf(garden, bed.id, area), { from, to: until })) {
-      const schedule = schedulePlant(plant, gap.from, gap, { region, cover: bed.cover });
+      const schedule = schedulePlant(plant, gap.from, gap, { region, cover: bed.cover, harvest });
       if ('reason' in schedule) {
         // Ist die Fläche das ganze Jahr frei, liegt es an der Jahreszeit und nicht an den anderen Pflanzen.
-        if (gap.from === from && gap.to === Infinity) timeObstacle = TOO_LATE;
+        if (gap.from === from && gap.to === Infinity) timeObstacle = harvest ? schedule.reason : TOO_LATE;
         continue;
       }
       const spot = { bedId: bed.id, plantId: plant.id, area, ...schedule.period };

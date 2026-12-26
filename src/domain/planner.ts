@@ -4,6 +4,7 @@ import { sideIn } from './garden';
 import { countUnhappy } from './neighbours';
 import { findSpot } from './placement';
 import type { Region } from './region';
+import type { Period } from './schedule';
 import type { Bed, Garden, GardenDay, Plant, Planting } from './types';
 
 export interface PlanRequest {
@@ -13,6 +14,8 @@ export interface PlanRequest {
   /** Geplant wird ab diesem Tag bis zum Ende seines Jahres. */
   readonly from: GardenDay;
   readonly wishes: readonly string[];
+  /** Dann soll die Ernte der Wünsche beginnen. Lücken davor und danach dürfen trotzdem gefüllt werden. */
+  readonly harvest?: Period | undefined;
   /** Lücken mit schnellen Vor- und Nachkulturen füllen. */
   readonly fillGaps: boolean;
 }
@@ -67,7 +70,7 @@ export function planBed(request: PlanRequest): Plan {
   const wanted = placeWishes(request);
   const withWishes = { ...garden, plantings: [...garden.plantings, ...wanted.plantings] };
   const fillers = fillGaps
-    ? fillInTurn({ ...request, garden: withWishes }, fillerCrops(bed, wishes)).plantings
+    ? fillInTurn({ ...request, garden: withWishes, harvest: undefined }, fillerCrops(bed, wishes)).plantings
     : [];
   return { wanted: wanted.plantings, fillers, leftOut: wanted.leftOut };
 }
@@ -158,7 +161,7 @@ function growsInBatches({ category, growth }: Plant): boolean {
 
 /** Reihum bekommt immer die Pflanze mit der bisher kleinsten Fläche den nächsten Platz, bis nichts mehr passt. */
 function fillInTurn(
-  { garden, bed, region, from }: Omit<PlanRequest, 'wishes' | 'fillGaps'>,
+  { garden, bed, region, from, harvest }: Omit<PlanRequest, 'wishes' | 'fillGaps'>,
   crops: readonly Crop[],
 ): Placed {
   const plantings: Planting[] = [];
@@ -174,6 +177,7 @@ function fillInTurn(
       region,
       plant,
       from: turn.notBefore,
+      harvest,
       minCells: smallestPatch(turn.crop, isFirst),
       maxCells: patchCells,
       prefersEarly: growsInBatches(plant),
