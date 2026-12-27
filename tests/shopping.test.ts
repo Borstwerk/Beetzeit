@@ -12,7 +12,7 @@ function shopping(plantings: readonly Planting[], today: GardenDay = on(1, 1), b
 }
 
 function plantsIn(items: readonly ShoppingItem[]): ShoppingItem[] {
-  return items.filter(({ kind }) => kind !== 'support' && kind !== 'soil');
+  return items.filter(({ kind }) => kind !== 'support' && kind !== 'soil' && kind !== 'fertiliser');
 }
 
 describe('Einkaufsliste', () => {
@@ -41,7 +41,7 @@ describe('Einkaufsliste', () => {
   it('lässt weg, was schon in der Erde ist, zu spät kommt oder in ein anderes Jahr gehört', () => {
     const planted = aPlanting({ done: [{ kind: 'plantOut', year: 2027 }] });
     const nextYear = aPlanting({ from: on(17, 5, 2028), to: on(10, 10, 2028) });
-    expect(shopping([planted, nextYear])).toEqual([]);
+    expect(plantsIn(shopping([planted, nextYear]))).toEqual([]);
     expect(shopping([aPlanting()], on(15, 8))).toEqual([]);
   });
 

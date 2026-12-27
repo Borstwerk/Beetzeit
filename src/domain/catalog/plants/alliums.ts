@@ -7,7 +7,7 @@ export const ALLIUMS: readonly Plant[] = [
     latin: 'Allium cepa',
     family: 'lauch',
     category: 'vegetable',
-    demand: 'medium',
+    demand: 'low',
     spacing: {
       perCell: 6,
     },
@@ -111,7 +111,7 @@ export const ALLIUMS: readonly Plant[] = [
     latin: 'Allium cepa var. ascalonicum',
     family: 'lauch',
     category: 'vegetable',
-    demand: 'medium',
+    demand: 'low',
     spacing: {
       perCell: 2,
     },
@@ -137,7 +137,7 @@ export const ALLIUMS: readonly Plant[] = [
     latin: 'Allium fistulosum',
     family: 'lauch',
     category: 'vegetable',
-    demand: 'medium',
+    demand: 'low',
     spacing: {
       perCell: 16,
     },
@@ -215,7 +215,7 @@ export const ALLIUMS: readonly Plant[] = [
     latin: 'Allium cepa',
     family: 'lauch',
     category: 'vegetable',
-    demand: 'medium',
+    demand: 'low',
     spacing: { perCell: 4 },
     calendar: {
       indoors: [2, 2],

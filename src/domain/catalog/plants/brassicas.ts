@@ -646,7 +646,7 @@ export const BRASSICAS: readonly Plant[] = [
     latin: 'Armoracia rusticana',
     family: 'kreuzbluetler',
     category: 'vegetable',
-    demand: 'high',
+    demand: 'low',
     spacing: { side: 2 },
     calendar: {
       plantOut: [3, 4],

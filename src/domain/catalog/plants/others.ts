@@ -32,7 +32,7 @@ export const OTHERS: readonly Plant[] = [
     latin: 'Spinacia oleracea',
     family: 'gaensefuss',
     category: 'vegetable',
-    demand: 'low',
+    demand: 'medium',
     spacing: {
       perCell: 6,
     },

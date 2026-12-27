@@ -69,6 +69,26 @@ verpasste Arbeit noch gezeigt wird, sind geschätzt, ebenso Mengen in Händen vo
 früher zum Schnitt im Winter. Das Merkblatt empfiehlt die Zeit nach der Ernte, danach richtet es sich jetzt. Bei der
 Heidelbeere steht der Schnitt nicht als Aufgabe da, weil er nur alle vier bis fünf Jahre nötig ist.
 
+## Wie gut Hunger und Dünger belegt sind
+
+Wie viel Nährstoffe eine Pflanze braucht, steht als `demand` bei der Pflanze, die Quelle dazu in
+`src/domain/catalog/nutrientSources.ts`. 55 der 151 Pflanzen haben einen Beleg, die übrigen sind nach ähnlichen Pflanzen
+geschätzt.
+
+- **Einteilung:** zuerst Merkblatt 2202 der Bayerischen Gartenakademie, dann deren Broschüre „Düngung im Garten“ mit dem
+  Stickstoffbedarf je Quadratmeter, dann die Stadt Innsbruck und der Verband Wohneigentum. Nicht immer sind sie sich
+  einig: Kohlrabi steht im Merkblatt 2202 je nach Dünger bei „mittel“ oder „hoch“, Beetzeit nimmt „mittel“. Salate zum
+  Pflücken zählt nur Innsbruck zu den genügsamen.
+- **Mengen:** 3 Liter Kompost je Quadratmeter (Merkblatt 1204) und Hornmehl nach Merkblatt 2202: 50, 100 oder 150 g je
+  Quadratmeter, bei hohem Bedarf auf zwei Gaben verteilt. Das sind Obergrenzen, so steht es auch in der Anleitung.
+- **Termine:** Die zweite Gabe kommt laut Merkblatt drei bis vier Wochen nach dem Pflanzen, nach Ende August keine mehr.
+  Kompost gibt es nur im Frühling. Die sechs Wochen nach dem Säen und das Ende für Kompost im Juni sind geschätzt.
+- **Töpfe:** flüssiger Dünger alle zwei bis drei Wochen, nach der Stadt Innsbruck. Ab wann es im Topf nötig ist, ist
+  geschätzt.
+- **Reihenfolge:** Nach Hungrigem etwas Genügsames empfehlen Innsbruck und der Verband Wohneigentum. Der Verband nimmt
+  Tomaten davon aus, Beetzeit nicht.
+- **Hände voll** sind mit 40 g Hornmehl und einem Viertelliter Kompost gerechnet, das ist eine Schätzung.
+
 ## Wie gut die Obstbäume belegt sind
 
 Die Daten stehen in `src/domain/catalog/fruitTrees.ts`. Gemessene Werte sind Mittel der Jahre 2016 bis 2023 aus den

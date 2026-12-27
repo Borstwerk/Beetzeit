@@ -34,7 +34,7 @@ export const CUCURBITS: readonly Plant[] = [
     latin: 'Cucumis sativus',
     family: 'kuerbis',
     category: 'vegetable',
-    demand: 'high',
+    demand: 'medium',
     spacing: {
       side: 2,
     },

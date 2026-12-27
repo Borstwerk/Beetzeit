@@ -1,6 +1,7 @@
 import { gardenDay, yearOf } from './calendar';
 import { kindOf, plantById } from './catalog';
 import { careJobsOf, type CareJob } from './catalog/care';
+import { secondFeeding } from './feeding';
 import { localDay, type Region } from './region';
 import type { CareKind, GardenDay, Planting, SeasonEventKind } from './types';
 
@@ -14,7 +15,7 @@ interface DueCare {
   readonly day: GardenDay;
   /** Letzter Tag, an dem es sich noch lohnt. */
   readonly until: GardenDay;
-  readonly job: CareJob;
+  readonly kind: CareKind;
 }
 
 export function isCare(kind: SeasonEventKind): kind is CareKind {
@@ -23,15 +24,25 @@ export function isCare(kind: SeasonEventKind): kind is CareKind {
 
 /** Was eine Pflanzung im Jahr von `year` an Pflege braucht. */
 export function careIn(planting: Planting, year: number, region: Region): DueCare[] {
-  return careJobsOf(kindOf(plantById(planting.plantId)))
+  const feeding = secondFeeding(planting);
+  const yearly = careJobsOf(kindOf(plantById(planting.plantId)))
     .map((job) => {
       const day = gardenDay(year, localDay(region, job.start));
       return { day, until: day + job.days, job };
     })
-    .filter(({ day, job }) => day < planting.to && isDue(planting, job, day));
+    .filter(({ day, job }) => day < planting.to && isDue(planting, job, day))
+    .map(({ day, until, job }) => ({ day, until, kind: job.kind }));
+  return feeding && yearOf(feeding.day) === year ? [...yearly, { ...feeding, kind: 'feed' }] : yearly;
 }
 
-/** Die Arbeit hinter einer Aufgabe – oder `undefined`, wenn sie keine Pflege ist. */
+/** Letzter Tag, an dem sich die Pflege vom `day` noch lohnt. */
+export function careUntil(planting: Planting, kind: SeasonEventKind, day: GardenDay): GardenDay {
+  const job = careJobFor(planting, kind);
+  if (job) return day + job.days;
+  return (kind === 'feed' ? secondFeeding(planting)?.until : undefined) ?? day;
+}
+
+/** Die Arbeit aus dem Katalog – oder `undefined`, wenn dort für diese Pflanze nichts steht. */
 export function careJobFor({ plantId }: Planting, kind: SeasonEventKind): CareJob | undefined {
   return careJobsOf(kindOf(plantById(plantId))).find((job) => job.kind === kind);
 }

@@ -1,5 +1,6 @@
 import { formatDay } from '../../domain/calendar';
 import { plantById } from '../../domain/catalog';
+import { isHungry } from '../../domain/hunger';
 import type { Plan } from '../../domain/planner';
 import type { HarvestSeasonId } from '../../domain/harvestSeasons';
 import type { Plant, Planting } from '../../domain/types';
@@ -82,6 +83,7 @@ function planStep(
       : []),
     ...(isEmpty ? [h('p', {}, 'In diesem Jahr passt hier nichts mehr ins Beet.')] : []),
     ...(fillers.length > 0 ? [fillerSection(fillers)] : []),
+    ...feedingSection(wanted),
     ...(leftOut.length > 0 ? [leftOutSection(leftOut)] : []),
     h(
       'p',
@@ -104,6 +106,28 @@ function harvestText([first]: readonly Planting[]): string {
 function fillerSection(fillers: readonly Planting[]): HTMLElement {
   const names = byPlant(fillers).map(([first]) => plantById(first?.plantId ?? '').name);
   return h('section', {}, h('h3', {}, 'Für die Lücken'), h('p', {}, listText(names)));
+}
+
+/** Nur bei Pflanzen mit großem Hunger. Alles andere steht in der Anleitung zum Säen und Pflanzen. */
+function feedingSection(wanted: readonly Planting[]): HTMLElement[] {
+  const hungry = byPlant(wanted)
+    .map(([first]) => plantById(first?.plantId ?? ''))
+    .filter(isHungry);
+  if (hungry.length === 0) return [];
+  const verb = hungry.length === 1 ? 'hat' : 'haben';
+  return [
+    h(
+      'section',
+      {},
+      h('h3', {}, 'Dünger'),
+      h(
+        'p',
+        {},
+        `${listText(hungry.map(({ name }) => name))} ${verb} großen Hunger. Wann und womit du düngst, steht bei deinen Aufgaben. ` +
+          'Was du dafür brauchst, findest du auf der Einkaufsliste.',
+      ),
+    ),
+  ];
 }
 
 function leftOutSection(leftOut: Plan['leftOut']): HTMLElement {

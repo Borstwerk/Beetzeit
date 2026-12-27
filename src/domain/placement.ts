@@ -3,6 +3,7 @@ import { isSoil } from './bedShape';
 import { gardenDay, lastDayOf, yearOf } from './calendar';
 import { familyOf, plantById } from './catalog';
 import { fitsInBed, occupantsOf, plantingProblem, sideIn, tooSmallText } from './garden';
+import { hasUnequalNeighbour, hungryBefore } from './hunger';
 import { growTogether, neighboursOf } from './neighbours';
 import { isStone, stoneProblem } from './plantingStones';
 import type { Region } from './region';
@@ -40,6 +41,10 @@ const WEIGHT = {
   goodNeighbour: 2,
   badNeighbour: -6,
   sameFamily: -2,
+  /** Im Vorjahr stand hier schon etwas ebenso Hungriges. */
+  hungryAgain: -6,
+  /** Hungriges neben Genügsamem lässt sich schlecht düngen. */
+  unequalHunger: -1,
   sunlight: 2,
   snug: 2,
   reusedSoil: 1,
@@ -203,6 +208,8 @@ function rate(spot: Spot, bed: Bed, all: readonly Planting[]): Candidate {
     WEIGHT.goodNeighbour * count('good') +
     WEIGHT.badNeighbour * count('bad') +
     WEIGHT.sameFamily * count('sameFamily') +
+    (hungryBefore(bed, spot, inBed) ? WEIGHT.hungryAgain : 0) +
+    (hasUnequalNeighbour(spot, inBed) ? WEIGHT.unequalHunger : 0) +
     WEIGHT.sunlight * sunlight(spot, bed) +
     WEIGHT.snug * snugness(spot, bed, inBed) +
     WEIGHT.shortHarvest * missedHarvest(spot) +

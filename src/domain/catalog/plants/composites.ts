@@ -7,7 +7,7 @@ export const COMPOSITES: readonly Plant[] = [
     latin: 'Lactuca sativa var. capitata',
     family: 'korb',
     category: 'vegetable',
-    demand: 'medium',
+    demand: 'low',
     spacing: {
       perCell: 1,
     },
@@ -33,7 +33,7 @@ export const COMPOSITES: readonly Plant[] = [
     latin: 'Lactuca sativa var. crispa',
     family: 'korb',
     category: 'vegetable',
-    demand: 'medium',
+    demand: 'low',
     spacing: {
       perCell: 1,
     },
@@ -340,7 +340,7 @@ export const COMPOSITES: readonly Plant[] = [
     latin: 'Lactuca sativa var. crispa',
     family: 'korb',
     category: 'vegetable',
-    demand: 'medium',
+    demand: 'low',
     spacing: { perCell: 1 },
     calendar: {
       indoors: [3, 6],
@@ -365,7 +365,7 @@ export const COMPOSITES: readonly Plant[] = [
     latin: 'Lactuca sativa var. crispa',
     family: 'korb',
     category: 'vegetable',
-    demand: 'medium',
+    demand: 'low',
     spacing: { perCell: 1 },
     calendar: {
       indoors: [3, 6],

@@ -163,6 +163,12 @@ Punkte. Der Planer probiert zusammenhängende und verteilte Flächen und nimmt d
 Wünsche Platz haben und sich vertragen. Gleiche Wünsche ergeben immer den gleichen Plan. Die Tests prüfen die Regeln an
 vielen Beeten statt an einem festen Ergebnis.
 
+**Hunger verteilt sich über die Jahre, nicht über das Beet.** Jede Pflanze trägt ihren Nährstoffbedarf (`demand`), belegt in
+`catalog/nutrientSources.ts`. `hunger.ts` gibt Minuspunkte, wenn Hungriges dorthin soll, wo im Vorjahr schon Hungriges
+stand, und wenn es direkt neben Genügsamem steht. Zwei Hungrige nebeneinander sind in Ordnung: Die Quellen raten sogar,
+sie zusammen zu setzen, weil sich so gezielt düngen lässt. Pflicht ist beides nicht, sonst fielen in kleinen Beeten
+Wünsche weg. Stattdessen sagt die Seitenleiste, wo besonders gut gedüngt werden muss.
+
 **Eine Beet-Idee ist nur eine Wunschliste.** `catalog/bedIdeas.ts` nennt Pflanzen, keine Plätze. Verteilt werden sie vom
 Planer, deshalb passt jede Idee in jede Beetform. Die Auswahl ist unsere eigene. Ein Test prüft, dass jede Idee in ein
 übliches Beet passt und sich darin verträgt.
@@ -211,6 +217,11 @@ selbst, denn ein Strauch lässt sich nicht im Winter nachträglich im Frühling 
 speichern nur den ersten Tag und die Wiederholung, die einzelnen Termine werden berechnet. Verpasst ist davon immer nur
 der letzte, damit sich nach dem Urlaub nichts stapelt. `Chore` (`chores.ts`) fasst alle Aufgaben zusammen, darauf bauen
 Liste, Ausdruck und Kalenderdatei.
+
+**Gedüngt wird Gemüse in höchstens zwei Schritten.** `feeding.ts` rechnet aus Hunger, Fläche und Datum, was in die Erde
+kommt. Der erste Dünger steht in der Anleitung zum Säen und Pflanzen, denn da ist die Erde ohnehin offen. Nur Hungriges
+bekommt danach die Aufgabe „düngen“, im Beet mit Hornmehl, im Topf flüssig. Mehr als eine solche Aufgabe je Jahr gibt es
+nicht, weil Haken nach Art und Jahr gemerkt werden. `fertiliser.ts` zählt beides für die Einkaufsliste zusammen.
 
 **Bäume und Hecken stehen im Gartenplan, nicht im Beet.** Ein Baum oder eine Hecke im Plan (`SiteThing`) kann eine Art
 haben. Dann macht `woodyPlants.ts` aus dem Katalog die Arbeiten des Jahres, und die Haken stehen wie bei Pflanzungen an
@@ -307,5 +318,8 @@ Weicht der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](
   Jahren nicht mehr ohne Lücken auf. Die Termine übernimmt er so, wie sie im alten Jahr eingetragen waren.
 - Sorten unterscheiden sich im 3D-Bild nur in der Farbe von Frucht, Blüte oder Kopf. Eine Tüte Samen einer Sorte zählt
   auf der Einkaufsliste auch für Pflanzungen ohne Sorte. Steht beides im Beet, wird sie zweimal angerechnet.
+- Die Düngermengen sind Obergrenzen aus Merkblättern. Was schon in der Erde steckt, weiß nur eine Bodenprobe. Ob ein
+  Hochbeet frisch gefüllt ist, weiß Beetzeit nicht, darum steht es als Satz in der Anleitung. Dünger für Mehrjähriges
+  fehlt auf der Einkaufsliste, seine Menge steht nur bei der Aufgabe.
 - Die Einkaufsliste nennt Samen nach Zahl der Pflanzen, nicht in Tüten. Wie viele Körner in einer Tüte sind, ist je
   nach Sorte und Hersteller verschieden. Die Erde für Töpfe ist für ganz leere Töpfe gerechnet.

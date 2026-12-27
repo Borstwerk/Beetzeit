@@ -1,6 +1,6 @@
 import { plantById } from './catalog';
 import { yearOf } from './calendar';
-import { careJobFor } from './care';
+import { careUntil } from './care';
 import { occupantsOf } from './garden';
 import { lastHarvestDay } from './growth';
 import { isOverdue } from './progress';
@@ -92,7 +92,7 @@ function catchUpOf({ day, kind, planting }: SeasonEvent, situation: Situation): 
     case 'cut':
     case 'feed':
     case 'protect':
-      return { kind: 'care', until: day + (careJobFor(planting, kind)?.days ?? 0) };
+      return { kind: 'care', until: careUntil(planting, kind, day) };
     case 'clear': {
       const nextUp = nextOccupant(planting, situation);
       return nextUp && yearOf(nextUp.from) <= yearOf(situation.today) ? { kind, nextUp } : { kind };

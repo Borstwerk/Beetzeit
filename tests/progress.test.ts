@@ -16,7 +16,7 @@ describe('Verpasste Aufgaben', () => {
     expect(open(tomato, on(17, 5))).toEqual([]);
     expect(open(tomato, on(18, 5))).toEqual(['plantOut']);
     expect(open(tomato, on(30, 6))).toEqual(['plantOut']);
-    expect(open(withDone(tomato, { kind: 'plantOut', day: tomato.from }, true), on(30, 6))).toEqual([]);
+    expect(open(withDone(tomato, { kind: 'plantOut', day: tomato.from }, true), on(5, 6))).toEqual([]);
   });
 
   it('gelten als erledigt, sobald ein späterer Schritt abgehakt ist', () => {

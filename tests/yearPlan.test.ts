@@ -32,7 +32,7 @@ describe('Bilder für den Beetplan', () => {
 describe('Gartenkalender', () => {
   it('ordnet jede Aufgabe ihrem Monat zu und lässt leere Monate weg', () => {
     const months = tasksByMonth(aGarden(tomato), [BED], 2027, GERMANY);
-    expect(months.map(({ month }) => month)).toEqual([5, 7, 10]);
+    expect(months.map(({ month }) => month)).toEqual([5, 6, 7, 10]);
     for (const { month, tasks } of months) {
       for (const { day } of tasks) expect(toDate(day)).toMatchObject({ month, year: 2027 });
     }

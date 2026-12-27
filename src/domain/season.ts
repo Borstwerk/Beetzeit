@@ -66,6 +66,6 @@ function eventsOf(planting: Planting, year: number, region: Region): SeasonEvent
   if (harvest !== undefined) {
     events.push({ day: harvest, kind: plant.category === 'companion' ? 'bloom' : 'harvest', planting });
   }
-  const care = careIn(planting, year, region).map(({ day, job }) => ({ day, kind: job.kind, planting }));
+  const care = careIn(planting, year, region).map(({ day, kind }) => ({ day, kind, planting }));
   return [...events, ...care];
 }

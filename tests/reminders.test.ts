@@ -18,7 +18,8 @@ describe('Offene Aufgaben', () => {
   it('lassen Vergangenes und Abgehaktes weg', () => {
     const kinds = (day: number) =>
       openTasks(aGarden(...plantings), 2027, GERMANY, day).map(({ kind }) => kind);
-    expect(kinds(on(1, 1))).toEqual(['harvest', 'clear']);
+    expect(kinds(on(1, 1))).toEqual(['feed', 'harvest', 'clear']);
+    expect(kinds(on(1, 7))).toEqual(['harvest', 'clear']);
     expect(kinds(on(1, 10))).toEqual(['clear']);
     expect(kinds(on(1, 12))).toEqual([]);
   });

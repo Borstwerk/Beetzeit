@@ -141,7 +141,7 @@ export const NIGHTSHADES: readonly Plant[] = [
     latin: 'Solanum melongena',
     family: 'nachtschatten',
     category: 'vegetable',
-    demand: 'medium',
+    demand: 'high',
     spacing: {
       side: 2,
     },

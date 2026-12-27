@@ -2,6 +2,7 @@ import { fromIsoDate, OPEN_END, toIsoDate } from '../../domain/calendar';
 import { familyOf, plantById, varietyById } from '../../domain/catalog';
 import { isOpenEnded, resizedPlanting } from '../../domain/garden';
 import { harvestIn, journalOf } from '../../domain/journal';
+import { hungryBefore } from '../../domain/hunger';
 import { neighboursOf, type Neighbour } from '../../domain/neighbours';
 import { catchUpFor } from '../../domain/catchUp';
 import { tasksFrom } from '../../domain/season';
@@ -242,6 +243,7 @@ function soilSection(
   const plant = plantById(planting.plantId);
   const tooLittleSoil = groundProblem(bed, plant, planting.area);
   const tooDark = lightProblem(garden, bed, plant);
+  const hungry = hungryBefore(bed, planting, allPlantings);
   return h(
     'section',
     {},
@@ -264,7 +266,24 @@ function soilSection(
             : `Nach allem, was eingetragen ist, braucht die ${familyOf(plant).name} an dieser Stelle keine Pause.`,
         ),
       ),
+    hungry && issues.length === 0 && hungerNote(hungry, planting),
     canShowSoil && button('Unter die Erde schauen', 'primary-button', actions.onShowSoil),
+  );
+}
+
+/** Kein Fehler, nur nicht ideal: Mit genug Dünger geht es trotzdem. */
+function hungerNote(earlier: Planting, planting: Planting): HTMLElement {
+  const [name, previous] = [planting, earlier].map(({ plantId }) => plantById(plantId).name);
+  return h(
+    'div',
+    { class: 'note' },
+    h(
+      'p',
+      {},
+      `Im Vorjahr stand hier schon ${previous ?? ''}. Das und ${name ?? ''} haben großen Hunger. ` +
+        'Vergiss hier das Düngen nicht, oder nimm lieber etwas wie Salat oder Bohnen.',
+    ),
+    sourceLine('wohneigentum-gemuese'),
   );
 }
 

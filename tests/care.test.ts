@@ -13,7 +13,7 @@ import { aGarden, aPlanting, on } from './builders';
 
 const currant = aPlanting({ plantId: 'johannisbeere', from: on(20, 10, 2025), to: OPEN_END });
 const kindsIn = (planting: Planting, year: number): string[] =>
-  careIn(planting, year, GERMANY).map(({ job }) => job.kind);
+  careIn(planting, year, GERMANY).map(({ kind }) => kind);
 const overdue = (planting: Planting, today: GardenDay): string[] =>
   overdueEvents([planting], today, today, GERMANY).map(({ kind }) => kind);
 

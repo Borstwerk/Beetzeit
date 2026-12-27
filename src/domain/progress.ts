@@ -1,5 +1,5 @@
 import { yearOf } from './calendar';
-import { careJobFor, isCare } from './care';
+import { careUntil, isCare } from './care';
 import type { Region } from './region';
 import { seasonEvents, startKind, type SeasonEvent } from './season';
 import type { GardenDay, Planting, SeasonEventKind } from './types';
@@ -87,8 +87,7 @@ function isStillOpen({ day, kind, planting }: SeasonEvent, today: GardenDay): bo
 
 /** Pflege verfällt, wenn ihre Zeit vorbei ist. Nächstes Jahr steht sie wieder an. */
 function isCareWorthwhile({ day, kind, planting }: SeasonEvent, today: GardenDay): boolean {
-  const days = careJobFor(planting, kind)?.days ?? 0;
-  return planting.to >= today && today <= day + days && !isStartOpen(planting, today);
+  return planting.to >= today && today <= careUntil(planting, kind, day) && !isStartOpen(planting, today);
 }
 
 /** Solange offen ist, ob die Pflanze überhaupt im Beet steht, fragt niemand nach der Ernte. */

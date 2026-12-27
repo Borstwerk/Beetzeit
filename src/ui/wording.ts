@@ -76,6 +76,14 @@ export function placeText(bedIds: readonly string[], { members }: BedGroup): str
     .join(', ');
 }
 
+/** Wie viel Dünger eine Pflanze braucht, ohne Fachwörter. */
+export const HUNGER_TEXT: Readonly<Record<Plant['demand'], string>> = {
+  high: 'Hat großen Hunger und braucht viel Dünger.',
+  medium: 'Braucht etwas Dünger.',
+  low: 'Kommt mit wenig Dünger aus.',
+  none: 'Braucht keinen Dünger und tut dem Boden gut.',
+};
+
 const TASK_TEXT: Readonly<Record<SeasonEventKind, (name: string) => string>> = {
   sow: (name) => `${name} säen`,
   plantOut: (name) => `${name} auspflanzen`,

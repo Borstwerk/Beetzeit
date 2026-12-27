@@ -21,6 +21,35 @@ export const SOURCES: Readonly<Record<string, Source>> = {
     title: '„Gemüse und Kräuter“, Bayerische Landesanstalt für Weinbau und Gartenbau, 2020',
     url: 'https://www.lwg.bayern.de/mam/cms06/landespflege/dateien/merkblatt_gemuese_in.pdf',
   },
+  'lwg-2202': {
+    title:
+      'Merkblatt 2202 „Hinweise zur praktischen Handhabung der Düngung im Gemüsegarten“, Bayerische Gartenakademie, 2020',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/infoschrift_duengung_leicht_gemacht.pdf',
+  },
+  'lwg-1204': {
+    title: 'Merkblatt 1204 „Kompostverwendung im Garten“, Bayerische Gartenakademie, 2022',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/1204_info_bf.pdf',
+  },
+  'lwg-bericht-2': {
+    title: 'Broschüre „Düngung im Garten“ (Bericht 2), Bayerische Gartenakademie',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/duengungsbrosch%C3%BCre_bericht_2.pdf',
+  },
+  'lwg-hochbeet': {
+    title: 'Faltblatt „Kräuter und Gemüse im Hochbeet“, Bayerische Landesanstalt für Weinbau und Gartenbau',
+    url: 'https://www.lwg.bayern.de/mam/cms06/landespflege/dateien/lwg_ug_hochbeet_bf.pdf',
+  },
+  'lwg-2105': {
+    title: 'Merkblatt 2105 „Balkongemüse“, Bayerische Gartenakademie, 2016',
+    url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/2105-2016.pdf',
+  },
+  'innsbruck-gemuese': {
+    title: 'Broschüre „Pflanzen, Ernten & Genießen“, Stadt Innsbruck, 2022',
+    url: 'https://innsbruck.gv.at/_asset/f5014202-d6f1-4f0b-b7ef-bb823fb3181a',
+  },
+  'wohneigentum-gemuese': {
+    title: 'Garteninformation 4.01 „Erfolgreicher Gemüseanbau“, Verband Wohneigentum, 2010',
+    url: 'https://www.verband-wohneigentum.de/sg-rheinfelden/downloadmime/213261/4.01+Erfolgreicher+Gem%C3%BCseanbau.pdf',
+  },
   'lwg-2166': {
     title: 'Merkblatt 2166 „Kräuter zum Frischverzehr“, Bayerische Gartenakademie, 2016',
     url: 'https://www.lwg.bayern.de/mam/cms06/gartenakademie/dateien/2166-2016.pdf',

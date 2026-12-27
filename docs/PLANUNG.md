@@ -116,6 +116,8 @@ So kommt eine neue Version heraus. **Nur, wenn der Eigentümer es ausdrücklich 
 
 ## Schon erledigt
 
+- [x] Hunger der Pflanzen beim Planen, Dünger für Gemüse mit Menge und Termin, dazu Dünger auf der Einkaufsliste. Aus der
+      Frage, ob sich Pflanzen gegenseitig etwas wegnehmen (27. Dezember 2026)
 - [x] Jahreszeiten auch rund ums Haus: Schnee auf Dach und Hecke, Laub und Blüten von den eigenen Bäumen, Bienen und
       Hitzetropfen. Dazu neue Bilder in der Beschreibung (26. Dezember 2026)
 - [x] „Beet neu planen“ ersetzt den Plan eines Jahres. Was schon in der Erde ist, bleibt (26. Dezember 2026)

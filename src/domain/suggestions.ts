@@ -1,5 +1,6 @@
 import { familyOf } from './catalog';
 import { fitsInBed, occupantsOf, sideIn, tooSmallText } from './garden';
+import { hungryBefore } from './hunger';
 import { neighboursOf, type Neighbour } from './neighbours';
 import { plantsAndVarietiesFor } from './ownPlants';
 import type { Region } from './region';
@@ -22,7 +23,9 @@ export interface Suggestion {
 }
 
 const DRAFT_ID = 'entwurf';
-const WEIGHT = { goodNeighbour: 2, badNeighbour: -3, rotation: -4, shade: -5 } as const;
+const WEIGHT = { goodNeighbour: 2, badNeighbour: -3, rotation: -4, shade: -5, hungryAgain: -2 } as const;
+
+const HUNGRY_AGAIN = 'Im Vorjahr stand hier schon etwas mit großem Hunger. Hier musst du gut düngen.';
 
 /** Eine freie Stelle an einem Tag, für die eine Pflanze gesucht wird. */
 export interface PickedPlace {
@@ -85,20 +88,22 @@ function rate(garden: Garden, bed: Bed, plant: Plant, planting: Planting): Score
   const bad = neighbours.filter(({ relation }) => relation.kind === 'bad' || relation.kind === 'sameFamily');
   const issues = soilIssues(bed, planting, garden.plantings);
   const tooDark = lightProblem(garden, bed, plant);
+  const isHungryAgain = hungryBefore(bed, planting, garden.plantings) !== undefined;
   const score =
     good.length * WEIGHT.goodNeighbour +
     bad.length * WEIGHT.badNeighbour +
     issues.length * WEIGHT.rotation +
+    (isHungryAgain ? WEIGHT.hungryAgain : 0) +
     (tooDark ? WEIGHT.shade : 0);
   const isUnfavourable = issues.length > 0 || tooDark !== undefined || bad.length > 0;
-  const favourable = good.length > 0 ? 'good' : 'possible';
+  const favourable = good.length > 0 && !isHungryAgain ? 'good' : 'possible';
   return {
     score,
     suggestion: {
       plant,
       rating: isUnfavourable ? 'unfavourable' : favourable,
       planting,
-      reason: reasonFor(plant, good, bad, issues, tooDark),
+      reason: isHungryAgain && !isUnfavourable ? HUNGRY_AGAIN : reasonFor(plant, good, bad, issues, tooDark),
     },
   };
 }

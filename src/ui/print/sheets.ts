@@ -29,10 +29,12 @@ const SHOPPING_TITLE: Readonly<Record<ShoppingKind, string>> = {
   piece: 'Zum Einpflanzen',
   support: 'Zum Festbinden und Klettern',
   soil: 'Erde für die Töpfe',
+  fertiliser: 'Dünger',
 };
 const SHOPPING_HINT: Partial<Readonly<Record<ShoppingKind, string>>> = {
   seed: 'Samen halten sich trocken und kühl. Du kannst alle auf einmal kaufen.',
   inStock: 'Schau vorher nach, ob die Tüten noch voll genug sind.',
+  fertiliser: 'Das reicht für das Gemüse im ganzen Jahr. In frisch gefüllte Hochbeete kommt noch keiner.',
   seedling: 'Kauf sie erst kurz vor dem Tag, an dem sie in die Erde kommen.',
 };
 

@@ -59,7 +59,7 @@ export const UMBELLIFERS: readonly Plant[] = [
     latin: 'Foeniculum vulgare var. azoricum',
     family: 'dolden',
     category: 'vegetable',
-    demand: 'high',
+    demand: 'medium',
     spacing: {
       perCell: 1,
     },

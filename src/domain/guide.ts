@@ -1,6 +1,7 @@
 import { plantById, kindOf } from './catalog';
 import { handlingOf, type PlantingDepth, type Start } from './catalog/handling';
 import { careJobFor } from './care';
+import { firstFeedingGuide, laterPotFeeding, secondFeedingGuide } from './feedingGuide';
 import { woodyJobFor, type WoodyChore } from './woodyPlants';
 import { COVER_HELPS_UNTIL, firstStartMonth } from './cover';
 import { dayOfYear, lastDayOf, monthName } from './calendar';
@@ -92,8 +93,9 @@ export function guideFor(
     }
     case 'clear':
       return clearGuide(plant, place.kind === 'pot');
-    case 'cut':
     case 'feed':
+      return careJobFor(plantings[0], kind) ?? secondFeedingGuide(plantings, place);
+    case 'cut':
     case 'protect':
       return careJobFor(plantings[0], kind) ?? NO_GUIDE;
   }
@@ -115,15 +117,18 @@ function startGuide(
   const { start, support, startHint, later, sources } = handlingOf(kindOf(plant));
   const count = plantings.reduce((sum, { area }) => sum + plantCount(plant, area), 0);
   const distance = distanceCm(plant.spacing);
+  const feeding = firstFeedingGuide(plantings, { kind });
   const steps = [
     mustWaitForWarmth(plant, plantings[0]) &&
       (cover && cover !== 'fleece' ? COVERED_FROST_WARNING : FROST_WARNING),
     isPot ? FILL_POT : PREPARE_SOIL,
+    ...feeding.steps,
     support?.step,
     ...placingSteps(start, count, distance),
     startHint,
     WATERING[start.kind],
     isPot && WATER_POT,
+    isPot && laterPotFeeding(plantings[0]),
     covering?.step,
     cover === 'greenhouse' && NO_RAIN_INSIDE,
     later,
@@ -136,10 +141,16 @@ function startGuide(
       ...(support ? [support.need] : []),
       ...(covering?.need ? [covering.need] : []),
       ...(isPot ? ['Gemüseerde aus dem Sack'] : []),
+      ...feeding.needs,
       WATER,
     ],
     steps: steps.filter((step) => typeof step === 'string'),
-    sources: [...sources, ...(isPot ? [POT_SOURCE] : []), ...(covering ? [covering.source] : [])],
+    sources: [
+      ...sources,
+      ...feeding.sources,
+      ...(isPot ? [POT_SOURCE] : []),
+      ...(covering ? [covering.source] : []),
+    ],
   };
 }
 

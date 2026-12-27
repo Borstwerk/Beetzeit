@@ -184,7 +184,7 @@ export interface Bed {
   readonly cover?: BedCover;
 }
 
-/** Pflege für Pflanzen, die jahrelang stehen bleiben: schneiden, düngen, vor Frost schützen. */
+/** Schneiden, düngen, vor Frost schützen. Einjähriges wird höchstens gedüngt. */
 export type CareKind = 'cut' | 'feed' | 'protect';
 
 export type SeasonEventKind = 'sow' | 'plantOut' | 'harvest' | 'bloom' | 'clear' | CareKind;

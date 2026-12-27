@@ -5,6 +5,7 @@ import { countedText } from './countedText';
 import { handlingOf } from './catalog/handling';
 import { catchUpFor, type Situation } from './catchUp';
 import { yearOf } from './calendar';
+import { fertiliserItems } from './fertiliser';
 import { CELL_CM, plantCount } from './garden';
 import { isDone } from './progress';
 import { startKind } from './season';
@@ -13,7 +14,7 @@ import { DEEP_ENOUGH_CM } from './soilDepth';
 import type { Bed, GardenDay, Plant, Planting, SeedPacket } from './types';
 
 /** `inStock`: Samen, die schon da sind. */
-export type ShoppingKind = 'seedling' | 'seed' | 'inStock' | 'piece' | 'support' | 'soil';
+export type ShoppingKind = 'seedling' | 'seed' | 'inStock' | 'piece' | 'support' | 'soil' | 'fertiliser';
 
 export interface ShoppingItem {
   readonly kind: ShoppingKind;
@@ -40,8 +41,10 @@ interface Purchase {
 
 /** Was für dieses Jahr noch zu besorgen ist, nach Datum. Erledigtes und Verpasstes zählt nicht mehr. */
 export function shoppingList(beds: readonly Bed[], year: number, situation: Situation): ShoppingItem[] {
-  const starts = situation.garden.plantings
-    .filter(({ bedId, from }) => beds.some(({ id }) => id === bedId) && yearOf(from) === year)
+  const plantings = situation.garden.plantings.filter(
+    ({ bedId, from }) => beds.some(({ id }) => id === bedId) && yearOf(from) === year,
+  );
+  const starts = plantings
     .map((planting) => ({ planting, day: startDay(planting, situation) }))
     .filter((start): start is { planting: Planting; day: GardenDay } => start.day !== undefined)
     .sort((a, b) => a.day - b.day);
@@ -55,7 +58,14 @@ export function shoppingList(beds: readonly Bed[], year: number, situation: Situ
   }
   const packets = seedPacketsOf(situation.garden);
   const plantItems = purchases.flatMap((purchase) => itemsFor(purchase, packets));
-  return [...plantItems, ...supportItems(purchases), ...soilItem(beds, purchases)].sort(
+  const fertilisers = fertiliserItems({
+    beds,
+    starts: starts.map(({ planting, day }) => ({ ...planting, from: day })),
+    plantings,
+    year,
+    today: situation.today,
+  });
+  return [...plantItems, ...supportItems(purchases), ...soilItem(beds, purchases), ...fertilisers].sort(
     (a, b) => a.day - b.day,
   );
 }

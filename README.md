@@ -25,7 +25,7 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
 - **Ernten, wann du willst.** Ein Beet für den Frühling, eins für den Sommer, eins für den Winter: Sag, wann du ernten
   möchtest, und Beetzeit zeigt nur, was dann reif wird.
 - **Nächstes Jahr mit einem Tipp.** Beetzeit übernimmt deine Pflanzen und sucht für jede einen Platz, an dem sich der
-  Boden erholt hat, auch in einem anderen Beet.
+  Boden erholt hat, auch in einem anderen Beet. Hungriges kommt möglichst nicht zweimal nacheinander an dieselbe Stelle.
 - **Zeig mir, wie es geht.** Eine kurze Führung erklärt in fünf Schritten, was wo zu finden ist.
 
 ![Ideen für ein ganzes Beet, sortiert nach Erntezeit und Vorliebe](docs/bilder/ideen.jpg)
@@ -57,6 +57,8 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
   es liegt und was jetzt hilft.
 - **Pflege und Gießen.** Beetzeit sagt, wann Beeren und Kräuter geschnitten, gedüngt oder vor Frost geschützt werden und
   wie viele Kannen Wasser dein Beet braucht.
+- **Dünger ohne Rätselraten.** Tomaten und Kohl haben großen Hunger, Salat kaum. Beetzeit sagt, was du wann gibst, und
+  rechnet die Menge für deine Fläche aus, in Gramm und in Händen voll.
 - **Einkaufsliste, Kalender und Papier.** Beetzeit zählt zusammen, was du bis wann brauchst, und zieht ab, was noch an
   Samen im Schrank liegt. Alle Aufgaben gibt es zum Ausdrucken und als Datei für den eigenen Kalender.
 - **Warnung vor Frost, wenn du willst.** Ab Werk ist sie aus, denn dafür fragt Beetzeit einen Wetterdienst im Internet.
