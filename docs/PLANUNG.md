@@ -104,11 +104,12 @@ Dienstes schon verbraucht. Kostenlos ist er nur ohne Werbung und Verkauf.
 - [x] Historie auf Passwörter, Mailadressen und fremde Pfade geprüft: nichts gefunden
 - [x] Vorbereitet: Link zum Herunterladen, Formulare für Fehler und Ideen, `version.yml` baut das ZIP zu jedem Tag
 - [x] Repo öffentlich, Version 0.1.0 steht zum Herunterladen bereit (26. Dezember 2026)
+- [x] Version 0.2.0 mit Hunger und Dünger (27. Dezember 2026)
 - [ ] Eine eigene Webseite kommt frühestens danach. Sie braucht Impressum und Datenschutzerklärung
 
 So kommt eine neue Version heraus. **Nur, wenn der Eigentümer es ausdrücklich sagt**:
 
-1. Version in `package.json` hochzählen und auf `main` einen Tag dazu setzen, etwa `v0.2.0`. GitHub baut das ZIP und legt unter
+1. Version in `package.json` und `package-lock.json` hochzählen, in `.github/versionstext.md` das Neue eintragen und auf `main` einen Tag dazu setzen, etwa `v0.2.0`. GitHub baut das ZIP und legt unter
    „Releases“ einen Entwurf an, den nur Mitarbeitende sehen. Ist der Entwurf veraltet, den Tag auf den neuen Stand
    setzen: Dann tauscht GitHub das ZIP darin aus. Eine veröffentlichte Version bleibt immer, wie sie ist.
 2. Das ZIP aus dem Entwurf herunterladen und einmal starten.
