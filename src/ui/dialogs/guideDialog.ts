@@ -1,10 +1,10 @@
 import { formatDay, formatDayIn, yearOf } from '../../domain/calendar';
-import type { CatchUp } from '../../domain/catchUp';
+import { woodyCatchUp, type CatchUp } from '../../domain/catchUp';
 import { isWoodyChoreDone, type WoodyChore } from '../../domain/woodyPlants';
 import { guideFor, woodyGuide, type Guide } from '../../domain/guide';
 import type { Task } from '../../domain/season';
 import type { Bed, GardenDay, Planting, SeasonEventKind, WoodyWork } from '../../domain/types';
-import { catchUpAdvice, catchUpNote, woodyCatchUp } from '../catchUpText';
+import { catchUpAdvice, catchUpNote } from '../catchUpText';
 import { button, h } from '../dom';
 import { sourceList } from '../sources';
 import { taskText } from '../wording';

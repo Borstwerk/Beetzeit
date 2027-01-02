@@ -83,9 +83,6 @@
   .stage {
     position: fixed;
     inset: 0;
-    --beside: calc(var(--sidebar) + 2 * var(--gap));
-    --below: calc(var(--timeline) + 2 * var(--gap));
-    --middle: calc((100% - var(--beside)) / 2);
   }
 
   .canvas-host {
@@ -120,7 +117,8 @@
 
 .view-button {
   min-height: 40px;
-  padding: 0 18px;
+  /* Zu fünft müssen sie auch auf ein schmales Handy passen. */
+  padding: 0 clamp(8px, 2.7vw, 18px);
   border: 0;
   border-radius: 99px;
   background: none;

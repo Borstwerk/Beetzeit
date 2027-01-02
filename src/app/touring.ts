@@ -24,7 +24,7 @@ const OTHERS: readonly TourStep[] = [
   },
   {
     title: 'Hier steht, was zu tun ist',
-    text: 'Beetzeit nennt dir die nächsten Aufgaben. Tippe auf eine, und du liest Schritt für Schritt, wie es geht. Vorwissen brauchst du nicht.',
+    text: 'Beetzeit nennt dir die nächsten Aufgaben. Tippe auf eine, und du liest Schritt für Schritt, wie es geht. Vorwissen brauchst du nicht. Für draußen steht das Wichtigste in großer Schrift unter „Heute“.',
     target: '.panel section:has(.agenda)',
     isFramed: true,
   },

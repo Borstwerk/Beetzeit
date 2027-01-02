@@ -14,7 +14,7 @@ import { withCopiedBed } from '../domain/copyBed';
 import { followCover } from '../domain/followCover';
 import { withWoodyChoreDone } from '../domain/woodyPlants';
 import { withEntry, withoutEntry } from '../domain/journal';
-import type { Chore } from '../domain/chores';
+import { refreshed, type Chore } from '../domain/chores';
 import { withOwnPlant, withoutOwnPlant } from '../domain/ownPlants';
 import { withOwnTask, withOwnTaskDone, withoutOwnTask } from '../domain/ownTasks';
 import { withoutAll } from '../domain/replan';
@@ -98,8 +98,10 @@ export class GardenEditor {
   }
 
   /** Hakt eine Aufgabe ab, bei mehreren gleichen Pflanzungen für alle zusammen. */
-  setDone(task: Chore, done: boolean): void {
+  setDone(shown: Chore, done: boolean): void {
     const { garden } = this.store.state;
+    const task = refreshed(shown, garden);
+    if (!task) return;
     if (task.kind === 'own') this.commit(withOwnTask(garden, withOwnTaskDone(task, done)));
     else if (task.kind === 'woody') this.commit(withWoodyChoreDone(garden, task, done));
     else {

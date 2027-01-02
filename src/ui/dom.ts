@@ -62,3 +62,12 @@ export function nextPaint(): Promise<void> {
     requestAnimationFrame(() => setTimeout(resolve));
   });
 }
+
+/** Nach dem Neuzeichnen landet der Fokus wieder am selben Bedienelement, sonst am Ganzen. */
+export function restoreFocus(container: HTMLElement, previous: Element): void {
+  const key = previous instanceof HTMLElement ? previous.dataset.focusKey : undefined;
+  const same = [...container.querySelectorAll<HTMLElement>('[data-focus-key]')].find(
+    (candidate) => candidate.dataset.focusKey === key && !candidate.matches(':disabled'),
+  );
+  (same ?? container).focus({ preventScroll: same !== undefined });
+}

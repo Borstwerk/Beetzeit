@@ -49,6 +49,8 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
 
 ### Wissen, was zu tun ist
 
+- **„Heute“ für draußen.** Was jetzt dran ist, in großer Schrift und für alle Beete zusammen. Zuoberst steht, was bald
+  nicht mehr geht. Dazu, ob du gießen musst und ob Frost droht. Abhaken klappt auch mit nassen Fingern.
 - **Anleitung zu jeder Aufgabe.** Schritt für Schritt und ohne Fachwörter. Stückzahl und Abstand stammen aus deinem
   Beet.
 - **Abhaken, was erledigt ist.** Bei Verpasstem steht, ob es noch geht, bis wann, oder ob es zu spät ist. Eigene
@@ -63,6 +65,8 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
   Samen im Schrank liegt. Alle Aufgaben gibt es zum Ausdrucken und als Datei für den eigenen Kalender.
 - **Warnung vor Frost, wenn du willst.** Ab Werk ist sie aus, denn dafür fragt Beetzeit einen Wetterdienst im Internet.
   Was dabei hinausgeht, steht vor dem Einschalten da.
+
+![„Heute“ auf dem Handy: Aufgaben, Gießen und die Anleitung dazu](docs/bilder/heute.jpg)
 
 ![Anleitung: Stangenbohnen ernten](docs/bilder/anleitung.jpg)
 

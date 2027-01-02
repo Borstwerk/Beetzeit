@@ -22,6 +22,8 @@ export interface Navigation {
   readonly changeYear: (step: 1 | -1) => void;
   readonly togglePlay: () => void;
   readonly changeView: (view: View) => void;
+  /** Öffnet oder schließt „Heute“. Was darunter zu sehen war, bleibt. */
+  readonly showToday: (isOpen: boolean) => void;
   /** Der nächste Tipp in den Plan versetzt die gewählte Pflanzung. */
   readonly setMoving: (isMoving: boolean) => void;
 }
@@ -46,7 +48,7 @@ export function createNavigation(store: Store, editor: GardenEditor): Navigation
       select(plantingId);
     },
     selectOn: (plantingId, day) => {
-      select(plantingId, { day });
+      select(plantingId, { day, isTodayOpen: false });
     },
     openBed,
     switchBed: (bedId) => {
@@ -67,6 +69,9 @@ export function createNavigation(store: Store, editor: GardenEditor): Navigation
     },
     changeView: (view) => {
       store.update({ view, ...(view === 'site' ? NOTHING_PICKED : {}) });
+    },
+    showToday: (isTodayOpen) => {
+      store.update({ isTodayOpen, isPlaying: false });
     },
     setMoving: (isMoving) => {
       store.update({ isMoving, isPlaying: false, ...(isMoving ? { view: 'plan' } : {}) });

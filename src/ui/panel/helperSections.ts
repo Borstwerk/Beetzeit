@@ -23,7 +23,12 @@ export function helpSection(actions: PanelActions, hasOwnBed: boolean): HTMLElem
         }),
         'find-cause',
       ),
-      withFocusKey(button('Richtig gießen', 'plain-button', actions.onExplainWatering), 'watering'),
+      withFocusKey(
+        button('Richtig gießen', 'plain-button', () => {
+          actions.onExplainWatering();
+        }),
+        'watering',
+      ),
       // Davor steht die Führung schon oben bei der Einladung.
       hasOwnBed && withFocusKey(button('Beetzeit kennenlernen', 'plain-button', actions.onTour), 'tour'),
     ),

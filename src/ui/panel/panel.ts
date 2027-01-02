@@ -2,9 +2,9 @@ import type { BedGroup } from '../../domain/bedGroup';
 import type { BedYear } from '../../domain/bedYear';
 import type { NatureSeason } from '../../domain/region';
 import type { Chore } from '../../domain/chores';
-import type { Area, Garden, GardenDay, Planting } from '../../domain/types';
+import type { Area, Bed, Garden, GardenDay, Planting } from '../../domain/types';
 import type { WeatherReport } from '../../domain/weather';
-import { h } from '../dom';
+import { h, restoreFocus } from '../dom';
 import { contentFor } from './panelContent';
 import { createPlantPicker } from './plantPicker';
 import type { SiteState } from './siteOverview';
@@ -43,7 +43,8 @@ export interface PanelActions {
   readonly onOpenJournal: () => void;
   /** Hilft herauszufinden, was einer Pflanze fehlt, auf Wunsch einer bestimmten. */
   readonly onFindCause: (planting?: Planting) => void;
-  readonly onExplainWatering: () => void;
+  /** Ohne Angabe für das gewählte Beet. */
+  readonly onExplainWatering: (bed?: Bed) => void;
   /** Übernimmt den Plan des Vorjahrs in dieses Jahr. */
   readonly onRepeatInto: (year: number) => void;
   readonly onChooseRegion: () => void;
@@ -136,13 +137,4 @@ export function createPanel(actions: PanelActions): Panel {
 /** Art des Inhalts samt Pflanzung, ohne die Einzelheiten dahinter. */
 function topicOf(key: string): string {
   return key.split('|', 2).join('|');
-}
-
-/** Nach dem Neuzeichnen landet der Fokus wieder am selben Bedienelement, sonst an der Leiste selbst. */
-function restoreFocus(panel: HTMLElement, previous: Element): void {
-  const key = previous instanceof HTMLElement ? previous.dataset.focusKey : undefined;
-  const same = [...panel.querySelectorAll<HTMLElement>('[data-focus-key]')].find(
-    (candidate) => candidate.dataset.focusKey === key && !candidate.matches(':disabled'),
-  );
-  (same ?? panel).focus({ preventScroll: same !== undefined });
 }

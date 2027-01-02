@@ -31,6 +31,8 @@ export interface AppState {
   /** Der nächste Tipp ins Beet versetzt die gewählte Pflanzung. */
   readonly isMoving: boolean;
   readonly isPlaying: boolean;
+  /** Die Ansicht „Heute“ liegt über allem anderen. */
+  readonly isTodayOpen: boolean;
   /** Läuft gerade der Film über das Jahr, dann hier, wie weit er ist. */
   readonly film: FilmProgress | undefined;
   /** Falsch, wenn der Browser kein WebGL kann. Dann bleibt nur der Plan. */

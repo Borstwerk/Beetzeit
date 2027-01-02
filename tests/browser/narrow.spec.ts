@@ -2,7 +2,7 @@ import { expect } from '@playwright/test';
 import { test, type GardenPage } from './gardenPage';
 
 test('Ansichten passen auf das Handy', async ({ garden }) => {
-  for (const view of ['Garten', 'Boden', 'Plan', 'Beet']) {
+  for (const view of ['Garten', 'Boden', 'Plan', 'Beet', 'Heute']) {
     await garden.press(view);
     await expectNothingCutOff(garden, view);
   }

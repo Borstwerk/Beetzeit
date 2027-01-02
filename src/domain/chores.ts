@@ -1,6 +1,19 @@
 import { DAYS_PER_YEAR, gardenDay, yearOf } from './calendar';
-import { isWoodyChoreDone, overdueWoodyChores, woodyChoresIn, type WoodyChore } from './woodyPlants';
-import { isOwnTaskDone, overdueOwnChores, ownChoresBetween, ownTasksFor, type OwnChore } from './ownTasks';
+import {
+  isKnownPlant,
+  isWoodyChoreDone,
+  overdueWoodyChores,
+  woodyChoresIn,
+  type WoodyChore,
+} from './woodyPlants';
+import {
+  isOwnTaskDone,
+  overdueOwnChores,
+  ownChoresBetween,
+  ownTasksFor,
+  ownTasksOf,
+  type OwnChore,
+} from './ownTasks';
 import { isDone } from './progress';
 import type { Region } from './region';
 import type { Task } from './season';
@@ -20,6 +33,28 @@ export function isChoreDone(chore: Chore): boolean {
       return isWoodyChoreDone(chore);
     default:
       return chore.plantings.every((planting) => isDone(planting, chore.kind, yearOf(chore.day)));
+  }
+}
+
+/** Dieselbe Aufgabe im heutigen Garten. Seit sie gezeigt wurde, kann sich einiges geändert haben. */
+export function refreshed(chore: Chore, garden: Garden): Chore | undefined {
+  switch (chore.kind) {
+    case 'own': {
+      const task = ownTasksOf(garden).find(({ id }) => id === chore.task.id);
+      return task && { ...chore, task };
+    }
+    case 'woody': {
+      const [first, ...others] = (garden.site?.things ?? [])
+        .filter(isKnownPlant)
+        .filter(({ id }) => chore.plants.some((plant) => plant.id === id));
+      return first && { ...chore, plants: [first, ...others] };
+    }
+    default: {
+      const [first, ...others] = garden.plantings.filter(({ id }) =>
+        chore.plantings.some((planting) => planting.id === id),
+      );
+      return first && { ...chore, plantings: [first, ...others] };
+    }
   }
 }
 

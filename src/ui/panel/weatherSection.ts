@@ -1,5 +1,11 @@
 import type { Garden, GardenDay } from '../../domain/types';
-import { frostWarning, wateringRain, type DayWeather, type WeatherReport } from '../../domain/weather';
+import {
+  frostWarning,
+  wateringRain,
+  type DayWeather,
+  type FrostWarning,
+  type WeatherReport,
+} from '../../domain/weather';
 import { h } from '../dom';
 import { calmText, frostText, rainText } from '../weatherText';
 
@@ -26,7 +32,7 @@ function contentOf(
         ),
       ];
     case 'forecast':
-      return [...forecastNotes(report.days, garden, today), attribution()];
+      return [...forecastNotes(report.days, garden, today), weatherSource()];
   }
 }
 
@@ -34,22 +40,22 @@ function forecastNotes(days: readonly DayWeather[], garden: Garden, today: Garde
   const frost = frostWarning(garden, days, today);
   const rain = wateringRain(days, today);
   return [
-    ...(frost
-      ? [
-          h(
-            'div',
-            { class: 'note note-bad' },
-            h('strong', {}, frost.lowest <= 0 ? 'Achtung, Frost' : 'Vielleicht Frost am Boden'),
-            ...frostText(frost).map((text) => h('p', {}, text)),
-          ),
-        ]
-      : [h('p', {}, calmText(days, today))]),
+    ...(frost ? [frostNote(frost)] : [h('p', {}, calmText(days, today))]),
     ...(rain === undefined ? [] : [h('p', { class: 'note note-good' }, rainText(rain))]),
   ];
 }
 
+export function frostNote(frost: FrostWarning): HTMLElement {
+  return h(
+    'div',
+    { class: 'note note-bad' },
+    h('strong', {}, frost.lowest <= 0 ? 'Achtung, Frost' : 'Vielleicht Frost am Boden'),
+    ...frostText(frost).map((text) => h('p', {}, text)),
+  );
+}
+
 /** Die Lizenz verlangt den Verweis überall dort, wo die Daten zu sehen sind. */
-function attribution(): HTMLElement {
+export function weatherSource(): HTMLElement {
   const link = (href: string, text: string): HTMLElement =>
     h('a', { attributes: { href, target: '_blank', rel: 'noopener' } }, text);
   return h(

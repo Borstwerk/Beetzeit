@@ -21,7 +21,7 @@ interface Stage {
 }
 
 /** Bühne mit 3D-Bild, Plan und Datum. Ihre Farbe folgt der Jahreszeit. */
-export function createStage(plan: HTMLElement, viewSwitch: HTMLElement, toast: HTMLElement): Stage {
+export function createStage(plan: HTMLElement, viewSwitch: HTMLElement): Stage {
   const day = h('span');
   const season = h('span', { class: 'plate-season' });
   const canvasHost = h('div', { class: 'canvas-host', attributes: { role: 'img' } });
@@ -32,7 +32,6 @@ export function createStage(plan: HTMLElement, viewSwitch: HTMLElement, toast: H
     plan,
     h('p', { class: 'date-plate' }, day, season),
     viewSwitch,
-    toast,
   );
   return {
     element,

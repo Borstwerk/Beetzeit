@@ -14,6 +14,11 @@ deshalb immer denselben. Löschst du die Browserdaten, ist auch dein
 Garten weg. Sichere ihn ab und zu: "Mein Garten", dann "Als Datei
 sichern". Ist viel dazugekommen, erinnert Beetzeit dich daran.
 
+DRAUSSEN IM GARTEN
+Unter "Heute" steht in großer Schrift, was jetzt dran ist, für alle Beete
+zusammen. Ein Tipp auf eine Aufgabe zeigt, wie es geht, ein Tipp auf den
+Kreis hakt sie ab.
+
 AUF PAPIER
 Unter "Einkaufen und Drucken" findest du die Einkaufsliste, alle Aufgaben
 des Jahres und deine Beete von oben. Ohne Drucker speicherst du sie im

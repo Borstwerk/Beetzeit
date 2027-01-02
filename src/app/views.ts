@@ -30,12 +30,7 @@ interface Views {
 }
 
 /** Alle Teile der Oberfläche. Gezeichnet wird immer aus dem Zustand, Änderungen melden sie nur. */
-export function createViews(
-  editor: GardenEditor,
-  navigation: Navigation,
-  flows: Flows,
-  toast: HTMLElement,
-): Views {
+export function createViews(editor: GardenEditor, navigation: Navigation, flows: Flows): Views {
   const masthead = createMasthead({
     onSelectBed: navigation.switchBed,
     onChangeYear: navigation.changeYear,
@@ -55,8 +50,10 @@ export function createViews(
       navigation.pickArea(area);
     },
   });
-  const viewSwitch = createViewSwitch(navigation.changeView);
-  const stage = createStage(plan.element, viewSwitch.element, toast);
+  const viewSwitch = createViewSwitch(navigation.changeView, () => {
+    navigation.showToday(true);
+  });
+  const stage = createStage(plan.element, viewSwitch.element);
 
   return {
     elements: [masthead.element, stage.element, timeline.element, panel.element],

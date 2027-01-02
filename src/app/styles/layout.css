@@ -20,6 +20,10 @@
     --gap: 20px;
     --sidebar: 372px;
     --timeline: 134px;
+    /* Was Seitenleiste und Jahresregler verdecken, und die Mitte der freien Fläche daneben. */
+    --beside: calc(var(--sidebar) + 2 * var(--gap));
+    --below: calc(var(--timeline) + 2 * var(--gap));
+    --middle: calc((100vw - var(--beside)) / 2);
   }
 
   #app {

@@ -51,7 +51,9 @@ export async function startScene({
 
     const sync = createSync(scene, viewBeds);
     sync(store.state);
-    const showsLife = (state: AppState): boolean => state.showsLife && state.view !== 'plan';
+    // Was niemand sieht, soll keinen Strom kosten.
+    const showsLife = (state: AppState): boolean =>
+      state.showsLife && state.view !== 'plan' && !state.isTodayOpen;
     scene.setShowsLife(showsLife(store.state));
     store.subscribe((state, previous) => {
       sync(state);

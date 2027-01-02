@@ -125,7 +125,8 @@ Aus der Frage, was Leute vom Film, vom Licht, aus der Gestaltung und aus dem Gar
       für Bild, ohne Grafikkarte. Ob er überall flüssig läuft, ist offen
 - [x] Kürzerer Weg dorthin: erst fragen, was man gern isst, dann nach der Größe, alles andere ist eingeklappt. Passt
       alles hinein, läuft gleich der Film
-- [ ] Ansicht „Heute“ für draußen: wenige Aufgaben, große Schrift
+- [x] Ansicht „Heute“ für draußen: wenige Aufgaben, große Schrift, dazu Gießen, Frost und Notiz
+- [ ] „Heute“ draußen in der Sonne auf einem echten Handy ausprobieren. Geprüft ist sie nur bei 375 px im Testbrowser
 - [ ] Festhalten, was wirklich geschah, etwa später gesät oder von Schnecken gefressen. Der Plan rückt nach. Daraus
       entsteht am Ende ein Jahresrückblick
 - [ ] Ton auf Wunsch, und der Film als Datei zum Verschicken

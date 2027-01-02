@@ -138,6 +138,16 @@ Grundlage (`ownPlants.ts`). Daraus entsteht eine vollständige Pflanze, die Vors
 andere behandeln. Nachbarn, Handgriffe und Erdtiefe schlägt `kindOf` bei der Grundlage nach. Wer sie ändert, erzeugt
 eine neue Kennung. Deshalb zeigt jeder frühere Stand beim Rückgängigmachen noch die alte Fassung.
 
+**„Heute“ gilt für den wirklichen Tag und den ganzen Garten.** Alle anderen Ansichten zeigen ein Beet am gewählten Tag.
+Draußen zählt beides nicht, deshalb rechnet `today.ts` in `domain` immer mit dem echten Datum und allen Beeten. Vorn
+steht, was in den nächsten sieben Tagen verfällt, dann was für heute geplant ist. Wofür es zu früh oder zu spät ist,
+fehlt hier und steht weiter in der Seitenleiste. „Heute“ ist ein Zustand (`isTodayOpen`) und kein Dialog: Es liegt über
+den anderen Teilen, die so lange `inert` sind, und die Meldung mit „Rückgängig“ bleibt erreichbar. Abgehaktes rutscht
+nach „Geschafft“ und bleibt dort, bis man die Ansicht schließt. Weil eine gezeigte Aufgabe dadurch älter sein kann als
+der Garten, holt `GardenEditor` vor dem Abhaken den jetzigen Stand (`refreshed`). `todayAddress.ts` hält die Adresse
+gleich (`#heute`), damit die Zurück-Taste hinausführt und die Ansicht ein Neuladen übersteht. Insekten und Schnee ruhen
+so lange, das schont den Akku.
+
 **Erst der Appetit, dann die Maße.** `newBedDialog.ts` fragt beim Anlegen zuerst, was jemand gern isst, und dann nach
 der Größe. Rand, Erdtiefe, Schutz, Form und Name sind eingeklappt, denn meistens stimmt schon, was dasteht. Beet und
 Plan sind im `GardenEditor` ein Schritt, auch beim Rückgängigmachen. Passt alles hinein, läuft sofort der Film. Die
