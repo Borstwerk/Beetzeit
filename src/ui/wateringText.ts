@@ -1,8 +1,20 @@
 import { countedText } from '../domain/countedText';
 import type { Bed, Plant } from '../domain/types';
-import { LITRES_PER_SQUARE_METRE, type WateringPlan, type WateringSeason } from '../domain/watering';
+import {
+  groundOf,
+  LITRES_PER_SQUARE_METRE,
+  type Ground,
+  type WateringPlan,
+  type WateringSeason,
+} from '../domain/watering';
 
 const CAN_LITRES = 10;
+
+export const GROUND_LABEL: Readonly<Record<Ground, string>> = {
+  bed: 'Im Beet',
+  greenhouse: 'Im Gewächshaus',
+  pot: 'In Töpfen',
+};
 
 type Rhythm = Readonly<Record<WateringSeason, string>>;
 
@@ -19,11 +31,16 @@ const POT_RHYTHM: Rhythm = {
   winter:
     'Gieß nur an frostfreien Tagen ein wenig, wenn die Erde ganz trocken ist und noch etwas darin wächst.',
 };
-/** Ins Gewächshaus kommt kein Regen, dort zählt wie im Topf nur das Nachfühlen. */
+/** Dort zählt wie im Topf nur das Nachfühlen. */
 const GREENHOUSE_RHYTHM: Rhythm = {
   ...POT_RHYTHM,
   summer:
     'Fühl jeden zweiten Tag nach. Hier regnet es nicht hinein, darum kommt alles Wasser von dir. Lüfte nach dem Gießen, dann trocknen die Blätter schnell.',
+};
+const RHYTHM: Readonly<Record<Ground, Rhythm>> = {
+  bed: BED_RHYTHM,
+  greenhouse: GREENHOUSE_RHYTHM,
+  pot: POT_RHYTHM,
 };
 const CHECK: Readonly<Record<'bed' | 'pot', string>> = {
   bed: 'Grab mit der Hand ein kleines Loch. Ist die Erde eine Handbreit tief noch feucht, brauchst du nicht zu gießen.',
@@ -55,16 +72,16 @@ interface WateringTexts {
 
 export function wateringTexts(
   plan: WateringPlan,
-  { kind, cover, stoneFields }: Pick<Bed, 'kind' | 'cover' | 'stoneFields'>,
+  place: Pick<Bed, 'kind' | 'cover' | 'stoneFields'>,
 ): WateringTexts {
-  const isPot = kind === 'pot';
+  const isPot = place.kind === 'pot';
   const { season, thirsty, frugal } = plan;
   return {
     check: CHECK[isPot ? 'pot' : 'bed'],
-    rhythm: rhythmFor(kind, cover)[season],
+    rhythm: RHYTHM[groundOf(place)][season],
     amount: isPot || season === 'winter' ? undefined : amountText(plan),
     how: isPot ? HOW_IN_POT : HOW_IN_BED,
-    stones: stoneFields && season !== 'winter' ? STONES_DRY_FAST : undefined,
+    stones: place.stoneFields && season !== 'winter' ? STONES_DRY_FAST : undefined,
     thirsty: thirsty.length > 0 ? `Immer durstig: ${namesOf(thirsty)}. Lass sie nie austrocknen.` : undefined,
     frugal:
       frugal.length > 0 && !isPot
@@ -74,24 +91,19 @@ export function wateringTexts(
 }
 
 /** Ob heute Wasser nötig ist, in zwei Sätzen: nachfühlen und wie oft. */
-export function wateringAdvice(season: WateringSeason, { kind, cover }: Pick<Bed, 'kind' | 'cover'>): string {
-  const rhythm = rhythmFor(kind, cover)[season];
-  return season === 'winter' ? rhythm : `${CHECK[kind === 'pot' ? 'pot' : 'bed']} ${rhythm}`;
-}
-
-function rhythmFor(kind: Bed['kind'], cover: Bed['cover']): Rhythm {
-  if (kind === 'pot') return POT_RHYTHM;
-  return cover === 'greenhouse' ? GREENHOUSE_RHYTHM : BED_RHYTHM;
+export function wateringAdvice(season: WateringSeason, place: Pick<Bed, 'kind' | 'cover'>): string {
+  const rhythm = RHYTHM[groundOf(place)][season];
+  return season === 'winter' ? rhythm : `${CHECK[place.kind === 'pot' ? 'pot' : 'bed']} ${rhythm}`;
 }
 
 function amountText({ litres, isPlanted }: WateringPlan): string {
-  const cans = Math.max(1, Math.round(litres / CAN_LITRES));
-  const cansText =
-    litres < CAN_LITRES
-      ? 'eine nicht ganz volle Gießkanne'
-      : countedText(cans, 'große Gießkanne', 'große Gießkannen');
   const place = isPlanted ? 'Was hier gerade wächst, braucht' : 'Das ganze Beet braucht';
-  return `${place} auf einmal etwa ${litres} Liter, also ${cansText}. Das sind ${LITRES_PER_SQUARE_METRE} Liter auf jeden Quadratmeter. Weniger kommt gar nicht bei den Wurzeln an.`;
+  return `${place} auf einmal etwa ${litres} Liter, also ${cansText(litres)}. Das sind ${LITRES_PER_SQUARE_METRE} Liter auf jeden Quadratmeter. Weniger kommt gar nicht bei den Wurzeln an.`;
+}
+
+export function cansText(litres: number): string {
+  if (litres < CAN_LITRES) return 'eine nicht ganz volle Gießkanne';
+  return countedText(Math.round(litres / CAN_LITRES), 'große Gießkanne', 'große Gießkannen');
 }
 
 function namesOf(plants: readonly Plant[]): string {

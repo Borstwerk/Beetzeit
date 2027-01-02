@@ -178,6 +178,20 @@ Empfohlen wird zuerst, was ohne Mittel geht. Die Gießmenge von 15 Litern je Qua
 bei Hitze und fünf bei normalem Sommerwetter stammen aus dem Leitfaden zum Biogarten der Bayerischen Gartenakademie.
 Nach wie vielen Tagen genau Wasser fehlt, hängt vom Boden ab. Deshalb steht das Nachfühlen an erster Stelle.
 
+## Wie gut die Ratschläge vor einer Reise belegt sind
+
+Die Texte stehen in `awayText.ts`. Erde abdecken, morgens gießen und lieber zu wenig als zu viel Wasser rät die
+Bayerische Landesanstalt für Weinbau und Gartenbau ([Gießen im
+Stadtgarten](https://www.lwg.bayern.de/mam/cms06/landespflege/dateien/lwg_ug_bewaesserung_bf.pdf)). Dort steht auch, dass
+eine Bewässerung mit Uhr eine längere Abwesenheit möglich macht. Für alles andere haben wir keine Fachstelle gefunden, nur
+Ratgeberseiten: gründlich gießen am Tag der Abreise und Töpfe in den Schatten stellen ([ZDFheute](https://www.zdfheute.de/ratgeber/pflanzen-urlaub-wasser-pflege-wohnung-balkon-garten-100.html)),
+Unkraut entfernen, Reifes ernten, das Gewächshaus lüften und Schalen mit Wasser für höchstens eine Woche
+([Utopia](https://utopia.de/ratgeber/4-tipps-damit-dein-garten-den-urlaub-ueberlebt_375274/)) und dass für wenige Tage
+gründliches Gießen oft genügt
+([Öko-Test](https://www.oekotest.de/bauen-wohnen/pflanzen-bewaessern-im-urlaub-mit-diesen-tricks-ueberleben-sie-die-ferien_11917_1.html)).
+
+Wie oft und wie viel die Nachbarn gießen, rechnet Beetzeit wie sonst auch, siehe oben.
+
 ## Wie gut das Aufheben der Ernte belegt ist
 
 Die Angaben stehen in `keeping.ts`, jede mit Quelle. Von 129 essbaren Pflanzen ist bei 79 belegt, wie sie frisch

@@ -120,12 +120,17 @@ export function printSection(actions: PanelActions, canSavePicture: boolean): HT
     'section',
     {},
     h('h2', {}, 'Zum Mitnehmen'),
-    h('p', {}, 'Einkaufsliste und Beetplan auf Papier, die Termine in deinem Kalender.'),
+    h(
+      'p',
+      {},
+      'Einkaufsliste und Beetplan auf Papier, die Termine in deinem Kalender, ein Zettel für die Nachbarn.',
+    ),
     h(
       'div',
       { class: 'button-row' },
       withFocusKey(button('Einkaufen und Drucken', 'plain-button', actions.onPrint), 'print'),
       withFocusKey(button('Termine in den Kalender', 'plain-button', actions.onRemind), 'remind'),
+      withFocusKey(button('Ich fahre weg', 'plain-button', actions.onGoAway), 'go-away'),
       canSavePicture &&
         withFocusKey(button('Bild speichern', 'plain-button', actions.onSavePicture), 'picture'),
     ),

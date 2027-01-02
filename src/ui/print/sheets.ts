@@ -171,11 +171,11 @@ function itemRow({ what, amount, day, growFrom, hasSeeds }: ShoppingItem, year: 
   );
 }
 
-function checkBox(isChecked: boolean): HTMLElement {
+export function checkBox(isChecked: boolean): HTMLElement {
   return h('span', { class: 'print-check' }, isChecked ? '✓' : '');
 }
 
-function table(titles: readonly string[], rows: readonly (readonly string[])[]): HTMLElement {
+export function table(titles: readonly string[], rows: readonly (readonly string[])[]): HTMLElement {
   return h(
     'table',
     {},

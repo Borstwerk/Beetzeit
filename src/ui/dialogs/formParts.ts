@@ -1,3 +1,5 @@
+import { toIsoDate } from '../../domain/calendar';
+import type { GardenDay } from '../../domain/types';
 import { button, h, nextPaint } from '../dom';
 
 type Child = Parameters<typeof h>[2];
@@ -84,6 +86,18 @@ export function groupedSelectOf(
 
 export function optionElement({ value, label }: SelectOption): HTMLOptionElement {
   return h('option', { attributes: { value } }, label);
+}
+
+export function dateInput(day: GardenDay | undefined): HTMLInputElement {
+  // Die Grenzen halten halb getippte Jahreszahlen wie 0002 heraus.
+  return h('input', {
+    attributes: {
+      type: 'date',
+      value: day === undefined ? '' : toIsoDate(day),
+      min: '1990-01-01',
+      max: '2199-12-31',
+    },
+  });
 }
 
 export function checkbox(isChecked: boolean): HTMLInputElement {

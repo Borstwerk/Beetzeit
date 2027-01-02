@@ -9,10 +9,13 @@ import { handlingOf } from '../src/domain/catalog/handling';
 import { DISHES } from '../src/domain/catalog/dishes';
 import { KEEPING_ENTRIES, NO_JARS } from '../src/domain/catalog/keeping';
 import { SIGNS } from '../src/domain/catalog/troubles';
+import { absenceFor } from '../src/domain/absence';
+import { GERMANY } from '../src/domain/region';
+import { preparationsFor, TRIP_PROBLEM, WITHOUT_HELP } from '../src/ui/awayText';
 import { wateringTexts } from '../src/ui/wateringText';
 import { catchUpAdvice, catchUpNote } from '../src/ui/catchUpText';
 import { SEED_TEST } from '../src/ui/seedText';
-import { aPlanting, on } from './builders';
+import { aPlanting, BED, on } from './builders';
 
 /** Wörter, die nur versteht, wer schon gärtnert. */
 const JARGON =
@@ -39,6 +42,18 @@ const COVERED = (['fleece', 'coldFrame', 'greenhouse'] as const).map((cover) => 
   cover,
 }));
 
+const ABSENCE = absenceFor(
+  { leave: on(20, 8), back: on(3, 9) },
+  {
+    garden: {
+      beds: [BED, { ...BED, id: 'pot', kind: 'pot' }, { ...BED, id: 'glass', cover: 'greenhouse' }],
+      plantings: [aPlanting(), aPlanting({ bedId: 'pot' }), aPlanting({ bedId: 'glass' })],
+    },
+    today,
+    region: GERMANY,
+  },
+);
+
 const WOODY_KINDS = Object.keys(WOODY_PLANTS) as WoodyKind[];
 
 const texts = [
@@ -59,6 +74,9 @@ const texts = [
   ...PLANTS.map(({ id }) => handlingOf(id).support?.item ?? ''),
   ...RELATIONS.map(({ reason }) => reason),
   NO_JARS.text,
+  ...WITHOUT_HELP,
+  ...Object.values(TRIP_PROBLEM),
+  ...preparationsFor(ABSENCE).flatMap(({ title, text }) => [title, text]),
   ...KEEPING_ENTRIES.map(([, { text }]) => text),
   ...DISHES.flatMap(({ name, fromGarden, pantry, steps }) => [
     name,

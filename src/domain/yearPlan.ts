@@ -1,6 +1,5 @@
 import { DAYS_PER_YEAR, gardenDay, toDate } from './calendar';
-import { byDay, choreId, gardenChoresIn, isChoreDone, type Chore, type GardenChore } from './chores';
-import { isDone } from './progress';
+import { byDay, choreId, gardenChoresIn, openChoresBetween, type Chore, type GardenChore } from './chores';
 import type { Region } from './region';
 import { seasonEvents, standsIn, tasksFrom } from './season';
 import type { Bed, Garden, GardenDay, Planting } from './types';
@@ -13,15 +12,8 @@ interface MonthTasks {
 
 /** Was im Jahr ab heute noch zu tun und nicht abgehakt ist, nach Datum sortiert. */
 export function openTasks(garden: Garden, year: number, region: Region, today: GardenDay): Chore[] {
-  const tasks = tasksFrom(
-    seasonEvents(garden.plantings, year, region).filter(
-      ({ kind, day, planting }) => kind !== 'bloom' && day >= today && !isDone(planting, kind, year),
-    ),
-  );
-  const others = gardenChoresIn({ garden, beds: garden.beds, region }, year).filter(
-    (chore) => chore.day >= today && !isChoreDone(chore),
-  );
-  return byDay<Chore>([...tasks, ...others]);
+  const from = Math.max(today, gardenDay(year, 1));
+  return openChoresBetween({ garden, beds: garden.beds, region }, from, gardenDay(year, DAYS_PER_YEAR));
 }
 
 /** Alles, was im Jahr in diesen Beeten zu tun ist, nach Monaten. Monate ohne Arbeit fehlen. */

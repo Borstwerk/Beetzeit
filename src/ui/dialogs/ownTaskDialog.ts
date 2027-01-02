@@ -1,10 +1,11 @@
-import { formatDayIn, fromIsoDate, toIsoDate, yearOf } from '../../domain/calendar';
+import { formatDayIn, fromIsoDate, yearOf } from '../../domain/calendar';
 import type { Bed, GardenDay, OwnTask, Repeat } from '../../domain/types';
 import { button, h } from '../dom';
 import { repeatText } from '../wording';
 import { openDialog } from './dialog';
 import {
   closeButton,
+  dateInput,
   dialogActions,
   dialogForm,
   field,
@@ -122,18 +123,6 @@ function createScheduleFields(task: OwnTask): ScheduleFields {
       return { day: first, repeat: chosen, ...(last === undefined ? {} : { until: last }) };
     },
   };
-}
-
-function dateInput(day: GardenDay | undefined): HTMLInputElement {
-  // Die Grenzen halten halb getippte Jahreszahlen wie 0002 heraus.
-  return h('input', {
-    attributes: {
-      type: 'date',
-      value: day === undefined ? '' : toIsoDate(day),
-      min: '1990-01-01',
-      max: '2199-12-31',
-    },
-  });
 }
 
 type OwnTaskListResult = { readonly kind: 'new' } | { readonly kind: 'edit'; readonly task: OwnTask };

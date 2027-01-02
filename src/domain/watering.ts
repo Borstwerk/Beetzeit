@@ -9,6 +9,9 @@ import type { Bed, GardenDay, Plant, Planting } from './types';
 /** Wie oft es sich lohnt zu gießen, hängt vor allem davon ab, wie viel verdunstet. */
 export type WateringSeason = 'winter' | 'mild' | 'summer';
 
+/** Ins Gewächshaus kommt kein Regen, und im Topf ist wenig Erde. */
+export type Ground = 'bed' | 'greenhouse' | 'pot';
+
 export interface WateringPlan {
   readonly season: WateringSeason;
   /** Wasser für einmal Gießen, wenn die Erde trocken ist. */
@@ -37,6 +40,11 @@ export function wateringPlan(bed: Bed, plantings: readonly Planting[], day: Gard
     thirsty: plants.filter((plant) => THIRSTY.includes(kindOf(plant))),
     frugal: plants.filter((plant) => FRUGAL.includes(kindOf(plant))),
   };
+}
+
+export function groundOf({ kind, cover }: Pick<Bed, 'kind' | 'cover'>): Ground {
+  if (kind === 'pot') return 'pot';
+  return cover === 'greenhouse' ? 'greenhouse' : 'bed';
 }
 
 function seasonOf(day: GardenDay): WateringSeason {

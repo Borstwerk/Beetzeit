@@ -150,6 +150,42 @@
   white-space: nowrap;
 }
 
+.print-blanks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 12px;
+}
+
+/* Die Linie wartet auf den Kugelschreiber. */
+.print-blanks p {
+  padding-bottom: 20px;
+  border-bottom: 1.5px solid var(--ink-soft);
+}
+
+.print-part {
+  margin-top: 14px;
+}
+
+.print-part p + p,
+.print-part table {
+  margin-top: 6px;
+}
+
+.print-closing {
+  margin-top: 16px;
+  font-weight: 600;
+}
+
+.print-place {
+  margin: 14px 0 0;
+  break-inside: avoid;
+}
+
+.print-place figcaption {
+  font: 700 1.05rem/1.4 var(--display);
+}
+
 .print-pages {
   display: none;
 }
@@ -161,6 +197,11 @@
 
   .print-months {
     columns: 1;
+  }
+
+  .print-blanks {
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 }
 

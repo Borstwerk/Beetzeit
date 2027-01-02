@@ -37,6 +37,24 @@
   font-weight: 600;
 }
 
+.away-plan,
+.away-before,
+.away-note {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.away-before > .needs {
+  margin-top: -6px;
+}
+
+.away-before h4 {
+  margin-bottom: -8px;
+  font: inherit;
+  font-weight: 600;
+}
+
 .page-back {
   justify-self: start;
 }
