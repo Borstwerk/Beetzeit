@@ -4,6 +4,9 @@ const TOO_SLOW_MS = 50;
 const PAUSE_MS = 4000;
 /** So viele Bilder zählen, bevor die Schärfe sinkt. Das erste baut noch alles auf. */
 const FRAMES_TO_JUDGE = 6;
+/** Dauert jedes Bild so lange, steht die Seite fast still. Dann wartet niemand auf ein sicheres Urteil. */
+const STALLED_MS = 300;
+const FRAMES_TO_GIVE_UP = 2;
 const STEPS = [1, 0.6, 0.4] as const;
 
 /** Nimmt dem Film auf langsamen Rechnern Schärfe, damit er flüssig bleibt. */
@@ -28,11 +31,12 @@ export class FilmSharpness {
     this.lastFrame = now;
     if (gap <= 0 || gap > PAUSE_MS) return false;
     this.gaps.push(gap);
-    if (this.gaps.length < FRAMES_TO_JUDGE) return false;
     const average = this.gaps.reduce((sum, each) => sum + each, 0) / this.gaps.length;
+    const isStalled = this.gaps.length >= FRAMES_TO_GIVE_UP && average > STALLED_MS;
+    if (this.gaps.length < FRAMES_TO_JUDGE && !isStalled) return false;
     this.gaps = [];
     if (average <= TOO_SLOW_MS || this.isAtLowest) return false;
-    this.step++;
+    this.step = isStalled ? STEPS.length - 1 : this.step + 1;
     return true;
   }
 }

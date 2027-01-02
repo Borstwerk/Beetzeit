@@ -195,7 +195,9 @@ vom Winter spult er zurück zu dem Tag, an dem am meisten wächst. Im Zustand st
 blendet `film.css` alle Bedienfelder aus. Beim Umplanen läuft der Film nicht, denn dort probiert man oft mehreres
 nacheinander. Wer weniger Bewegung möchte, sieht ruhige Bilder von einer festen Stelle, und gezeichnet wird
 nur beim Wechsel. Ohne 3D entfällt er. Wo der Rechner nicht mitkommt, nimmt `filmSharpness.ts` in Stufen Auflösung weg,
-damit der Film flüssig bleibt und überall gleich lang dauert. Das Schlussbild ist wieder scharf.
+damit der Film flüssig bleibt und überall gleich lang dauert. Steht die Seite
+fast still, sinkt sie sofort ganz. Das Schlussbild ist wieder scharf und steht still, auch die Insekten: Die
+Rechenzeit gehört dann der Schlusskarte und ihren Knöpfen.
 
 **Gezeichnet wird nur bei Bedarf.** Jede Pflanzung braucht höchstens vier Zeichenaufrufe, weil gleiche Pflanzen als
 Instanzen gezeichnet werden. Bienen, Laub und Schnee (`scene/life`) brauchen dagegen laufend neue Bilder. Dafür genügen

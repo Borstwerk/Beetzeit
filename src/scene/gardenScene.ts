@@ -252,7 +252,9 @@ export class GardenScene {
 
   private get isLively(): boolean {
     const isStillGarden = this.view === 'garden' && !this.unfolding.isMoving;
-    return this.showsLife && isStillGarden && !this.pace.isTooSlow;
+    // Am Ende des Films gehört die Rechenzeit der Schlusskarte, sonst stockt sie auf langsamen Rechnern.
+    const isFinale = this.film?.progress === 1;
+    return this.showsLife && isStillGarden && !isFinale && !this.pace.isTooSlow;
   }
 
   private updateLife(): void {
