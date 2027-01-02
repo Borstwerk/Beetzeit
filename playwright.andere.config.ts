@@ -24,6 +24,8 @@ export default defineConfig({
         ...LARGE,
       },
       testIgnore: '**/narrow.spec.ts',
+      // Der Film lastet hier den ganzen Rechner aus. Ein zweiter Test daneben bekäme kaum Rechenzeit und bräche ab.
+      workers: 1,
     },
     { name: 'webkit', use: { browserName: 'webkit', ...LARGE }, testIgnore: '**/narrow.spec.ts' },
     { name: 'webkit-handy', use: { browserName: 'webkit', ...PHONE } },
