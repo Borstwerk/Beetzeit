@@ -1,24 +1,63 @@
+<div align="center">
+
 # Beetzeit
 
-**Sieh dein Gemüsebeet über das ganze Jahr wachsen, und schau nach, was der Boden noch weiß.**
+### Sieh deinen Garten wachsen, bevor du das erste Samenkorn säst.
 
-Kostenlos, ohne Konto und ohne Abo. Alles läuft im Browser, dein Garten verlässt das Gerät nicht.
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/bilder/wachsen.jpg">
+  <img src="docs/bilder/wachsen.webp" width="100%" alt="Ein Hochbeet wächst in sechs Sekunden von den ersten Keimlingen im März bis zu reifen Tomaten im August">
+</picture>
 
-**[Beetzeit.zip herunterladen](https://github.com/Borstwerk/Beetzeit/releases/latest/download/Beetzeit.zip)**,
-entpacken, `Beetzeit.html` doppelklicken, fertig.
+Sag, was du gern isst. Beetzeit plant dein Beet und sagt dir das ganze Jahr, was zu tun ist.
 
-> **Stand: in Entwicklung.** Alles, was hier steht, funktioniert. Ausprobiert haben es aber erst wenige Leute. Klappt
-> etwas nicht oder ist etwas unverständlich, [sag bitte
-> Bescheid](https://github.com/Borstwerk/Beetzeit/issues/new/choose).
+<a href="https://github.com/Borstwerk/Beetzeit/releases/latest/download/Beetzeit.zip"><img src="docs/bilder/herunterladen.svg" height="60" alt="Beetzeit kostenlos herunterladen"></a>
 
-![Das Beet im August](docs/bilder/beet.jpg)
+Entpacken, `Beetzeit.html` doppelklicken, losgärtnern.<br>Kein Konto, kein Abo, kein Internet nötig.
 
-## Was es kann
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/bilder/einblicke-handy.webp">
+  <img src="docs/bilder/einblicke.webp" width="100%" alt="Drei Einblicke. Zwei Fragen, fertiger Plan: Was isst du gern, und wie groß ist dein Beet? Wissen, was heute dran ist: mit Anleitung zu jeder Aufgabe, ohne Fachwörter. Das ist Karl: Kinder geben ihrer Pflanze einen Namen und besuchen sie.">
+</picture>
 
-### Planen ohne Vorwissen
+</div>
 
-- **Fertiger Plan.** Zwei Fragen genügen: Was isst du gern, und wie groß ist dein Beet? Beetzeit sucht für alles Platz und Zeit, sät Schnelles in Sätzen nach
-  und füllt auf Wunsch die Lücken. Was nicht hineinpasst, wird mit Grund genannt.
+## Für alle mit einer Handvoll Erde
+
+- **Du hast noch nie etwas gepflanzt?** Gut so. Beetzeit fragt nichts, was du nicht beantworten kannst.
+- **Du hast nur einen Balkon?** Töpfe und Kästen gehen genauso.
+- **Dir ist etwas eingegangen?** Ein Tipp, und du siehst, was an der Stelle noch wachsen kann.
+- **Du stehst in der Küche?** Beetzeit zeigt, was reif ist, was daraus wird und wohin mit zu vielen Zucchini.
+- **Du fährst weg?** Druck den Zettel für die Nachbarn: gießen, ernten, fertig.
+- **Du liest nicht gern oder hast die Hände voll Erde?** Lass dir vorlesen, was zu tun ist.
+
+![Der ganze Garten mit Haus, Apfelbaum, Weg und Hecke](docs/bilder/garten.jpg)
+
+## Ein Garten zum Verschenken
+
+Beetzeit packt deinen Garten in eine einzige Datei. Wer sie am Computer öffnet, findet eine Samentüte mit dem eigenen
+Namen, sieht den Garten durchs Jahr wachsen und gärtnert weiter.
+
+![Ein verschenkter Garten wird ausgepackt](docs/bilder/geschenk.jpg)
+
+## Ehrlich und deins
+
+- **151 Pflanzen, dazu rund 50 bekannte Sorten.** 145 Pflanzen sind mit Fachquellen abgeglichen, etwa der Bayerischen
+  Gartenakademie. Was belegt ist und was Richtwert bleibt, steht in [docs/PFLANZENDATEN.md](docs/PFLANZENDATEN.md).
+  Fehlt deine Lieblingstomate, legst du sie selbst an.
+- **Hinweise mit Quelle.** Bei Nachbarschaften steht dabei, ob sie belegt, Erfahrung oder umstritten sind.
+- **Dein Garten bleibt deiner.** Gespeichert wird im Browser, dazu gibt es eine Sicherungsdatei. Jede Änderung lässt
+  sich rückgängig machen.
+- **Noch jung.** Alles, was hier steht, funktioniert. Ausprobiert haben es aber erst wenige Leute. Hakt etwas oder ist
+  etwas unverständlich, [sag bitte Bescheid](https://github.com/Borstwerk/Beetzeit/issues/new/choose).
+
+## Alles, was Beetzeit kann
+
+<details>
+<summary><strong>Planen ohne Vorwissen</strong></summary>
+
+- **Fertiger Plan.** Zwei Fragen genügen: Was isst du gern, und wie groß ist dein Beet? Beetzeit sucht für
+  alles Platz und Zeit, sät Schnelles in Sätzen nach und füllt auf Wunsch die Lücken. Was nicht hineinpasst, wird mit Grund genannt.
 - **Vorschläge für jede freie Stelle.** Tippe ins Beet, und du siehst, was dort passt, gute Nachbarn zuerst.
 - **Ideen für ein ganzes Beet.** Naschbeet für Kinder, Pizzabeet, Teegarten oder Vorratskeller: aussuchen, fertig. Ein
   fertiges Beet kopierst du mit einem Tipp. Gefällt dir der Plan nicht mehr, planst du das Beet einfach neu.
@@ -30,7 +69,10 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
 
 ![Ideen für ein ganzes Beet, sortiert nach Erntezeit und Vorliebe](docs/bilder/ideen.jpg)
 
-### Dein Garten, wie er wirklich ist
+</details>
+
+<details>
+<summary><strong>Dein Garten, wie er wirklich ist</strong></summary>
 
 - **Jede Form.** Hochbeet oder Beet am Boden, bis 6 × 6 Meter: Rechteck, L, U, rund oder mit Weg in der Mitte. Passt
   nichts davon, malst du dein Beet auf. Die Maße trägst du ein, wie du sie misst.
@@ -45,19 +87,10 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
   Korkenzieherweide sehen so aus, wie sie heißen.
 - **Vlies, Frühbeet oder Gewächshaus.** Du sagst, was dein Beet schützt, und die Termine rücken nach vorn.
 
-![Der ganze Garten mit Haus, Apfelbaum, Weg und Hecke](docs/bilder/garten.jpg)
+</details>
 
-### Weitergeben wie Saatgut
-
-- **Dein Garten als Geschenk.** Beetzeit packt deinen Garten samt sich selbst in eine einzige Datei. Wer sie am Computer
-  öffnet, packt eine Samentüte mit dem eigenen Namen aus, sieht den Garten durchs Jahr wachsen und gärtnert weiter.
-  Tagebuch und Gegend gehen nur mit, wenn du es ankreuzt.
-- **Was man einem Garten nicht ansieht.** Wo Bauschutt liegt, von wem der Apfelbaum ist: Halte es fest. Beim Verschenken
-  geht es mit, und dein Name steht dabei, auch noch beim übernächsten Besitzer.
-
-![Ein verschenkter Garten wird ausgepackt](docs/bilder/geschenk.jpg)
-
-### Wissen, was zu tun ist
+<details>
+<summary><strong>Wissen, was zu tun ist</strong></summary>
 
 - **„Heute“ für draußen.** Was jetzt dran ist, in großer Schrift und für alle Beete zusammen. Zuoberst steht, was bald
   nicht mehr geht. Dazu, ob du gießen musst und ob Frost droht. Abhaken klappt auch mit nassen Fingern.
@@ -96,7 +129,10 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
 
 ![Anleitung: Stangenbohnen ernten](docs/bilder/anleitung.jpg)
 
-### Das Jahr sehen
+</details>
+
+<details>
+<summary><strong>Das Jahr sehen</strong></summary>
 
 - **Der große Auftritt.** Ist dein Plan fertig, tritt alles andere zurück, und du siehst dein eigenes Beet in einer
   halben Minute durchs Jahr wachsen: vom ersten Grün ganz aus der Nähe bis zur vollen Ernte. Am Ende steht da, wann es
@@ -115,17 +151,23 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
 
 ![Das Bodengedächtnis](docs/bilder/boden.jpg)
 
-### Ehrlich und deins
+</details>
 
-- **151 Pflanzen, dazu rund 50 bekannte Sorten.** 145 Pflanzen sind mit Fachquellen abgeglichen, etwa der Bayerischen
-  Gartenakademie. Was belegt ist und was Richtwert bleibt, steht in [docs/PFLANZENDATEN.md](docs/PFLANZENDATEN.md).
-  Fehlt deine Lieblingstomate, legst du sie selbst an.
-- **Hinweise mit Quelle.** Bei Nachbarschaften steht dabei, ob sie belegt, Erfahrung oder umstritten sind.
-- **Dein Garten bleibt deiner.** Gespeichert wird im Browser, dazu gibt es eine Sicherungsdatei. Jede Änderung lässt
-  sich rückgängig machen.
+<details>
+<summary><strong>Weitergeben wie Saatgut</strong></summary>
+
+- **Dein Garten als Geschenk.** Beetzeit packt deinen Garten samt sich selbst in eine einzige Datei. Wer sie am Computer
+  öffnet, packt eine Samentüte mit dem eigenen Namen aus, sieht den Garten durchs Jahr wachsen und gärtnert weiter.
+  Tagebuch und Gegend gehen nur mit, wenn du es ankreuzt.
+- **Was man einem Garten nicht ansieht.** Wo Bauschutt liegt, von wem der Apfelbaum ist: Halte es fest. Beim Verschenken
+  geht es mit, und dein Name steht dabei, auch noch beim übernächsten Besitzer.
+
+</details>
 
 <details>
 <summary><strong>Mehr Bilder</strong></summary>
+
+![Das Beet im August](docs/bilder/beet.jpg)
 
 ![Pflanzvorschläge für eine freie Stelle](docs/bilder/plan.jpg)
 

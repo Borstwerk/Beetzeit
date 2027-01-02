@@ -161,6 +161,8 @@ Aus der Sicht der Gestaltung:
 
 ## Schon erledigt
 
+- [x] Beschreibung auf GitHub: Zuerst wächst das Beet, dann kommt der Knopf zum Herunterladen, alles Weitere ist zum
+      Aufklappen (2. Januar 2027)
 - [x] Hunger der Pflanzen beim Planen, Dünger für Gemüse mit Menge und Termin, dazu Dünger auf der Einkaufsliste. Aus der
       Frage, ob sich Pflanzen gegenseitig etwas wegnehmen (27. Dezember 2026)
 - [x] Jahreszeiten auch rund ums Haus: Schnee auf Dach und Hecke, Laub und Blüten von den eigenen Bäumen, Bienen und
