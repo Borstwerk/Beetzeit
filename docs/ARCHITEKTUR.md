@@ -138,6 +138,13 @@ Grundlage (`ownPlants.ts`). Daraus entsteht eine vollständige Pflanze, die Vors
 andere behandeln. Nachbarn, Handgriffe und Erdtiefe schlägt `kindOf` bei der Grundlage nach. Wer sie ändert, erzeugt
 eine neue Kennung. Deshalb zeigt jeder frühere Stand beim Rückgängigmachen noch die alte Fassung.
 
+**Erst der Appetit, dann die Maße.** `newBedDialog.ts` fragt beim Anlegen zuerst, was jemand gern isst, und dann nach
+der Größe. Rand, Erdtiefe, Schutz, Form und Name sind eingeklappt, denn meistens stimmt schon, was dasteht. Beet und
+Plan sind im `GardenEditor` ein Schritt, auch beim Rückgängigmachen. Passt alles hinein, läuft sofort der Film. Die
+Übersicht mit „So anlegen“ kommt nur, wenn etwas nicht passt, denn nur dann gibt es etwas zu entscheiden. Gerechnet
+wird vorher mit `withNewBed`, also schon ohne Haus und Bäume des Beispiels. Wer lieber selbst pflanzt, bekommt ein
+leeres Beet.
+
 **Der Film ist ein Zustand, keine zweite Szene.** Nach einem neuen Plan zeigt `presenting.ts` das Beet einmal im
 Zeitraffer, ebenso jederzeit über „Film ansehen“. Wann welcher Tag zu sehen ist und wovon ein Satz erzählt, entscheidet
 `yearFilm.ts` in `domain`: Bei der ersten Pflanze und jeder ersten Ernte verweilt er, über ein leeres Beet eilt er, und

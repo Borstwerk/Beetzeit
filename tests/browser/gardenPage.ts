@@ -74,11 +74,22 @@ export class GardenPage {
   }
 
   async createBed(name: string): Promise<void> {
-    await this.press('Eigenes Beet anlegen');
+    await this.startEmptyBed();
+    await this.openMoreFields();
     await this.dialog.getByLabel('Name').fill(name);
     await this.pressInDialog('Anlegen');
     // Das Fenster ist einen Moment früher zu, als das Beet angelegt und gespeichert ist.
     await expect(this.page.locator('option', { hasText: name })).toBeAttached();
+  }
+
+  /** Öffnet das neue Beet und lässt die Lieblinge aus, dann bleibt es leer. */
+  async startEmptyBed(): Promise<void> {
+    await this.press('Eigenes Beet anlegen');
+    await this.pressInDialog('Lieber selbst pflanzen');
+  }
+
+  async openMoreFields(): Promise<void> {
+    await this.touch(this.dialog.getByText('Mehr angeben, wenn du magst'));
   }
 
   /** Übernimmt einen vorgeschlagenen Plan und überspringt den Film, der dann läuft. */

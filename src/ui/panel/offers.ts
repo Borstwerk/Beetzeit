@@ -13,7 +13,7 @@ export function invitation(actions: PanelActions, canWatchFilm: boolean): HTMLEl
     h(
       'p',
       {},
-      'Probier es aus, oder leg gleich dein eigenes Beet an. Beetzeit füllt es auf Wunsch fürs ganze Jahr. Ohne Konto, kostenlos.',
+      'Probier es aus, oder sag gleich, was du gern isst. Dann siehst du dein eigenes Beet durchs Jahr wachsen. Ohne Konto, kostenlos.',
     ),
     button('Eigenes Beet anlegen', 'primary-button', actions.onNewBed),
     h(

@@ -31,7 +31,7 @@ const OTHERS: readonly TourStep[] = [
 ];
 const START: TourStep = {
   title: 'Jetzt du',
-  text: 'Miss dein Beet aus und leg es an. Danach tippst du an, was du gern isst, und Beetzeit macht daraus einen Plan für das ganze Jahr. Mit dem Pfeil oben machst du alles rückgängig.',
+  text: 'Tipp an, was du gern isst, und sag, wie groß dein Beet ist. Beetzeit macht daraus einen Plan und lässt dein Beet einmal durchs ganze Jahr wachsen. Mit dem Pfeil oben machst du alles rückgängig.',
   target: '.stage',
   isFramed: false,
 };

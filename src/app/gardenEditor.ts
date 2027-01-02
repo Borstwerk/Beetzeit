@@ -2,8 +2,6 @@ import { dayOfYear, formatDayIn, gardenDay, yearOf } from '../domain/calendar';
 import { plantById } from '../domain/catalog';
 import { restarted } from '../domain/catchUp';
 import {
-  EMPTY_GARDEN,
-  addBed,
   addPlanting,
   plantingProblem,
   removeBed,
@@ -41,6 +39,7 @@ import { taskText } from '../ui/wording';
 import { today } from './clock';
 import { EXAMPLE_GARDEN, EXAMPLE_YEAR } from './exampleGarden';
 import { createId } from './id';
+import { unusedName, withNewBed } from './newBed';
 import { NOTHING_PICKED, currentBed, type AppState, type Store } from './state';
 import { PLANNING_DAY } from './openingDay';
 
@@ -73,17 +72,15 @@ export class GardenEditor {
    * bisherige Plan, der dafür verschwindet.
    */
   applyPlan(drafts: readonly Planting[], year: number, replaced: readonly Planting[] = []): void {
-    const { garden, is3DAvailable } = this.store.state;
-    const plantings = drafts.map((draft) => ({ ...draft, id: createId() }));
-    this.commit(
-      { ...garden, plantings: [...withoutAll(garden.plantings, replaced), ...plantings] },
-      {
-        selectedId: undefined,
-        day: gardenDay(year, PLANNING_DAY),
-        view: is3DAvailable ? 'garden' : 'plan',
-      },
-    );
-    this.announce(`Plan für ${year} angelegt. Drück auf Abspielen und sieh dir das Jahr an.`, { undo: true });
+    const { garden } = this.store.state;
+    this.adoptPlan({ ...garden, plantings: withoutAll(garden.plantings, replaced) }, drafts, year);
+  }
+
+  /** Legt ein Beet samt Plan an. Beides zusammen ist ein Schritt. */
+  addPlannedBed(details: Omit<Bed, 'id'>, drafts: readonly Planting[], year: number): void {
+    const { garden, bed } = withNewBed(this.store.state.garden, details);
+    const moved = drafts.map((draft) => ({ ...draft, bedId: bed.id }));
+    this.adoptPlan(garden, moved, year, { bedId: bed.id });
   }
 
   /** Ändert Zeitraum oder Fläche. Gibt zurück, ob es geklappt hat. */
@@ -157,11 +154,10 @@ export class GardenEditor {
   }
 
   addBed(details: Omit<Bed, 'id'>): void {
-    const { garden, day } = this.store.state;
-    const bed = { ...details, name: unusedName(details.name, garden.beds), id: createId() };
-    this.commit(addBed(withoutExample(garden), bed), {
+    const { garden, bed } = withNewBed(this.store.state.garden, details);
+    this.commit(garden, {
       bedId: bed.id,
-      day: gardenDay(yearOf(day), PLANNING_DAY),
+      day: gardenDay(yearOf(this.store.state.day), PLANNING_DAY),
       view: 'plan',
       isPlaying: false,
     });
@@ -304,6 +300,26 @@ export class GardenEditor {
     this.show(next, { undoable: [...undoable, garden], redoable: redoable.slice(0, -1) });
   }
 
+  private adoptPlan(
+    garden: Garden,
+    drafts: readonly Planting[],
+    year: number,
+    change: Pick<Partial<AppState>, 'bedId'> = {},
+  ): void {
+    const plantings = drafts.map((draft) => ({ ...draft, id: createId() }));
+    this.commit(
+      { ...garden, plantings: [...garden.plantings, ...plantings] },
+      {
+        ...change,
+        selectedId: undefined,
+        isPlaying: false,
+        day: gardenDay(year, PLANNING_DAY),
+        view: this.store.state.is3DAvailable ? 'garden' : 'plan',
+      },
+    );
+    this.announce(`Plan für ${year} angelegt. Drück auf Abspielen und sieh dir das Jahr an.`, { undo: true });
+  }
+
   private showExample(): void {
     this.commit(EXAMPLE_GARDEN, { day: inExampleYear(this.store.state.day) });
   }
@@ -331,23 +347,6 @@ export class GardenEditor {
       ...(isSelectionThere ? {} : { selectedId: undefined, isMoving: false }),
     });
   }
-}
-
-/** Zählt weiter, damit sich gleich benannte Beete unterscheiden lassen: Auf „Hochbeet 1“ folgt „Hochbeet 2“. */
-function unusedName(name: string, beds: readonly Bed[]): string {
-  const isTaken = (candidate: string): boolean => beds.some((bed) => bed.name === candidate);
-  const [, base = name, last = '1'] = /^(.+) (\d{1,3})$/.exec(name) ?? [];
-  let candidate = name;
-  for (let number = Number(last) + 1; isTaken(candidate); number++) candidate = `${base} ${number}`;
-  return candidate;
-}
-
-/** Das unveränderte Beispiel macht dem ersten eigenen Beet Platz. Eigene Pflanzen bleiben. */
-function withoutExample(garden: Garden): Garden {
-  const { beds, plantings, site } = EXAMPLE_GARDEN;
-  if (garden.beds !== beds || garden.plantings !== plantings) return garden;
-  const { site: ownSite, ...others } = garden;
-  return { ...others, ...EMPTY_GARDEN, ...(ownSite && ownSite !== site ? { site: ownSite } : {}) };
 }
 
 function inExampleYear(day: number): number {

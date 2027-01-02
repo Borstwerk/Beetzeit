@@ -1,7 +1,7 @@
 import type { PanelActions } from '../ui/panel/panel';
 import { createArranging } from './arranging';
 import { createBackingUp } from './backingUp';
-import { createBedManaging } from './bedManaging';
+import { createBedManaging, type BedManaging } from './bedManaging';
 import type { Announce, GardenEditor } from './gardenEditor';
 import { createGardenMenu } from './gardenMenu';
 import { createGuiding } from './guiding';
@@ -13,7 +13,7 @@ import { createOwnTasks } from './ownTasking';
 import type { PhotoStore } from './photoStore';
 import { createPictureSaving, type TakePicture } from './pictureSaving';
 import { createPlanning } from './planning';
-import { createPresenting } from './presenting';
+import { createPresenting, type Presenting } from './presenting';
 import { createPrinting } from './printing';
 import { createRegionChoice } from './regionChoice';
 import { createReminding } from './reminding';
@@ -46,7 +46,7 @@ export function createFlows(
   editor: GardenEditor,
   { navigation, photos, announce, takePicture }: Surroundings,
 ): Flows {
-  const beds = createBedManaging(store, editor);
+  const { presenting, beds } = createBedFlows(store, editor, announce);
   const backups = createBackingUp(store, editor, photos, announce);
   const ownPlants = createOwnPlanting(store, editor);
   const arrangeGarden = createArranging(store, editor);
@@ -55,7 +55,6 @@ export function createFlows(
   const ownTasks = createOwnTasks(store, editor);
   const showGuide = createGuiding(store, editor, navigation);
   const reporting = createReporting(store, editor, announce);
-  const presenting = createPresenting(store, beds.create, announce);
 
   return {
     openGarden: createGardenMenu(store, editor, {
@@ -99,6 +98,20 @@ export function createFlows(
       onForgetSeason: reporting.forgetLast,
     },
   };
+}
+
+/** Ein neues Beet endet im Film, und der Film des Beispiels führt zum neuen Beet. */
+function createBedFlows(
+  store: Store,
+  editor: GardenEditor,
+  announce: Announce,
+): { readonly presenting: Presenting; readonly beds: BedManaging } {
+  const createBed = (): void => {
+    beds.create();
+  };
+  const presenting = createPresenting(store, createBed, announce);
+  const beds = createBedManaging(store, editor, presenting);
+  return { presenting, beds };
 }
 
 /** Was nur ändert, was zu sehen ist. */

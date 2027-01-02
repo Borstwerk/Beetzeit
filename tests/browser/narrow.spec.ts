@@ -10,6 +10,11 @@ test('Ansichten passen auf das Handy', async ({ garden }) => {
 
 test('Dialoge zum Garten passen auf das Handy', async ({ garden }) => {
   await expectDialogFits(garden, 'Neues Beet', 'Eigenes Beet anlegen');
+  await garden.startEmptyBed();
+  await expectNothingCutOff(garden, 'Größe');
+  await garden.openMoreFields();
+  await expectNothingCutOff(garden, 'Mehr angeben');
+  await garden.page.keyboard.press('Escape');
   await garden.createBed('Testbeet');
   await expectDialogFits(garden, 'Wo liegt dein Garten?', 'Ort wählen');
   await expectDialogFits(garden, 'Mein Garten', 'Mein Garten');

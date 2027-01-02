@@ -17,7 +17,7 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
 
 ### Planen ohne Vorwissen
 
-- **Fertiger Plan.** Tippe an, was du gern isst. Beetzeit sucht für alles Platz und Zeit, sät Schnelles in Sätzen nach
+- **Fertiger Plan.** Zwei Fragen genügen: Was isst du gern, und wie groß ist dein Beet? Beetzeit sucht für alles Platz und Zeit, sät Schnelles in Sätzen nach
   und füllt auf Wunsch die Lücken. Was nicht hineinpasst, wird mit Grund genannt.
 - **Vorschläge für jede freie Stelle.** Tippe ins Beet, und du siehst, was dort passt, gute Nachbarn zuerst.
 - **Ideen für ein ganzes Beet.** Naschbeet für Kinder, Pizzabeet, Teegarten oder Vorratskeller: aussuchen, fertig. Ein

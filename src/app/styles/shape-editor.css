@@ -28,7 +28,7 @@
   gap: 6px;
 }
 
-.pot-buttons {
+.size-tiles {
   grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
 }
 

@@ -2,7 +2,8 @@ import { expect } from '@playwright/test';
 import { test } from './gardenPage';
 
 test('die Sorte der Pflanzsteine bleibt gespeichert', async ({ garden }) => {
-  await garden.press('Eigenes Beet anlegen');
+  await garden.startEmptyBed();
+  await garden.openMoreFields();
   await garden.dialog.getByLabel(/Breite in cm/).fill('200');
   await garden.dialog.getByLabel(/Länge in cm/).fill('200');
   const kinds = garden.dialog.getByLabel('Welche Steine sind es?');
@@ -22,7 +23,8 @@ test('die Sorte der Pflanzsteine bleibt gespeichert', async ({ garden }) => {
 
 test('ein gemessenes Beet lässt sich mit krummen Maßen anlegen', async ({ garden }) => {
   const { dialog, page } = garden;
-  await garden.press('Eigenes Beet anlegen');
+  await garden.startEmptyBed();
+  await garden.openMoreFields();
   await dialog.getByLabel(/Breite in cm/).fill('1,54');
   await dialog.getByLabel(/Länge in cm/).fill('506');
   await expect(dialog.getByText(/rechnet hier mit 150 × 500 cm/)).toBeVisible();

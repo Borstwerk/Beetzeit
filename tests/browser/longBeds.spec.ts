@@ -25,7 +25,7 @@ async function createBed(
   garden: GardenPage,
   { width, length }: { readonly width: number; readonly length: number },
 ): Promise<void> {
-  await garden.press('Eigenes Beet anlegen');
+  await garden.startEmptyBed();
   await garden.dialog.getByLabel(/Breite in cm/).fill(String(width));
   await garden.dialog.getByLabel(/Länge in cm/).fill(String(length));
   await garden.pressInDialog('Anlegen');

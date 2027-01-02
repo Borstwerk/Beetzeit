@@ -1,10 +1,16 @@
+import { yearOf } from '../domain/calendar';
 import { resizeProblem } from '../domain/garden';
 import { journalOf } from '../domain/journal';
-import { ownPlantsOf } from '../domain/ownPlants';
+import { ownPlantsOf, plantsFor } from '../domain/ownPlants';
 import type { Bed, Garden } from '../domain/types';
 import { openBedDialog } from '../ui/dialogs/bedDialog';
 import { askToConfirm } from '../ui/dialogs/dialog';
+import { openNewBedDialog } from '../ui/dialogs/newBedDialog';
 import type { GardenEditor } from './gardenEditor';
+import { withNewBed } from './newBed';
+import { planningYear } from './openingDay';
+import { createPlanMaking } from './planMaking';
+import type { Presenting } from './presenting';
 import type { Store } from './state';
 
 export interface BedManaging {
@@ -13,10 +19,31 @@ export interface BedManaging {
 }
 
 /** Abläufe rund um Beete und Töpfe: anlegen, ändern und nach Rückfrage löschen. */
-export function createBedManaging(store: Store, editor: GardenEditor): BedManaging {
+export function createBedManaging(
+  store: Store,
+  editor: GardenEditor,
+  { celebratePlan }: Presenting,
+): BedManaging {
   const create = async (): Promise<void> => {
-    const result = await openBedDialog(undefined, () => undefined);
-    if (result?.kind === 'save') editor.addBed(result.details);
+    const { garden, day } = store.state;
+    const year = Math.max(yearOf(day), planningYear());
+    const { ripensIn, makePlan } = createPlanMaking(store, year);
+    const result = await openNewBedDialog({
+      plants: plantsFor(garden),
+      ripensIn,
+      makePlan: (details, wishes) => {
+        const added = withNewBed(garden, details);
+        return makePlan(added.garden, added.bed, wishes);
+      },
+    });
+    if (!result) return;
+    const { details, plan } = result;
+    if (!plan) {
+      editor.addBed(details);
+      return;
+    }
+    editor.addPlannedBed(details, [...plan.wanted, ...plan.fillers], year);
+    celebratePlan(year);
   };
 
   const edit = async (bed: Bed): Promise<void> => {
