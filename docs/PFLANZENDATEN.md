@@ -192,6 +192,13 @@ gründliches Gießen oft genügt
 
 Wie oft und wie viel die Nachbarn gießen, rechnet Beetzeit wie sonst auch, siehe oben.
 
+## Wie genau eine Pflanze beim Besuch von sich erzählt
+
+Höhe und Tage bis zur Ernte stammen aus demselben Wachstumsmodell wie das 3D-Bild und sind **geschätzt**. Deshalb sagt die
+Pflanze „ich glaube“ und „ungefähr“ und bittet darum, nachzumessen. Die Vergleiche, etwa mit einer Türklinke, sind runde
+übliche Maße. Vor dem Pflücken und Probieren schickt sie Kinder immer zu einem Großen, denn nicht jeder Teil jeder Pflanze
+ist essbar, und rohe Bohnen sind giftig.
+
 ## Wie gut das Aufheben der Ernte belegt ist
 
 Die Angaben stehen in `keeping.ts`, jede mit Quelle. Von 129 essbaren Pflanzen ist bei 79 belegt, wie sie frisch

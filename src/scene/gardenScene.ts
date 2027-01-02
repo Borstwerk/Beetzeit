@@ -7,6 +7,7 @@ import { BedStands, type SceneBeds } from './bedStands';
 import { CameraRig, type Viewport } from './cameraRig';
 import { Daylight } from './daylight';
 import { disposeTree } from './dispose';
+import { DrawingQueue } from './drawingQueue';
 import { filmPose } from './filmCamera';
 import { FilmSharpness } from './filmSharpness';
 import type { Shot } from './framing';
@@ -48,6 +49,8 @@ const FROST_COVER = { bed: 0.55, wholeGarden: 0.85 } as const;
  */
 export class GardenScene {
   private readonly renderer = createRenderer();
+  /** three.js zeichnet nur noch mit WebGL 2, auch wenn seine Typen das offenlassen. */
+  private readonly queue = new DrawingQueue(this.renderer.getContext() as WebGL2RenderingContext);
   private readonly scene = new Scene();
   private readonly daylight = new Daylight();
   private readonly plot = new GardenPlot();
@@ -252,7 +255,9 @@ export class GardenScene {
 
   private get isLively(): boolean {
     const isStillGarden = this.view === 'garden' && !this.unfolding.isMoving;
-    return this.showsLife && isStillGarden && !this.pace.isTooSlow;
+    // Am Ende des Films gehört die Rechenzeit der Schlusskarte, sonst stockt sie auf langsamen Rechnern.
+    const isFinale = this.film?.progress === 1;
+    return this.showsLife && isStillGarden && !isFinale && !this.pace.isTooSlow;
   }
 
   private updateLife(): void {
@@ -279,6 +284,10 @@ export class GardenScene {
 
   private readonly render = (now: number): void => {
     this.frame = 0;
+    if (this.queue.isBusy(now)) {
+      this.requestFrame();
+      return;
+    }
     const { isLively } = this;
     if (isLively) this.pace.measure(now);
     if (!this.isStale && !this.pace.isDue(now)) {
@@ -299,6 +308,7 @@ export class GardenScene {
     if (isLively) this.life.update(now);
     this.stands.site?.face(this.rig.camera);
     this.renderer.render(this.scene, this.rig.camera);
+    this.queue.markDrawn(now);
     if (isCameraMoving || isUnfolding) this.requestRender();
     else if (isLively) this.requestFrame();
   };

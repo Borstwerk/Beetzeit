@@ -1,6 +1,7 @@
 import { BoxGeometry, Group, Mesh, Plane, Vector3, type Ray } from 'three';
 import type { BedYear } from '../domain/bedYear';
 import { dayOfYear } from '../domain/calendar';
+import { isFriend, type PlantFriend } from '../domain/plantFriend';
 import type { GardenDay, Planting } from '../domain/types';
 import type { Place } from './arrangement';
 import { createBedModel } from './bedModel';
@@ -8,6 +9,7 @@ import { createCover, type Cover } from './covers/cover';
 import { disposeTree } from './dispose';
 import type { VisiblePlants } from './life/surroundings';
 import { cellAt, groundRect, soilLevel } from './layout';
+import { createNameTag } from './nameTag';
 import { PlantingModel } from './plants/plantingModel';
 
 interface CellHit {
@@ -23,6 +25,7 @@ export class BedStand {
   private readonly cover: Cover | undefined;
   private readonly plants = new Group();
   private readonly plantModels = new Map<Planting, PlantingModel>();
+  private readonly nameTags = new Map<Planting, Group>();
 
   constructor(
     private bedYear: BedYear,
@@ -53,6 +56,7 @@ export class BedStand {
   setDay(day: GardenDay): void {
     this.day = day;
     for (const model of this.plantModels.values()) model.update(day);
+    this.updateNameTags();
     this.updateCover();
   }
 
@@ -106,6 +110,7 @@ export class BedStand {
 
   dispose(): void {
     for (const model of this.plantModels.values()) model.dispose();
+    for (const tag of this.nameTags.values()) disposeTree(tag);
     disposeTree(this.model);
     if (this.cover) disposeTree(this.cover.object);
   }
@@ -131,5 +136,28 @@ export class BedStand {
       this.plantModels.set(planting, model);
       this.plants.add(model.group);
     }
+    this.updateNameTags();
+  }
+
+  /** Ein Schild steht nur da, solange auch seine Pflanze da ist. */
+  private updateNameTags(): void {
+    for (const [planting, tag] of this.nameTags) {
+      if (this.plantModels.has(planting)) continue;
+      this.plants.remove(tag);
+      disposeTree(tag);
+      this.nameTags.delete(planting);
+    }
+    for (const [planting, model] of this.plantModels) {
+      if (!isFriend(planting)) continue;
+      const tag = this.nameTags.get(planting) ?? this.addNameTag(planting);
+      tag.visible = model.group.visible;
+    }
+  }
+
+  private addNameTag(planting: PlantFriend): Group {
+    const tag = createNameTag(planting, this.bed);
+    this.nameTags.set(planting, tag);
+    this.plants.add(tag);
+    return tag;
   }
 }

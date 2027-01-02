@@ -25,6 +25,11 @@ describe('Schärfe im Film', () => {
     expect(shareAfter(frames(100, 200))).toBe(shareAfter(frames(12, 200)));
   });
 
+  it('sinkt sofort ganz, wenn die Seite fast stillsteht', () => {
+    expect(shareAfter(frames(1, 900))).toBe(1);
+    expect(shareAfter(frames(2, 900))).toBe(shareAfter(frames(12, 200)));
+  });
+
   it('nimmt eine Pause im Hintergrund nicht für einen langsamen Rechner', () => {
     expect(shareAfter([...frames(5, 17), 60_000, ...frames(5, 17)])).toBe(1);
   });

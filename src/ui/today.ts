@@ -1,6 +1,7 @@
 import type { BedGroup } from '../domain/bedGroup';
 import { formatDay, formatDayIn, weekdayName, yearOf } from '../domain/calendar';
 import { bedIdsOf, choreId, isChoreDone, refreshed, type Chore } from '../domain/chores';
+import { friendsIn, type PlantFriend } from '../domain/plantFriend';
 import type { DueChore } from '../domain/today';
 import type { Garden, GardenDay } from '../domain/types';
 import { frostWarning, wateringRain, type DayWeather } from '../domain/weather';
@@ -24,6 +25,7 @@ interface TodayActions extends Pick<
   | 'onFindCause'
   | 'onWriteEntry'
   | 'onGoAway'
+  | 'onVisit'
   | 'onNewBed'
 > {
   readonly onClose: () => void;
@@ -165,6 +167,7 @@ function contentOf(
             ),
           ),
         wateringSection(garden, today, rain, actions),
+        friendsSection(friendsIn(garden, today), actions),
         helpRow(actions, hasOwnBed),
         (frost !== undefined || rain !== undefined) && weatherSource(),
       ),
@@ -258,6 +261,25 @@ function choreList(
 function dateText(day: GardenDay, today: GardenDay): string {
   if (day === today + 1) return 'Morgen';
   return day <= today + 6 ? weekdayName(day) : formatDayIn(day, yearOf(today));
+}
+
+function friendsSection(friends: readonly PlantFriend[], { onVisit }: TodayActions): HTMLElement | undefined {
+  if (friends.length === 0) return undefined;
+  return section(
+    'Wen besuchst du heute?',
+    h(
+      'div',
+      { class: 'button-row' },
+      ...friends.map((friend) =>
+        withFocusKey(
+          button(friend.nickname, 'plain-button', () => {
+            onVisit(friend);
+          }),
+          `visit-${friend.id}`,
+        ),
+      ),
+    ),
+  );
 }
 
 function helpRow(

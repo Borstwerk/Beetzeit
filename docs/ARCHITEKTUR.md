@@ -96,6 +96,12 @@ Nachbarn einmal zu oft nach. Was erst während der Reise gesät würde, zählt n
 und für die Telefonnummer gibt es nur eine leere Linie: Beides könnte sonst mit einem verschenkten Garten in fremde
 Hände geraten.
 
+**Ein Name gehört zur Pflanzung, nicht zum Kind.** `Planting.nickname` ist das einzige neue Feld. Nach dem Namen des
+Kindes fragt Beetzeit nicht, denn der ginge mit einem verschenkten Garten mit, so wie der Name der Pflanze. Was sie beim
+Besuch erzählt, rechnet `plantFriend.ts` aus dem wirklichen Tag und dem Wachstumsmodell aus, `ui/visitText.ts` macht
+daraus Sätze. Ein kopiertes Beet und der Plan fürs nächste Jahr bekommen neue Pflanzen, deshalb fehlt dort der Name. Das
+Schild im 3D-Bild (`nameTag.ts`) liegt immer vor den Blättern, sonst wäre es den halben Sommer lang verdeckt.
+
 **Das nächste Jahr ist ein Umzug, kein neuer Plan.** `nextYear.ts` übernimmt Pflanzen, Größe und Termine und sucht nur
 den Platz neu (`findFixedSpot` in `placement.ts`), über alle Beete hinweg. Wer zuerst wählt, nimmt anderen etwas weg.
 Deshalb probiert es mehrere Reihenfolgen und behält die, bei der am wenigsten fehlt, gemessen in Platz mal Zeit. Erst
@@ -195,9 +201,13 @@ vom Winter spult er zurück zu dem Tag, an dem am meisten wächst. Im Zustand st
 blendet `film.css` alle Bedienfelder aus. Beim Umplanen läuft der Film nicht, denn dort probiert man oft mehreres
 nacheinander. Wer weniger Bewegung möchte, sieht ruhige Bilder von einer festen Stelle, und gezeichnet wird
 nur beim Wechsel. Ohne 3D entfällt er. Wo der Rechner nicht mitkommt, nimmt `filmSharpness.ts` in Stufen Auflösung weg,
-damit der Film flüssig bleibt und überall gleich lang dauert. Das Schlussbild ist wieder scharf.
+damit der Film flüssig bleibt und überall gleich lang dauert. Steht die Seite
+fast still, sinkt sie sofort ganz. Das Schlussbild ist wieder scharf und steht still, auch die Insekten: Die
+Rechenzeit gehört dann der Schlusskarte und ihren Knöpfen.
 
-**Gezeichnet wird nur bei Bedarf.** Jede Pflanzung braucht höchstens vier Zeichenaufrufe, weil gleiche Pflanzen als
+**Gezeichnet wird nur bei Bedarf und ein Bild nach dem anderen.** `drawingQueue.ts` wartet, bis die Grafik das vorige
+Bild fertig hat. Sonst nähme der Browser weiter Aufträge an, sie stauten sich, und Klicks kämen sekundenlang nicht an.
+Jede Pflanzung braucht höchstens vier Zeichenaufrufe, weil gleiche Pflanzen als
 Instanzen gezeichnet werden. Bienen, Laub und Schnee (`scene/life`) brauchen dagegen laufend neue Bilder. Dafür genügen
 30 je Sekunde, und die Schatten werden dabei nicht neu gerechnet. Ruckelt es, bleibt das Leben für diesen Besuch aus.
 Dasselbe gilt im Bodengedächtnis, im Plan, auf Wunsch unter „Mein Garten“ und wenn das Gerät weniger Bewegung verlangt.

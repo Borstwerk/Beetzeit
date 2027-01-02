@@ -147,7 +147,8 @@ aufgeht. Dazu gehören auch die, an die bisher niemand gedacht hat.
 - [ ] Das Vorlesen mit echten Stimmen anhören, unter Windows, auf dem Mac und auf dem Handy
 - [ ] Wer wenig Deutsch kann: erst mehr Bilder in den Anleitungen, dann weitere Sprachen
 - [x] Der Koch: Was ist reif, was lässt sich daraus machen, und wohin mit zu viel davon? Aufheben nur mit Quelle
-- [ ] Das Kind: eine eigene Pflanze mit Namen, die man besucht
+- [x] Das Kind: eine eigene Pflanze mit Namen, die man besucht
+- [ ] Ein Kind seine Pflanze besuchen lassen und zusehen: Versteht es die Sätze, und kommt es am nächsten Tag wieder?
 - [ ] Andere Klimazonen. Bisher stimmen die Termine nur für Deutschland
 
 Aus der Sicht der Gestaltung:
