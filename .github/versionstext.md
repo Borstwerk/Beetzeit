@@ -1,12 +1,19 @@
 Beetzeit zeigt dein Gemüsebeet über das ganze Jahr, in 3D und mit allen Aufgaben. Kostenlos, ohne Konto, ohne Internet.
 
-**Neu in dieser Version: Dünger ohne Rätselraten**
+**Neu in dieser Version: Sieh dein eigenes Beet wachsen**
 
-- Beetzeit weiß jetzt, welche Pflanzen großen Hunger haben. Beim Planen kommen sie möglichst nicht zweimal nacheinander an
-  dieselbe Stelle.
-- Beim Säen und Pflanzen steht dabei, wie viel Kompost und Hornmehl auf deine Fläche gehören, in Gramm und in Händen voll.
-- Tomaten, Kohl und andere hungrige Pflanzen bekommen später eine eigene Aufgabe zum Düngen, auch im Topf.
-- Der Dünger fürs Gemüse steht auf der Einkaufsliste.
+- **Der Film.** Ist dein Plan fertig, wächst dein Beet in einer halben Minute durchs ganze Jahr. Am Ende steht da, wann es
+  losgeht.
+- **Zwei Fragen genügen.** Was isst du gern, und wie groß ist dein Beet? Alles andere ist freiwillig.
+- **„Heute“ für draußen.** Was jetzt dran ist, in großer Schrift und für alle Beete zusammen. Auf Wunsch liest Beetzeit es
+  dir vor, ebenso jede Anleitung.
+- **Garten verschenken.** Dein Garten passt samt Beetzeit in eine Datei, die sich wie eine Samentüte auspacken lässt. Was
+  man ihm nicht ansieht, hältst du unter „Gut zu wissen“ fest.
+- **Was koche ich heute?** Was reif ist, was daraus wird und wohin mit zu viel davon.
+- **Ich fahre weg.** Was vorher zu tun ist, dazu ein Zettel für die Nachbarn zum Ausdrucken.
+- **Plan B.** Ist eine Pflanze eingegangen, siehst du gleich, was an der Stelle noch wachsen kann.
+- **Eine eigene Pflanze für Kinder.** Sie bekommt einen Namen und ein Schild und erzählt beim Besuch, wie es ihr geht.
+- Auf langsamen Rechnern reagiert Beetzeit schneller, während sich das 3D-Bild bewegt.
 
 **So startest du**
 
