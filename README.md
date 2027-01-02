@@ -47,6 +47,16 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
 
 ![Der ganze Garten mit Haus, Apfelbaum, Weg und Hecke](docs/bilder/garten.jpg)
 
+### Weitergeben wie Saatgut
+
+- **Dein Garten als Geschenk.** Beetzeit packt deinen Garten samt sich selbst in eine einzige Datei. Wer sie am Computer
+  öffnet, packt eine Samentüte mit dem eigenen Namen aus, sieht den Garten durchs Jahr wachsen und gärtnert weiter.
+  Tagebuch und Gegend gehen nur mit, wenn du es ankreuzt.
+- **Was man einem Garten nicht ansieht.** Wo Bauschutt liegt, von wem der Apfelbaum ist: Halte es fest. Beim Verschenken
+  geht es mit, und dein Name steht dabei, auch noch beim übernächsten Besitzer.
+
+![Ein verschenkter Garten wird ausgepackt](docs/bilder/geschenk.jpg)
+
 ### Wissen, was zu tun ist
 
 - **„Heute“ für draußen.** Was jetzt dran ist, in großer Schrift und für alle Beete zusammen. Zuoberst steht, was bald

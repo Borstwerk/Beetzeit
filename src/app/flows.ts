@@ -1,6 +1,6 @@
 import type { PanelActions } from '../ui/panel/panel';
 import { createArranging } from './arranging';
-import { createBackingUp } from './backingUp';
+import { createBackingUp, type BackingUp } from './backingUp';
 import { createBedManaging, type BedManaging } from './bedManaging';
 import type { Announce, GardenEditor } from './gardenEditor';
 import { createGardenMenu } from './gardenMenu';
@@ -11,6 +11,7 @@ import type { Navigation } from './navigating';
 import { createOwnPlanting } from './ownPlanting';
 import { createOwnTasks } from './ownTasking';
 import type { PhotoStore } from './photoStore';
+import { createPassingOn } from './passingOn';
 import { createPictureSaving, type TakePicture } from './pictureSaving';
 import { createPlanning } from './planning';
 import { createPresenting, type Presenting } from './presenting';
@@ -28,6 +29,8 @@ import { createWeatherSwitch } from './weatherReporting';
 export interface Flows {
   /** „Mein Garten“ im Kopf der Seite. */
   readonly openGarden: () => void;
+  /** Beim Start: Ist der Garten ein Geschenk, wird er jetzt ausgepackt. */
+  readonly welcome: () => void;
   /** Alles, was sich in der Seitenleiste anstoßen lässt. */
   readonly panelActions: PanelActions;
 }
@@ -48,6 +51,7 @@ export function createFlows(
 ): Flows {
   const { presenting, beds } = createBedFlows(store, editor, announce);
   const backups = createBackingUp(store, editor, photos, announce);
+  const passingOn = createPassingOn(store, editor, { photos, presenting, announce });
   const ownPlants = createOwnPlanting(store, editor);
   const arrangeGarden = createArranging(store, editor);
   const journaling = createJournaling(store, editor, photos, announce);
@@ -63,7 +67,9 @@ export function createFlows(
       backups,
       arrangeGarden,
       openSeeds: createSeedKeeping(store, editor),
+      ...passingOn.menu,
     }),
+    welcome: passingOn.welcome,
     panelActions: {
       ...navigating(navigation),
       onChangeHour: (hour) => {
@@ -80,12 +86,10 @@ export function createFlows(
       onNewBed: beds.create,
       onTour: createTouring(store, navigation, beds.create),
       onArrangeGarden: arrangeGarden,
-      onBackUp: backups.backUp,
-      onPostponeBackup: () => {
-        store.update({ unsecuredChanges: 0 });
-      },
+      ...securing(store, backups),
       ...createPlanning(store, editor, presenting),
       onWatchFilm: presenting.watch,
+      ...passingOn.panelActions,
       onRepeatInto: createRepeating(store, editor, presenting),
       ...takingAlong(store, takePicture, announce),
       onWriteEntry: journaling.write,
@@ -141,6 +145,15 @@ function takingAlong(
     onPrint: createPrinting(store),
     onSavePicture: createPictureSaving(store, takePicture, announce),
     onRemind: createReminding(store, announce),
+  };
+}
+
+function securing(store: Store, backups: BackingUp): Pick<PanelActions, 'onBackUp' | 'onPostponeBackup'> {
+  return {
+    onBackUp: backups.backUp,
+    onPostponeBackup: () => {
+      store.update({ unsecuredChanges: 0 });
+    },
   };
 }
 

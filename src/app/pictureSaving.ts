@@ -1,7 +1,7 @@
 import { formatDayIn, yearOf } from '../domain/calendar';
 import { natureSeasonAt } from '../domain/region';
 import { natureColor } from '../ui/natureColors';
-import { downloadBlob } from './download';
+import { downloadBlob, fileNameOf } from './download';
 import type { Announce } from './gardenEditor';
 import { currentBed, type AppState, type Store } from './state';
 
@@ -26,7 +26,7 @@ export function createPictureSaving(store: Store, takePicture: TakePicture, anno
         announce('Das Bild ließ sich nicht speichern.');
         return;
       }
-      downloadBlob(`Beetzeit ${title.replace(/[\\/:*?"<>|]/g, '')}.png`, blob);
+      downloadBlob(`Beetzeit ${fileNameOf(title)}.png`, blob);
       announce('Bild gespeichert. Du findest es bei deinen Downloads.');
     }, 'image/png');
   };

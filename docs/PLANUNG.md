@@ -131,6 +131,31 @@ Aus der Frage, was Leute vom Film, vom Licht, aus der Gestaltung und aus dem Gar
       entsteht am Ende ein Jahresrückblick
 - [ ] Ton auf Wunsch, und der Film als Datei zum Verschicken
 
+### 12. Weitergegeben wie Saatgut
+
+Das unvernünftige Ziel: **Jeder Mensch mit einer Handvoll Erde erntet etwas daraus, und Beetzeit wird dafür weitergegeben
+wie Saatgut.** Keine Plattform, kein Konto, sondern eine Datei, die von Hand zu Hand geht und in vielen Jahren noch
+aufgeht. Dazu gehören auch die, an die bisher niemand gedacht hat.
+
+- [x] Garten zum Verschenken: Programm und Garten in einer Datei, mit Karte zum Auspacken und Film
+- [x] Die Großmutter: festhalten, was man dem Garten nicht ansieht. Es geht beim Verschenken mit, samt Namen
+- [ ] Ein Geschenk auf fremden Rechnern und auf dem Handy öffnen, auch als Anhang einer Mail
+- [ ] Wer scheitert: eine eingegangene Pflanze eintragen, Trost statt Vorwurf, und sehen, was an der Stelle noch wächst
+- [ ] Wer verreist: vor dem Urlaub wissen, was vorher zu tun ist, und ein Zettel für die Nachbarn
+- [ ] Wer schlecht sieht oder nicht gern liest: Anleitungen und „Heute“ vorlesen lassen, ohne Internet
+- [ ] Wer wenig Deutsch kann: erst mehr Bilder in den Anleitungen, dann weitere Sprachen
+- [ ] Der Koch: Was ist reif, was lässt sich daraus machen, und wohin mit zu viel davon? Nur mit Quelle
+- [ ] Das Kind: eine eigene Pflanze mit Namen, die man besucht
+- [ ] Andere Klimazonen. Bisher stimmen die Termine nur für Deutschland
+
+Aus der Sicht der Gestaltung:
+
+- [x] Der Film schneidet das Stück Garten nicht mehr ab
+- [ ] Beim ersten Öffnen steht das Beet allein da, mit einem einzigen Knopf
+- [ ] Die Seitenleiste sagt eine Sache nach der anderen
+- [ ] Die Striche im Jahresregler sagen, wofür sie stehen
+- [ ] Der Plan zeigt die Pflanzen von oben statt Kästen mit Namen
+
 ## Schon erledigt
 
 - [x] Hunger der Pflanzen beim Planen, Dünger für Gemüse mit Menge und Termin, dazu Dünger auf der Einkaufsliste. Aus der

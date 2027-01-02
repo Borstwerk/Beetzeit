@@ -1,9 +1,11 @@
 import { toIsoDate } from '../domain/calendar';
-import { readGarden, readPhotos, writeGarden, type Photos } from '../domain/gardenFile';
+import { GardenFileError, readGarden, readPhotos, writeGarden, type Photos } from '../domain/gardenFile';
+import { readGift } from '../domain/gift';
 import { photoIdsIn } from '../domain/journal';
 import type { Garden, GardenDay } from '../domain/types';
 import { downloadFile } from './download';
 import type { PhotoStore } from './photoStore';
+import { giftTextIn } from './receivedGift';
 
 /** Bietet den Garten samt Fotos als Datei zum Speichern an. Gibt zurück, ob alle Fotos dabei sind. */
 export async function downloadBackup(garden: Garden, today: GardenDay, store: PhotoStore): Promise<boolean> {
@@ -20,10 +22,22 @@ interface Backup {
 
 export async function readBackup(file: File): Promise<Backup> {
   const text = await file.text();
+  if (isPage(text)) return gardenInPage(text);
   return { garden: readGarden(text), photos: readPhotos(text) };
 }
 
-async function collectPhotos(ids: readonly string[], store: PhotoStore): Promise<Photos> {
+function isPage(text: string): boolean {
+  return text.trimStart().startsWith('<');
+}
+
+/** Ein verschenkter Garten steckt in einer ganzen Seite. So lässt er sich auch in ein neueres Beetzeit holen. */
+function gardenInPage(html: string): Backup {
+  const text = giftTextIn(new DOMParser().parseFromString(html, 'text/html'));
+  if (!text) throw new GardenFileError('In dieser Datei steckt kein Garten.');
+  return readGift(text);
+}
+
+export async function collectPhotos(ids: readonly string[], store: PhotoStore): Promise<Photos> {
   const photos: Record<string, string> = {};
   try {
     for (const id of ids) {

@@ -11,9 +11,17 @@ import {
   parseJson,
   requireUnique,
 } from './file/fields';
-import { readJournalEntry, readOwnTask, readSeedPacket, writeJournalEntry, writeOwnTask } from './file/notes';
+import {
+  readGardenNote,
+  readJournalEntry,
+  readOwnTask,
+  readSeedPacket,
+  writeJournalEntry,
+  writeOwnTask,
+} from './file/notes';
 import { catalogIds, readOwnPlant, readPlanting } from './file/plants';
 import { isOpenEnded } from './garden';
+import { notesOf } from './gardenNotes';
 import { journalOf } from './journal';
 import { ownPlantsOf, withOwnPlant } from './ownPlants';
 import { ownTasksOf } from './ownTasks';
@@ -30,7 +38,11 @@ export type Photos = Readonly<Record<string, string>>;
 
 /** Garten als lesbares JSON, für den Browserspeicher und, samt Fotos, für die Sicherungsdatei. */
 export function writeGarden(garden: Garden, photos: Photos = {}): string {
-  const file = {
+  return JSON.stringify(gardenContent(garden, photos), null, 1);
+}
+
+export function gardenContent(garden: Garden, photos: Photos): object {
+  return {
     format: FORMAT,
     version: VERSION,
     beds: garden.beds,
@@ -40,9 +52,9 @@ export function writeGarden(garden: Garden, photos: Photos = {}): string {
     ...unlessEmpty('journal', journalOf(garden).map(writeJournalEntry)),
     ...unlessEmpty('ownTasks', ownTasksOf(garden).map(writeOwnTask)),
     ...unlessEmpty('seeds', seedPacketsOf(garden)),
+    ...unlessEmpty('notes', notesOf(garden)),
     ...(Object.keys(photos).length > 0 ? { photos } : {}),
   };
-  return JSON.stringify(file, null, 1);
 }
 
 function writePlanting(planting: Planting): object {
@@ -59,7 +71,11 @@ function unlessEmpty(key: string, list: readonly object[]): object {
 
 /** Liest einen Garten und prüft jedes Feld, denn die Datei kann von überall kommen. */
 export function readGarden(text: string): Garden {
-  const file = asRecord(parseJson(text));
+  return readGardenContent(parseJson(text));
+}
+
+export function readGardenContent(content: unknown): Garden {
+  const file = asRecord(content);
   if (file.format !== FORMAT) throw new GardenFileError('Das ist keine Sicherung von Beetzeit.');
   if (file.version !== VERSION) {
     throw new GardenFileError('Die Sicherung stammt aus einer neueren Version von Beetzeit.');
@@ -83,12 +99,17 @@ export function readGarden(text: string): Garden {
       asEntries(list, (entry) => readOwnTask(entry, bedsById)),
     ),
     ...optional('seeds', file.seeds, (list) => asEntries(list, (entry) => readSeedPacket(entry, known))),
+    ...optional('notes', file.notes, (list) => asEntries(list, (entry) => readGardenNote(entry, bedsById))),
   };
 }
 
 /** Die Fotos aus einer Sicherungsdatei. */
 export function readPhotos(text: string): Photos {
-  const { photos } = asRecord(parseJson(text));
+  return readPhotoContent(parseJson(text));
+}
+
+export function readPhotoContent(content: unknown): Photos {
+  const { photos } = asRecord(content);
   if (photos === undefined) return {};
   return Object.fromEntries(
     Object.entries(asRecord(photos)).map(([id, photo]) => {

@@ -1,4 +1,5 @@
 import { overlaps } from './area';
+import { notesWithoutBed } from './gardenNotes';
 import { withoutBed } from './journal';
 import { withoutTasksFor } from './ownTasks';
 import { isSoil } from './bedShape';
@@ -29,6 +30,7 @@ export function removeBed(garden: Garden, bedId: string): Garden {
     ...garden,
     ...withoutBed(garden, bedId),
     ...withoutTasksFor(garden, bedId),
+    ...notesWithoutBed(garden, bedId),
     beds: garden.beds.filter((bed) => bed.id !== bedId),
     plantings: garden.plantings.filter((planting) => planting.bedId !== bedId),
   };

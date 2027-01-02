@@ -1,6 +1,7 @@
 import type { Garden } from '../domain/types';
 import { EXAMPLE_GARDEN } from './exampleGarden';
 import { GardenStorage } from './gardenStorage';
+import { isGiftDamaged, receivedGift } from './receivedGift';
 import { NOTHING_PICKED, type Store } from './state';
 
 const CANNOT_SAVE =
@@ -9,6 +10,9 @@ const CANNOT_SAVE =
 const UNREADABLE =
   'Dein gespeicherter Garten ließ sich nicht öffnen. Eine Kopie bleibt im Browser aufbewahrt. ' +
   'Hast du eine Sicherung, kannst du sie unter „Mein Garten“ laden.';
+
+const DAMAGED_GIFT =
+  'In dieser Datei steckt ein Garten, der sich nicht öffnen lässt. Lass ihn dir am besten noch einmal schicken.';
 
 /** `undefined`, wenn der Browser das Speichern verbietet, etwa durch strenge Datenschutzeinstellungen. */
 const storage = openStorage();
@@ -21,10 +25,18 @@ export interface LoadedGarden {
 }
 
 export function loadGarden(): LoadedGarden {
-  if (!storage) return { problem: CANNOT_SAVE };
+  const given = giftedGarden();
+  if (!storage) return { ...given, problem: CANNOT_SAVE };
   const stored = storage.load();
   if (stored.kind === 'garden') return { garden: stored.garden, problem: '' };
-  return { problem: stored.kind === 'unreadable' ? UNREADABLE : '' };
+  if (stored.kind === 'unreadable') return { ...given, problem: UNREADABLE };
+  return { ...given, problem: isGiftDamaged() ? DAMAGED_GIFT : '' };
+}
+
+/** Solange am Geschenk nichts geändert ist, kommt der Garten aus der Datei. */
+function giftedGarden(): Pick<LoadedGarden, 'garden'> {
+  const gift = receivedGift();
+  return gift ? { garden: gift.garden } : {};
 }
 
 /** Speichert jede Änderung und übernimmt Änderungen aus anderen Tabs. */
@@ -38,7 +50,7 @@ export function connectSaving(store: Store): void {
   storage.onExternalChange(() => {
     const stored = storage.load();
     if (stored.kind === 'unreadable') return;
-    const garden = stored.kind === 'garden' ? stored.garden : EXAMPLE_GARDEN;
+    const garden = stored.kind === 'garden' ? stored.garden : (giftedGarden().garden ?? EXAMPLE_GARDEN);
     store.update({ garden, undoable: [], redoable: [], ...NOTHING_PICKED });
   });
 }

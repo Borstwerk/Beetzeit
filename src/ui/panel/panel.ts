@@ -34,6 +34,10 @@ export interface PanelActions {
   readonly onPrint: () => void;
   /** Lässt das Beet einmal durchs ganze Jahr wachsen. */
   readonly onWatchFilm: () => void;
+  /** Den ganzen Garten als Datei weitergeben. */
+  readonly onGive: () => void;
+  /** Was man über den Garten wissen sollte. */
+  readonly onOpenNotes: () => void;
   /** Das 3D-Bild als Datei ausgeben. */
   readonly onSavePicture: () => void;
   /** Termine für den eigenen Kalender ausgeben. */

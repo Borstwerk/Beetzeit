@@ -170,7 +170,8 @@ export class GardenScene {
 
   /** Das Schlussbild steht still und darf deshalb wieder ganz scharf sein. */
   private adjustSharpness(film: FilmShot | undefined): void {
-    if (film && film.progress < 1) {
+    // Ruhige Bilder dürfen so lange brauchen, wie sie wollen.
+    if (film && film.progress < 1 && !this.reducedMotion.matches) {
       this.sharpness ??= new FilmSharpness();
     } else if (this.sharpness) {
       this.sharpness = undefined;
@@ -287,6 +288,8 @@ export class GardenScene {
     this.pace.markDrawn(now);
     if (this.sharpness?.measure(now)) {
       this.renderer.setPixelRatio(fullPixelRatio() * this.sharpness.share);
+      // Wo schon der Film so mühsam läuft, sollen danach keine Bienen weiterfliegen.
+      if (this.sharpness.isAtLowest) this.pace.isTooSlow = true;
     }
     this.renderer.shadowMap.needsUpdate = this.isStale;
     this.isStale = false;

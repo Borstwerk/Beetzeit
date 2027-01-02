@@ -62,4 +62,5 @@ if (loaded.garden) {
   });
 }
 render(store.state);
+flows.welcome();
 takePicture = (await startScene({ store, container: views.canvasHost, viewBeds, navigation })) ?? takePicture;

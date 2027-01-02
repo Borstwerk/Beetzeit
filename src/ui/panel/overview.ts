@@ -1,9 +1,10 @@
 import { yearOf } from '../../domain/calendar';
+import { notesOf } from '../../domain/gardenNotes';
 import { isLocal, type CurrentSeason } from '../../domain/region';
 import type { Planting } from '../../domain/types';
 import { onlyShown } from '../dom';
 import { whereText } from '../wording';
-import { filmSection, helpSection, journalSection, printSection } from './helperSections';
+import { filmSection, helpSection, journalSection, notesSection, printSection } from './helperSections';
 import {
   backupSection,
   changePlanSection,
@@ -65,6 +66,7 @@ export function seasonOverview(
     state.needsBackup && backupSection(actions),
     question && questionSection(actions, question),
     presentSection(actions, group, present, `Gerade ${whereText(group)}`),
+    notesSection(actions, notesOf(garden), bedYear.bed.id),
     canFillBed && !isUnplanned && changePlanSection(actions, { year, chosen, canReplan: canReplanBed }),
     isPlanted && helpSection(actions, state.hasOwnBed),
     state.hasOwnBed && state.canWatchFilm && filmSection(actions, year),

@@ -23,6 +23,17 @@ export const EXAMPLE_CLOSING: Closing = {
   lines: ['Das war ein Beispiel. Leg dein eigenes Beet an, und Beetzeit plant damit das ganze Jahr.'],
 };
 
+/** Nach dem Auspacken. Dass die Änderungen beim Beschenkten bleiben, soll niemand erst ausprobieren müssen. */
+export function giftClosingFrom(name: string): Closing {
+  return {
+    title: 'Jetzt ist er deiner.',
+    lines: [
+      `Ändere, was du magst, ${name || 'wer ihn dir geschenkt hat,'} sieht davon nichts.`,
+      'Heb die Datei gut auf: Mit ihr öffnest du deinen Garten wieder.',
+    ],
+  };
+}
+
 const KICKER: Readonly<Record<MomentKind, string>> = {
   start: 'Kommt in die Erde',
   bloom: 'Blüht jetzt',

@@ -1,7 +1,7 @@
 import type { BedGroup } from '../domain/bedGroup';
 import { CHAPTER_SECONDS, yearFilm, type YearFilm } from '../domain/yearFilm';
 import { openFilmScreen } from '../ui/film';
-import { EXAMPLE_CLOSING, captionsFor, closingFor } from '../ui/filmText';
+import { EXAMPLE_CLOSING, captionsFor, closingFor, type Closing } from '../ui/filmText';
 import { createBedsView } from './bedsView';
 import { today } from './clock';
 import { showsOnlyExample } from './exampleGarden';
@@ -19,6 +19,16 @@ export interface Presenting {
   readonly watch: () => void;
   /** Der große Auftritt für einen neuen Plan. Danach bleibt das Beet an seinem schönsten Tag stehen. */
   readonly celebratePlan: (year: number) => void;
+  /** Der Auftritt eines geschenkten Gartens. */
+  readonly unveil: (ending: Pick<Ending, 'closing' | 'next'>) => void;
+}
+
+/** Was nach dem letzten Bild da steht und wie es weitergeht. */
+interface Ending {
+  readonly closing: Closing;
+  /** Beschriftung des Knopfs, der den Film schließt. */
+  readonly back: string;
+  readonly next: { readonly label: string; readonly run: () => void } | undefined;
 }
 
 /** Lässt das gezeigte Beet einmal durchs Jahr wachsen, ohne Bedienfelder, mit Kamerafahrt und warmem Licht. */
@@ -26,20 +36,35 @@ export function createPresenting(store: Store, createBed: () => void, announce: 
   return {
     watch: () => {
       const { day, view } = store.state;
-      present(store, createBed, () => {
+      present(store, usualEnding(store, createBed), () => {
         store.update({ day, view });
       });
     },
     celebratePlan: (year) => {
-      present(store, createBed, () => {
+      present(store, usualEnding(store, createBed), () => {
         announce(`Plan für ${year} angelegt.`, { undo: true });
       });
+    },
+    unveil: (ending) => {
+      present(store, { ...ending, back: 'Zum Garten' });
     },
   };
 }
 
+function usualEnding(store: Store, createBed: () => void): Ending {
+  if (showsOnlyExample(store.state.garden)) {
+    const next = { label: 'Eigenes Beet anlegen', run: createBed };
+    return { closing: EXAMPLE_CLOSING, back: 'Schließen', next };
+  }
+  return {
+    closing: closingFor(shownUpClose(store), today()),
+    back: `Zu meinem ${currentBed(store.state).kind === 'pot' ? 'Topf' : 'Beet'}`,
+    next: undefined,
+  };
+}
+
 /** Ohne 3D und ohne Pflanzen gibt es nichts zu zeigen, dann ändert sich nichts. */
-function present(store: Store, createBed: () => void, onClose: () => void): void {
+function present(store: Store, { closing, back, next }: Ending, onClose?: () => void): void {
   const group = shownUpClose(store);
   const film = yearFilm(group);
   if (!film || !store.state.is3DAvailable) return;
@@ -48,7 +73,6 @@ function present(store: Store, createBed: () => void, onClose: () => void): void
     showFrame(seconds);
   });
   const bed = currentBed(store.state);
-  const isExample = showsOnlyExample(store.state.garden);
   const screen = openFilmScreen({
     label: 'Film: So wächst alles durchs Jahr',
     onSkip: () => {
@@ -61,10 +85,10 @@ function present(store: Store, createBed: () => void, onClose: () => void): void
     onClose: () => {
       reel.stop();
       store.update({ film: undefined, day: film.finale });
-      onClose();
+      onClose?.();
     },
-    back: isExample ? 'Schließen' : `Zu meinem ${bed.kind === 'pot' ? 'Topf' : 'Beet'}`,
-    next: isExample ? { label: 'Eigenes Beet anlegen', run: createBed } : undefined,
+    back,
+    next,
   });
   const captions = captionsFor(film, { kicker: String(group.year), text: bed.name });
   const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -79,7 +103,7 @@ function present(store: Store, createBed: () => void, onClose: () => void): void
       film: { progress: seconds / film.seconds, opening: film.opening },
     });
     if (seconds < film.seconds) screen.say(captions[chapter]);
-    else screen.end(isExample ? EXAMPLE_CLOSING : closingFor(group, today()));
+    else screen.end(closing);
   };
   reel.start();
 }

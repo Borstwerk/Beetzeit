@@ -3,6 +3,11 @@ export function downloadFile(name: string, text: string, type: string): void {
   downloadBlob(name, new Blob([text], { type }));
 }
 
+/** Ohne Zeichen, die Windows in Dateinamen verbietet. */
+export function fileNameOf(text: string): string {
+  return text.replace(/[\\/:*?"<>|]/g, '').trim();
+}
+
 const KEEP_MS = 60_000;
 
 export function downloadBlob(name: string, blob: Blob): void {

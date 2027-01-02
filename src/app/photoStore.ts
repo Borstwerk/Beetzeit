@@ -1,4 +1,5 @@
-const DATABASE = 'beetzeit';
+import { storageName } from './browserStorage';
+
 const STORE = 'fotos';
 
 /**
@@ -47,7 +48,7 @@ export class PhotoStore {
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = window.indexedDB.open(DATABASE, 1);
+    const request = window.indexedDB.open(storageName('beetzeit'), 1);
     request.onupgradeneeded = () => {
       request.result.createObjectStore(STORE);
     };

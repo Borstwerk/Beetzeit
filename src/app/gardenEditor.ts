@@ -13,6 +13,7 @@ import {
 import { withCopiedBed } from '../domain/copyBed';
 import { followCover } from '../domain/followCover';
 import { withWoodyChoreDone } from '../domain/woodyPlants';
+import { withNote, withoutNote } from '../domain/gardenNotes';
 import { withEntry, withoutEntry } from '../domain/journal';
 import { refreshed, type Chore } from '../domain/chores';
 import { withOwnPlant, withoutOwnPlant } from '../domain/ownPlants';
@@ -26,6 +27,7 @@ import type {
   Bed,
   BedCover,
   Garden,
+  GardenNote,
   GardenSite,
   JournalEntry,
   OwnPlant,
@@ -246,6 +248,17 @@ export class GardenEditor {
   removeEntry(entry: JournalEntry): void {
     this.commit(withoutEntry(this.store.state.garden, entry.id));
     this.announce('Eintrag gelöscht.', { undo: true });
+  }
+
+  /** Hält fest, was man über den Garten wissen sollte, oder ersetzt es. */
+  saveNote(note: GardenNote): void {
+    this.commit(withNote(this.store.state.garden, note));
+    this.announce('Festgehalten.', { undo: true });
+  }
+
+  removeNote({ id }: GardenNote): void {
+    this.commit(withoutNote(this.store.state.garden, id));
+    this.announce('Gelöscht.', { undo: true });
   }
 
   /** Legt eine eigene Aufgabe an oder ersetzt sie. */

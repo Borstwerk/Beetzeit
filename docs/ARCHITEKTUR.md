@@ -148,6 +148,20 @@ der Garten, holt `GardenEditor` vor dem Abhaken den jetzigen Stand (`refreshed`)
 gleich (`#heute`), damit die Zurück-Taste hinausführt und die Ansicht ein Neuladen übersteht. Insekten und Schnee ruhen
 so lange, das schont den Akku.
 
+**Ein verschenkter Garten ist Beetzeit mit Inhalt.** Programm und Garten stecken zusammen in einer HTML-Datei, denn nur
+so braucht der Beschenkte nichts weiter, auch nicht in vielen Jahren. `ownPage.ts` setzt die Datei aus der laufenden
+Seite zusammen, weil eine Seite von der Festplatte nichts nachladen darf. Was dazugehört, markiert `singleFile.ts` beim
+Bauen mit `data-beetzeit`, damit nichts von Browser-Erweiterungen mitwandert. `gift.ts` zählt einzeln auf, was mitgeht.
+Ein neues Feld im Garten bleibt also zu Hause, bis es jemand dort einträgt.
+
+Jedes Geschenk hat eine Kennung und darunter seinen eigenen Speicher (`storageName`). Chrome teilt den Speicher zwischen
+allen Dateien auf der Festplatte, ohne die Kennung überschriebe ein Geschenk den Garten, den jemand schon hat. Dadurch
+braucht es auch keine Rückfrage. Solange nichts geändert ist, kommt der Garten aus der Datei. „Sicherung laden“ liest
+auch Geschenke, so zieht ein alter Garten in ein neues Beetzeit um.
+
+**Wissen gehört zum Ort, nicht zur Person.** Notizen (`gardenNotes.ts`) haben anders als das Tagebuch kein Datum. Sie gehen
+beim Verschenken immer mit und bekommen dabei den Namen dessen, der sie schrieb. Ein Name, der schon dasteht, bleibt.
+
 **Erst der Appetit, dann die Maße.** `newBedDialog.ts` fragt beim Anlegen zuerst, was jemand gern isst, und dann nach
 der Größe. Rand, Erdtiefe, Schutz, Form und Name sind eingeklappt, denn meistens stimmt schon, was dasteht. Beet und
 Plan sind im `GardenEditor` ein Schritt, auch beim Rückgängigmachen. Passt alles hinein, läuft sofort der Film. Die
@@ -310,6 +324,8 @@ Weicht der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](
   entscheidet am Ende das Kalenderprogramm.
 - Fotos im Format der iPhones (HEIC) kann nur Safari lesen. Andere Browser sagen das und bitten um JPG oder PNG.
 - Kein Abgleich zwischen Geräten, nur die Sicherungsdatei. Der Garten gehört zu dem Browser, in dem er angelegt wurde.
+- Ein Geschenk ist eine HTML-Datei. Manche Mailprogramme blockieren so etwas, und auf dem Handy ist das Öffnen nicht
+  geprüft. Was der Beschenkte ändert, steht nur in seinem Browser, nicht in der Datei.
 - Gedacht für PC und Laptop. Aufs Handy kommt Beetzeit nur über das eigene WLAN, solange der Computer läuft, und bisher
   nur mit Windows. Ändert sich die Adresse des Computers, hält der Browser des Handys das für eine neue Seite.
 - Terminvorschläge kennen das langjährige Mittel der Region, aber nicht das Wetter dieses Jahres. Der Deutsche

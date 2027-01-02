@@ -19,6 +19,12 @@ Unter "Heute" steht in großer Schrift, was jetzt dran ist, für alle Beete
 zusammen. Ein Tipp auf eine Aufgabe zeigt, wie es geht, ein Tipp auf den
 Kreis hakt sie ab.
 
+GARTEN VERSCHENKEN
+Unter "Mein Garten", "Garten verschenken" bekommst du eine Datei, in der
+dein Garten und Beetzeit stecken. Ein Doppelklick genügt, um ihn
+auszupacken. Dein Tagebuch geht nur mit, wenn du es ankreuzt. Manche
+Mailprogramme lassen solche Dateien nicht durch, ein Stick klappt immer.
+
 AUF PAPIER
 Unter "Einkaufen und Drucken" findest du die Einkaufsliste, alle Aufgaben
 des Jahres und deine Beete von oben. Ohne Drucker speicherst du sie im

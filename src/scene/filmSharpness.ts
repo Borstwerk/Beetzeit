@@ -17,6 +17,11 @@ export class FilmSharpness {
     return STEPS[this.step] ?? 1;
   }
 
+  /** Weniger Schärfe gibt es nicht mehr. */
+  get isAtLowest(): boolean {
+    return this.step === STEPS.length - 1;
+  }
+
   /** Einmal je gezeichnetem Bild aufrufen. Gibt zurück, ob sich die Schärfe geändert hat. */
   measure(now: number): boolean {
     const gap = now - (this.lastFrame ?? now);
@@ -26,7 +31,7 @@ export class FilmSharpness {
     if (this.gaps.length < FRAMES_TO_JUDGE) return false;
     const average = this.gaps.reduce((sum, each) => sum + each, 0) / this.gaps.length;
     this.gaps = [];
-    if (average <= TOO_SLOW_MS || this.step === STEPS.length - 1) return false;
+    if (average <= TOO_SLOW_MS || this.isAtLowest) return false;
     this.step++;
     return true;
   }

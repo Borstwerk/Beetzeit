@@ -1,6 +1,6 @@
 import { plantById } from '../../domain/catalog';
-import type { Bed, OwnPlant } from '../../domain/types';
-import { button, h } from '../dom';
+import type { Bed, GardenNote, OwnPlant } from '../../domain/types';
+import { button, h, onlyShown } from '../dom';
 import { countedText } from '../../domain/countedText';
 import { bedText } from '../wording';
 import { openDialog } from './dialog';
@@ -14,14 +14,22 @@ type GardenDialogResult =
   | { readonly kind: 'editPlant'; readonly own: OwnPlant }
   | { readonly kind: 'newPlant' }
   | { readonly kind: 'seeds' }
+  | { readonly kind: 'notes' }
+  | { readonly kind: 'give' }
+  | { readonly kind: 'unwrap' }
   | { readonly kind: 'showExample' }
   | { readonly kind: 'download' }
   | { readonly kind: 'restore'; readonly file: File };
 
-interface GardenDialogOptions {
+export interface GardenDialogOptions {
   readonly beds: readonly Bed[];
   readonly ownPlants: readonly OwnPlant[];
   readonly seedPacketCount: number;
+  readonly notes: readonly GardenNote[];
+  /** Ein unverändertes oder nur ausprobiertes Beispiel verschenkt niemand. */
+  readonly hasOwnBed: boolean;
+  /** Nur, wenn dieser Garten selbst ein Geschenk ist. */
+  readonly giver: string | undefined;
   readonly isExample: boolean;
   readonly showsLife: boolean;
   /** Gilt sofort, der Dialog bleibt offen. */
@@ -34,7 +42,11 @@ type Choose = (result: GardenDialogResult) => void;
 /** Übersicht der Beete und eigenen Pflanzen, dazu Sicherung und Beispiel. */
 export function openGardenDialog(options: GardenDialogOptions): Promise<GardenDialogResult | undefined> {
   return openDialog<GardenDialogResult>('Mein Garten', (close) => [
-    ...bedElements(options, close),
+    ...onlyShown(
+      options.giver !== undefined && receivedSection(options.giver, close),
+      bedElements(options, close),
+      options.hasOwnBed && [notesSection(options.notes, close), givingSection(close)],
+    ),
     ownPlantSection(options.ownPlants, close),
     seedSection(options.seedPacketCount, close),
     lifeSection(options),
@@ -126,6 +138,53 @@ function seedSection(packetCount: number, choose: Choose): HTMLElement {
   );
 }
 
+function notesSection(notes: readonly GardenNote[], choose: Choose): HTMLElement {
+  const text =
+    notes.length === 0
+      ? 'Wo steht im Frühling das Wasser? Von wem ist der Apfelbaum? Halte fest, was man dem Garten nicht ansieht.'
+      : `Festgehalten: ${countedText(notes.length, 'Hinweis', 'Hinweise')}.`;
+  return h(
+    'section',
+    {},
+    h('h3', {}, 'Gut zu wissen'),
+    h('p', {}, text),
+    h(
+      'div',
+      { class: 'button-row' },
+      button(notes.length === 0 ? 'Etwas festhalten' : 'Ansehen und ergänzen', 'plain-button', () => {
+        choose({ kind: 'notes' });
+      }),
+    ),
+  );
+}
+
+function givingSection(choose: Choose): HTMLElement {
+  return h(
+    'section',
+    {},
+    h('h3', {}, 'Verschenken'),
+    h('p', {}, 'Gib deinen Garten weiter wie ein Tütchen Samen: eine Datei, in der alles steckt.'),
+    h(
+      'div',
+      { class: 'button-row' },
+      button('Garten verschenken', 'plain-button', () => {
+        choose({ kind: 'give' });
+      }),
+    ),
+  );
+}
+
+function receivedSection(giver: string, choose: Choose): HTMLElement {
+  return h(
+    'div',
+    { class: 'note note-good' },
+    h('p', {}, giver ? `Dieser Garten ist ein Geschenk von ${giver}.` : 'Dieser Garten ist ein Geschenk.'),
+    button('Noch einmal auspacken', 'plain-button spaced', () => {
+      choose({ kind: 'unwrap' });
+    }),
+  );
+}
+
 function lifeSection({ showsLife, onShowLife }: GardenDialogOptions): HTMLElement {
   const box = checkbox(showsLife);
   box.addEventListener('change', () => {
@@ -140,7 +199,9 @@ function lifeSection({ showsLife, onShowLife }: GardenDialogOptions): HTMLElemen
 }
 
 function backupSection(isExample: boolean, choose: Choose): HTMLElement {
-  const fileInput = h('input', { attributes: { type: 'file', accept: '.json,application/json' } });
+  const fileInput = h('input', {
+    attributes: { type: 'file', accept: '.json,application/json,.html,text/html' },
+  });
   fileInput.hidden = true;
   fileInput.addEventListener('change', () => {
     const file = fileInput.files?.[0];

@@ -1,9 +1,10 @@
 import { GardenFileError, readGarden, writeGarden } from '../domain/gardenFile';
 import type { Garden } from '../domain/types';
+import { storageName } from './browserStorage';
 
-const KEY = 'beetzeit.garten';
+const KEY = storageName('beetzeit.garten');
 /** Hierhin wandert ein unlesbarer Stand, statt beim nächsten Speichern überschrieben zu werden. */
-const RESCUE_KEY = 'beetzeit.garten.unlesbar';
+const RESCUE_KEY = storageName('beetzeit.garten.unlesbar');
 
 type StoredGarden =
   | { readonly kind: 'none' }

@@ -18,6 +18,8 @@ test('Dialoge zum Garten passen auf das Handy', async ({ garden }) => {
   await garden.createBed('Testbeet');
   await expectDialogFits(garden, 'Wo liegt dein Garten?', 'Ort wählen');
   await expectDialogFits(garden, 'Mein Garten', 'Mein Garten');
+  await expectDialogFits(garden, 'Was sollte man wissen?', 'Mein Garten', 'Etwas festhalten');
+  await expectDialogFits(garden, 'Garten verschenken', 'Mein Garten', 'Garten verschenken');
   await expectDialogFits(garden, 'Eigene Pflanze', 'Mein Garten', 'Eigene Pflanze anlegen');
   await expectDialogFits(garden, 'Dein Garten von oben', 'Mein Garten', 'Beete, Haus und Bäume anordnen');
 });

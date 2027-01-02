@@ -141,7 +141,7 @@ body:has(> .film .film-closing) {
   }
 
   body:has(> .film .film-closing) {
-    --film-text: min(270px, 50svh);
+    --film-text: min(300px, 50svh);
   }
 
   .film-skip {
