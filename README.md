@@ -61,6 +61,8 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
 
 - **„Heute“ für draußen.** Was jetzt dran ist, in großer Schrift und für alle Beete zusammen. Zuoberst steht, was bald
   nicht mehr geht. Dazu, ob du gießen musst und ob Frost droht. Abhaken klappt auch mit nassen Fingern.
+- **Vorlesen lassen.** „Heute“ und jede Anleitung liest dir Beetzeit vor, wenn du die Hände voll Erde hast oder nicht
+  gern liest. Ohne Internet, mit der Stimme deines Geräts.
 - **Anleitung zu jeder Aufgabe.** Schritt für Schritt und ohne Fachwörter. Stückzahl und Abstand stammen aus deinem
   Beet.
 - **Abhaken, was erledigt ist.** Bei Verpasstem steht, ob es noch geht, bis wann, oder ob es zu spät ist. Eigene

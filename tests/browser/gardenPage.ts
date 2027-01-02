@@ -25,9 +25,10 @@ export const test = base.extend<{ garden: GardenPage }>({
 
 function watchForProblems(page: Page): readonly string[] {
   const problems: string[] = [];
-  page.on('pageerror', (error) => problems.push(error.message));
+  const report = (text: string): number => problems.push(`${text} (${fileOf(page.url())})`);
+  page.on('pageerror', (error) => report(error.message));
   page.on('console', (message) => {
-    if (message.type() === 'error') problems.push(message.text());
+    if (message.type() === 'error') report(message.text());
   });
   // Nachgestellte Antworten zählen nicht: Sie sind im Test ausdrücklich erlaubt.
   void page.route(/^https?:/, (route) => {
@@ -35,6 +36,11 @@ function watchForProblems(page: Page): readonly string[] {
     return route.abort();
   });
   return problems;
+}
+
+/** Manche Tests öffnen mehrere Dateien. */
+function fileOf(address: string): string {
+  return address.split('/').pop() ?? address;
 }
 
 /** Was Nutzer auf der Seite tun, in ihren Worten statt in Selektoren. */

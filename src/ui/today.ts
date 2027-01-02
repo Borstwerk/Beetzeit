@@ -7,6 +7,7 @@ import { frostWarning, wateringRain, type DayWeather } from '../domain/weather';
 import { catchUpNote } from './catchUpText';
 import { button, h, onlyShown, restoreFocus, withFocusKey } from './dom';
 import type { PanelActions } from './panel/panel';
+import { createReadAloud } from './readAloud';
 import { frostNote, weatherSource } from './panel/weatherSection';
 import { wateringSection } from './todayWatering';
 import { placeText, taskText } from './wording';
@@ -41,14 +42,8 @@ interface TodayScreen {
 
 /** Für draußen: wenig, groß und mit schmutzigen Fingern zu treffen. */
 export function createTodayScreen(actions: TodayActions): TodayScreen {
-  const element = h('section', {
-    class: 'today',
-    attributes: { 'aria-labelledby': 'today-title', tabindex: '-1' },
-  });
-  element.hidden = true;
-  element.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') actions.onClose();
-  });
+  const element = emptyScreen(actions);
+  const readAloud = createReadAloud(() => element);
   let shown: TodayState | undefined;
   let showsAll = false;
   /** Was seit dem Öffnen abgehakt wurde. Es verschwindet nicht sofort, sonst ließe sich ein Versehen kaum beheben. */
@@ -57,11 +52,17 @@ export function createTodayScreen(actions: TodayActions): TodayScreen {
   const draw = (state: TodayState): void => {
     finished = finished.flatMap((chore) => refreshed(chore, state.garden) ?? []).filter(isChoreDone);
     const focused = element.contains(document.activeElement) ? document.activeElement : null;
-    element.replaceChildren(...contentOf(state, { showsAll, finished }, screenActions));
+    element.replaceChildren(
+      ...contentOf(state, { showsAll, finished, readAloud: readAloud.element }, screenActions),
+    );
     if (focused) restoreFocus(element, focused);
   };
   const screenActions: ScreenActions = {
     ...actions,
+    onOpenTask: (chore) => {
+      readAloud.stop();
+      actions.onOpenTask(chore);
+    },
     onSetDone: (chore, done) => {
       if (done) finished = [...finished, chore];
       actions.onSetDone(chore, done);
@@ -89,24 +90,38 @@ export function createTodayScreen(actions: TodayActions): TodayScreen {
           element.focus();
         }
       } else if (wasOpen) {
+        readAloud.stop();
         document.querySelector<HTMLElement>('[data-focus-key="today"]')?.focus({ preventScroll: true });
       }
     },
   };
 }
 
+function emptyScreen({ onClose }: TodayActions): HTMLElement {
+  const element = h('section', {
+    class: 'today',
+    attributes: { 'aria-labelledby': 'today-title', tabindex: '-1' },
+  });
+  element.hidden = true;
+  element.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') onClose();
+  });
+  return element;
+}
+
 interface ScreenActions extends TodayActions {
   readonly onShowAll: () => void;
 }
 
-interface Progress {
+interface Parts {
+  readonly readAloud: HTMLElement;
   readonly showsAll: boolean;
   readonly finished: readonly Chore[];
 }
 
 function contentOf(
   state: TodayState,
-  { showsAll, finished }: Progress,
+  { showsAll, finished, readAloud }: Parts,
   actions: ScreenActions,
 ): HTMLElement[] {
   const { garden, today, due, next, weather, hasOwnBed } = state;
@@ -119,6 +134,7 @@ function contentOf(
       'div',
       { class: 'today-content' },
       ...onlyShown(
+        readAloud,
         !hasOwnBed && exampleNote(actions),
         frost && frostNote(frost),
         dueSection(state, visible, finished.length > 0, actions),

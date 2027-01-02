@@ -61,9 +61,12 @@ test('ein verschenkter Garten wird ausgepackt und lässt den eigenen in Ruhe', a
   await garden.pressInDialog('Testbeet ändern');
   await dialog.getByLabel('Name').fill('Lenas Beet');
   await garden.pressInDialog('Übernehmen');
+  const renamed = page.locator('option', { hasText: 'Lenas Beet' });
+  // Erst dann ist es gespeichert. Ohne Warten lädt der Test schneller neu, als der Dialog zugeht.
+  await expect(renamed).toBeAttached();
   await garden.reload();
   await expect(dialog).toHaveCount(0);
-  await expect(page.locator('option', { hasText: 'Lenas Beet' })).toBeAttached();
+  await expect(renamed).toBeAttached();
 
   await page.goto(ownPage);
   await expect(page.locator('option', { hasText: 'Testbeet' })).toBeAttached();

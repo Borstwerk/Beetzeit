@@ -142,7 +142,8 @@ aufgeht. Dazu gehören auch die, an die bisher niemand gedacht hat.
 - [ ] Ein Geschenk auf fremden Rechnern und auf dem Handy öffnen, auch als Anhang einer Mail
 - [ ] Wer scheitert: eine eingegangene Pflanze eintragen, Trost statt Vorwurf, und sehen, was an der Stelle noch wächst
 - [ ] Wer verreist: vor dem Urlaub wissen, was vorher zu tun ist, und ein Zettel für die Nachbarn
-- [ ] Wer schlecht sieht oder nicht gern liest: Anleitungen und „Heute“ vorlesen lassen, ohne Internet
+- [x] Wer schlecht sieht oder nicht gern liest: Anleitungen und „Heute“ vorlesen lassen, ohne Internet
+- [ ] Das Vorlesen mit echten Stimmen anhören, unter Windows, auf dem Mac und auf dem Handy
 - [ ] Wer wenig Deutsch kann: erst mehr Bilder in den Anleitungen, dann weitere Sprachen
 - [ ] Der Koch: Was ist reif, was lässt sich daraus machen, und wohin mit zu viel davon? Nur mit Quelle
 - [ ] Das Kind: eine eigene Pflanze mit Namen, die man besucht

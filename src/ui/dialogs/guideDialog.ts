@@ -5,7 +5,8 @@ import { guideFor, woodyGuide, type Guide } from '../../domain/guide';
 import type { Task } from '../../domain/season';
 import type { Bed, GardenDay, Planting, SeasonEventKind, WoodyWork } from '../../domain/types';
 import { catchUpAdvice, catchUpNote } from '../catchUpText';
-import { button, h } from '../dom';
+import { button, h, onlyShown } from '../dom';
+import { createReadAloud } from '../readAloud';
 import { sourceList } from '../sources';
 import { taskText } from '../wording';
 import { openDialog } from './dialog';
@@ -48,7 +49,7 @@ export function openGuideDialog(
   bed: Bed,
   missed: Missed | undefined,
 ): Promise<GuideAnswer | undefined> {
-  return openDialog<GuideAnswer>(taskText(task), (close) => [
+  return openGuide<GuideAnswer>(taskText(task), (close) => [
     timing(missed ? missedText(task.day, missed) : TIMING[task.kind](formatDay(task.day))),
     ...(missed ? [missedNote(missed, close)] : []),
     // Wofür es zu spät ist, braucht niemand mehr eine Anleitung.
@@ -69,7 +70,7 @@ export function openWoodyGuideDialog(chore: WoodyChore, today: GardenDay): Promi
   const { day, work } = chore;
   const isMissed = day < today && today <= chore.until && !isWoodyChoreDone(chore);
   const missed = isMissed ? { catchUp: woodyCatchUp(chore), today } : undefined;
-  return openDialog<undefined>(taskText(chore), (close) => [
+  return openGuide<undefined>(taskText(chore), (close) => [
     timing(missed ? missedText(day, missed) : WOODY_TIMING[work](formatDay(day))),
     ...(missed ? [h('p', { class: 'note note-good' }, catchUpAdvice(missed.catchUp, today))] : []),
     ...instructions(woodyGuide(chore)),
@@ -79,6 +80,20 @@ export function openWoodyGuideDialog(chore: WoodyChore, today: GardenDay): Promi
       }),
     ),
   ]);
+}
+
+/** Wer gerade beide Hände voll Erde hat oder nicht gern liest, lässt sich die Anleitung vorlesen. */
+async function openGuide<Answer>(
+  title: string,
+  build: (close: (answer?: Answer) => void) => readonly HTMLElement[],
+): Promise<Answer | undefined> {
+  const readAloud = createReadAloud(() => readAloud.element.closest('dialog'));
+  const answer = await openDialog<Answer>(title, (close) => {
+    const [when, ...rest] = build(close);
+    return onlyShown(when, readAloud.element, rest);
+  });
+  readAloud.stop();
+  return answer;
 }
 
 /** Ohne eigenes Ziel spränge der Fokus auf den ersten Link weit unten und nähme die Ansicht mit. */

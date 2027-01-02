@@ -162,6 +162,11 @@ auch Geschenke, so zieht ein alter Garten in ein neues Beetzeit um.
 **Wissen gehört zum Ort, nicht zur Person.** Notizen (`gardenNotes.ts`) haben anders als das Tagebuch kein Datum. Sie gehen
 beim Verschenken immer mit und bekommen dabei den Namen dessen, der sie schrieb. Ein Name, der schon dasteht, bleibt.
 
+**Vorgelesen wird, was dasteht, und nur mit einer Stimme vom Gerät.** `readAloud.ts` nimmt die Texte aus der Ansicht, so
+kann Gesprochenes nie vom Gezeigten abweichen. Maße spricht `spokenText.ts` aus. Die Browser bringen auch Stimmen mit,
+die den Text an einen Dienst im Internet schicken (`localService` ist dann falsch). Die lässt `speech.ts` liegen. Gibt es
+keine deutsche Stimme auf dem Gerät, fehlt der Knopf.
+
 **Erst der Appetit, dann die Maße.** `newBedDialog.ts` fragt beim Anlegen zuerst, was jemand gern isst, und dann nach
 der Größe. Rand, Erdtiefe, Schutz, Form und Name sind eingeklappt, denn meistens stimmt schon, was dasteht. Beet und
 Plan sind im `GardenEditor` ein Schritt, auch beim Rückgängigmachen. Passt alles hinein, läuft sofort der Film. Die
