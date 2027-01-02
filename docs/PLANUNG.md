@@ -105,6 +105,8 @@ Dienstes schon verbraucht. Kostenlos ist er nur ohne Werbung und Verkauf.
 - [x] Vorbereitet: Link zum Herunterladen, Formulare für Fehler und Ideen, `version.yml` baut das ZIP zu jedem Tag
 - [x] Repo öffentlich, Version 0.1.0 steht zum Herunterladen bereit (26. Dezember 2026)
 - [x] Version 0.2.0 mit Hunger und Dünger (27. Dezember 2026)
+- [ ] Version 0.3.0 mit Film, „Heute“, Verschenken, Küche, Urlaubszettel und der Pflanze für Kinder. Nummer und Text sind
+      vorbereitet, Tag und Freigabe fehlen
 - [ ] Eine eigene Webseite kommt frühestens danach. Sie braucht Impressum und Datenschutzerklärung
 
 So kommt eine neue Version heraus. **Nur, wenn der Eigentümer es ausdrücklich sagt**:
