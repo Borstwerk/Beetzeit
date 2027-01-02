@@ -9,6 +9,7 @@ import { standsOn, tasksFrom } from '../../domain/season';
 import { soilIssues } from '../../domain/rotation';
 import { lightProblem } from '../../domain/shade';
 import { groundProblem } from '../../domain/soilDepth';
+import { isFriend } from '../../domain/plantFriend';
 import { varietyChoice } from '../../domain/varieties';
 import type { BedYear } from '../../domain/bedYear';
 import type { Garden, Planting } from '../../domain/types';
@@ -65,6 +66,7 @@ export function plantDetails(
     harvestSection(actions, garden, planting, bedYear.year),
     soilSection(actions, garden, planting, bedYear, canShowSoil),
     neighbourSection(neighboursOf(planting, bedYear.allPlantings)),
+    friendSection(actions, planting),
     ...varietySection(actions, garden, planting),
     editSection(actions, garden, planting),
     factsSection(plant),
@@ -141,6 +143,35 @@ function movingSection(actions: PanelActions, hasOtherPots: boolean): HTMLElemen
       }),
       'move',
     ),
+  );
+}
+
+/** Vor allem für Kinder: Um eine Pflanze mit Namen kümmert man sich lieber. */
+function friendSection(actions: PanelActions, planting: Planting): HTMLElement {
+  const rename = (label: string): HTMLElement =>
+    withFocusKey(
+      button(label, 'plain-button', () => {
+        actions.onName(planting);
+      }),
+      'nickname',
+    );
+  if (!isFriend(planting)) {
+    return h(
+      'section',
+      {},
+      h('h2', {}, 'Für Kinder'),
+      h('p', {}, 'Gib ihr einen Namen. Dann steht ein Schild bei ihr, und sie erzählt dir, wie es ihr geht.'),
+      h('div', { class: 'button-row' }, rename('Namen geben')),
+    );
+  }
+  const visit = button(`${planting.nickname} besuchen`, 'primary-button', () => {
+    actions.onVisit(planting);
+  });
+  return h(
+    'section',
+    {},
+    h('h2', {}, `Das ist ${planting.nickname}`),
+    h('div', { class: 'button-row' }, withFocusKey(visit, 'visit'), rename('Namen ändern')),
   );
 }
 

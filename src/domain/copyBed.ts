@@ -1,4 +1,5 @@
 import { yearOf } from './calendar';
+import { withNickname } from './plantFriend';
 import { withPastDone } from './progress';
 import type { Region } from './region';
 import type { Bed, Garden, GardenDay, Planting } from './types';
@@ -22,7 +23,8 @@ export function withCopiedBed({ garden, bed, copy, today, region, createId }: Co
     .filter(({ bedId, to }) => bedId === bed.id && yearOf(to) >= yearOf(today))
     .map((planting): Planting => {
       const moved = { ...planting, id: createId(), bedId: copy.id, done: [] };
-      return withPastDone(moved, today, region);
+      // Karl gibt es nur einmal.
+      return withPastDone(withNickname(moved, ''), today, region);
     });
   return { ...garden, beds: [...garden.beds, copy], plantings: [...garden.plantings, ...copied] };
 }

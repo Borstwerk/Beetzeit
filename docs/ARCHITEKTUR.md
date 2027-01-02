@@ -96,6 +96,12 @@ Nachbarn einmal zu oft nach. Was erst während der Reise gesät würde, zählt n
 und für die Telefonnummer gibt es nur eine leere Linie: Beides könnte sonst mit einem verschenkten Garten in fremde
 Hände geraten.
 
+**Ein Name gehört zur Pflanzung, nicht zum Kind.** `Planting.nickname` ist das einzige neue Feld. Nach dem Namen des
+Kindes fragt Beetzeit nicht, denn der ginge mit einem verschenkten Garten mit, so wie der Name der Pflanze. Was sie beim
+Besuch erzählt, rechnet `plantFriend.ts` aus dem wirklichen Tag und dem Wachstumsmodell aus, `ui/visitText.ts` macht
+daraus Sätze. Ein kopiertes Beet und der Plan fürs nächste Jahr bekommen neue Pflanzen, deshalb fehlt dort der Name. Das
+Schild im 3D-Bild (`nameTag.ts`) liegt immer vor den Blättern, sonst wäre es den halben Sommer lang verdeckt.
+
 **Das nächste Jahr ist ein Umzug, kein neuer Plan.** `nextYear.ts` übernimmt Pflanzen, Größe und Termine und sucht nur
 den Platz neu (`findFixedSpot` in `placement.ts`), über alle Beete hinweg. Wer zuerst wählt, nimmt anderen etwas weg.
 Deshalb probiert es mehrere Reihenfolgen und behält die, bei der am wenigsten fehlt, gemessen in Platz mal Zeit. Erst

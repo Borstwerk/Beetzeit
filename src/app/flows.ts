@@ -2,12 +2,13 @@ import type { PanelActions } from '../ui/panel/panel';
 import { createArranging } from './arranging';
 import { createBackingUp, type BackingUp } from './backingUp';
 import { createBedManaging, type BedManaging } from './bedManaging';
+import { createBefriending } from './befriending';
 import { createCooking } from './cooking';
 import type { Announce, GardenEditor } from './gardenEditor';
 import { createGardenMenu } from './gardenMenu';
 import { createGuiding } from './guiding';
 import { createHelping } from './helping';
-import { createJournaling } from './journaling';
+import { createJournaling, type Journaling } from './journaling';
 import { createGoingAway } from './goingAway';
 import type { Navigation } from './navigating';
 import { createOwnPlanting } from './ownPlanting';
@@ -56,7 +57,6 @@ export function createFlows(
   const passingOn = createPassingOn(store, editor, { photos, presenting, announce });
   const ownPlants = createOwnPlanting(store, editor);
   const arrangeGarden = createArranging(store, editor);
-  const journaling = createJournaling(store, editor, photos, announce);
   const helping = createHelping(store);
   const ownTasks = createOwnTasks(store, editor);
   const showGuide = createGuiding(store, editor, navigation);
@@ -94,8 +94,7 @@ export function createFlows(
       ...passingOn.panelActions,
       onRepeatInto: createRepeating(store, editor, presenting),
       ...takingAlong(store, takePicture, announce),
-      onWriteEntry: journaling.write,
-      onOpenJournal: journaling.open,
+      ...remembering(store, editor, createJournaling(store, editor, photos, announce)),
       onFindCause: helping.findCause,
       onExplainWatering: helping.explainWatering,
       onCook: createCooking(store),
@@ -150,6 +149,15 @@ function takingAlong(
     onRemind: createReminding(store, announce),
     onGoAway: createGoingAway(store),
   };
+}
+
+/** Was man mit einzelnen Pflanzen erlebt. */
+function remembering(
+  store: Store,
+  editor: GardenEditor,
+  { write, open }: Journaling,
+): Pick<PanelActions, 'onName' | 'onVisit' | 'onWriteEntry' | 'onOpenJournal'> {
+  return { ...createBefriending(store, editor, write), onWriteEntry: write, onOpenJournal: open };
 }
 
 function securing(store: Store, backups: BackingUp): Pick<PanelActions, 'onBackUp' | 'onPostponeBackup'> {

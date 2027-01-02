@@ -1,5 +1,6 @@
 import type { BedGroup } from '../../domain/bedGroup';
 import type { BedYear } from '../../domain/bedYear';
+import type { PlantFriend } from '../../domain/plantFriend';
 import type { NatureSeason } from '../../domain/region';
 import type { Chore } from '../../domain/chores';
 import type { Area, Bed, Garden, GardenDay, Planting } from '../../domain/types';
@@ -70,6 +71,10 @@ export interface PanelActions {
   readonly onRemove: (planting: Planting) => void;
   /** Die Pflanze ist eingegangen. */
   readonly onLose: (planting: Planting) => void;
+  /** Gibt der Pflanze einen Namen oder einen anderen. */
+  readonly onName: (planting: Planting) => void;
+  /** Lässt eine Pflanze mit Namen erzählen, wie es ihr geht. */
+  readonly onVisit: (planting: PlantFriend) => void;
   /** Fragt, welche Sorte im Beet steht. */
   readonly onChooseVariety: (planting: Planting) => void;
   readonly onMove: (isMoving: boolean) => void;

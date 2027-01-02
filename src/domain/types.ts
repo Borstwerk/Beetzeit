@@ -204,6 +204,8 @@ export interface Planting {
   /** Letzter Tag im Beet. Dauerkulturen ohne geplantes Ende stehen bis `OPEN_END`. */
   readonly to: GardenDay;
   readonly done?: readonly DoneMark[];
+  /** Name, den jemand seiner Pflanze gegeben hat, etwa „Karl“. */
+  readonly nickname?: string;
 }
 
 /** Was eine Ernte gebracht hat, ganzzahlig. */

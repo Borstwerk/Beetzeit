@@ -19,7 +19,7 @@ export function createSign(
   height: number,
   { plate, ink }: SignColors = GREEN_SIGN,
   maxWidth = Infinity,
-): Mesh {
+): Mesh<PlaneGeometry, MeshBasicMaterial> {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d');
   const font = `700 104px ${SIGN_FONT}`;

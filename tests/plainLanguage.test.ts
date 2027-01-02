@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FAMILIES, PLANTS, RELATIONS, VARIETIES } from '../src/domain/catalog';
+import { FAMILIES, PLANTS, RELATIONS, VARIETIES, plantById } from '../src/domain/catalog';
 import type { CatchUp } from '../src/domain/catchUp';
 import { guideFor } from '../src/domain/guide';
 import { WOODY_PLANTS } from '../src/domain/catalog/woodyPlants';
@@ -10,8 +10,10 @@ import { DISHES } from '../src/domain/catalog/dishes';
 import { KEEPING_ENTRIES, NO_JARS } from '../src/domain/catalog/keeping';
 import { SIGNS } from '../src/domain/catalog/troubles';
 import { absenceFor } from '../src/domain/absence';
+import type { Visit } from '../src/domain/plantFriend';
 import { GERMANY } from '../src/domain/region';
 import { preparationsFor, TRIP_PROBLEM, WITHOUT_HELP } from '../src/ui/awayText';
+import { visitIdeas, visitStory } from '../src/ui/visitText';
 import { wateringTexts } from '../src/ui/wateringText';
 import { catchUpAdvice, catchUpNote } from '../src/ui/catchUpText';
 import { SEED_TEST } from '../src/ui/seedText';
@@ -54,6 +56,16 @@ const ABSENCE = absenceFor(
   },
 );
 
+const LIVING = { daysHere: 3, siblings: 2, heightCm: 40 };
+const VISITS: readonly Visit[] = [
+  { kind: 'notYet', daysLeft: 3 },
+  { kind: 'gone' },
+  { kind: 'asleep', ...LIVING },
+  { kind: 'awake', ...LIVING, mood: 'growing', daysToRipe: 5 },
+  { kind: 'awake', ...LIVING, mood: 'ripe' },
+  { kind: 'awake', ...LIVING, mood: 'fading' },
+];
+
 const WOODY_KINDS = Object.keys(WOODY_PLANTS) as WoodyKind[];
 
 const texts = [
@@ -75,6 +87,10 @@ const texts = [
   ...RELATIONS.map(({ reason }) => reason),
   NO_JARS.text,
   ...WITHOUT_HELP,
+  ...VISITS.flatMap((visit) => [
+    ...visitStory(visit, 'Karl', plantById('tomate')),
+    ...visitIdeas(visit, today),
+  ]),
   ...Object.values(TRIP_PROBLEM),
   ...preparationsFor(ABSENCE).flatMap(({ title, text }) => [title, text]),
   ...KEEPING_ENTRIES.map(([, { text }]) => text),

@@ -76,6 +76,9 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
 - **Ich fahre weg.** Zwei Tage eintragen, und du siehst, was vorher zu tun ist, was warten kann und was danach zu spät
   wäre. Dazu druckst du einen Zettel für die Nachbarn: wann und wie viel sie gießen, was sie ernten dürfen und was wo
   wächst.
+- **Eine eigene Pflanze für Kinder.** Gib ihr einen Namen, und bei ihr steht ein Schild. Beim Besuch erzählt sie, wie groß
+  sie ist und wie oft du noch schlafen musst, bis sie reif ist. Dazu gibt es jeden Tag etwas anderes zu entdecken, auf
+  Wunsch vorgelesen.
 - **Pflege und Gießen.** Beetzeit sagt, wann Beeren und Kräuter geschnitten, gedüngt oder vor Frost geschützt werden und
   wie viele Kannen Wasser dein Beet braucht.
 - **Dünger ohne Rätselraten.** Tomaten und Kohl haben großen Hunger, Salat kaum. Beetzeit sagt, was du wann gibst, und

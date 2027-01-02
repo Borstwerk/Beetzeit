@@ -1,6 +1,7 @@
 import { OPEN_END } from '../calendar';
 import { PLANTS, VARIETIES } from '../catalog';
 import { MAX_BED, fitsInBed } from '../garden';
+import { MAX_NICKNAME } from '../plantFriend';
 import type { Area, Bed, MonthRange, OwnPlant, Planting, Spacing } from '../types';
 import { readDoneMarks } from './doneMarks';
 import {
@@ -59,6 +60,7 @@ export function readPlanting(
     from: asDay(raw.from),
     to: raw.to === null ? OPEN_END : asDay(raw.to),
     ...optional('done', raw.done, readDoneMarks),
+    ...optional('nickname', raw.nickname, (name) => asText(name).slice(0, MAX_NICKNAME)),
   };
   const bed = beds.get(planting.bedId);
   if (!bed || !fitsInBed(bed, planting.area) || planting.to < planting.from) throw damaged();
