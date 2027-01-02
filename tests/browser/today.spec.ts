@@ -53,7 +53,8 @@ test('die Zurück-Taste und Escape führen aus „Heute“ heraus, Neuladen nich
   await expect(today).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(today).toBeHidden();
-  expect(page.url()).not.toContain('#');
+  // Die Adresse ändert sich erst kurz nach der Ansicht, denn der Weg zurück läuft im Hintergrund.
+  await expect(page).toHaveURL(/^[^#]*$/);
   await opener.click();
   await garden.press('Schließen');
   await expect(today).toBeHidden();
