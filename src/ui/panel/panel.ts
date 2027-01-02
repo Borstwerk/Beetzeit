@@ -51,6 +51,8 @@ export interface PanelActions {
   readonly onExplainWatering: (bed?: Bed) => void;
   /** Was reif ist, was daraus wird und wohin mit zu viel davon. */
   readonly onCook: () => void;
+  /** Was vor einer Reise zu tun ist, und ein Zettel für die Nachbarn. */
+  readonly onGoAway: () => void;
   /** Übernimmt den Plan des Vorjahrs in dieses Jahr. */
   readonly onRepeatInto: (year: number) => void;
   readonly onChooseRegion: () => void;

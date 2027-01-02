@@ -88,15 +88,15 @@ describe('Gerichte', () => {
   });
 
   it('kommen nur vor, wenn die Hauptsache reif ist', () => {
-    const ideas = dishIdeas([{ id: 'dill', name: 'Dill', isFruit: false }]);
+    const ideas = dishIdeas([{ id: 'dill', name: 'Dill', isFruit: false, harvest: [] }]);
     const names = ideas.map(({ dish }) => dish.name);
     expect(names).toContain('Kräuterquark');
     expect(names).not.toContain('Gurkensalat');
   });
 
   it('zeigen zu einer Ernte zuerst, wo sie die Hauptsache ist', () => {
-    const tomato = { id: 'tomate', name: 'Tomate', isFruit: false };
-    const ideas = dishIdeas([tomato, { id: 'petersilie', name: 'Petersilie', isFruit: false }]);
+    const tomato = { id: 'tomate', name: 'Tomate', isFruit: false, harvest: [] };
+    const ideas = dishIdeas([tomato, { id: 'petersilie', name: 'Petersilie', isFruit: false, harvest: [] }]);
     const names = ideasWith(tomato, ideas).map(({ dish }) => dish.name);
     expect(names[0]).toBe('Tomatensalat');
     expect(names.at(-1)).toBe('Rührei mit Grün');

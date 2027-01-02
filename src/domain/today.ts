@@ -1,8 +1,6 @@
-import { yearOf } from './calendar';
 import { missedTasks, woodyCatchUp, type CatchUp, type Situation } from './catchUp';
-import { byDay, gardenChoresBetween, isChoreDone, overdueGardenChores, type Chore } from './chores';
+import { openChoresBetween, overdueGardenChores, type Chore } from './chores';
 import { overdueEvents } from './progress';
-import { eventsBetween, seasonEvents, tasksFrom } from './season';
 import type { GardenDay } from './types';
 
 /** Etwas, das heute geht. Bei Verpasstem steht dabei, wie lange noch. */
@@ -50,16 +48,8 @@ function overdue(situation: Situation): DueChore[] {
   ];
 }
 
-/** Alles Offene ab heute. Eine Blüte ist nichts, was man erledigt. */
 function choresAhead({ garden, today, region }: Situation): Chore[] {
-  const last = today + LOOK_AHEAD_DAYS;
-  const events = [yearOf(today), yearOf(today) + 1]
-    .flatMap((year) => seasonEvents(garden.plantings, year, region))
-    .filter(({ kind }) => kind !== 'bloom');
-  return byDay<Chore>([
-    ...tasksFrom(eventsBetween(events, today, last)),
-    ...gardenChoresBetween({ garden, beds: garden.beds, region }, today, last),
-  ]).filter((chore) => !isChoreDone(chore));
+  return openChoresBetween({ garden, beds: garden.beds, region }, today, today + LOOK_AHEAD_DAYS);
 }
 
 function isPossible(catchUp: CatchUp, today: GardenDay): boolean {

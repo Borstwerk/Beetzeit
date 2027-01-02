@@ -237,6 +237,18 @@ export const SOURCES: Readonly<Record<string, Source>> = {
       '„Gießen im Stadtgarten – aber richtig!“, Bayerische Landesanstalt für Weinbau und Gartenbau, 2021',
     url: 'https://www.lwg.bayern.de/mam/cms06/landespflege/dateien/lwg_ug_bewaesserung_bf.pdf',
   },
+  'zdf-urlaub': {
+    title: '„So überstehen die Pflanzen den Urlaub“, ZDFheute',
+    url: 'https://www.zdfheute.de/ratgeber/pflanzen-urlaub-wasser-pflege-wohnung-balkon-garten-100.html',
+  },
+  'oekotest-urlaub': {
+    title: '„Pflanzen bewässern im Urlaub“, Öko-Test',
+    url: 'https://www.oekotest.de/bauen-wohnen/pflanzen-bewaessern-im-urlaub-mit-diesen-tricks-ueberleben-sie-die-ferien_11917_1.html',
+  },
+  'utopia-urlaub': {
+    title: '„4 Tipps, damit dein Garten den Urlaub überlebt“, Utopia',
+    url: 'https://utopia.de/ratgeber/4-tipps-damit-dein-garten-den-urlaub-ueberlebt_375274/',
+  },
   'lwg-hitze': {
     title: '„Schäden im Garten durch Sonne und Hitze“, Bayerische Gartenakademie, 2026',
     url: 'https://www.lwg.bayern.de/gartenakademie/gartendokumente/wochentipps/400886/index.php',

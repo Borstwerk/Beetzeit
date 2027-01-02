@@ -25,6 +25,11 @@ IN DER KÜCHE
 Hast du zu viel von etwas, tippe darauf: Dann siehst du, wie du es
 lagerst, einfrierst oder trocknest.
 
+WENN DU WEGFÄHRST
+Unter "Ich fahre weg" trägst du zwei Tage ein. Dann steht da, was vorher
+zu tun ist, und du druckst einen Zettel für die Nachbarn. Deine Reisetage
+merkt sich Beetzeit nicht.
+
 GARTEN VERSCHENKEN
 Unter "Mein Garten", "Garten verschenken" bekommst du eine Datei, in der
 dein Garten und Beetzeit stecken. Ein Doppelklick genügt, um ihn

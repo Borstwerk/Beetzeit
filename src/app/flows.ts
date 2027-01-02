@@ -8,6 +8,7 @@ import { createGardenMenu } from './gardenMenu';
 import { createGuiding } from './guiding';
 import { createHelping } from './helping';
 import { createJournaling } from './journaling';
+import { createGoingAway } from './goingAway';
 import type { Navigation } from './navigating';
 import { createOwnPlanting } from './ownPlanting';
 import { createOwnTasks } from './ownTasking';
@@ -142,11 +143,12 @@ function takingAlong(
   store: Store,
   takePicture: TakePicture,
   announce: Announce,
-): Pick<PanelActions, 'onPrint' | 'onSavePicture' | 'onRemind'> {
+): Pick<PanelActions, 'onPrint' | 'onSavePicture' | 'onRemind' | 'onGoAway'> {
   return {
     onPrint: createPrinting(store),
     onSavePicture: createPictureSaving(store, takePicture, announce),
     onRemind: createReminding(store, announce),
+    onGoAway: createGoingAway(store),
   };
 }
 

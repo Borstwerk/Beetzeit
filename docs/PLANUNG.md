@@ -141,7 +141,8 @@ aufgeht. Dazu gehören auch die, an die bisher niemand gedacht hat.
 - [x] Die Großmutter: festhalten, was man dem Garten nicht ansieht. Es geht beim Verschenken mit, samt Namen
 - [ ] Ein Geschenk auf fremden Rechnern und auf dem Handy öffnen, auch als Anhang einer Mail
 - [x] Wer scheitert: eine eingegangene Pflanze eintragen und gleich sehen, was an der Stelle noch wächst
-- [ ] Wer verreist: vor dem Urlaub wissen, was vorher zu tun ist, und ein Zettel für die Nachbarn
+- [x] Wer verreist: vor dem Urlaub wissen, was vorher zu tun ist, und ein Zettel für die Nachbarn
+- [ ] Den Zettel jemandem geben, der den Garten nicht kennt, und sehen, ob er allein damit zurechtkommt
 - [x] Wer schlecht sieht oder nicht gern liest: Anleitungen und „Heute“ vorlesen lassen, ohne Internet
 - [ ] Das Vorlesen mit echten Stimmen anhören, unter Windows, auf dem Mac und auf dem Handy
 - [ ] Wer wenig Deutsch kann: erst mehr Bilder in den Anleitungen, dann weitere Sprachen

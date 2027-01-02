@@ -16,7 +16,7 @@ import {
 } from './ownTasks';
 import { isDone } from './progress';
 import type { Region } from './region';
-import type { Task } from './season';
+import { eventsBetween, seasonEvents, tasksFrom, type Task } from './season';
 import type { Bed, Garden, GardenDay, SeasonEventKind } from './types';
 
 /** Was nicht aus einer Pflanzung folgt: selbst eingetragen oder an einem Baum oder einer Hecke zu tun. */
@@ -100,11 +100,27 @@ export function gardenChoresBetween(
   from: GardenDay,
   to: GardenDay,
 ): GardenChore[] {
-  const years = Array.from({ length: yearOf(to) - yearOf(from) + 1 }, (_, index) => yearOf(from) + index);
-  const atWoody = years
+  const atWoody = yearsBetween(from, to)
     .flatMap((year) => woodyChoresIn(garden, year, region))
     .filter(({ day }) => day >= from && day <= to);
   return byDay([...ownChoresBetween(ownTasksFor(garden, beds), from, to), ...atWoody]);
+}
+
+/** Alles, was von `from` bis `to` zu tun und nicht abgehakt ist. Eine Blüte ist nichts, was man erledigt. */
+export function openChoresBetween(scope: Scope, from: GardenDay, to: GardenDay): Chore[] {
+  const { garden, beds, region } = scope;
+  const plantings = garden.plantings.filter(({ bedId }) => beds.some(({ id }) => id === bedId));
+  const events = yearsBetween(from, to)
+    .flatMap((year) => seasonEvents(plantings, year, region))
+    .filter(({ kind, day, planting }) => kind !== 'bloom' && !isDone(planting, kind, yearOf(day)));
+  return byDay<Chore>([
+    ...tasksFrom(eventsBetween(events, from, to)),
+    ...gardenChoresBetween(scope, from, to).filter((chore) => !isChoreDone(chore)),
+  ]);
+}
+
+function yearsBetween(from: GardenDay, to: GardenDay): number[] {
+  return Array.from({ length: yearOf(to) - yearOf(from) + 1 }, (_, index) => yearOf(from) + index);
 }
 
 export function gardenChoresIn(scope: Scope, year: number): GardenChore[] {

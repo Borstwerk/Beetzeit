@@ -1,17 +1,9 @@
-import type { Bed, Garden, GardenDay } from '../domain/types';
-import { wateringPlan } from '../domain/watering';
+import type { Garden, GardenDay } from '../domain/types';
+import { groundOf, wateringPlan } from '../domain/watering';
 import { button, h, withFocusKey } from './dom';
 import type { PanelActions } from './panel/panel';
-import { wateringAdvice } from './wateringText';
+import { GROUND_LABEL, wateringAdvice } from './wateringText';
 import { rainText } from './weatherText';
-
-type Ground = 'bed' | 'greenhouse' | 'pot';
-
-const GROUND_LABEL: Readonly<Record<Ground, string>> = {
-  bed: 'Im Beet',
-  greenhouse: 'Im Gewächshaus',
-  pot: 'In Töpfen',
-};
 
 /** Ob heute Wasser nötig ist. Fehlt, wenn gerade nichts wächst. */
 export function wateringSection(
@@ -52,9 +44,4 @@ export function wateringSection(
         ),
       ),
   );
-}
-
-function groundOf({ kind, cover }: Bed): Ground {
-  if (kind === 'pot') return 'pot';
-  return cover === 'greenhouse' ? 'greenhouse' : 'bed';
 }

@@ -89,6 +89,13 @@ denn falsch Eingemachtes kann krank machen. Jedes Gericht zeigt die Warnungen se
 Hauptzutat muss reif sein, alles andere darf fehlen. Sorten heißen wie ihre Pflanze, Eigenes behält seinen Namen. Aus
 „Heute“ heraus gilt der wirkliche Tag, aus der Seitenleiste der gezeigte.
 
+**Wer wegfährt, rechnet vom Tag der Rückkehr aus.** `absence.ts` fragt `catchUp.ts`, was an diesem Tag noch geht. Daraus
+folgt, was warten kann und was vorher sein muss. Beim Gießen zählt der wärmste Teil der Reise, denn lieber fühlen die
+Nachbarn einmal zu oft nach. Was erst während der Reise gesät würde, zählt nicht mit, denn das tut niemand. Der Zettel
+(`ui/print/neighbourSheets.ts`) ist für Leute gedacht, die den Garten nicht kennen. Reisetage speichert Beetzeit nicht,
+und für die Telefonnummer gibt es nur eine leere Linie: Beides könnte sonst mit einem verschenkten Garten in fremde
+Hände geraten.
+
 **Das nächste Jahr ist ein Umzug, kein neuer Plan.** `nextYear.ts` übernimmt Pflanzen, Größe und Termine und sucht nur
 den Platz neu (`findFixedSpot` in `placement.ts`), über alle Beete hinweg. Wer zuerst wählt, nimmt anderen etwas weg.
 Deshalb probiert es mehrere Reihenfolgen und behält die, bei der am wenigsten fehlt, gemessen in Platz mal Zeit. Erst

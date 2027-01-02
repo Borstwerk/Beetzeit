@@ -15,6 +15,8 @@ export interface Crop {
   readonly id: string;
   readonly name: string;
   readonly isFruit: boolean;
+  /** Woran man die Reife erkennt und wie man erntet. */
+  readonly harvest: readonly string[];
   /** Worauf beim Essen zu achten ist. */
   readonly caution?: string;
 }
@@ -112,11 +114,12 @@ function cropOfPlanting({ plantId }: Planting): Crop {
 }
 
 function cropOf(plant: Plant): Crop {
-  const { caution } = handlingOf(kindOf(plant));
+  const { ready, caution } = handlingOf(kindOf(plant));
   return {
     id: kindOf(plant),
     name: shortName(plant),
     isFruit: plant.category === 'fruit',
+    harvest: ready,
     ...(caution ? { caution } : {}),
   };
 }
@@ -132,8 +135,9 @@ function woodyHarvests(
 }
 
 function woodyCrop(kind: WoodyKind): Crop {
-  const { bedPlant, fruits, name } = WOODY_PLANTS[kind];
-  return bedPlant ? cropOf(plantById(bedPlant)) : { id: kind, name: fruits ?? name, isFruit: true };
+  const { bedPlant, fruits, name, jobs } = WOODY_PLANTS[kind];
+  if (bedPlant) return cropOf(plantById(bedPlant));
+  return { id: kind, name: fruits ?? name, isFruit: true, harvest: jobs.harvest?.steps ?? [] };
 }
 
 function unique(crops: readonly Crop[]): Crop[] {
