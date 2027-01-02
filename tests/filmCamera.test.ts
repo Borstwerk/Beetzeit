@@ -2,6 +2,7 @@ import { PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { filmPose } from '../src/scene/filmCamera';
 import { FIELD_OF_VIEW } from '../src/scene/framing';
+import { PLOT_THICKNESS, plotSize } from '../src/scene/gardenPlot';
 import type { Subject } from '../src/scene/shots';
 
 const BED: Subject = { beds: { width: 2, depth: 1 }, soilLevel: 0.38, plantHeight: 2.2 };
@@ -35,6 +36,19 @@ describe('Kamera im Film', () => {
       ] as const) {
         const seen = seenAt(new Vector3(x, y, z), 1, aspect);
         expect(Math.max(Math.abs(seen.x), Math.abs(seen.y))).toBeLessThan(1);
+      }
+    }
+  });
+
+  it('schneidet das Stück Garten nach dem Aufziehen nirgends ab', () => {
+    const plot = plotSize(BED.beds);
+    for (const aspect of [1.6, 0.6]) {
+      for (const progress of STEPS.filter((step) => step >= 0.36)) {
+        for (const side of [-1, 1]) {
+          const corner = new Vector3((side * plot.width) / 2, -PLOT_THICKNESS, plot.depth / 2);
+          const seen = seenAt(corner, progress, aspect);
+          expect(Math.max(Math.abs(seen.x), Math.abs(seen.y))).toBeLessThan(1);
+        }
       }
     }
   });

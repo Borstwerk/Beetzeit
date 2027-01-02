@@ -8,8 +8,11 @@ import { showsOnlyExample } from './exampleGarden';
 import type { Announce } from './gardenEditor';
 import { NOTHING_PICKED, currentBed, type Store } from './state';
 
-/** Nach einer Pause im Hintergrund läuft der Film dort weiter, statt zu springen. */
-const LONGEST_STEP = 0.1;
+/**
+ * Nach einer Pause im Hintergrund läuft der Film fast dort weiter, statt zu springen. Kürzer darf der Schritt nicht sein:
+ * Wo jedes Bild lange braucht, würde der Film sonst Minuten dauern.
+ */
+const LONGEST_STEP = 1;
 
 export interface Presenting {
   /** Zeigt den Film und danach wieder, was vorher zu sehen war. */
@@ -65,8 +68,12 @@ function present(store: Store, createBed: () => void, onClose: () => void): void
   });
   const captions = captionsFor(film, { kicker: String(group.year), text: bed.name });
   const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let shownChapter: number | undefined;
   const showFrame = (seconds: number): void => {
     const chapter = Math.floor(seconds / CHAPTER_SECONDS);
+    // Zwischen zwei ruhigen Bildern ändert sich nichts. Neu zu zeichnen kostet nur Strom.
+    if (isStill && chapter === shownChapter && seconds < film.seconds) return;
+    shownChapter = chapter;
     store.update({
       day: isStill ? stillDay(film, chapter) : film.dayAt(seconds),
       film: { progress: seconds / film.seconds, opening: film.opening },

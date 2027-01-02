@@ -122,7 +122,7 @@ Aus der Frage, was Leute vom Film, vom Licht, aus der Gestaltung und aus dem Gar
 - [x] Der große Auftritt: Nach dem ersten Plan wächst das eigene Beet einmal durchs Jahr, mit Kamerafahrt, Abendlicht und
       einem Satz zu jedem Abschnitt. Danach steht da, womit es wann losgeht
 - [ ] Den Film auf einem echten Rechner mit Grafikkarte und auf einem echten Handy ansehen. Geprüft ist er bisher nur Bild
-      für Bild, ohne Grafikkarte. Ob er überall flüssig läuft, ist offen
+      für Bild, ohne Grafikkarte. Wird es zu langsam, sinkt die Auflösung. Ob das auf echten Geräten reicht, ist offen
 - [x] Kürzerer Weg dorthin: erst fragen, was man gern isst, dann nach der Größe, alles andere ist eingeklappt. Passt
       alles hinein, läuft gleich der Film
 - [x] Ansicht „Heute“ für draußen: wenige Aufgaben, große Schrift, dazu Gießen, Frost und Notiz

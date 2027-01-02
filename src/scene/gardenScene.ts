@@ -8,6 +8,7 @@ import { CameraRig, type Viewport } from './cameraRig';
 import { Daylight } from './daylight';
 import { disposeTree } from './dispose';
 import { filmPose } from './filmCamera';
+import { FilmSharpness } from './filmSharpness';
 import type { Shot } from './framing';
 import { GardenPlot } from './gardenPlot';
 import { GardenLife } from './life/gardenLife';
@@ -64,6 +65,8 @@ export class GardenScene {
   private view: SceneView = 'garden';
   private showsLife = false;
   private film: FilmShot | undefined;
+  /** Nur solange ein Film läuft. */
+  private sharpness: FilmSharpness | undefined;
 
   private frame = 0;
   /** Etwas anderes als Insekten und Laub hat sich geändert. */
@@ -160,8 +163,19 @@ export class GardenScene {
     this.film = film;
     if (film) this.holdCamera(film);
     else this.rig.moveTo(this.shot(), performance.now(), !this.reducedMotion.matches);
+    this.adjustSharpness(film);
     this.applySeason();
     this.requestRender();
+  }
+
+  /** Das Schlussbild steht still und darf deshalb wieder ganz scharf sein. */
+  private adjustSharpness(film: FilmShot | undefined): void {
+    if (film && film.progress < 1) {
+      this.sharpness ??= new FilmSharpness();
+    } else if (this.sharpness) {
+      this.sharpness = undefined;
+      this.renderer.setPixelRatio(fullPixelRatio());
+    }
   }
 
   /** Hebt eine Pflanzung hervor und zeigt, was der Boden an ihrer Stelle noch weiß. */
@@ -271,6 +285,9 @@ export class GardenScene {
       return;
     }
     this.pace.markDrawn(now);
+    if (this.sharpness?.measure(now)) {
+      this.renderer.setPixelRatio(fullPixelRatio() * this.sharpness.share);
+    }
     this.renderer.shadowMap.needsUpdate = this.isStale;
     this.isStale = false;
     const isCameraMoving = this.rig.update(now);
@@ -305,12 +322,17 @@ export class GardenScene {
 
 function createRenderer(): WebGLRenderer {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(fullPixelRatio());
   renderer.toneMapping = NeutralToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   return renderer;
+}
+
+/** Mehr als doppelt so fein sieht niemand, es kostet aber Strom. */
+function fullPixelRatio(): number {
+  return Math.min(window.devicePixelRatio, 2);
 }
 
 function createSoilMemory({ bed, soilLayers }: BedYear): SoilMemory {
