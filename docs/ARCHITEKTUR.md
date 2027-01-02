@@ -138,6 +138,14 @@ Grundlage (`ownPlants.ts`). Daraus entsteht eine vollständige Pflanze, die Vors
 andere behandeln. Nachbarn, Handgriffe und Erdtiefe schlägt `kindOf` bei der Grundlage nach. Wer sie ändert, erzeugt
 eine neue Kennung. Deshalb zeigt jeder frühere Stand beim Rückgängigmachen noch die alte Fassung.
 
+**Der Film ist ein Zustand, keine zweite Szene.** Nach einem neuen Plan zeigt `presenting.ts` das Beet einmal im
+Zeitraffer, ebenso jederzeit über „Film ansehen“. Wann welcher Tag zu sehen ist und wovon ein Satz erzählt, entscheidet
+`yearFilm.ts` in `domain`: Bei der ersten Pflanze und jeder ersten Ernte verweilt er, über ein leeres Beet eilt er, und
+vom Winter spult er zurück zu dem Tag, an dem am meisten wächst. Im Zustand steht nur, wie weit er ist. Daraus stellt
+`filmCamera.ts` die Kamera auf und `filmLook` das Licht. Das Fenster darüber ist durchsichtig, und solange es offen ist,
+blendet `film.css` alle Bedienfelder aus. Beim Umplanen läuft der Film nicht, denn dort probiert man oft mehreres
+nacheinander. Wer weniger Bewegung möchte, sieht ruhige Bilder von einer festen Stelle. Ohne 3D entfällt er.
+
 **Gezeichnet wird nur bei Bedarf.** Jede Pflanzung braucht höchstens vier Zeichenaufrufe, weil gleiche Pflanzen als
 Instanzen gezeichnet werden. Bienen, Laub und Schnee (`scene/life`) brauchen dagegen laufend neue Bilder. Dafür genügen
 30 je Sekunde, und die Schatten werden dabei nicht neu gerechnet. Ruckelt es, bleibt das Leben für diesen Besuch aus.
@@ -296,6 +304,8 @@ Weicht der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](
 - Haus, Bäume und Beete stehen immer gerade nach Norden ausgerichtet. Schräg stellen lassen sie sich nicht.
 - Gewarnt wird nur, wenn Beetzeit offen ist. Die Vorhersage gilt für die Gegend, nicht für eine kalte Senke im eigenen
   Garten. Beete im Schatten eines Dachs erkennt der Hinweis auf Regen nicht.
+- Das Licht im Film ist inszeniert: Die Sonne steht immer seitlich, im Sommer wärmer und kräftiger als sonst. Über
+  Sonne und Schatten im eigenen Garten sagt nur die Ansicht „Garten“ etwas aus.
 - Wachstum folgt Richtwerten, nicht dem Wetter. Auch Schnee und Hitze im Bild sind Schmuck, keine Vorhersage.
 - Eigene Pflanzen gleichen im 3D-Bild ihrer Grundlage. Ändern lassen sich Höhe und Farbe, nicht die Wuchsform.
 - Beerensträucher rechnen wie alles andere im Beet mit 25-cm-Feldern. Bäume und Hecken stehen im Gartenplan: Sie haben

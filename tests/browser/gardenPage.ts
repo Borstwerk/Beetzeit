@@ -81,6 +81,13 @@ export class GardenPage {
     await expect(this.page.locator('option', { hasText: name })).toBeAttached();
   }
 
+  /** Übernimmt einen vorgeschlagenen Plan und überspringt den Film, der dann läuft. */
+  async acceptPlan(): Promise<void> {
+    await this.pressInDialog('So anlegen');
+    await this.pressInDialog('Überspringen');
+    await this.pressInDialog('Zu meinem Beet');
+  }
+
   /** Feld im Plan, gezählt ab 1 wie in seiner Beschriftung. */
   cell(row: number, column: number): Locator {
     return this.page.getByRole('button', { name: `Reihe ${row}, Feld ${column}, frei`, exact: true });

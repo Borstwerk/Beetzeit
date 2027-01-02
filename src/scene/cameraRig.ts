@@ -1,6 +1,6 @@
 import { MathUtils, PerspectiveCamera, type Vector3 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { FIELD_OF_VIEW, frame, type Shot } from './framing';
+import { FIELD_OF_VIEW, frame, type Pose, type Shot } from './framing';
 
 /** Größe der Zeichenfläche und was Bedienfelder an den Rändern davon verdecken, in Pixeln. */
 export interface Viewport {
@@ -15,6 +15,8 @@ const TRANSITION_MS = 1100;
 export class CameraRig {
   readonly camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 120);
   private readonly controls: OrbitControls;
+  /** Der Film führt die Kamera. Bis zur nächsten Fahrt bleibt sie, wo er sie hinstellt. */
+  private isHeld = false;
   private transition: { from: Vector3; fromTarget: Vector3; startedAt: number } | undefined;
 
   constructor(
@@ -37,7 +39,18 @@ export class CameraRig {
     const freeWidth = Math.max(1, width - covered.left - covered.right);
     const freeHeight = Math.max(1, height - covered.top - covered.bottom);
     this.camera.setViewOffset(freeWidth, freeHeight, -covered.left, -covered.top, width, height);
-    this.jumpToShot();
+    if (!this.isHeld && !this.transition) this.jumpToShot();
+  }
+
+  /** Stellt die Kamera frei auf, statt einen Ausschnitt zu zeigen. Von Hand drehen lässt sie sich dann nicht. */
+  hold({ position, target }: Pose): void {
+    this.isHeld = true;
+    this.transition = undefined;
+    this.release();
+    this.camera.position.copy(position);
+    this.controls.target.copy(target);
+    this.fitDepthRange();
+    this.controls.update();
   }
 
   /** Rückt mit, wenn sich alles im Bild verschiebt. So bleibt vor der Fahrt stehen, worauf der Blick liegt. */
@@ -48,13 +61,12 @@ export class CameraRig {
 
   moveTo(shot: Shot, now: number, animate: boolean): void {
     this.shot = shot;
+    this.isHeld = false;
     if (!animate) {
       this.jumpToShot();
       return;
     }
-    this.controls.enabled = false;
-    this.controls.minDistance = 0;
-    this.controls.maxDistance = Infinity;
+    this.release();
     this.transition = {
       from: this.camera.position.clone(),
       fromTarget: this.controls.target.clone(),
@@ -82,6 +94,13 @@ export class CameraRig {
 
   dispose(): void {
     this.controls.dispose();
+  }
+
+  /** Löst die Kamera von der Maus und von den Grenzen, in denen sich das Beet drehen lässt. */
+  private release(): void {
+    this.controls.enabled = false;
+    this.controls.minDistance = 0;
+    this.controls.maxDistance = Infinity;
   }
 
   private jumpToShot(): void {

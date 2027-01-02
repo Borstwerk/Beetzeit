@@ -139,7 +139,8 @@ function perennialHarvest(plant: Plant, year: number, region: Region): { start: 
   };
 }
 
-function smoothstep(from: number, to: number, value: number): number {
+/** Läuft zwischen zwei Werten sanft von 0 nach 1. */
+export function smoothstep(from: number, to: number, value: number): number {
   const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
   return t * t * (3 - 2 * t);
 }

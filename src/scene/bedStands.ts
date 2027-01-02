@@ -10,7 +10,7 @@ import { arrange, arrangeOnSite, type Arrangement, type Place } from './arrangem
 import { BedMarker } from './bedMarker';
 import { BedStand } from './bedStand';
 import { coverHeight } from './covers/cover';
-import { CELL, distanceToCell, soilLevel } from './layout';
+import { CELL, distanceToCell, groundRect, soilLevel } from './layout';
 import type { Ground, VisiblePlants } from './life/surroundings';
 import type { Subject } from './shots';
 import { SiteModel } from './site/siteModel';
@@ -102,6 +102,14 @@ export class BedStands {
   spotOf(bed: Bed): Vector3 | undefined {
     const place = this.placement.places.find((candidate) => candidate.bed === bed);
     return place && new Vector3(place.x, 0, place.z);
+  }
+
+  /** Mitte einer Pflanzung auf Höhe der Erde. */
+  centerOf({ bedId, area }: Planting): Vector3 {
+    const stand = this.all.find(({ bed }) => bed.id === bedId);
+    if (!stand) return new Vector3();
+    const { centerX, centerZ } = groundRect(stand.bed, area);
+    return stand.group.position.clone().add(new Vector3(centerX, soilLevel(stand.bed), centerZ));
   }
 
   visiblePlants(): VisiblePlants {

@@ -112,6 +112,7 @@ function panelState(state: AppState, { group, current }: SceneBeds): PanelState 
     site: view === 'site' ? siteBeds() : undefined,
     canShowSoil: is3DAvailable && view !== 'soil' && current.soilLayers.length > 0,
     canSavePicture: is3DAvailable && view !== 'plan',
+    canWatchFilm: is3DAvailable && group.events.length > 0,
     isExample,
     hasOwnBed: !showsOnlyExample(garden),
     weather: isExample ? undefined : state.weather,

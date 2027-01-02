@@ -1,6 +1,6 @@
 # Planung bis zur Veröffentlichung
 
-Stand: 26. Dezember 2026. Diese Liste ist die Arbeitsgrundlage für alle, die an Beetzeit weiterbauen, auch für Claude in
+Stand: 2. Januar 2027. Diese Liste ist die Arbeitsgrundlage für alle, die an Beetzeit weiterbauen, auch für Claude in
 der Cloud. Wer einen Punkt fertigstellt, hakt ihn hier im selben Commit ab.
 
 ## Ziel
@@ -114,6 +114,20 @@ So kommt eine neue Version heraus. **Nur, wenn der Eigentümer es ausdrücklich 
    setzen: Dann tauscht GitHub das ZIP darin aus. Eine veröffentlichte Version bleibt immer, wie sie ist.
 2. Das ZIP aus dem Entwurf herunterladen und einmal starten.
 3. Den Entwurf veröffentlichen. Der Link im README führt immer zur neuesten veröffentlichten Version.
+
+### 11. Gänsehaut und Gartenalltag
+
+Aus der Frage, was Leute vom Film, vom Licht, aus der Gestaltung und aus dem Garten hier anders machen würden.
+
+- [x] Der große Auftritt: Nach dem ersten Plan wächst das eigene Beet einmal durchs Jahr, mit Kamerafahrt, Abendlicht und
+      einem Satz zu jedem Abschnitt. Danach steht da, womit es wann losgeht
+- [ ] Den Film auf einem echten Rechner mit Grafikkarte und auf einem echten Handy ansehen. Geprüft ist er bisher nur Bild
+      für Bild, ohne Grafikkarte. Ob er überall flüssig läuft, ist offen
+- [ ] Kürzerer Weg dorthin: erst fragen, was man gern isst, dann nach der Größe, alles andere später
+- [ ] Ansicht „Heute“ für draußen: wenige Aufgaben, große Schrift
+- [ ] Festhalten, was wirklich geschah, etwa später gesät oder von Schnecken gefressen. Der Plan rückt nach. Daraus
+      entsteht am Ende ein Jahresrückblick
+- [ ] Ton auf Wunsch, und der Film als Datei zum Verschicken
 
 ## Schon erledigt
 

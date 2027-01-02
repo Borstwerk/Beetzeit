@@ -10,6 +10,12 @@ export interface Shot {
   readonly turn: number;
 }
 
+/** Wo die Kamera steht und wohin sie schaut. */
+export interface Pose {
+  readonly position: Vector3;
+  readonly target: Vector3;
+}
+
 /** Senkrechter Blickwinkel der Kamera in Grad. */
 export const FIELD_OF_VIEW = 30;
 /** Etwas Luft zum Rand. */
@@ -19,10 +25,7 @@ const AIR = 1.05;
  * Geht so nah heran, dass alle Ecken gerade noch ins Bild passen. Je näher ein Punkt der Kamera ist, desto mehr
  * Abstand braucht er. Das Ziel liegt so auf der Mittelachse, dass oben und unten gleich viel frei bleibt.
  */
-export function frame(
-  { corners, elevation, turn }: Shot,
-  aspect: number,
-): { position: Vector3; target: Vector3 } {
+export function frame({ corners, elevation, turn }: Shot, aspect: number): Pose {
   const towards = new Vector3().setFromSphericalCoords(
     1,
     MathUtils.degToRad(90 - elevation),

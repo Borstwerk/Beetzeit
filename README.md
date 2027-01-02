@@ -68,13 +68,18 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
 
 ### Das Jahr sehen
 
-- **Das Gartenjahr als Film.** Zieh den Regler durch das Jahr: Pflanzen keimen, wachsen, reifen und machen Platz für die
+- **Der große Auftritt.** Ist dein Plan fertig, tritt alles andere zurück, und du siehst dein eigenes Beet in einer
+  halben Minute durchs Jahr wachsen: vom ersten Grün ganz aus der Nähe bis zur vollen Ernte. Am Ende steht da, wann es
+  losgeht. Unter „Film ansehen“ läuft er so oft, wie du magst.
+- **Das Gartenjahr zum Ziehen.** Zieh den Regler durch das Jahr: Pflanzen keimen, wachsen, reifen und machen Platz für die
   nächsten. Im Frühling fliegen Bienen, im Herbst fällt das Laub, im Winter schneit es, im Beet und rund ums Haus.
 - **Das Bodengedächtnis.** Das Beet hebt sich an, darunter liegen die Vorjahre als Erdschichten. So wird sichtbar, warum
   Tomaten nicht dorthin sollten, wo vor zwei Jahren Kartoffeln standen.
 - **Die Naturuhr.** An der Küste kommt der Frühling später als am Rhein. Einmal den Ort wählen, dann passen die Termine
   zur Gegend. Grundlage sind Beobachtungen des Deutschen Wetterdienstes an rund 1.100 Orten.
 - **Tagebuch und Bilder.** Aufschreiben, was war, mit Fotos und Ernte. Dein Beet in 3D lässt sich als Bild speichern.
+
+![Der Film vom ersten Grün im März bis zum vollen Beet im Sommer](docs/bilder/film.jpg)
 
 ![Derselbe Garten im Mai, Juli, Oktober und Januar](docs/bilder/jahreszeiten.jpg)
 

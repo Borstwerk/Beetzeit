@@ -59,6 +59,20 @@ function entrySummary({ day, plantId, harvest, text }: JournalEntry): string {
   return short ? `${title}: ${short}` : `${title}: ein Foto`;
 }
 
+export function filmSection(actions: PanelActions, year: number): HTMLElement {
+  return h(
+    'section',
+    {},
+    h('h2', {}, `Dein Jahr ${year} als Film`),
+    h('p', {}, 'Lehn dich zurück und sieh zu, wie alles wächst.'),
+    h(
+      'div',
+      { class: 'button-row' },
+      withFocusKey(button('Film ansehen', 'plain-button', actions.onWatchFilm), 'film'),
+    ),
+  );
+}
+
 export function printSection(actions: PanelActions, canSavePicture: boolean): HTMLElement {
   return h(
     'section',

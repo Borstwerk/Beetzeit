@@ -1,4 +1,4 @@
-import { Color, MathUtils, NeutralToneMapping, PCFShadowMap, Scene, WebGLRenderer } from 'three';
+import { Color, MathUtils, NeutralToneMapping, PCFShadowMap, Scene, Vector2, WebGLRenderer } from 'three';
 import type { BedYear } from '../domain/bedYear';
 import { dayOfYear } from '../domain/calendar';
 import { soilIssues } from '../domain/rotation';
@@ -7,13 +7,14 @@ import { BedStands, type SceneBeds } from './bedStands';
 import { CameraRig, type Viewport } from './cameraRig';
 import { Daylight } from './daylight';
 import { disposeTree } from './dispose';
+import { filmPose } from './filmCamera';
 import type { Shot } from './framing';
 import { GardenPlot } from './gardenPlot';
 import { GardenLife } from './life/gardenLife';
 import { lifeAt } from './life/lifeAt';
 import { Pace } from './life/pace';
 import { connectTaps, pick, rayThrough, type ScenePick } from './picking';
-import { seasonLook } from './seasonLook';
+import { filmLook, seasonLook } from './seasonLook';
 import { DUCKED_HEIGHT, gardenShot, siteShot, soilShot } from './shots';
 import { SoilMemory, haveSameSoil } from './soilMemory';
 import { Unfolding } from './unfolding';
@@ -28,6 +29,12 @@ interface GardenSceneOptions {
   /** Uhrzeit nach dem Sonnenstand. */
   readonly hour: number;
   readonly onPick: (pick: ScenePick) => void;
+}
+
+/** Wo der Film gerade ist, von 0 bis 1, und mit welcher Pflanze er begonnen hat. */
+export interface FilmShot {
+  readonly progress: number;
+  readonly opening: Planting;
 }
 
 const FROST = new Color('#eef3f4');
@@ -56,6 +63,7 @@ export class GardenScene {
   private soilMemory: SoilMemory;
   private view: SceneView = 'garden';
   private showsLife = false;
+  private film: FilmShot | undefined;
 
   private frame = 0;
   /** Etwas anderes als Insekten und Laub hat sich geändert. */
@@ -146,6 +154,16 @@ export class GardenScene {
     this.requestRender();
   }
 
+  /** Solange ein Film läuft, bestimmt er Kamera und Licht. Danach fährt der Blick zurück auf das ganze Beet. */
+  setFilm(film: FilmShot | undefined): void {
+    if (film === this.film) return;
+    this.film = film;
+    if (film) this.holdCamera(film);
+    else this.rig.moveTo(this.shot(), performance.now(), !this.reducedMotion.matches);
+    this.applySeason();
+    this.requestRender();
+  }
+
   /** Hebt eine Pflanzung hervor und zeigt, was der Boden an ihrer Stelle noch weiß. */
   select(planting: Planting | undefined): void {
     const { bed, allPlantings } = this.beds.current;
@@ -197,8 +215,19 @@ export class GardenScene {
     return this.view === 'garden' ? gardenShot(subject) : soilShot(subject, this.soilMemory.lift);
   }
 
+  private holdCamera({ progress, opening }: FilmShot): void {
+    const { stands, rig } = this;
+    // Wer wenig Bewegung möchte, sieht das Jahr von einer festen Stelle aus.
+    const along = this.reducedMotion.matches ? 1 : progress;
+    rig.hold(filmPose(along, stands.subject, stands.centerOf(opening), rig.camera.aspect));
+  }
+
   private applySeason(): void {
-    const look = seasonLook(dayOfYear(this.day), this.hour, this.options.latitude);
+    const day = dayOfYear(this.day);
+    const { latitude } = this.options;
+    const look = this.film
+      ? filmLook(day, this.film.progress, latitude)
+      : seasonLook(day, this.hour, latitude);
     this.daylight.show(look);
     const snow = this.showsLife ? lifeAt(this.beds.current.region, this.day).snow : 0;
     const { site } = this.stands;
@@ -265,8 +294,11 @@ export class GardenScene {
     const { container } = this.options;
     const { clientWidth: width, clientHeight: height } = container;
     if (width === 0 || height === 0) return;
-    this.renderer.setSize(width, height);
+    // Ändern sich nur die Ränder, bleibt die Zeichenfläche stehen. Sie neu anzulegen ließe das Bild flackern.
+    const size = this.renderer.getSize(new Vector2());
+    if (size.x !== width || size.y !== height) this.renderer.setSize(width, height);
     this.rig.resize({ width, height, covered: coveredEdges(container) });
+    if (this.film) this.holdCamera(this.film);
     this.requestRender();
   };
 }

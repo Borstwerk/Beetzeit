@@ -13,6 +13,7 @@ import { createOwnTasks } from './ownTasking';
 import type { PhotoStore } from './photoStore';
 import { createPictureSaving, type TakePicture } from './pictureSaving';
 import { createPlanning } from './planning';
+import { createPresenting } from './presenting';
 import { createPrinting } from './printing';
 import { createRegionChoice } from './regionChoice';
 import { createReminding } from './reminding';
@@ -54,6 +55,7 @@ export function createFlows(
   const ownTasks = createOwnTasks(store, editor);
   const showGuide = createGuiding(store, editor, navigation);
   const reporting = createReporting(store, editor, announce);
+  const presenting = createPresenting(store, beds.create, announce);
 
   return {
     openGarden: createGardenMenu(store, editor, {
@@ -83,11 +85,10 @@ export function createFlows(
       onPostponeBackup: () => {
         store.update({ unsecuredChanges: 0 });
       },
-      ...createPlanning(store, editor),
-      onRepeatInto: createRepeating(store, editor),
-      onPrint: createPrinting(store),
-      onSavePicture: createPictureSaving(store, takePicture, announce),
-      onRemind: createReminding(store, announce),
+      ...createPlanning(store, editor, presenting),
+      onWatchFilm: presenting.watch,
+      onRepeatInto: createRepeating(store, editor, presenting),
+      ...takingAlong(store, takePicture, announce),
       onWriteEntry: journaling.write,
       onOpenJournal: journaling.open,
       onFindCause: helping.findCause,
@@ -114,6 +115,19 @@ function navigating(
     onShowSoil: () => {
       navigation.changeView('soil');
     },
+  };
+}
+
+/** Was Beetzeit zum Mitnehmen ausgibt: auf Papier, als Bild oder für den Kalender. */
+function takingAlong(
+  store: Store,
+  takePicture: TakePicture,
+  announce: Announce,
+): Pick<PanelActions, 'onPrint' | 'onSavePicture' | 'onRemind'> {
+  return {
+    onPrint: createPrinting(store),
+    onSavePicture: createPictureSaving(store, takePicture, announce),
+    onRemind: createReminding(store, announce),
   };
 }
 

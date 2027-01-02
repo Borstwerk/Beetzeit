@@ -22,6 +22,12 @@ export function gardenShot({ beds, soilLevel, plantHeight }: Subject): Shot {
   return { corners: cornersOf(beds, top), turn: -18, elevation: 24 };
 }
 
+/** Nur das Beet ohne den Rasen ringsum, näher und aus frei wählbarer Richtung. Für den Film. */
+export function bedShot({ beds, soilLevel, plantHeight }: Subject, turn: number, elevation: number): Shot {
+  const top = soilLevel + Math.max(LOWEST_PLANTS, plantHeight);
+  return { corners: [...rectangleAt(beds, 0), ...rectangleAt(beds, top)], turn, elevation };
+}
+
 /** Blick auf das angehobene Beet und die Schichten darunter. */
 export function soilShot({ beds, soilLevel, plantHeight }: Subject, lift: number): Shot {
   const top = lift + soilLevel + Math.max(LOWEST_PLANTS, plantHeight) * DUCKED_HEIGHT;

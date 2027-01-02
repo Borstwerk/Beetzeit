@@ -1,8 +1,15 @@
 import type { Region } from '../domain/region';
 import type { SeasonReport } from '../domain/seasonReports';
-import type { Area, Bed, Garden, GardenDay } from '../domain/types';
+import type { Area, Bed, Garden, GardenDay, Planting } from '../domain/types';
 import type { WeatherReport } from '../domain/weather';
 import type { View } from '../ui/viewSwitch';
+
+interface FilmProgress {
+  /** 0 am Anfang, 1 am Ende. */
+  readonly progress: number;
+  /** Die Pflanzung, mit der er beginnt. */
+  readonly opening: Planting;
+}
 
 export interface AppState {
   readonly garden: Garden;
@@ -24,6 +31,8 @@ export interface AppState {
   /** Der nächste Tipp ins Beet versetzt die gewählte Pflanzung. */
   readonly isMoving: boolean;
   readonly isPlaying: boolean;
+  /** Läuft gerade der Film über das Jahr, dann hier, wie weit er ist. */
+  readonly film: FilmProgress | undefined;
   /** Falsch, wenn der Browser kein WebGL kann. Dann bleibt nur der Plan. */
   readonly is3DAvailable: boolean;
   /** Uhrzeit für Licht und Schatten im ganzen Garten, nach dem Sonnenstand. */

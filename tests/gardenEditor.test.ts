@@ -28,6 +28,7 @@ describe('Garten bearbeiten', () => {
       view: 'garden',
       ...NOTHING_PICKED,
       isPlaying: false,
+      film: undefined,
       is3DAvailable: true,
       hour: 10,
       showsLife: true,

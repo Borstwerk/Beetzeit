@@ -9,6 +9,7 @@ import { openPlanDialog } from '../ui/dialogs/planDialog';
 import type { PlanWishes } from '../ui/dialogs/planWishes';
 import type { PanelActions } from '../ui/panel/panel';
 import type { GardenEditor } from './gardenEditor';
+import type { Presenting } from './presenting';
 import { currentBed, type Store } from './state';
 import { today } from './clock';
 
@@ -18,6 +19,7 @@ const NO_WISHES: PlanWishes = { plantIds: [], fillGaps: true };
 export function createPlanning(
   store: Store,
   editor: GardenEditor,
+  { celebratePlan }: Presenting,
 ): Pick<PanelActions, 'onFillBed' | 'onReplanBed'> {
   let wishes = NO_WISHES;
 
@@ -59,6 +61,8 @@ export function createPlanning(
     if (!plan) return;
     editor.applyPlan([...plan.wanted, ...plan.fillers], year, replaced);
     wishes = NO_WISHES;
+    // Wer umplant, probiert oft mehreres aus. Da wäre der Film beim dritten Mal nur noch im Weg.
+    if (!isReplanning) celebratePlan(year);
   };
   return {
     onFillBed: () => void open(false),

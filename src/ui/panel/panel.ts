@@ -32,6 +32,8 @@ export interface PanelActions {
   /** Verwirft den Plan für das gezeigte Jahr und macht einen neuen. */
   readonly onReplanBed: () => void;
   readonly onPrint: () => void;
+  /** Lässt das Beet einmal durchs ganze Jahr wachsen. */
+  readonly onWatchFilm: () => void;
   /** Das 3D-Bild als Datei ausgeben. */
   readonly onSavePicture: () => void;
   /** Termine für den eigenen Kalender ausgeben. */
@@ -81,6 +83,7 @@ export interface PanelState {
   readonly canShowSoil: boolean;
   /** Nur, solange ein 3D-Bild zu sehen ist. */
   readonly canSavePicture: boolean;
+  readonly canWatchFilm: boolean;
   /** Das unveränderte Beispiel. */
   readonly isExample: boolean;
   readonly hasOwnBed: boolean;

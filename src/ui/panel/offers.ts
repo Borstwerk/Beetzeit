@@ -5,7 +5,7 @@ import type { PanelActions } from './panel';
 const NEW_PLACES =
   'Beetzeit übernimmt deine Pflanzen und sucht für jede einen Platz, an dem sich der Boden erholt hat.';
 
-export function invitation(actions: PanelActions): HTMLElement {
+export function invitation(actions: PanelActions, canWatchFilm: boolean): HTMLElement {
   return h(
     'section',
     { class: 'invitation' },
@@ -16,7 +16,12 @@ export function invitation(actions: PanelActions): HTMLElement {
       'Probier es aus, oder leg gleich dein eigenes Beet an. Beetzeit füllt es auf Wunsch fürs ganze Jahr. Ohne Konto, kostenlos.',
     ),
     button('Eigenes Beet anlegen', 'primary-button', actions.onNewBed),
-    withFocusKey(button('Zeig mir, wie es geht', 'plain-button', actions.onTour), 'tour'),
+    h(
+      'div',
+      { class: 'button-row' },
+      canWatchFilm && withFocusKey(button('Film ansehen', 'plain-button', actions.onWatchFilm), 'film'),
+      withFocusKey(button('Zeig mir, wie es geht', 'plain-button', actions.onTour), 'tour'),
+    ),
   );
 }
 

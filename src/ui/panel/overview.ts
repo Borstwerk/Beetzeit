@@ -3,7 +3,7 @@ import { isLocal, type CurrentSeason } from '../../domain/region';
 import type { Planting } from '../../domain/types';
 import { onlyShown } from '../dom';
 import { whereText } from '../wording';
-import { helpSection, journalSection, printSection } from './helperSections';
+import { filmSection, helpSection, journalSection, printSection } from './helperSections';
 import {
   backupSection,
   changePlanSection,
@@ -52,7 +52,7 @@ export function seasonOverview(
   const isPlaceKnown = isLocal(region);
   const place = regionSection(actions, region, nature, weather);
   return onlyShown(
-    !state.hasOwnBed && invitation(actions),
+    !state.hasOwnBed && invitation(actions, state.canWatchFilm),
     // Gilt für heute, auch wenn im Herbst schon das nächste Jahr zu sehen ist.
     weather && weatherSection(weather, garden, today),
     repeatInto === year && repeatOffer(actions, repeatInto),
@@ -67,6 +67,7 @@ export function seasonOverview(
     presentSection(actions, group, present, `Gerade ${whereText(group)}`),
     canFillBed && !isUnplanned && changePlanSection(actions, { year, chosen, canReplan: canReplanBed }),
     isPlanted && helpSection(actions, state.hasOwnBed),
+    state.hasOwnBed && state.canWatchFilm && filmSection(actions, year),
     !isExample && journalSection(actions, garden),
     isPlanted && printSection(actions, state.canSavePicture),
     repeatInto !== undefined && repeatInto > year && nextYearSection(actions, repeatInto),

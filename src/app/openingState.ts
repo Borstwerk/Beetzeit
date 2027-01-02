@@ -24,6 +24,7 @@ export function openingState({ garden = EXAMPLE_GARDEN, problem }: LoadedGarden)
     view: 'garden',
     ...NOTHING_PICKED,
     isPlaying: false,
+    film: undefined,
     is3DAvailable: true,
     hour: SHADOW_HOURS.usual,
     showsLife: loadShowsLife(),
