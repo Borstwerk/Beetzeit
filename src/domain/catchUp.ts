@@ -8,6 +8,7 @@ import type { Region } from './region';
 import { gapAround, nextChance, type Period, type Site } from './schedule';
 import { seasonEvents, tasksFrom, type SeasonEvent, type Task } from './season';
 import type { Garden, GardenDay, Planting } from './types';
+import type { WoodyChore } from './woodyPlants';
 
 /** Ob sich eine verpasste Aufgabe noch lohnt. */
 export type CatchUp =
@@ -57,6 +58,11 @@ export function missedTasks(events: readonly SeasonEvent[], situation: Situation
     }
     return [...byAnswer.values()];
   });
+}
+
+/** An Baum und Hecke ist nichts im Weg: Es geht, bis die Zeit vorbei ist. */
+export function woodyCatchUp({ work, until }: WoodyChore): CatchUp {
+  return { kind: work === 'harvest' ? 'harvest' : 'care', until };
 }
 
 /** Auskunft zu einer Aufgabe – oder `undefined`, wenn sie nicht verpasst ist oder für jede Pflanzung etwas anderes gilt. */

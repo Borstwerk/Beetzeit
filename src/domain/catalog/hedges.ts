@@ -24,7 +24,12 @@ function berryHedge(plantId: string, names: Pick<WoodyPlant, 'name' | 'many' | '
   };
   const care = careJobsOf(plantId).map((job) => [job.kind, forWholeHedge(job)] as const);
   const { accent: fruitColor } = berry.growth;
-  return { ...names, ...(fruitColor ? { fruitColor } : {}), jobs: { ...Object.fromEntries(care), harvest } };
+  return {
+    ...names,
+    bedPlant: plantId,
+    ...(fruitColor ? { fruitColor } : {}),
+    jobs: { ...Object.fromEntries(care), harvest },
+  };
 }
 
 /** Mit dem Jahr endet auch die Frist, danach steht die Arbeit im neuen Jahr wieder an. */

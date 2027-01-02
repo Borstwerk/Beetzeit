@@ -6,6 +6,8 @@ import { WOODY_PLANTS } from '../src/domain/catalog/woodyPlants';
 import { partnerAdvice } from '../src/domain/woodyPlants';
 import type { WoodyKind } from '../src/domain/types';
 import { handlingOf } from '../src/domain/catalog/handling';
+import { DISHES } from '../src/domain/catalog/dishes';
+import { KEEPING_ENTRIES, NO_JARS } from '../src/domain/catalog/keeping';
 import { SIGNS } from '../src/domain/catalog/troubles';
 import { wateringTexts } from '../src/ui/wateringText';
 import { catchUpAdvice, catchUpNote } from '../src/ui/catchUpText';
@@ -56,6 +58,14 @@ const texts = [
   ...Object.values(FAMILIES).flatMap(({ name, breakText }) => [name, breakText]),
   ...PLANTS.map(({ id }) => handlingOf(id).support?.item ?? ''),
   ...RELATIONS.map(({ reason }) => reason),
+  NO_JARS.text,
+  ...KEEPING_ENTRIES.map(([, { text }]) => text),
+  ...DISHES.flatMap(({ name, fromGarden, pantry, steps }) => [
+    name,
+    ...fromGarden.map((ingredient) => ingredient.name),
+    ...pantry,
+    ...steps,
+  ]),
   // Das Fachwort steht nur in `alsoCalled`, als Suchwort für den Laden.
   ...SIGNS.flatMap(({ name, causes }) => [
     name,

@@ -2,9 +2,9 @@ import type { BedGroup } from '../../domain/bedGroup';
 import type { BedYear } from '../../domain/bedYear';
 import type { NatureSeason } from '../../domain/region';
 import type { Chore } from '../../domain/chores';
-import type { Area, Garden, GardenDay, Planting } from '../../domain/types';
+import type { Area, Bed, Garden, GardenDay, Planting } from '../../domain/types';
 import type { WeatherReport } from '../../domain/weather';
-import { h } from '../dom';
+import { h, restoreFocus } from '../dom';
 import { contentFor } from './panelContent';
 import { createPlantPicker } from './plantPicker';
 import type { SiteState } from './siteOverview';
@@ -32,6 +32,12 @@ export interface PanelActions {
   /** Verwirft den Plan für das gezeigte Jahr und macht einen neuen. */
   readonly onReplanBed: () => void;
   readonly onPrint: () => void;
+  /** Lässt das Beet einmal durchs ganze Jahr wachsen. */
+  readonly onWatchFilm: () => void;
+  /** Den ganzen Garten als Datei weitergeben. */
+  readonly onGive: () => void;
+  /** Was man über den Garten wissen sollte. */
+  readonly onOpenNotes: () => void;
   /** Das 3D-Bild als Datei ausgeben. */
   readonly onSavePicture: () => void;
   /** Termine für den eigenen Kalender ausgeben. */
@@ -41,7 +47,10 @@ export interface PanelActions {
   readonly onOpenJournal: () => void;
   /** Hilft herauszufinden, was einer Pflanze fehlt, auf Wunsch einer bestimmten. */
   readonly onFindCause: (planting?: Planting) => void;
-  readonly onExplainWatering: () => void;
+  /** Ohne Angabe für das gewählte Beet. */
+  readonly onExplainWatering: (bed?: Bed) => void;
+  /** Was reif ist, was daraus wird und wohin mit zu viel davon. */
+  readonly onCook: () => void;
   /** Übernimmt den Plan des Vorjahrs in dieses Jahr. */
   readonly onRepeatInto: (year: number) => void;
   readonly onChooseRegion: () => void;
@@ -57,6 +66,8 @@ export interface PanelActions {
   /** Gibt zurück, ob die Änderung möglich war. */
   readonly onChange: (planting: Planting) => boolean;
   readonly onRemove: (planting: Planting) => void;
+  /** Die Pflanze ist eingegangen. */
+  readonly onLose: (planting: Planting) => void;
   /** Fragt, welche Sorte im Beet steht. */
   readonly onChooseVariety: (planting: Planting) => void;
   readonly onMove: (isMoving: boolean) => void;
@@ -81,6 +92,7 @@ export interface PanelState {
   readonly canShowSoil: boolean;
   /** Nur, solange ein 3D-Bild zu sehen ist. */
   readonly canSavePicture: boolean;
+  readonly canWatchFilm: boolean;
   /** Das unveränderte Beispiel. */
   readonly isExample: boolean;
   readonly hasOwnBed: boolean;
@@ -124,22 +136,20 @@ export function createPanel(actions: PanelActions): Panel {
       shown = state;
       const focused = element.contains(document.activeElement) ? document.activeElement : null;
       element.replaceChildren(...content.render());
-      if (!isSameTopic) element.scrollTop = 0;
       if (focused) restoreFocus(element, focused);
+      if (!isSameTopic) showTop(element);
     },
   };
 }
 
-/** Art des Inhalts samt Pflanzung, ohne die Einzelheiten dahinter. */
-function topicOf(key: string): string {
-  return key.split('|', 2).join('|');
+/** Auf dem Handy rollt nicht die Leiste, sondern die ganze Seite. */
+function showTop(element: HTMLElement): void {
+  element.scrollTop = 0;
+  if (element.getBoundingClientRect().top < 0) element.scrollIntoView({ block: 'start' });
 }
 
-/** Nach dem Neuzeichnen landet der Fokus wieder am selben Bedienelement, sonst an der Leiste selbst. */
-function restoreFocus(panel: HTMLElement, previous: Element): void {
-  const key = previous instanceof HTMLElement ? previous.dataset.focusKey : undefined;
-  const same = [...panel.querySelectorAll<HTMLElement>('[data-focus-key]')].find(
-    (candidate) => candidate.dataset.focusKey === key && !candidate.matches(':disabled'),
-  );
-  (same ?? panel).focus({ preventScroll: same !== undefined });
+/** Art des Inhalts, bei einer Pflanzung auch welche. Der Tag zählt nicht, sonst spränge die Ansicht beim Abspielen. */
+function topicOf(key: string): string {
+  const [topic = '', detail = ''] = key.split('|');
+  return topic === 'plant' ? `${topic}|${detail}` : topic;
 }

@@ -7,6 +7,7 @@ import { loadRegion } from './regionChoice';
 import { loadReports } from './reporting';
 import type { LoadedGarden } from './saving';
 import { NOTHING_PICKED, type AppState } from './state';
+import { isTodayInAddress } from './todayAddress';
 import { loadWeather } from './weatherReporting';
 
 /** Womit die Seite aufgeht: der gespeicherte Garten oder das Beispiel, dazu die gemerkten Einstellungen. */
@@ -24,6 +25,8 @@ export function openingState({ garden = EXAMPLE_GARDEN, problem }: LoadedGarden)
     view: 'garden',
     ...NOTHING_PICKED,
     isPlaying: false,
+    isTodayOpen: isTodayInAddress(),
+    film: undefined,
     is3DAvailable: true,
     hour: SHADOW_HOURS.usual,
     showsLife: loadShowsLife(),

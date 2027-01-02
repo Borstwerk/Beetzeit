@@ -3,7 +3,7 @@
 .toast {
   /* Auch wer in der Leiste weiter unten steht, soll die Meldung sehen. */
   position: fixed;
-  z-index: 2;
+  z-index: 4;
   bottom: calc(var(--timeline) + 12px);
   left: 50%;
   display: flex;
@@ -20,7 +20,6 @@
 
 @media (min-width: 900px) {
   .toast {
-    position: absolute;
     bottom: var(--below);
     left: var(--middle);
     max-width: calc(100% - var(--beside) - 2 * var(--gap));

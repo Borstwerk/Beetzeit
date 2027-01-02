@@ -178,6 +178,29 @@ Empfohlen wird zuerst, was ohne Mittel geht. Die Gießmenge von 15 Litern je Qua
 bei Hitze und fünf bei normalem Sommerwetter stammen aus dem Leitfaden zum Biogarten der Bayerischen Gartenakademie.
 Nach wie vielen Tagen genau Wasser fehlt, hängt vom Boden ab. Deshalb steht das Nachfühlen an erster Stelle.
 
+## Wie gut das Aufheben der Ernte belegt ist
+
+Die Angaben stehen in `keeping.ts`, jede mit Quelle. Von 129 essbaren Pflanzen ist bei 79 belegt, wie sie frisch
+bleiben, bei 82, ob und wie man sie einfriert, und bei 17, ob sie sich trocknen lassen. Zu 27 gibt es nichts
+Verlässliches, zum Beispiel zu Rettich, Meerrettich und Bärlauch. Das sagt Beetzeit dann auch.
+
+- **Lagern:** [Verbraucherzentrale](https://www.verbraucherzentrale.de/wissen/lebensmittel/auswaehlen-zubereiten-aufbewahren/so-lagern-sie-obst-und-gemuese-optimal-58930),
+  Wurzelgemüse und Süßkartoffel von der [Sächsischen
+  Gartenakademie](https://www.gartenakademie.sachsen.de/download/Einlagerung_von_Wurzelgemuese.pdf), Kürbis von
+  Dreschflegel.
+- **Einfrieren:** Kochzeiten vom [National Center for Home Food
+  Preservation](https://nchfp.uga.edu/how/freeze/freeze-general-information/blanching-times/) der University of Georgia.
+  Verwandtes teilt sich einen Wert, zum Beispiel Spinat, Mangold und Grünkohl. Wo eine Zeit fehlt, rät Beetzeit, daraus
+  eine Suppe zu kochen: Die lässt sich laut Universität für Bodenkultur Wien einfrieren.
+- **Kräuter:** [Gesundheitsportal
+  Österreich](https://www.gesundheit.gv.at/leben/ernaehrung/kraeuter-gewuerze/wissenswertes/kraeuter-trocknen.html).
+- **Gläser und Öl:** Vor beidem warnt Beetzeit bei Gemüse und Kräutern, nach dem [Bundesinstitut für
+  Risikobewertung](https://www.bfr.bund.de/fragen-und-antworten/thema/selten-aber-vermeidbar-fragen-und-antworten-zum-botulismus).
+  Wie man Gemüse trotzdem sicher einkocht, erklärt es nicht.
+
+**Die 45 Gerichte in `dishes.ts` haben keine Quelle.** Mengen, Backzeiten und Temperaturen sind Erfahrungswerte und
+nicht nachgekocht. In der Oberfläche steht „keine geprüften Rezepte“.
+
 ## Wie viel früher es unter einem Schutz losgeht
 
 Die Werte stehen in `src/domain/cover.ts`:

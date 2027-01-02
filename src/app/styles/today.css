@@ -1,0 +1,128 @@
+/* „Heute“ für draußen: große Schrift, viel Kontrast gegen die Sonne und Flächen, die auch nasse Finger treffen. */
+
+.today {
+  position: fixed;
+  z-index: 3;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  font-size: 1.2rem;
+  line-height: 1.45;
+  outline: none;
+}
+
+body:has(.today:not([hidden])) {
+  overflow: hidden;
+
+  & .toast {
+    bottom: 16px;
+    left: 50%;
+    max-width: calc(100% - 24px);
+  }
+}
+
+.today-header {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px max(18px, 50vw - 340px);
+  background: var(--leaf);
+  color: #fff;
+}
+
+.today-header h2 {
+  font: 700 clamp(1.45rem, 1rem + 2.2vw, 2.2rem) / 1.1 var(--display);
+  letter-spacing: -0.02em;
+}
+
+.today-close {
+  flex: none;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--leaf);
+  font-weight: 600;
+}
+
+.today-header :focus-visible {
+  outline-color: #fff;
+}
+
+.today-content {
+  display: grid;
+  gap: 30px;
+  max-width: 716px;
+  margin: 0 auto;
+  /* Unten bleibt Platz für die Meldung mit „Rückgängig“. */
+  padding: 24px 18px 110px;
+}
+
+.today h3 {
+  font: 700 1.5rem/1.2 var(--display);
+  letter-spacing: -0.01em;
+}
+
+.today section p {
+  margin-top: 8px;
+}
+
+.today-calm {
+  font: 700 1.7rem/1.25 var(--display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.today-list {
+  margin-top: 8px;
+}
+
+.today-list li {
+  display: flex;
+  border-top: 1px solid var(--line);
+}
+
+.today .agenda-check {
+  width: 62px;
+}
+
+.today .agenda-check input {
+  width: 40px;
+  height: 40px;
+  border-width: 3px;
+}
+
+.today .agenda-task {
+  min-height: 72px;
+}
+
+.today .agenda-text {
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.today .agenda-day {
+  grid-column: 1;
+  font-size: 1.05rem;
+}
+
+.today :is(.plain-button, .primary-button) {
+  min-height: 56px;
+  padding: 0 22px;
+}
+
+.today-help {
+  display: grid;
+  gap: 10px;
+}
+
+.today-help .plain-button,
+.today-content > .plain-button {
+  justify-content: center;
+}

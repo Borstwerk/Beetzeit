@@ -5,10 +5,15 @@ import { openNextYearDialog } from '../ui/dialogs/nextYearDialog';
 import { today } from './clock';
 import type { GardenEditor } from './gardenEditor';
 import { canPlanYear } from './planning';
+import type { Presenting } from './presenting';
 import type { Store } from './state';
 
 /** Übernimmt den Plan des Vorjahrs in das genannte Jahr, für alle Beete zusammen. */
-export function createRepeating(store: Store, editor: GardenEditor): (year: number) => void {
+export function createRepeating(
+  store: Store,
+  editor: GardenEditor,
+  { celebratePlan }: Presenting,
+): (year: number) => void {
   const open = async (year: number): Promise<void> => {
     const { garden, region, reports } = store.state;
     const plan = planNextYear({
@@ -17,7 +22,9 @@ export function createRepeating(store: Store, editor: GardenEditor): (year: numb
       region: regionInYear(region, reports, year),
       today: today(),
     });
-    if (await openNextYearDialog(garden, plan)) editor.applyPlan(plan.plantings, year);
+    if (!(await openNextYearDialog(garden, plan))) return;
+    editor.applyPlan(plan.plantings, year);
+    celebratePlan(year);
   };
   return (year) => void open(year);
 }

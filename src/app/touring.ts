@@ -24,14 +24,14 @@ const OTHERS: readonly TourStep[] = [
   },
   {
     title: 'Hier steht, was zu tun ist',
-    text: 'Beetzeit nennt dir die nächsten Aufgaben. Tippe auf eine, und du liest Schritt für Schritt, wie es geht. Vorwissen brauchst du nicht.',
+    text: 'Beetzeit nennt dir die nächsten Aufgaben. Tippe auf eine, und du liest Schritt für Schritt, wie es geht. Vorwissen brauchst du nicht. Für draußen steht das Wichtigste in großer Schrift unter „Heute“.',
     target: '.panel section:has(.agenda)',
     isFramed: true,
   },
 ];
 const START: TourStep = {
   title: 'Jetzt du',
-  text: 'Miss dein Beet aus und leg es an. Danach tippst du an, was du gern isst, und Beetzeit macht daraus einen Plan für das ganze Jahr. Mit dem Pfeil oben machst du alles rückgängig.',
+  text: 'Tipp an, was du gern isst, und sag, wie groß dein Beet ist. Beetzeit macht daraus einen Plan und lässt dein Beet einmal durchs ganze Jahr wachsen. Mit dem Pfeil oben machst du alles rückgängig.',
   target: '.stage',
   isFramed: false,
 };

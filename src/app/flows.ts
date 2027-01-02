@@ -1,7 +1,8 @@
 import type { PanelActions } from '../ui/panel/panel';
 import { createArranging } from './arranging';
-import { createBackingUp } from './backingUp';
-import { createBedManaging } from './bedManaging';
+import { createBackingUp, type BackingUp } from './backingUp';
+import { createBedManaging, type BedManaging } from './bedManaging';
+import { createCooking } from './cooking';
 import type { Announce, GardenEditor } from './gardenEditor';
 import { createGardenMenu } from './gardenMenu';
 import { createGuiding } from './guiding';
@@ -11,8 +12,10 @@ import type { Navigation } from './navigating';
 import { createOwnPlanting } from './ownPlanting';
 import { createOwnTasks } from './ownTasking';
 import type { PhotoStore } from './photoStore';
+import { createPassingOn } from './passingOn';
 import { createPictureSaving, type TakePicture } from './pictureSaving';
 import { createPlanning } from './planning';
+import { createPresenting, type Presenting } from './presenting';
 import { createPrinting } from './printing';
 import { createRegionChoice } from './regionChoice';
 import { createReminding } from './reminding';
@@ -27,6 +30,8 @@ import { createWeatherSwitch } from './weatherReporting';
 export interface Flows {
   /** „Mein Garten“ im Kopf der Seite. */
   readonly openGarden: () => void;
+  /** Beim Start: Ist der Garten ein Geschenk, wird er jetzt ausgepackt. */
+  readonly welcome: () => void;
   /** Alles, was sich in der Seitenleiste anstoßen lässt. */
   readonly panelActions: PanelActions;
 }
@@ -45,8 +50,9 @@ export function createFlows(
   editor: GardenEditor,
   { navigation, photos, announce, takePicture }: Surroundings,
 ): Flows {
-  const beds = createBedManaging(store, editor);
+  const { presenting, beds } = createBedFlows(store, editor, announce);
   const backups = createBackingUp(store, editor, photos, announce);
+  const passingOn = createPassingOn(store, editor, { photos, presenting, announce });
   const ownPlants = createOwnPlanting(store, editor);
   const arrangeGarden = createArranging(store, editor);
   const journaling = createJournaling(store, editor, photos, announce);
@@ -62,7 +68,9 @@ export function createFlows(
       backups,
       arrangeGarden,
       openSeeds: createSeedKeeping(store, editor),
+      ...passingOn.menu,
     }),
+    welcome: passingOn.welcome,
     panelActions: {
       ...navigating(navigation),
       onChangeHour: (hour) => {
@@ -79,25 +87,37 @@ export function createFlows(
       onNewBed: beds.create,
       onTour: createTouring(store, navigation, beds.create),
       onArrangeGarden: arrangeGarden,
-      onBackUp: backups.backUp,
-      onPostponeBackup: () => {
-        store.update({ unsecuredChanges: 0 });
-      },
-      ...createPlanning(store, editor),
-      onRepeatInto: createRepeating(store, editor),
-      onPrint: createPrinting(store),
-      onSavePicture: createPictureSaving(store, takePicture, announce),
-      onRemind: createReminding(store, announce),
+      ...securing(store, backups),
+      ...createPlanning(store, editor, presenting),
+      onWatchFilm: presenting.watch,
+      ...passingOn.panelActions,
+      onRepeatInto: createRepeating(store, editor, presenting),
+      ...takingAlong(store, takePicture, announce),
       onWriteEntry: journaling.write,
       onOpenJournal: journaling.open,
       onFindCause: helping.findCause,
       onExplainWatering: helping.explainWatering,
+      onCook: createCooking(store),
       onChooseRegion: createRegionChoice(store, announce),
       ...createWeatherSwitch(store),
       onConfirmSeason: reporting.confirm,
       onForgetSeason: reporting.forgetLast,
     },
   };
+}
+
+/** Ein neues Beet endet im Film, und der Film des Beispiels führt zum neuen Beet. */
+function createBedFlows(
+  store: Store,
+  editor: GardenEditor,
+  announce: Announce,
+): { readonly presenting: Presenting; readonly beds: BedManaging } {
+  const createBed = (): void => {
+    beds.create();
+  };
+  const presenting = createPresenting(store, createBed, announce);
+  const beds = createBedManaging(store, editor, presenting);
+  return { presenting, beds };
 }
 
 /** Was nur ändert, was zu sehen ist. */
@@ -117,10 +137,32 @@ function navigating(
   };
 }
 
+/** Was Beetzeit zum Mitnehmen ausgibt: auf Papier, als Bild oder für den Kalender. */
+function takingAlong(
+  store: Store,
+  takePicture: TakePicture,
+  announce: Announce,
+): Pick<PanelActions, 'onPrint' | 'onSavePicture' | 'onRemind'> {
+  return {
+    onPrint: createPrinting(store),
+    onSavePicture: createPictureSaving(store, takePicture, announce),
+    onRemind: createReminding(store, announce),
+  };
+}
+
+function securing(store: Store, backups: BackingUp): Pick<PanelActions, 'onBackUp' | 'onPostponeBackup'> {
+  return {
+    onBackUp: backups.backUp,
+    onPostponeBackup: () => {
+      store.update({ unsecuredChanges: 0 });
+    },
+  };
+}
+
 /** Was sich an Pflanzungen und Aufgaben direkt ändern lässt, ohne einen Dialog dazwischen. */
 function editing(
   editor: GardenEditor,
-): Pick<PanelActions, 'onSetDone' | 'onPlant' | 'onChange' | 'onRemove'> {
+): Pick<PanelActions, 'onSetDone' | 'onPlant' | 'onChange' | 'onRemove' | 'onLose'> {
   return {
     onSetDone: (task, done) => {
       editor.setDone(task, done);
@@ -129,6 +171,9 @@ function editing(
       editor.plant(planting);
     },
     onChange: (planting) => editor.changePlanting(planting),
+    onLose: (planting) => {
+      editor.losePlanting(planting);
+    },
     onRemove: (planting) => {
       editor.removePlanting(planting);
     },

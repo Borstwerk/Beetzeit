@@ -1,5 +1,6 @@
 import { LATITUDE } from '../domain/shade';
 import type { SceneBeds } from '../scene/bedStands';
+import type { GardenScene } from '../scene/gardenScene';
 import type { Navigation } from './navigating';
 import type { TakePicture } from './pictureSaving';
 import type { AppState, Store } from './state';
@@ -30,12 +31,12 @@ export async function startScene({
   navigation,
 }: SceneHostOptions): Promise<TakePicture | undefined> {
   try {
-    const [{ GardenScene }] = await Promise.all([
+    const [sceneModule] = await Promise.all([
       import('../scene/gardenScene'),
       // Die Bodenschichten werden mit dieser Schrift bemalt.
       document.fonts.load('700 54px Gabarito'),
     ]);
-    const scene = new GardenScene({
+    const scene = new sceneModule.GardenScene({
       container,
       latitude: LATITUDE,
       beds: viewBeds(store.state),
@@ -48,24 +49,11 @@ export async function startScene({
       },
     });
 
-    let shown: Pick<AppState, 'selectedId' | 'area'> & Partial<SceneBeds> = {
-      selectedId: undefined,
-      area: undefined,
-    };
-    const sync = (state: AppState): void => {
-      const beds = viewBeds(state);
-      const { group, current } = beds;
-      const { selectedId, area } = state;
-      const isRedrawn = group !== shown.group || current !== shown.current;
-      if (isRedrawn) scene.setBeds(beds);
-      if (isRedrawn || selectedId !== shown.selectedId || area !== shown.area) {
-        scene.select(current.plantings.find((planting) => planting.id === selectedId));
-        if (area) scene.mark(area);
-      }
-      shown = { group, current, selectedId, area };
-    };
+    const sync = createSync(scene, viewBeds);
     sync(store.state);
-    const showsLife = (state: AppState): boolean => state.showsLife && state.view !== 'plan';
+    // Was niemand sieht, soll keinen Strom kosten.
+    const showsLife = (state: AppState): boolean =>
+      state.showsLife && state.view !== 'plan' && !state.isTodayOpen;
     scene.setShowsLife(showsLife(store.state));
     store.subscribe((state, previous) => {
       sync(state);
@@ -75,6 +63,8 @@ export async function startScene({
       if (state.view !== previous.view && state.view !== 'plan') {
         scene.setView(state.view === 'soil' ? 'soil' : 'garden');
       }
+      // Zuletzt, denn im Film gehört ihm die Kamera.
+      scene.setFilm(state.film);
     });
     return () => scene.takePicture();
   } catch (error) {
@@ -82,4 +72,24 @@ export async function startScene({
     store.update({ view: 'plan', is3DAvailable: false });
     return undefined;
   }
+}
+
+/** Gibt Beete und Auswahl an die Szene weiter, aber nur, wenn sich daran etwas geändert hat. */
+function createSync(scene: GardenScene, viewBeds: SceneHostOptions['viewBeds']): (state: AppState) => void {
+  let shown: Pick<AppState, 'selectedId' | 'area'> & Partial<SceneBeds> = {
+    selectedId: undefined,
+    area: undefined,
+  };
+  return (state) => {
+    const beds = viewBeds(state);
+    const { group, current } = beds;
+    const { selectedId, area } = state;
+    const isRedrawn = group !== shown.group || current !== shown.current;
+    if (isRedrawn) scene.setBeds(beds);
+    if (isRedrawn || selectedId !== shown.selectedId || area !== shown.area) {
+      scene.select(current.plantings.find((planting) => planting.id === selectedId));
+      if (area) scene.mark(area);
+    }
+    shown = { group, current, selectedId, area };
+  };
 }

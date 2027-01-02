@@ -1,4 +1,4 @@
-import { Color, MathUtils, NeutralToneMapping, PCFShadowMap, Scene, WebGLRenderer } from 'three';
+import { Color, MathUtils, NeutralToneMapping, PCFShadowMap, Scene, Vector2, WebGLRenderer } from 'three';
 import type { BedYear } from '../domain/bedYear';
 import { dayOfYear } from '../domain/calendar';
 import { soilIssues } from '../domain/rotation';
@@ -7,13 +7,15 @@ import { BedStands, type SceneBeds } from './bedStands';
 import { CameraRig, type Viewport } from './cameraRig';
 import { Daylight } from './daylight';
 import { disposeTree } from './dispose';
+import { filmPose } from './filmCamera';
+import { FilmSharpness } from './filmSharpness';
 import type { Shot } from './framing';
 import { GardenPlot } from './gardenPlot';
 import { GardenLife } from './life/gardenLife';
 import { lifeAt } from './life/lifeAt';
 import { Pace } from './life/pace';
 import { connectTaps, pick, rayThrough, type ScenePick } from './picking';
-import { seasonLook } from './seasonLook';
+import { filmLook, seasonLook } from './seasonLook';
 import { DUCKED_HEIGHT, gardenShot, siteShot, soilShot } from './shots';
 import { SoilMemory, haveSameSoil } from './soilMemory';
 import { Unfolding } from './unfolding';
@@ -28,6 +30,12 @@ interface GardenSceneOptions {
   /** Uhrzeit nach dem Sonnenstand. */
   readonly hour: number;
   readonly onPick: (pick: ScenePick) => void;
+}
+
+/** Wo der Film gerade ist, von 0 bis 1, und mit welcher Pflanze er begonnen hat. */
+export interface FilmShot {
+  readonly progress: number;
+  readonly opening: Planting;
 }
 
 const FROST = new Color('#eef3f4');
@@ -56,6 +64,9 @@ export class GardenScene {
   private soilMemory: SoilMemory;
   private view: SceneView = 'garden';
   private showsLife = false;
+  private film: FilmShot | undefined;
+  /** Nur solange ein Film läuft. */
+  private sharpness: FilmSharpness | undefined;
 
   private frame = 0;
   /** Etwas anderes als Insekten und Laub hat sich geändert. */
@@ -146,6 +157,28 @@ export class GardenScene {
     this.requestRender();
   }
 
+  /** Solange ein Film läuft, bestimmt er Kamera und Licht. Danach fährt der Blick zurück auf das ganze Beet. */
+  setFilm(film: FilmShot | undefined): void {
+    if (film === this.film) return;
+    this.film = film;
+    if (film) this.holdCamera(film);
+    else this.rig.moveTo(this.shot(), performance.now(), !this.reducedMotion.matches);
+    this.adjustSharpness(film);
+    this.applySeason();
+    this.requestRender();
+  }
+
+  /** Das Schlussbild steht still und darf deshalb wieder ganz scharf sein. */
+  private adjustSharpness(film: FilmShot | undefined): void {
+    // Ruhige Bilder dürfen so lange brauchen, wie sie wollen.
+    if (film && film.progress < 1 && !this.reducedMotion.matches) {
+      this.sharpness ??= new FilmSharpness();
+    } else if (this.sharpness) {
+      this.sharpness = undefined;
+      this.renderer.setPixelRatio(fullPixelRatio());
+    }
+  }
+
   /** Hebt eine Pflanzung hervor und zeigt, was der Boden an ihrer Stelle noch weiß. */
   select(planting: Planting | undefined): void {
     const { bed, allPlantings } = this.beds.current;
@@ -197,8 +230,19 @@ export class GardenScene {
     return this.view === 'garden' ? gardenShot(subject) : soilShot(subject, this.soilMemory.lift);
   }
 
+  private holdCamera({ progress, opening }: FilmShot): void {
+    const { stands, rig } = this;
+    // Wer wenig Bewegung möchte, sieht das Jahr von einer festen Stelle aus.
+    const along = this.reducedMotion.matches ? 1 : progress;
+    rig.hold(filmPose(along, stands.subject, stands.centerOf(opening), rig.camera.aspect));
+  }
+
   private applySeason(): void {
-    const look = seasonLook(dayOfYear(this.day), this.hour, this.options.latitude);
+    const day = dayOfYear(this.day);
+    const { latitude } = this.options;
+    const look = this.film
+      ? filmLook(day, this.film.progress, latitude)
+      : seasonLook(day, this.hour, latitude);
     this.daylight.show(look);
     const snow = this.showsLife ? lifeAt(this.beds.current.region, this.day).snow : 0;
     const { site } = this.stands;
@@ -242,6 +286,11 @@ export class GardenScene {
       return;
     }
     this.pace.markDrawn(now);
+    if (this.sharpness?.measure(now)) {
+      this.renderer.setPixelRatio(fullPixelRatio() * this.sharpness.share);
+      // Wo schon der Film so mühsam läuft, sollen danach keine Bienen weiterfliegen.
+      if (this.sharpness.isAtLowest) this.pace.isTooSlow = true;
+    }
     this.renderer.shadowMap.needsUpdate = this.isStale;
     this.isStale = false;
     const isCameraMoving = this.rig.update(now);
@@ -265,20 +314,28 @@ export class GardenScene {
     const { container } = this.options;
     const { clientWidth: width, clientHeight: height } = container;
     if (width === 0 || height === 0) return;
-    this.renderer.setSize(width, height);
+    // Ändern sich nur die Ränder, bleibt die Zeichenfläche stehen. Sie neu anzulegen ließe das Bild flackern.
+    const size = this.renderer.getSize(new Vector2());
+    if (size.x !== width || size.y !== height) this.renderer.setSize(width, height);
     this.rig.resize({ width, height, covered: coveredEdges(container) });
+    if (this.film) this.holdCamera(this.film);
     this.requestRender();
   };
 }
 
 function createRenderer(): WebGLRenderer {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(fullPixelRatio());
   renderer.toneMapping = NeutralToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   return renderer;
+}
+
+/** Mehr als doppelt so fein sieht niemand, es kostet aber Strom. */
+function fullPixelRatio(): number {
+  return Math.min(window.devicePixelRatio, 2);
 }
 
 function createSoilMemory({ bed, soilLayers }: BedYear): SoilMemory {

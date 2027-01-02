@@ -32,15 +32,18 @@ export function singleFile(fileName: string): Plugin {
   };
 }
 
+/** Daran erkennt die Seite ihre eigenen Teile wieder, wenn sie sich beim Verschenken kopiert. */
+const OWN = 'data-beetzeit';
+
 /** Diese Zeichenfolgen würden das Skript mitten im Programm beenden. */
 function inlineScript(code: string): string {
-  return `<script type="module">${code.replaceAll('</script', '<\\/script').replaceAll('<!--', '<\\!--')}</script>`;
+  return `<script type="module" ${OWN}>${code.replaceAll('</script', '<\\/script').replaceAll('<!--', '<\\!--')}</script>`;
 }
 
 function inlineAsset(path: string, source: string | Uint8Array): string {
-  if (path.endsWith('.css')) return `<style>${textOf(source)}</style>`;
+  if (path.endsWith('.css')) return `<style ${OWN}>${textOf(source)}</style>`;
   if (path.endsWith('.svg')) {
-    return `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(textOf(source))}" />`;
+    return `<link ${OWN} rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(textOf(source))}" />`;
   }
   throw new Error(`Für ${path} ist nicht festgelegt, wie es in die Seite kommt.`);
 }

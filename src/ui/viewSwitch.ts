@@ -1,4 +1,4 @@
-import { button, h } from './dom';
+import { button, h, withFocusKey } from './dom';
 
 /** Ganzer Garten, Beet und Boden in 3D oder der einfache Plan von oben. */
 export type View = 'site' | 'garden' | 'soil' | 'plan';
@@ -16,7 +16,7 @@ interface ViewSwitch {
   update(view: View, is3DAvailable: boolean, gardenLabel: string): void;
 }
 
-export function createViewSwitch(onChange: (view: View) => void): ViewSwitch {
+export function createViewSwitch(onChange: (view: View) => void, onOpenToday: () => void): ViewSwitch {
   const buttons = VIEWS.map(({ id, label }) => ({
     id,
     element: button(label, 'view-button', () => {
@@ -27,6 +27,7 @@ export function createViewSwitch(onChange: (view: View) => void): ViewSwitch {
     element: h(
       'div',
       { class: 'view-switch', attributes: { role: 'group', 'aria-label': 'Ansicht' } },
+      withFocusKey(button('Heute', 'view-button', onOpenToday), 'today'),
       ...buttons.map(({ element }) => element),
     ),
     update(view, is3DAvailable, gardenLabel) {

@@ -1,47 +1,38 @@
+import { notesOf } from '../domain/gardenNotes';
 import { ownPlantsOf } from '../domain/ownPlants';
 import { seedPacketsOf } from '../domain/seeds';
-import { openGardenDialog } from '../ui/dialogs/gardenDialog';
+import { openGardenDialog, type GardenDialogOptions } from '../ui/dialogs/gardenDialog';
 import type { BackingUp } from './backingUp';
 import type { BedManaging } from './bedManaging';
-import { EXAMPLE_GARDEN } from './exampleGarden';
+import { EXAMPLE_GARDEN, showsOnlyExample } from './exampleGarden';
 import type { GardenEditor } from './gardenEditor';
 import { saveShowsLife } from './lifeSetting';
 import type { OwnPlanting } from './ownPlanting';
+import { receivedGift } from './receivedGift';
 import type { Store } from './state';
 
-interface GardenMenuFlows {
+export interface GardenMenuFlows {
   readonly beds: BedManaging;
   readonly ownPlants: OwnPlanting;
   readonly backups: BackingUp;
   readonly arrangeGarden: () => void;
   readonly openSeeds: () => void;
+  readonly openNotes: () => Promise<void>;
+  readonly give: () => void;
+  readonly unwrapAgain: () => void;
 }
 
 /** „Mein Garten“: zeigt die Übersicht und startet, was darin gewählt wird. */
-export function createGardenMenu(
-  store: Store,
-  editor: GardenEditor,
-  { beds, ownPlants, backups, arrangeGarden, openSeeds }: GardenMenuFlows,
-): () => void {
+export function createGardenMenu(store: Store, editor: GardenEditor, flows: GardenMenuFlows): () => void {
+  const { beds, ownPlants, backups } = flows;
   const open = async (): Promise<void> => {
-    const { garden, showsLife } = store.state;
-    const result = await openGardenDialog({
-      beds: garden.beds,
-      ownPlants: ownPlantsOf(garden),
-      seedPacketCount: seedPacketsOf(garden).length,
-      isExample: garden === EXAMPLE_GARDEN,
-      showsLife,
-      onShowLife: (isShown) => {
-        store.update({ showsLife: isShown });
-        saveShowsLife(isShown);
-      },
-    });
+    const result = await openGardenDialog(optionsFor(store));
     switch (result?.kind) {
       case 'newBed':
         beds.create();
         return;
       case 'arrange':
-        arrangeGarden();
+        flows.arrangeGarden();
         return;
       case 'editBed':
         beds.edit(result.bed);
@@ -56,7 +47,16 @@ export function createGardenMenu(
         ownPlants.edit(result.own);
         return;
       case 'seeds':
-        openSeeds();
+        flows.openSeeds();
+        return;
+      case 'notes':
+        await flows.openNotes();
+        return;
+      case 'give':
+        flows.give();
+        return;
+      case 'unwrap':
+        flows.unwrapAgain();
         return;
       case 'showExample':
         editor.addExample();
@@ -72,4 +72,22 @@ export function createGardenMenu(
     }
   };
   return () => void open();
+}
+
+function optionsFor(store: Store): GardenDialogOptions {
+  const { garden, showsLife } = store.state;
+  return {
+    beds: garden.beds,
+    ownPlants: ownPlantsOf(garden),
+    seedPacketCount: seedPacketsOf(garden).length,
+    notes: notesOf(garden),
+    hasOwnBed: !showsOnlyExample(garden),
+    giver: receivedGift()?.from,
+    isExample: garden === EXAMPLE_GARDEN,
+    showsLife,
+    onShowLife: (isShown) => {
+      store.update({ showsLife: isShown });
+      saveShowsLife(isShown);
+    },
+  };
 }

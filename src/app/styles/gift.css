@@ -1,0 +1,93 @@
+/* Auspacken: eine Samentüte mit gezacktem Rand, mehr steht nicht auf dem Bildschirm. */
+
+.gift-card {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 24px 16px;
+  overflow-y: auto;
+  border: 0;
+  background: radial-gradient(
+    circle at 30% 20%,
+    color-mix(in oklab, var(--season) 20%, #fff),
+    color-mix(in oklab, var(--season) 70%, #fff)
+  );
+  color: var(--ink);
+}
+
+.gift-card[open] {
+  display: grid;
+}
+
+.packet {
+  --tooth: 14px;
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  width: min(440px, 100%);
+  min-height: min(560px, 90svh);
+  margin: auto;
+  padding: 64px 28px 36px;
+  align-content: center;
+  background:
+    linear-gradient(var(--leaf), var(--leaf)) top / 100% 46px no-repeat,
+    #fffdf4;
+  /* Nur der obere Rand ist gezackt, wie bei einer aufgerissenen Tüte. */
+  mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 8px repeat-x,
+    linear-gradient(#000, #000) 0 8px / 100% calc(100% - 8px) no-repeat;
+  text-align: center;
+}
+
+.packet-kicker {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.packet h2 {
+  font: 700 clamp(2.6rem, 1.8rem + 4vw, 4rem) / 1 var(--display);
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.packet-words {
+  font-size: 1.2rem;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.packet-from {
+  font: 700 1.3rem/1.2 var(--display);
+}
+
+.packet .primary-button {
+  min-height: 56px;
+  margin-top: 8px;
+  padding: 0 34px;
+  font-size: 1.15rem;
+}
+
+.note-author {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-soft);
+  font-size: 0.9em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .packet {
+    animation: packet-arrive 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+  }
+}
+
+@keyframes packet-arrive {
+  from {
+    opacity: 0;
+    rotate: -5deg;
+    translate: 0 50px;
+  }
+}

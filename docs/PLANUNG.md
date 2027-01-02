@@ -1,6 +1,6 @@
 # Planung bis zur Veröffentlichung
 
-Stand: 26. Dezember 2026. Diese Liste ist die Arbeitsgrundlage für alle, die an Beetzeit weiterbauen, auch für Claude in
+Stand: 2. Januar 2027. Diese Liste ist die Arbeitsgrundlage für alle, die an Beetzeit weiterbauen, auch für Claude in
 der Cloud. Wer einen Punkt fertigstellt, hakt ihn hier im selben Commit ab.
 
 ## Ziel
@@ -114,6 +114,48 @@ So kommt eine neue Version heraus. **Nur, wenn der Eigentümer es ausdrücklich 
    setzen: Dann tauscht GitHub das ZIP darin aus. Eine veröffentlichte Version bleibt immer, wie sie ist.
 2. Das ZIP aus dem Entwurf herunterladen und einmal starten.
 3. Den Entwurf veröffentlichen. Der Link im README führt immer zur neuesten veröffentlichten Version.
+
+### 11. Gänsehaut und Gartenalltag
+
+Aus der Frage, was Leute vom Film, vom Licht, aus der Gestaltung und aus dem Garten hier anders machen würden.
+
+- [x] Der große Auftritt: Nach dem ersten Plan wächst das eigene Beet einmal durchs Jahr, mit Kamerafahrt, Abendlicht und
+      einem Satz zu jedem Abschnitt. Danach steht da, womit es wann losgeht
+- [ ] Den Film auf einem echten Rechner mit Grafikkarte und auf einem echten Handy ansehen. Geprüft ist er bisher nur Bild
+      für Bild, ohne Grafikkarte. Wird es zu langsam, sinkt die Auflösung. Ob das auf echten Geräten reicht, ist offen
+- [x] Kürzerer Weg dorthin: erst fragen, was man gern isst, dann nach der Größe, alles andere ist eingeklappt. Passt
+      alles hinein, läuft gleich der Film
+- [x] Ansicht „Heute“ für draußen: wenige Aufgaben, große Schrift, dazu Gießen, Frost und Notiz
+- [ ] „Heute“ draußen in der Sonne auf einem echten Handy ausprobieren. Geprüft ist sie nur bei 375 px im Testbrowser
+- [ ] Festhalten, was wirklich geschah, etwa später gesät oder von Schnecken gefressen. Der Plan rückt nach. Daraus
+      entsteht am Ende ein Jahresrückblick
+- [ ] Ton auf Wunsch, und der Film als Datei zum Verschicken
+
+### 12. Weitergegeben wie Saatgut
+
+Das unvernünftige Ziel: **Jeder Mensch mit einer Handvoll Erde erntet etwas daraus, und Beetzeit wird dafür weitergegeben
+wie Saatgut.** Keine Plattform, kein Konto, sondern eine Datei, die von Hand zu Hand geht und in vielen Jahren noch
+aufgeht. Dazu gehören auch die, an die bisher niemand gedacht hat.
+
+- [x] Garten zum Verschenken: Programm und Garten in einer Datei, mit Karte zum Auspacken und Film
+- [x] Die Großmutter: festhalten, was man dem Garten nicht ansieht. Es geht beim Verschenken mit, samt Namen
+- [ ] Ein Geschenk auf fremden Rechnern und auf dem Handy öffnen, auch als Anhang einer Mail
+- [x] Wer scheitert: eine eingegangene Pflanze eintragen und gleich sehen, was an der Stelle noch wächst
+- [ ] Wer verreist: vor dem Urlaub wissen, was vorher zu tun ist, und ein Zettel für die Nachbarn
+- [x] Wer schlecht sieht oder nicht gern liest: Anleitungen und „Heute“ vorlesen lassen, ohne Internet
+- [ ] Das Vorlesen mit echten Stimmen anhören, unter Windows, auf dem Mac und auf dem Handy
+- [ ] Wer wenig Deutsch kann: erst mehr Bilder in den Anleitungen, dann weitere Sprachen
+- [x] Der Koch: Was ist reif, was lässt sich daraus machen, und wohin mit zu viel davon? Aufheben nur mit Quelle
+- [ ] Das Kind: eine eigene Pflanze mit Namen, die man besucht
+- [ ] Andere Klimazonen. Bisher stimmen die Termine nur für Deutschland
+
+Aus der Sicht der Gestaltung:
+
+- [x] Der Film schneidet das Stück Garten nicht mehr ab
+- [ ] Beim ersten Öffnen steht das Beet allein da, mit einem einzigen Knopf
+- [ ] Die Seitenleiste sagt eine Sache nach der anderen
+- [ ] Die Striche im Jahresregler sagen, wofür sie stehen
+- [ ] Der Plan zeigt die Pflanzen von oben statt Kästen mit Namen
 
 ## Schon erledigt
 

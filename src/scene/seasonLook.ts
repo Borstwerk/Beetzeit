@@ -1,5 +1,5 @@
 import { Color, MathUtils, Vector3 } from 'three';
-import { sunPosition } from '../domain/sun';
+import { halfDayHours, sunPosition } from '../domain/sun';
 import type { DayOfYear } from '../domain/types';
 
 /** So tief steht die Sonne in Grad, wenn sie beim Untergehen schwächer wird. */
@@ -47,6 +47,30 @@ export function seasonLook(day: DayOfYear, hour: number, latitude: number): Seas
       Math.sin(altitude),
       -Math.cos(azimuth) * Math.cos(altitude),
     ),
+  };
+}
+
+/** Die Sonne steht im Film seitlich und wandert vom Nachmittag zum Abend, als Anteil der Zeit bis zum Untergang. */
+const FILM_SUN = { from: 0.34, to: 0.68 } as const;
+const EVENING = new Color('#ffb066');
+/** Stunden vom Mittag bis zum Sonnenuntergang. Darunter ist es im Film kühler Winter, darüber warmer Sommer. */
+const SHORT_DAY = 4.5;
+const LONG_DAY = 7;
+
+/**
+ * Licht im Film. Die Uhrzeit richtet sich nach der Tageslänge, sonst ginge im Winter die Sonne unter. Im Sommer ist die
+ * Sonne kräftiger und wärmer als sonst und der Himmel dunkler: So zeichnen die Schatten die Blätter nach.
+ */
+export function filmLook(day: DayOfYear, progress: number, latitude: number): SeasonLook {
+  const halfDay = halfDayHours(day, latitude);
+  const share = MathUtils.lerp(FILM_SUN.from, FILM_SUN.to, progress);
+  const look = seasonLook(day, 12 + share * halfDay, latitude);
+  const summer = MathUtils.smoothstep(halfDay, SHORT_DAY, LONG_DAY);
+  return {
+    ...look,
+    sunColor: look.sunColor.lerp(EVENING, summer * progress * 0.8),
+    sunIntensity: MathUtils.lerp(look.sunIntensity, 4.8, summer),
+    skyIntensity: MathUtils.lerp(look.skyIntensity, 1.9, summer),
   };
 }
 

@@ -1,9 +1,9 @@
 import type { BedGroup } from '../../domain/bedGroup';
-import { missedTasks, type Situation } from '../../domain/catchUp';
+import { missedTasks, woodyCatchUp, type Situation } from '../../domain/catchUp';
 import { bedIdsOf, type Chore, type GardenChore } from '../../domain/chores';
 import { tasksFrom, type SeasonEvent } from '../../domain/season';
 import type { GardenDay } from '../../domain/types';
-import { catchUpNote, woodyCatchUp, type CatchUpNote } from '../catchUpText';
+import { catchUpNote, type CatchUpNote } from '../catchUpText';
 import { button, h, withFocusKey } from '../dom';
 import { placeText } from '../wording';
 import { agenda } from './agenda';

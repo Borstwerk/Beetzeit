@@ -2,24 +2,26 @@ import { bedsShownWith } from '../domain/bedGroup';
 import { plantById } from '../domain/catalog';
 import { yearOf } from '../domain/calendar';
 import { standsIn } from '../domain/season';
-import type { Plant, Planting } from '../domain/types';
+import type { Bed, Plant, Planting } from '../domain/types';
 import { wateringPlan } from '../domain/watering';
 import { openHelpDialog } from '../ui/dialogs/helpDialog';
 import { openWateringDialog } from '../ui/dialogs/wateringDialog';
-import { currentBed, type Store } from './state';
+import { currentBed, shownDay, type Store } from './state';
 
 interface Helping {
   /** Einer Pflanze geht es nicht gut. Ohne Angabe geht es um alles, was im Bild wächst. */
   readonly findCause: (planting?: Planting) => void;
-  readonly explainWatering: () => void;
+  /** Ohne Angabe für das gewählte Beet. */
+  readonly explainWatering: (bed?: Bed) => void;
 }
 
 export function createHelping(store: Store): Helping {
   const grownPlants = (): Plant[] => {
-    const { garden, day } = store.state;
-    const shown = new Set(bedsShownWith(garden, currentBed(store.state)).map(({ id }) => id));
+    const { garden, isTodayOpen } = store.state;
+    const beds = isTodayOpen ? garden.beds : bedsShownWith(garden, currentBed(store.state));
+    const shown = new Set(beds.map(({ id }) => id));
     const grown = garden.plantings.filter(
-      (planting) => shown.has(planting.bedId) && standsIn(planting, yearOf(day)),
+      (planting) => shown.has(planting.bedId) && standsIn(planting, yearOf(shownDay(store.state))),
     );
     return [...new Set(grown.map(({ plantId }) => plantId))].map(plantById);
   };
@@ -31,11 +33,9 @@ export function createHelping(store: Store): Helping {
         grown: grownPlants(),
       });
     },
-    explainWatering: () => {
+    explainWatering: (bed = currentBed(store.state)) => {
       store.update({ isPlaying: false });
-      const { garden, day } = store.state;
-      const bed = currentBed(store.state);
-      void openWateringDialog(bed, wateringPlan(bed, garden.plantings, Math.round(day)));
+      void openWateringDialog(bed, wateringPlan(bed, store.state.garden.plantings, shownDay(store.state)));
     },
   };
 }

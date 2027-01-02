@@ -1,0 +1,174 @@
+/* Der Film über das Jahr: Alles tritt zurück, nur Beet, Datum und ein Satz bleiben. */
+
+.film {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+
+.film::backdrop {
+  background: none;
+}
+
+:is(.masthead, .timeline, .panel, .view-switch, .toast) {
+  transition: opacity 0.7s;
+}
+
+body:has(> .film) {
+  --film-text: min(190px, 36svh);
+  overflow: hidden;
+
+  & :is(.masthead, .timeline, .panel, .view-switch, .toast) {
+    visibility: hidden;
+    opacity: 0;
+    /* Erst ausblenden, dann verbergen. Danach ist alles sofort wieder bedienbar. */
+    transition:
+      opacity 0.7s,
+      visibility 0s 0.7s;
+  }
+
+  & .stage {
+    position: fixed;
+    z-index: 1;
+    inset: 0;
+  }
+
+  /* Die Farbe der Jahreszeit bleibt. Dazu kommt das Abendlicht von links, wo im Bild die Sonne steht. */
+  & .canvas-host {
+    padding: 84px 8px var(--film-text);
+    background:
+      radial-gradient(
+        circle at 4% 30%,
+        color-mix(in oklab, var(--season) 12%, #fff6dc),
+        color-mix(in oklab, color-mix(in oklab, var(--season) 40%, #ffd28a) 45%, transparent) 38%,
+        transparent 78%
+      ),
+      linear-gradient(
+        color-mix(in oklab, var(--season) 36%, #fff),
+        color-mix(in oklab, var(--season) 58%, #fff)
+      );
+  }
+}
+
+/* Die Schlusskarte ist höher als ein Satz. Das Beet rückt dafür nach oben. */
+body:has(> .film .film-closing) {
+  --film-text: min(390px, 55svh);
+}
+
+.film-skip {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+}
+
+.film-text {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: var(--film-text);
+  padding: 12px 16px 60px;
+  text-align: center;
+}
+
+.film-caption {
+  display: grid;
+  gap: 2px;
+  padding: 12px 26px 15px;
+  border-radius: 22px;
+  /* Dahinter liegt mal heller Himmel, mal dunkle Erde. */
+  background: rgb(255 255 255 / 0.88);
+  animation: film-rise 0.9s both;
+}
+
+.film-kicker {
+  font-weight: 600;
+}
+
+.film-line {
+  font: 700 clamp(1.35rem, 1rem + 1.5vw, 2.2rem) / 1.12 var(--display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.film-closing {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  width: min(600px, 100%);
+  padding: 22px 24px;
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  line-height: 1.5;
+  animation: film-rise 0.9s both;
+}
+
+.film-closing h2 {
+  font: 700 clamp(1.8rem, 1.2rem + 2vw, 2.5rem) / 1.1 var(--display);
+  letter-spacing: -0.03em;
+}
+
+.film-closing h2:focus {
+  outline: none;
+}
+
+.film-closing .button-row {
+  justify-content: center;
+}
+
+@keyframes film-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+@media (min-width: 900px) {
+  body:has(> .film) {
+    --film-text: min(210px, 36svh);
+  }
+
+  body:has(> .film .film-closing) {
+    --film-text: min(300px, 50svh);
+  }
+
+  .film-skip {
+    right: 32px;
+    bottom: 32px;
+  }
+
+  .film-text {
+    padding-bottom: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Beim Verlassen rückt das Beet sanft an seinen Platz neben den Bedienfeldern. */
+  .canvas-host {
+    transition: padding 0.9s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.masthead, .timeline, .panel, .view-switch, .toast),
+  body:has(> .film) :is(.masthead, .timeline, .panel, .view-switch, .toast) {
+    transition: none;
+  }
+
+  .film-caption,
+  .film-closing {
+    animation: none;
+  }
+}

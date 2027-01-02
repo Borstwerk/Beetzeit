@@ -4,6 +4,12 @@ const BUILT_PAGE = new URL('../../dist/Beetzeit.html', import.meta.url).href;
 /** Jeder Lauf sieht denselben Tag, und im April steht schon etwas im Beet. */
 const TODAY = new Date('2027-04-15T10:00:00');
 
+/**
+ * So meldet WebKit, dass es eine neue Größe erst im nächsten Bild weitergibt, etwa beim Öffnen eines Geschenks. Darauf
+ * warten `gardenScene.ts` und `planPanning.ts` ohnehin, es geht also nichts verloren.
+ */
+const DELAYED_MEASUREMENT = 'ResizeObserver loop completed with undelivered notifications.';
+
 interface Box {
   readonly x: number;
   readonly y: number;
@@ -25,9 +31,12 @@ export const test = base.extend<{ garden: GardenPage }>({
 
 function watchForProblems(page: Page): readonly string[] {
   const problems: string[] = [];
-  page.on('pageerror', (error) => problems.push(error.message));
+  const report = (text: string): number => problems.push(`${text} (${fileOf(page.url())})`);
+  page.on('pageerror', ({ message }) => {
+    if (message !== DELAYED_MEASUREMENT) report(message);
+  });
   page.on('console', (message) => {
-    if (message.type() === 'error') problems.push(message.text());
+    if (message.type() === 'error') report(message.text());
   });
   // Nachgestellte Antworten zählen nicht: Sie sind im Test ausdrücklich erlaubt.
   void page.route(/^https?:/, (route) => {
@@ -35,6 +44,11 @@ function watchForProblems(page: Page): readonly string[] {
     return route.abort();
   });
   return problems;
+}
+
+/** Manche Tests öffnen mehrere Dateien. */
+function fileOf(address: string): string {
+  return address.split('/').pop() ?? address;
 }
 
 /** Was Nutzer auf der Seite tun, in ihren Worten statt in Selektoren. */
@@ -74,11 +88,29 @@ export class GardenPage {
   }
 
   async createBed(name: string): Promise<void> {
-    await this.press('Eigenes Beet anlegen');
+    await this.startEmptyBed();
+    await this.openMoreFields();
     await this.dialog.getByLabel('Name').fill(name);
     await this.pressInDialog('Anlegen');
     // Das Fenster ist einen Moment früher zu, als das Beet angelegt und gespeichert ist.
     await expect(this.page.locator('option', { hasText: name })).toBeAttached();
+  }
+
+  /** Öffnet das neue Beet und lässt die Lieblinge aus, dann bleibt es leer. */
+  async startEmptyBed(): Promise<void> {
+    await this.press('Eigenes Beet anlegen');
+    await this.pressInDialog('Lieber selbst pflanzen');
+  }
+
+  async openMoreFields(): Promise<void> {
+    await this.touch(this.dialog.getByText('Mehr angeben, wenn du magst'));
+  }
+
+  /** Übernimmt einen vorgeschlagenen Plan und überspringt den Film, der dann läuft. */
+  async acceptPlan(): Promise<void> {
+    await this.pressInDialog('So anlegen');
+    await this.pressInDialog('Überspringen');
+    await this.pressInDialog('Zu meinem Beet');
   }
 
   /** Feld im Plan, gezählt ab 1 wie in seiner Beschriftung. */

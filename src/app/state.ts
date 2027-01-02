@@ -1,8 +1,16 @@
 import type { Region } from '../domain/region';
 import type { SeasonReport } from '../domain/seasonReports';
-import type { Area, Bed, Garden, GardenDay } from '../domain/types';
+import type { Area, Bed, Garden, GardenDay, Planting } from '../domain/types';
 import type { WeatherReport } from '../domain/weather';
 import type { View } from '../ui/viewSwitch';
+import { today } from './clock';
+
+interface FilmProgress {
+  /** 0 am Anfang, 1 am Ende. */
+  readonly progress: number;
+  /** Die Pflanzung, mit der er beginnt. */
+  readonly opening: Planting;
+}
 
 export interface AppState {
   readonly garden: Garden;
@@ -24,6 +32,10 @@ export interface AppState {
   /** Der nächste Tipp ins Beet versetzt die gewählte Pflanzung. */
   readonly isMoving: boolean;
   readonly isPlaying: boolean;
+  /** Die Ansicht „Heute“ liegt über allem anderen. */
+  readonly isTodayOpen: boolean;
+  /** Läuft gerade der Film über das Jahr, dann hier, wie weit er ist. */
+  readonly film: FilmProgress | undefined;
   /** Falsch, wenn der Browser kein WebGL kann. Dann bleibt nur der Plan. */
   readonly is3DAvailable: boolean;
   /** Uhrzeit für Licht und Schatten im ganzen Garten, nach dem Sonnenstand. */
@@ -66,4 +78,9 @@ export function currentBed({ garden, bedId }: Pick<AppState, 'garden' | 'bedId'>
   const bed = garden.beds.find((candidate) => candidate.id === bedId) ?? garden.beds[0];
   if (!bed) throw new Error('Ein Garten hat immer mindestens ein Beet.');
   return bed;
+}
+
+/** „Heute“ gilt immer für den wirklichen Tag, alles andere für den gezeigten. */
+export function shownDay({ isTodayOpen, day }: Pick<AppState, 'isTodayOpen' | 'day'>): GardenDay {
+  return isTodayOpen ? today() : Math.round(day);
 }

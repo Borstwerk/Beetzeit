@@ -73,6 +73,12 @@ export function wateringTexts(
   };
 }
 
+/** Ob heute Wasser nötig ist, in zwei Sätzen: nachfühlen und wie oft. */
+export function wateringAdvice(season: WateringSeason, { kind, cover }: Pick<Bed, 'kind' | 'cover'>): string {
+  const rhythm = rhythmFor(kind, cover)[season];
+  return season === 'winter' ? rhythm : `${CHECK[kind === 'pot' ? 'pot' : 'bed']} ${rhythm}`;
+}
+
 function rhythmFor(kind: Bed['kind'], cover: Bed['cover']): Rhythm {
   if (kind === 'pot') return POT_RHYTHM;
   return cover === 'greenhouse' ? GREENHOUSE_RHYTHM : BED_RHYTHM;

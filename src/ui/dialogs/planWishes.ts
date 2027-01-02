@@ -2,8 +2,18 @@ import { formatMonths } from '../../domain/calendar';
 import { IDEA_GROUPS, type BedIdea } from '../../domain/catalog/bedIdeas';
 import { HARVEST_SEASONS, type HarvestSeasonId } from '../../domain/harvestSeasons';
 import type { Plant } from '../../domain/types';
-import { button, h, nextPaint } from '../dom';
-import { checkbox, closeButton, dialogActions, field, selectOf, submitButton } from './formParts';
+import { button, h } from '../dom';
+import {
+  checkbox,
+  closeButton,
+  dialogActions,
+  dialogForm,
+  field,
+  moreFields,
+  planPatiently,
+  selectOf,
+  submitButton,
+} from './formParts';
 import { chipGroups, chipSearch, plantChip } from './plantChips';
 
 export interface PlanWishes {
@@ -13,19 +23,48 @@ export interface PlanWishes {
   readonly season?: HarvestSeasonId | undefined;
 }
 
-interface WishStepOptions {
+export const NO_WISHES: PlanWishes = { plantIds: [], fillGaps: true };
+
+interface WishFieldsOptions {
   /** Alles, was zur Wahl steht. */
   readonly plants: readonly Plant[];
   readonly wishes: PlanWishes;
   /** Wird die Pflanze in diesem Beet und Jahr zu dieser Zeit reif? */
   readonly ripensIn: (plant: Plant, season: HarvestSeasonId) => boolean;
+  /** Erntezeit und Lücken sind eingeklappt: Wer sein erstes Beet anlegt, muss dazu nichts sagen. */
+  readonly isShort?: boolean;
+  readonly onChange: (wishes: PlanWishes) => void;
+}
+
+interface WishFields {
+  readonly elements: readonly HTMLElement[];
+  readonly chosen: () => PlanWishes;
+}
+
+interface WishStepOptions extends Omit<WishFieldsOptions, 'isShort' | 'onChange'> {
   readonly onCancel: () => void;
   readonly onDone: (wishes: PlanWishes) => void;
 }
 
 /** Fragt, was wachsen und wann geerntet werden soll. */
-export function wishStep({ plants, wishes, ripensIn, onCancel, onDone }: WishStepOptions): HTMLElement[] {
+export function wishStep({ onCancel, onDone, ...options }: WishStepOptions): HTMLElement[] {
   const submit = submitButton('Plan vorschlagen');
+  const fields = wishFields({
+    ...options,
+    onChange: ({ plantIds, fillGaps }) => {
+      submit.disabled = plantIds.length === 0 && !fillGaps;
+    },
+  });
+  const planNow = (): void => {
+    void planPatiently(submit, () => {
+      onDone(fields.chosen());
+    });
+  };
+  return [dialogForm(planNow, ...fields.elements, dialogActions(closeButton('Abbrechen', onCancel), submit))];
+}
+
+/** Ideen, Erntezeit und alle Pflanzen zum Antippen. */
+export function wishFields({ plants, wishes, ripensIn, isShort, onChange }: WishFieldsOptions): WishFields {
   const status = h('p', { class: 'quiet', attributes: { role: 'status' } });
   const chips = plants.map((plant) => plantChip(plant, wishes.plantIds.includes(plant.id)));
   const groups = chipGroups(chips);
@@ -40,10 +79,10 @@ export function wishStep({ plants, wishes, ripensIn, onCancel, onDone }: WishSte
     season: season.chosen(),
   });
   const showChoice = (): void => {
-    const { plantIds, fillGaps } = chosen();
-    submit.disabled = plantIds.length === 0 && !fillGaps;
+    const { plantIds } = chosen();
     const names = chips.filter(({ plant }) => plantIds.includes(plant.id)).map(({ plant }) => plant.name);
     status.textContent = names.join(', ') || 'Noch nichts gewählt.';
+    onChange(chosen());
   };
   const showSeason = (): void => {
     const wanted = season.chosen();
@@ -62,34 +101,25 @@ export function wishStep({ plants, wishes, ripensIn, onCancel, onDone }: WishSte
   season.select.addEventListener('change', showSeason);
   showSeason();
 
-  const form = h(
-    'form',
-    { class: 'form', attributes: { method: 'dialog' } },
-    h('p', {}, 'Was isst du gern? Beetzeit sucht für alles den passenden Platz und die richtige Zeit.'),
-    ideas,
-    field('Wann möchtest du ernten?', season.select, season.hint),
-    search.element,
-    h('div', { class: 'chip-groups' }, ...groups),
-    status,
-    h('label', { class: 'check' }, gaps, 'Lücken mit Salat, Spinat und Pflanzen für den Boden füllen'),
-    dialogActions(closeButton('Abbrechen', onCancel), submit),
+  const seasonField = field('Wann möchtest du ernten?', season.select, season.hint);
+  const gapsField = h(
+    'label',
+    { class: 'check' },
+    gaps,
+    'Lücken mit Salat, Spinat und Pflanzen für den Boden füllen',
   );
-  onPatientSubmit(form, submit, () => {
-    onDone(chosen());
-  });
-  return [form];
-}
-
-/** Große Beete brauchen auf langsamen Rechnern einige Sekunden, und so lange steht die Seite still. */
-function onPatientSubmit(form: HTMLFormElement, submit: HTMLButtonElement, onSubmit: () => void): void {
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    submit.disabled = true;
-    submit.textContent = 'Beetzeit plant …';
-    void nextPaint().then(() => {
-      if (form.isConnected) onSubmit();
-    });
-  });
+  return {
+    elements: [
+      h('p', {}, 'Was isst du gern? Beetzeit sucht für alles den passenden Platz und die richtige Zeit.'),
+      ideas,
+      ...(isShort ? [] : [seasonField]),
+      search.element,
+      h('div', { class: 'chip-groups' }, ...groups),
+      status,
+      isShort ? moreFields('Erntezeit und Lücken', seasonField, gapsField) : gapsField,
+    ],
+    chosen,
+  };
 }
 
 interface SeasonSelect {

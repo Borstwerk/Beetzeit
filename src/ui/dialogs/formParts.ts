@@ -1,4 +1,4 @@
-import { button, h } from '../dom';
+import { button, h, nextPaint } from '../dom';
 
 type Child = Parameters<typeof h>[2];
 
@@ -31,6 +31,16 @@ export function dialogForm(onSubmit: () => void, ...children: readonly Child[]):
 /** Bedienelement mit Beschriftung darüber und auf Wunsch einem Hinweis darunter. */
 export function field(label: string, control: HTMLElement, hint?: HTMLElement): HTMLLabelElement {
   return h('label', { class: 'field' }, label, control, hint);
+}
+
+/** Was die meisten nicht brauchen, steht zugeklappt darunter. */
+export function moreFields(summary: string, ...children: readonly Child[]): HTMLElement {
+  return h(
+    'details',
+    { class: 'more-fields' },
+    h('summary', {}, summary),
+    h('div', { class: 'form' }, ...children),
+  );
 }
 
 /** Hier steht, warum es so nicht geht. Vorlesehilfen sagen es sofort an. */
@@ -93,4 +103,30 @@ export function choices(
     h('legend', {}, legend),
     ...members.map(({ label, input }) => h('label', {}, input, label)),
   );
+}
+
+interface Steps {
+  readonly element: HTMLElement;
+  readonly show: (elements: readonly HTMLElement[]) => void;
+}
+
+/** Platz für Fragen, die nacheinander im selben Fenster kommen. */
+export function createSteps(): Steps {
+  const element = h('div', { class: 'plan-step', attributes: { tabindex: '-1' } });
+  return {
+    element,
+    show: (elements) => {
+      element.replaceChildren(...elements);
+      element.focus({ preventScroll: true });
+      element.closest('dialog')?.scrollTo(0, 0);
+    },
+  };
+}
+
+/** Große Beete brauchen auf langsamen Rechnern einige Sekunden, und so lange steht die Seite still. */
+export async function planPatiently(submit: HTMLButtonElement, plan: () => void): Promise<void> {
+  submit.disabled = true;
+  submit.textContent = 'Beetzeit plant …';
+  await nextPaint();
+  if (submit.isConnected) plan();
 }

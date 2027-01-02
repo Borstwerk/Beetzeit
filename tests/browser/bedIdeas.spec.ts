@@ -8,7 +8,7 @@ test('eine Idee füllt das Beet, und das Beet lässt sich kopieren', async ({ ga
   await garden.dialog.getByRole('button', { name: /Naschbeet/ }).click();
   await expect(garden.dialog.getByRole('status')).toContainText('Erdbeere');
   await garden.pressInDialog('Plan vorschlagen');
-  await garden.pressInDialog('So anlegen');
+  await garden.acceptPlan();
   await garden.press('Plan');
   const planted = await garden.tiles.count();
   expect(planted).toBeGreaterThan(0);
@@ -29,7 +29,7 @@ test('ein Beet lässt sich nach der Erntezeit füllen', async ({ garden }) => {
   await expect(garden.dialog.getByRole('checkbox', { name: 'Radieschen' })).toBeHidden();
   await garden.pressInDialog('Plan vorschlagen');
   await expect(garden.dialog.getByText(/Ernte etwa ab .* November/).first()).toBeVisible();
-  await garden.pressInDialog('So anlegen');
+  await garden.acceptPlan();
   await garden.press('Plan');
   expect(await garden.tiles.count()).toBeGreaterThan(0);
 });
@@ -44,7 +44,7 @@ test('ein geplantes Beet lässt sich neu planen, und Abbrechen ändert nichts', 
   await garden.createBed('Testbeet');
   await garden.press('Plan vorschlagen lassen');
   await planWith(/Sommerbeet/);
-  await garden.pressInDialog('So anlegen');
+  await garden.acceptPlan();
   await garden.press('Plan');
   const planted = await garden.tiles.count();
 
@@ -53,6 +53,7 @@ test('ein geplantes Beet lässt sich neu planen, und Abbrechen ändert nichts', 
   await expect(garden.tiles).toHaveCount(planted);
   await garden.press('Beet neu planen');
   await planWith(/Winterbeet/);
+  // Beim Umplanen läuft kein Film.
   await garden.pressInDialog('So anlegen');
   await garden.press('Plan');
   await expect(tomatoes).toHaveCount(0);

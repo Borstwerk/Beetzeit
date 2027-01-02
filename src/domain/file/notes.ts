@@ -1,7 +1,17 @@
 import { toIsoDate } from '../calendar';
-import type { Bed, Harvest, JournalEntry, OwnTask, Repeat, SeedPacket } from '../types';
+import type { Bed, GardenNote, Harvest, JournalEntry, OwnTask, Repeat, SeedPacket } from '../types';
 import { LAST_YEAR } from './doneMarks';
-import { asCount, asDay, asList, asOneOf, asRecord, asText, damaged, optional } from './fields';
+import {
+  MAX_NAME_LENGTH,
+  asCount,
+  asDay,
+  asList,
+  asOneOf,
+  asRecord,
+  asText,
+  damaged,
+  optional,
+} from './fields';
 import { asPlantId } from './plants';
 
 const REPEATS: readonly Repeat[] = ['weekly', 'everyTwoWeeks', 'monthly', 'yearly'];
@@ -70,6 +80,17 @@ export function readSeedPacket(entry: unknown, knownPlants: ReadonlySet<string>)
     plantId: asPlantId(plantId, knownPlants),
     year: asCount(year, LAST_YEAR),
     ...optional('plants', plants, (value) => asCount(value, MAX_SEED_PLANTS)),
+  };
+}
+
+export function readGardenNote(entry: unknown, beds: ReadonlyMap<string, Bed>): GardenNote {
+  const { id, text, bedId, by } = asRecord(entry);
+  requireKnownBed(bedId, beds);
+  return {
+    id: asText(id),
+    text: asText(text).slice(0, MAX_TEXT_LENGTH),
+    ...optional('bedId', bedId, asText),
+    ...optional('by', by, (value) => asText(value).slice(0, MAX_NAME_LENGTH)),
   };
 }
 

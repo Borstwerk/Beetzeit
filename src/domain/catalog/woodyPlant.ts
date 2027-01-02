@@ -18,6 +18,8 @@ export interface WoodyPlant {
   readonly blossom?: Span & { readonly color?: string };
   /** Was es zu ernten gibt, und wie es reif aussieht. */
   readonly fruits?: string;
+  /** Dieselbe Pflanze, wie sie auch im Beet wachsen kann. */
+  readonly bedPlant?: string;
   readonly fruitColor?: string;
   readonly partner?: PartnerNeed;
   readonly jobs: Readonly<Partial<Record<WoodyWork, YearlyJob>>>;

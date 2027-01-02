@@ -17,7 +17,7 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
 
 ### Planen ohne Vorwissen
 
-- **Fertiger Plan.** Tippe an, was du gern isst. Beetzeit sucht für alles Platz und Zeit, sät Schnelles in Sätzen nach
+- **Fertiger Plan.** Zwei Fragen genügen: Was isst du gern, und wie groß ist dein Beet? Beetzeit sucht für alles Platz und Zeit, sät Schnelles in Sätzen nach
   und füllt auf Wunsch die Lücken. Was nicht hineinpasst, wird mit Grund genannt.
 - **Vorschläge für jede freie Stelle.** Tippe ins Beet, und du siehst, was dort passt, gute Nachbarn zuerst.
 - **Ideen für ein ganzes Beet.** Naschbeet für Kinder, Pizzabeet, Teegarten oder Vorratskeller: aussuchen, fertig. Ein
@@ -47,14 +47,32 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
 
 ![Der ganze Garten mit Haus, Apfelbaum, Weg und Hecke](docs/bilder/garten.jpg)
 
+### Weitergeben wie Saatgut
+
+- **Dein Garten als Geschenk.** Beetzeit packt deinen Garten samt sich selbst in eine einzige Datei. Wer sie am Computer
+  öffnet, packt eine Samentüte mit dem eigenen Namen aus, sieht den Garten durchs Jahr wachsen und gärtnert weiter.
+  Tagebuch und Gegend gehen nur mit, wenn du es ankreuzt.
+- **Was man einem Garten nicht ansieht.** Wo Bauschutt liegt, von wem der Apfelbaum ist: Halte es fest. Beim Verschenken
+  geht es mit, und dein Name steht dabei, auch noch beim übernächsten Besitzer.
+
+![Ein verschenkter Garten wird ausgepackt](docs/bilder/geschenk.jpg)
+
 ### Wissen, was zu tun ist
 
+- **„Heute“ für draußen.** Was jetzt dran ist, in großer Schrift und für alle Beete zusammen. Zuoberst steht, was bald
+  nicht mehr geht. Dazu, ob du gießen musst und ob Frost droht. Abhaken klappt auch mit nassen Fingern.
+- **Vorlesen lassen.** „Heute“ und jede Anleitung liest dir Beetzeit vor, wenn du die Hände voll Erde hast oder nicht
+  gern liest. Ohne Internet, mit der Stimme deines Geräts.
 - **Anleitung zu jeder Aufgabe.** Schritt für Schritt und ohne Fachwörter. Stückzahl und Abstand stammen aus deinem
   Beet.
 - **Abhaken, was erledigt ist.** Bei Verpasstem steht, ob es noch geht, bis wann, oder ob es zu spät ist. Eigene
   Aufgaben wie „jeden Samstag gießen“ stehen in derselben Liste.
 - **Hilfe, wenn etwas nicht stimmt.** Gelbe Blätter, Löcher, weißer Belag? Du tippst an, was du siehst, und liest, woran
   es liegt und was jetzt hilft.
+- **Plan B.** Schnecken, Hitze oder Urlaub haben eine Pflanze geholt? Ein Tipp, und du siehst, was an der Stelle noch
+  wachsen kann.
+- **Was koche ich heute?** Beetzeit zeigt, was im ganzen Garten reif ist und was daraus wird. Zu viele Zucchini? Ein Tipp,
+  und du siehst, wie du sie lagerst, einfrierst oder trocknest, mit Quelle.
 - **Pflege und Gießen.** Beetzeit sagt, wann Beeren und Kräuter geschnitten, gedüngt oder vor Frost geschützt werden und
   wie viele Kannen Wasser dein Beet braucht.
 - **Dünger ohne Rätselraten.** Tomaten und Kohl haben großen Hunger, Salat kaum. Beetzeit sagt, was du wann gibst, und
@@ -64,17 +82,26 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
 - **Warnung vor Frost, wenn du willst.** Ab Werk ist sie aus, denn dafür fragt Beetzeit einen Wetterdienst im Internet.
   Was dabei hinausgeht, steht vor dem Einschalten da.
 
+![„Heute“ auf dem Handy: Aufgaben, Gießen und die Anleitung dazu](docs/bilder/heute.jpg)
+
+![„Was koche ich heute?“: was reif ist, ein Gericht daraus und wohin mit zu vielen Tomaten](docs/bilder/kueche.jpg)
+
 ![Anleitung: Stangenbohnen ernten](docs/bilder/anleitung.jpg)
 
 ### Das Jahr sehen
 
-- **Das Gartenjahr als Film.** Zieh den Regler durch das Jahr: Pflanzen keimen, wachsen, reifen und machen Platz für die
+- **Der große Auftritt.** Ist dein Plan fertig, tritt alles andere zurück, und du siehst dein eigenes Beet in einer
+  halben Minute durchs Jahr wachsen: vom ersten Grün ganz aus der Nähe bis zur vollen Ernte. Am Ende steht da, wann es
+  losgeht. Unter „Film ansehen“ läuft er so oft, wie du magst.
+- **Das Gartenjahr zum Ziehen.** Zieh den Regler durch das Jahr: Pflanzen keimen, wachsen, reifen und machen Platz für die
   nächsten. Im Frühling fliegen Bienen, im Herbst fällt das Laub, im Winter schneit es, im Beet und rund ums Haus.
 - **Das Bodengedächtnis.** Das Beet hebt sich an, darunter liegen die Vorjahre als Erdschichten. So wird sichtbar, warum
   Tomaten nicht dorthin sollten, wo vor zwei Jahren Kartoffeln standen.
 - **Die Naturuhr.** An der Küste kommt der Frühling später als am Rhein. Einmal den Ort wählen, dann passen die Termine
   zur Gegend. Grundlage sind Beobachtungen des Deutschen Wetterdienstes an rund 1.100 Orten.
 - **Tagebuch und Bilder.** Aufschreiben, was war, mit Fotos und Ernte. Dein Beet in 3D lässt sich als Bild speichern.
+
+![Der Film vom ersten Grün im März bis zum vollen Beet im Sommer](docs/bilder/film.jpg)
 
 ![Derselbe Garten im Mai, Juli, Oktober und Januar](docs/bilder/jahreszeiten.jpg)
 

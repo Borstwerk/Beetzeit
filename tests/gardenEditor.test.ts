@@ -28,6 +28,8 @@ describe('Garten bearbeiten', () => {
       view: 'garden',
       ...NOTHING_PICKED,
       isPlaying: false,
+      isTodayOpen: false,
+      film: undefined,
       is3DAvailable: true,
       hour: 10,
       showsLife: true,
@@ -72,6 +74,18 @@ describe('Garten bearbeiten', () => {
     editor.addBed(DETAILS);
     expect(store.state.garden.beds).toHaveLength(1);
     expect(store.state.garden.ownPlants).toHaveLength(1);
+  });
+
+  it('legt ein Beet samt Plan in einem Schritt an und nimmt beides zusammen zurück', () => {
+    open(EXAMPLE_GARDEN);
+    editor.addPlannedBed(DETAILS, [aPlanting({ bedId: 'entwurf' }), aPlanting({ bedId: 'entwurf' })], 2027);
+    const { beds, plantings } = store.state.garden;
+    expect(beds.map(({ name }) => name)).toEqual(['Neues Beet']);
+    expect(plantings.map(({ bedId }) => bedId)).toEqual([beds[0]?.id, beds[0]?.id]);
+    expect(new Set(plantings.map(({ id }) => id)).size).toBe(2);
+    expect(store.state.bedId).toBe(beds[0]?.id);
+    editor.undo();
+    expect(store.state.garden).toBe(EXAMPLE_GARDEN);
   });
 
   it('springt zum Pflanztag, wenn die Pflanze heute noch nicht zu sehen wäre', () => {

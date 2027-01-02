@@ -12,6 +12,11 @@ export function loadRegion(): Region {
   return readRegion(readSetting(KEY)) ?? GERMANY;
 }
 
+export function adoptRegion(store: Store, region: Region): void {
+  store.update({ region });
+  writeSetting(KEY, region === GERMANY ? undefined : writeRegion(region));
+}
+
 /** Lässt den Ort für die Naturuhr wählen. Die Ortslisten werden erst dann geladen. */
 export function createRegionChoice(store: Store, announce: Announce): () => void {
   const open = async (): Promise<void> => {
@@ -22,8 +27,7 @@ export function createRegionChoice(store: Store, announce: Announce): () => void
     const towns = readTowns(townGroups);
     const region = await openRegionDialog({ places, towns, years, region: store.state.region });
     if (!region) return;
-    store.update({ region });
-    writeSetting(KEY, region === GERMANY ? undefined : writeRegion(region));
+    adoptRegion(store, region);
     announce(
       region === GERMANY
         ? 'Neue Termine richten sich wieder nach dem deutschen Durchschnitt.'

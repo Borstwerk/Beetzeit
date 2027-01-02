@@ -60,3 +60,8 @@
 .spaced {
   margin-top: 10px;
 }
+
+.read-aloud {
+  justify-self: start;
+  min-height: 48px;
+}

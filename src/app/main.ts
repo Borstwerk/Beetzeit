@@ -15,7 +15,9 @@ import type { TakePicture } from './pictureSaving';
 import { connectPlayback } from './playback';
 import { connectSaving, loadGarden } from './saving';
 import { startScene } from './sceneHost';
-import { Store } from './state';
+import { Store, type AppState } from './state';
+import { connectNewDay, connectTodayAddress } from './todayAddress';
+import { createTodayView } from './todayView';
 import { connectUndoKeys } from './undoKeys';
 import { createViews } from './views';
 import { connectWeather } from './weatherReporting';
@@ -37,22 +39,28 @@ const flows = createFlows(store, editor, {
   takePicture: () => takePicture(),
 });
 const viewBeds = createBedsView();
-const views = createViews(editor, navigation, flows, toast.element);
-document.querySelector('#app')?.append(...views.elements);
+const views = createViews(editor, navigation, flows);
+const todayView = createTodayView(flows.panelActions, navigation, views.elements);
+document.querySelector('#app')?.append(...views.elements, todayView.element, toast.element);
 
-store.subscribe((state) => {
+const render = (state: AppState): void => {
   views.render(state, viewBeds(state));
-});
+  todayView.render(state);
+};
+store.subscribe(render);
 connectPlayback(store);
 connectSaving(store);
 connectBackupReminder(store);
 connectUndoKeys(editor);
 connectWeather(store);
+connectTodayAddress(store);
+connectNewDay(store);
 // Beim Start gibt es nichts mehr rückgängig zu machen. Fotos gelöschter Einträge können jetzt weg.
 if (loaded.garden) {
   photos.keepOnly(photoIdsIn(loaded.garden)).catch((error: unknown) => {
     console.error('Fotos nicht aufgeräumt', error);
   });
 }
-views.render(store.state, viewBeds(store.state));
+render(store.state);
+flows.welcome();
 takePicture = (await startScene({ store, container: views.canvasHost, viewBeds, navigation })) ?? takePicture;

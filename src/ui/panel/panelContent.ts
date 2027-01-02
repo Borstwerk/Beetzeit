@@ -1,4 +1,5 @@
 import { choreId, gardenChoresBetween, overdueGardenChores } from '../../domain/chores';
+import { notesOf } from '../../domain/gardenNotes';
 import { overdueEvents } from '../../domain/progress';
 import { natureSeasonAt } from '../../domain/region';
 import { eventsBetween, standsOn } from '../../domain/season';
@@ -90,6 +91,7 @@ function seasonContent(
       nature.start,
       state.question?.name,
       idsOf(present),
+      JSON.stringify(notesOf(state.garden)),
       state.today,
       overdue.length + otherOverdue.length,
       tasks.join(),

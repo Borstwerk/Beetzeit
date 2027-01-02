@@ -25,7 +25,8 @@ export function createGuiding(
       region: regionInYear(region, reports, yearOf(now)),
     });
     const missed = catchUp && { catchUp, today: now };
-    const answer = await openGuideDialog(task, currentBed(store.state), missed);
+    const bed = garden.beds.find(({ id }) => id === task.plantings[0].bedId) ?? currentBed(store.state);
+    const answer = await openGuideDialog(task, bed, missed);
     if (answer === 'restart') editor.restart(task);
     if (answer === 'remove') editor.removePlantings(task.plantings);
     if (answer === 'show') navigation.selectOn(task.plantings[0].id, task.day);

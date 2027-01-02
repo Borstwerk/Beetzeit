@@ -1,7 +1,6 @@
 import { formatDayIn, yearOf } from '../domain/calendar';
 import { plantById } from '../domain/catalog';
 import type { CatchUp } from '../domain/catchUp';
-import type { WoodyChore } from '../domain/woodyPlants';
 import type { GardenDay, Planting } from '../domain/types';
 
 /** Kurzer Hinweis neben einer verpassten Aufgabe. */
@@ -15,11 +14,6 @@ export function catchUpNote(catchUp: CatchUp, today: GardenDay): CatchUpNote {
     text: shortText(catchUp, today),
     isTooLate: catchUp.kind === 'tooLate' || catchUp.kind === 'harvestOver',
   };
-}
-
-/** An Baum und Hecke ist nichts im Weg: Es geht, bis die Zeit vorbei ist. */
-export function woodyCatchUp({ work, until }: WoodyChore): CatchUp {
-  return { kind: work === 'harvest' ? 'harvest' : 'care', until };
 }
 
 function shortText(catchUp: CatchUp, today: GardenDay): string {

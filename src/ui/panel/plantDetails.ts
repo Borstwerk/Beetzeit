@@ -5,7 +5,7 @@ import { harvestIn, journalOf } from '../../domain/journal';
 import { hungryBefore } from '../../domain/hunger';
 import { neighboursOf, type Neighbour } from '../../domain/neighbours';
 import { catchUpFor } from '../../domain/catchUp';
-import { tasksFrom } from '../../domain/season';
+import { standsOn, tasksFrom } from '../../domain/season';
 import { soilIssues } from '../../domain/rotation';
 import { lightProblem } from '../../domain/shade';
 import { groundProblem } from '../../domain/soilDepth';
@@ -61,7 +61,7 @@ export function plantDetails(
     ...(tasks.length > 0
       ? [h('section', {}, h('h2', {}, 'So geht’s'), agenda(actions, tasks, bedYear.year))]
       : []),
-    troubleSection(actions, planting),
+    troubleSection(actions, planting, standsOn(planting, today)),
     harvestSection(actions, garden, planting, bedYear.year),
     soilSection(actions, garden, planting, bedYear, canShowSoil),
     neighbourSection(neighboursOf(planting, bedYear.allPlantings)),
@@ -71,7 +71,7 @@ export function plantDetails(
   ];
 }
 
-function troubleSection(actions: PanelActions, planting: Planting): HTMLElement {
+function troubleSection(actions: PanelActions, planting: Planting, isGrowing: boolean): HTMLElement {
   return h(
     'section',
     {},
@@ -86,6 +86,13 @@ function troubleSection(actions: PanelActions, planting: Planting): HTMLElement 
         }),
         'find-cause',
       ),
+      isGrowing &&
+        withFocusKey(
+          button('Sie ist eingegangen', 'plain-button', () => {
+            actions.onLose(planting);
+          }),
+          'lose',
+        ),
     ),
   );
 }

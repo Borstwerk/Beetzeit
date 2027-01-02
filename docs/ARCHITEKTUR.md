@@ -83,6 +83,12 @@ selbst teilt es sich mit der Naturuhr (`movePlanned.ts`).
 nicht nach Krankheiten. Ursachen, die keine der eigenen Pflanzen treffen, blendet `troubleshooting.ts` aus. Fachwörter
 stehen in einem eigenen Feld und erscheinen nur als Suchwort für den Laden. Ein Test hält sie aus allen anderen Texten.
 
+**Die Küche trennt Ideen von Belegtem.** `kitchen.ts` sagt, was an einem Tag reif ist, und sucht dazu Gerichte aus
+`dishes.ts`. Die sind Erfahrung, und so steht es auch da. Wie man etwas aufhebt, steht in `keeping.ts` nur mit Quelle,
+denn falsch Eingemachtes kann krank machen. Jedes Gericht zeigt die Warnungen seiner Zutaten aus `handling.ts`. Die
+Hauptzutat muss reif sein, alles andere darf fehlen. Sorten heißen wie ihre Pflanze, Eigenes behält seinen Namen. Aus
+„Heute“ heraus gilt der wirkliche Tag, aus der Seitenleiste der gezeigte.
+
 **Das nächste Jahr ist ein Umzug, kein neuer Plan.** `nextYear.ts` übernimmt Pflanzen, Größe und Termine und sucht nur
 den Platz neu (`findFixedSpot` in `placement.ts`), über alle Beete hinweg. Wer zuerst wählt, nimmt anderen etwas weg.
 Deshalb probiert es mehrere Reihenfolgen und behält die, bei der am wenigsten fehlt, gemessen in Platz mal Zeit. Erst
@@ -137,6 +143,52 @@ später auf eine Sorte umstellen.
 Grundlage (`ownPlants.ts`). Daraus entsteht eine vollständige Pflanze, die Vorschläge, Planer und 3D-Bild wie jede
 andere behandeln. Nachbarn, Handgriffe und Erdtiefe schlägt `kindOf` bei der Grundlage nach. Wer sie ändert, erzeugt
 eine neue Kennung. Deshalb zeigt jeder frühere Stand beim Rückgängigmachen noch die alte Fassung.
+
+**„Heute“ gilt für den wirklichen Tag und den ganzen Garten.** Alle anderen Ansichten zeigen ein Beet am gewählten Tag.
+Draußen zählt beides nicht, deshalb rechnet `today.ts` in `domain` immer mit dem echten Datum und allen Beeten. Vorn
+steht, was in den nächsten sieben Tagen verfällt, dann was für heute geplant ist. Wofür es zu früh oder zu spät ist,
+fehlt hier und steht weiter in der Seitenleiste. „Heute“ ist ein Zustand (`isTodayOpen`) und kein Dialog: Es liegt über
+den anderen Teilen, die so lange `inert` sind, und die Meldung mit „Rückgängig“ bleibt erreichbar. Abgehaktes rutscht
+nach „Geschafft“ und bleibt dort, bis man die Ansicht schließt. Weil eine gezeigte Aufgabe dadurch älter sein kann als
+der Garten, holt `GardenEditor` vor dem Abhaken den jetzigen Stand (`refreshed`). `todayAddress.ts` hält die Adresse
+gleich (`#heute`), damit die Zurück-Taste hinausführt und die Ansicht ein Neuladen übersteht. Insekten und Schnee ruhen
+so lange, das schont den Akku.
+
+**Ein verschenkter Garten ist Beetzeit mit Inhalt.** Programm und Garten stecken zusammen in einer HTML-Datei, denn nur
+so braucht der Beschenkte nichts weiter, auch nicht in vielen Jahren. `ownPage.ts` setzt die Datei aus der laufenden
+Seite zusammen, weil eine Seite von der Festplatte nichts nachladen darf. Was dazugehört, markiert `singleFile.ts` beim
+Bauen mit `data-beetzeit`, damit nichts von Browser-Erweiterungen mitwandert. `gift.ts` zählt einzeln auf, was mitgeht.
+Ein neues Feld im Garten bleibt also zu Hause, bis es jemand dort einträgt.
+
+Jedes Geschenk hat eine Kennung und darunter seinen eigenen Speicher (`storageName`). Chrome teilt den Speicher zwischen
+allen Dateien auf der Festplatte, ohne die Kennung überschriebe ein Geschenk den Garten, den jemand schon hat. Dadurch
+braucht es auch keine Rückfrage. Solange nichts geändert ist, kommt der Garten aus der Datei. „Sicherung laden“ liest
+auch Geschenke, so zieht ein alter Garten in ein neues Beetzeit um.
+
+**Wissen gehört zum Ort, nicht zur Person.** Notizen (`gardenNotes.ts`) haben anders als das Tagebuch kein Datum. Sie gehen
+beim Verschenken immer mit und bekommen dabei den Namen dessen, der sie schrieb. Ein Name, der schon dasteht, bleibt.
+
+**Vorgelesen wird, was dasteht, und nur mit einer Stimme vom Gerät.** `readAloud.ts` nimmt die Texte aus der Ansicht, so
+kann Gesprochenes nie vom Gezeigten abweichen. Maße spricht `spokenText.ts` aus. Die Browser bringen auch Stimmen mit,
+die den Text an einen Dienst im Internet schicken (`localService` ist dann falsch). Die lässt `speech.ts` liegen. Gibt es
+keine deutsche Stimme auf dem Gerät, fehlt der Knopf.
+
+**Erst der Appetit, dann die Maße.** `newBedDialog.ts` fragt beim Anlegen zuerst, was jemand gern isst, und dann nach
+der Größe. Rand, Erdtiefe, Schutz, Form und Name sind eingeklappt, denn meistens stimmt schon, was dasteht. Beet und
+Plan sind im `GardenEditor` ein Schritt, auch beim Rückgängigmachen. Passt alles hinein, läuft sofort der Film. Die
+Übersicht mit „So anlegen“ kommt nur, wenn etwas nicht passt, denn nur dann gibt es etwas zu entscheiden. Gerechnet
+wird vorher mit `withNewBed`, also schon ohne Haus und Bäume des Beispiels. Wer lieber selbst pflanzt, bekommt ein
+leeres Beet.
+
+**Der Film ist ein Zustand, keine zweite Szene.** Nach einem neuen Plan zeigt `presenting.ts` das Beet einmal im
+Zeitraffer, ebenso jederzeit über „Film ansehen“. Wann welcher Tag zu sehen ist und wovon ein Satz erzählt, entscheidet
+`yearFilm.ts` in `domain`: Bei der ersten Pflanze und jeder ersten Ernte verweilt er, über ein leeres Beet eilt er, und
+vom Winter spult er zurück zu dem Tag, an dem am meisten wächst. Im Zustand steht nur, wie weit er ist. Daraus stellt
+`filmCamera.ts` die Kamera auf und `filmLook` das Licht. Das Fenster darüber ist durchsichtig, und solange es offen ist,
+blendet `film.css` alle Bedienfelder aus. Beim Umplanen läuft der Film nicht, denn dort probiert man oft mehreres
+nacheinander. Wer weniger Bewegung möchte, sieht ruhige Bilder von einer festen Stelle, und gezeichnet wird
+nur beim Wechsel. Ohne 3D entfällt er. Wo der Rechner nicht mitkommt, nimmt `filmSharpness.ts` in Stufen Auflösung weg,
+damit der Film flüssig bleibt und überall gleich lang dauert. Das Schlussbild ist wieder scharf.
 
 **Gezeichnet wird nur bei Bedarf.** Jede Pflanzung braucht höchstens vier Zeichenaufrufe, weil gleiche Pflanzen als
 Instanzen gezeichnet werden. Bienen, Laub und Schnee (`scene/life`) brauchen dagegen laufend neue Bilder. Dafür genügen
@@ -283,6 +335,10 @@ Weicht der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](
   entscheidet am Ende das Kalenderprogramm.
 - Fotos im Format der iPhones (HEIC) kann nur Safari lesen. Andere Browser sagen das und bitten um JPG oder PNG.
 - Kein Abgleich zwischen Geräten, nur die Sicherungsdatei. Der Garten gehört zu dem Browser, in dem er angelegt wurde.
+- Ein Geschenk ist eine HTML-Datei. Manche Mailprogramme blockieren so etwas, und auf dem Handy ist das Öffnen nicht
+  geprüft. Was der Beschenkte ändert, steht nur in seinem Browser, nicht in der Datei.
+- Beim Öffnen eines Geschenks steht in der Konsole von Safari ein Hinweis zu `ResizeObserver`. Die Ursache ist nicht
+  geklärt. Zu sehen ist nichts, und die Browsertests übergehen genau diesen Hinweis.
 - Gedacht für PC und Laptop. Aufs Handy kommt Beetzeit nur über das eigene WLAN, solange der Computer läuft, und bisher
   nur mit Windows. Ändert sich die Adresse des Computers, hält der Browser des Handys das für eine neue Seite.
 - Terminvorschläge kennen das langjährige Mittel der Region, aber nicht das Wetter dieses Jahres. Der Deutsche
@@ -296,6 +352,8 @@ Weicht der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](
 - Haus, Bäume und Beete stehen immer gerade nach Norden ausgerichtet. Schräg stellen lassen sie sich nicht.
 - Gewarnt wird nur, wenn Beetzeit offen ist. Die Vorhersage gilt für die Gegend, nicht für eine kalte Senke im eigenen
   Garten. Beete im Schatten eines Dachs erkennt der Hinweis auf Regen nicht.
+- Das Licht im Film ist inszeniert: Die Sonne steht immer seitlich, im Sommer wärmer und kräftiger als sonst. Über
+  Sonne und Schatten im eigenen Garten sagt nur die Ansicht „Garten“ etwas aus.
 - Wachstum folgt Richtwerten, nicht dem Wetter. Auch Schnee und Hitze im Bild sind Schmuck, keine Vorhersage.
 - Eigene Pflanzen gleichen im 3D-Bild ihrer Grundlage. Ändern lassen sich Höhe und Farbe, nicht die Wuchsform.
 - Beerensträucher rechnen wie alles andere im Beet mit 25-cm-Feldern. Bäume und Hecken stehen im Gartenplan: Sie haben

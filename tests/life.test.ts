@@ -95,6 +95,12 @@ describe('Takt', () => {
     expect(run(200).isTooSlow).toBe(true);
   });
 
+  it('gibt schon nach wenigen Bildern auf, wenn fast alles steht', () => {
+    const pace = new Pace();
+    for (let frame = 1; frame <= 8; frame++) pace.measure(frame * 1500);
+    expect(pace.isTooSlow).toBe(true);
+  });
+
   it('verwechselt ein verdecktes Fenster nicht mit einem langsamen Rechner', () => {
     expect(run(5000).isTooSlow).toBe(false);
   });

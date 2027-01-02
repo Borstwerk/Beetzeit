@@ -3,8 +3,11 @@ const FRAME_MS = 30;
 /** Ab hier ruckelt es sichtbar, und der Rechner hat Besseres zu tun. */
 const TOO_SLOW_MS = 90;
 /** Eine längere Lücke heißt nur, dass das Fenster verdeckt war. */
-const PAUSE_MS = 1000;
+const PAUSE_MS = 4000;
 const FRAMES_TO_JUDGE = 40;
+/** Dauert jedes Bild so lange, steht die Seite fast still. Dann wartet niemand auf ein sicheres Urteil. */
+const STALLED_MS = 300;
+const FRAMES_TO_GIVE_UP = 6;
 
 /** Taktet die Bewegung und merkt, wenn sie den Rechner überfordert. */
 export class Pace {
@@ -30,6 +33,8 @@ export class Pace {
     if (gap <= 0 || gap > PAUSE_MS) return;
     this.frames++;
     this.average += (gap - this.average) / Math.min(this.frames, FRAMES_TO_JUDGE);
-    if (this.frames >= FRAMES_TO_JUDGE && this.average > TOO_SLOW_MS) this.isTooSlow = true;
+    const isSlow = this.frames >= FRAMES_TO_JUDGE && this.average > TOO_SLOW_MS;
+    const isStalled = this.frames >= FRAMES_TO_GIVE_UP && this.average > STALLED_MS;
+    if (isSlow || isStalled) this.isTooSlow = true;
   }
 }

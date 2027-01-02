@@ -306,6 +306,19 @@ export interface SeedLife {
   readonly source: string;
 }
 
+/**
+ * Etwas, das man über diesen Garten wissen sollte und ihm nicht ansieht. Anders als das Tagebuch hat es kein Datum und
+ * gehört zum Ort, nicht zu dem, der es aufschreibt.
+ */
+export interface GardenNote {
+  readonly id: string;
+  readonly text: string;
+  /** Fehlt, wenn es den ganzen Garten betrifft. */
+  readonly bedId?: string;
+  /** Von wem das Wissen stammt. Kommt beim Verschenken dazu. */
+  readonly by?: string;
+}
+
 /** Alles, was gespeichert wird. */
 export interface Garden {
   readonly beds: readonly Bed[];
@@ -320,4 +333,6 @@ export interface Garden {
   readonly ownTasks?: readonly OwnTask[];
   /** Fehlt, solange keine eingetragen sind. */
   readonly seeds?: readonly SeedPacket[];
+  /** Fehlt, solange nichts festgehalten ist. */
+  readonly notes?: readonly GardenNote[];
 }

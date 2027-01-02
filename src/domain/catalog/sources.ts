@@ -416,4 +416,50 @@ export const SOURCES: Readonly<Record<string, Source>> = {
     title: 'Broschüre „Kartoffeln – Anbau im Haus- und Kleingarten“, Freistaat Sachsen',
     url: 'https://publikationen.sachsen.de/bdb/artikel/13766/documents/38377',
   },
+  'vz-lagern': {
+    title: '„So lagern Sie Obst und Gemüse optimal“, Verbraucherzentrale, 2025',
+    url: 'https://www.verbraucherzentrale.de/wissen/lebensmittel/auswaehlen-zubereiten-aufbewahren/so-lagern-sie-obst-und-gemuese-optimal-58930',
+  },
+  'vz-knoblauch': {
+    title: '„Knoblauch richtig lagern“, Verbraucherzentrale, 2026',
+    url: 'https://www.verbraucherzentrale.de/knoblauch-richtig-lagern-125885',
+  },
+  'mlr-lagern': {
+    title: 'Faltblatt zum Lagern von Lebensmitteln, Ministerium für Ernährung Baden-Württemberg, 2026',
+    url: 'https://mlr.baden-wuerttemberg.de/fileadmin/redaktion/m-mlr/intern/dateien/PDFs/Essen_und_Trinken/2026_Flyer_Lagerung.pdf',
+  },
+  'sachsen-wurzelgemuese': {
+    title: 'Gartentipp „Einlagerung von Wurzelgemüse“, Sächsische Gartenakademie, 2020',
+    url: 'https://www.gartenakademie.sachsen.de/download/Einlagerung_von_Wurzelgemuese.pdf',
+  },
+  'dreschflegel-lagern': {
+    title: '„Gemüselagerung“, Dreschflegel Bio-Saatgut',
+    url: 'https://dreschflegel-saatgut.de/gartenwissen/anbautipps-gartenpraxis/gemueselagerung',
+  },
+  'boku-einfrieren': {
+    title: '„Einfrierkärtchen“, Universität für Bodenkultur Wien',
+    url: 'https://boku.ac.at/fileadmin/data/H03000/H81000/H81300/upload-files/Forschung/Lebensmittel/Einfrierkaertchen_final_de.pdf',
+  },
+  'nchfp-einfrieren': {
+    title:
+      '„Freezing“, Anleitungen je Gemüse und Obst, National Center for Home Food Preservation, University of Georgia',
+    url: 'https://nchfp.uga.edu/how/freeze',
+  },
+  'nchfp-zeiten': {
+    title: '„Blanching Times“, National Center for Home Food Preservation, University of Georgia',
+    url: 'https://nchfp.uga.edu/how/freeze/freeze-general-information/blanching-times/',
+  },
+  'nchfp-ungeeignet': {
+    title:
+      '„Foods That Do Not Freeze Well“, National Center for Home Food Preservation, University of Georgia',
+    url: 'https://nchfp.uga.edu/how/freeze/freeze-general-information/foods-that-do-not-freeze-well/',
+  },
+  'gesundheit-at-kraeuter': {
+    title: '„Kräuter trocknen und haltbar machen“, Gesundheitsportal Österreich',
+    url: 'https://www.gesundheit.gv.at/leben/ernaehrung/kraeuter-gewuerze/wissenswertes/kraeuter-trocknen.html',
+  },
+  'bfr-botulismus': {
+    title: '„Fragen und Antworten zum Botulismus“, Bundesinstitut für Risikobewertung',
+    url: 'https://www.bfr.bund.de/fragen-und-antworten/thema/selten-aber-vermeidbar-fragen-und-antworten-zum-botulismus',
+  },
 };

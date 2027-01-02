@@ -11,7 +11,12 @@ export const PLANNING_DAY = dayOf(15, 6);
 /** Der Tag, mit dem die Seite aufgeht: heute in der Saison, sonst der nächste Sommer. */
 export function openingDay(garden: Garden, now = new Date()): GardenDay {
   if (garden === EXAMPLE_GARDEN) return gardenDay(EXAMPLE_YEAR, dayOf(5, 7));
-  const month = now.getMonth() + 1;
-  if (month >= PLANNING_STARTS) return gardenDay(now.getFullYear() + 1, PLANNING_DAY);
-  return month >= 3 ? today(now) : gardenDay(now.getFullYear(), PLANNING_DAY);
+  const year = planningYear(now);
+  const isInSeason = year === now.getFullYear() && now.getMonth() + 1 >= 3;
+  return isInSeason ? today(now) : gardenDay(year, PLANNING_DAY);
+}
+
+/** Das Jahr, in dem ein neuer Plan noch etwas bringt. */
+export function planningYear(now = new Date()): number {
+  return now.getFullYear() + (now.getMonth() + 1 >= PLANNING_STARTS ? 1 : 0);
 }
