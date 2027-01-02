@@ -15,6 +15,7 @@ import { followCover } from '../domain/followCover';
 import { withWoodyChoreDone } from '../domain/woodyPlants';
 import { withNote, withoutNote } from '../domain/gardenNotes';
 import { withEntry, withoutEntry } from '../domain/journal';
+import { withLoss } from '../domain/loss';
 import { refreshed, type Chore } from '../domain/chores';
 import { withOwnPlant, withoutOwnPlant } from '../domain/ownPlants';
 import { withOwnTask, withOwnTaskDone, withoutOwnTask } from '../domain/ownTasks';
@@ -125,6 +126,20 @@ export class GardenEditor {
     if (!first) return;
     this.changePlantings(moved);
     this.announce(`${taskText(task)}: jetzt geplant für den ${formatDayIn(first.from, yearOf(now))}.`, {
+      undo: true,
+    });
+  }
+
+  /** Räumt Eingegangenes ab und zeigt gleich, was an der Stelle noch wachsen kann. */
+  losePlanting(planting: Planting): void {
+    const now = today();
+    this.commit(withLoss(this.store.state.garden, planting, now), {
+      ...NOTHING_PICKED,
+      area: planting.area,
+      day: now,
+      isPlaying: false,
+    });
+    this.announce('Das passiert auch den Besten. Hier siehst du, was an der Stelle noch wächst.', {
       undo: true,
     });
   }

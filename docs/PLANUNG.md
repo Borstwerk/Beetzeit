@@ -140,7 +140,7 @@ aufgeht. Dazu gehören auch die, an die bisher niemand gedacht hat.
 - [x] Garten zum Verschenken: Programm und Garten in einer Datei, mit Karte zum Auspacken und Film
 - [x] Die Großmutter: festhalten, was man dem Garten nicht ansieht. Es geht beim Verschenken mit, samt Namen
 - [ ] Ein Geschenk auf fremden Rechnern und auf dem Handy öffnen, auch als Anhang einer Mail
-- [ ] Wer scheitert: eine eingegangene Pflanze eintragen, Trost statt Vorwurf, und sehen, was an der Stelle noch wächst
+- [x] Wer scheitert: eine eingegangene Pflanze eintragen und gleich sehen, was an der Stelle noch wächst
 - [ ] Wer verreist: vor dem Urlaub wissen, was vorher zu tun ist, und ein Zettel für die Nachbarn
 - [x] Wer schlecht sieht oder nicht gern liest: Anleitungen und „Heute“ vorlesen lassen, ohne Internet
 - [ ] Das Vorlesen mit echten Stimmen anhören, unter Windows, auf dem Mac und auf dem Handy

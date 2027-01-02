@@ -64,6 +64,8 @@ export interface PanelActions {
   /** Gibt zurück, ob die Änderung möglich war. */
   readonly onChange: (planting: Planting) => boolean;
   readonly onRemove: (planting: Planting) => void;
+  /** Die Pflanze ist eingegangen. */
+  readonly onLose: (planting: Planting) => void;
   /** Fragt, welche Sorte im Beet steht. */
   readonly onChooseVariety: (planting: Planting) => void;
   readonly onMove: (isMoving: boolean) => void;
@@ -132,13 +134,20 @@ export function createPanel(actions: PanelActions): Panel {
       shown = state;
       const focused = element.contains(document.activeElement) ? document.activeElement : null;
       element.replaceChildren(...content.render());
-      if (!isSameTopic) element.scrollTop = 0;
       if (focused) restoreFocus(element, focused);
+      if (!isSameTopic) showTop(element);
     },
   };
 }
 
-/** Art des Inhalts samt Pflanzung, ohne die Einzelheiten dahinter. */
+/** Auf dem Handy rollt nicht die Leiste, sondern die ganze Seite. */
+function showTop(element: HTMLElement): void {
+  element.scrollTop = 0;
+  if (element.getBoundingClientRect().top < 0) element.scrollIntoView({ block: 'start' });
+}
+
+/** Art des Inhalts, bei einer Pflanzung auch welche. Der Tag zählt nicht, sonst spränge die Ansicht beim Abspielen. */
 function topicOf(key: string): string {
-  return key.split('|', 2).join('|');
+  const [topic = '', detail = ''] = key.split('|');
+  return topic === 'plant' ? `${topic}|${detail}` : topic;
 }

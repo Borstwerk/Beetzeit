@@ -160,7 +160,7 @@ function securing(store: Store, backups: BackingUp): Pick<PanelActions, 'onBackU
 /** Was sich an Pflanzungen und Aufgaben direkt ändern lässt, ohne einen Dialog dazwischen. */
 function editing(
   editor: GardenEditor,
-): Pick<PanelActions, 'onSetDone' | 'onPlant' | 'onChange' | 'onRemove'> {
+): Pick<PanelActions, 'onSetDone' | 'onPlant' | 'onChange' | 'onRemove' | 'onLose'> {
   return {
     onSetDone: (task, done) => {
       editor.setDone(task, done);
@@ -169,6 +169,9 @@ function editing(
       editor.plant(planting);
     },
     onChange: (planting) => editor.changePlanting(planting),
+    onLose: (planting) => {
+      editor.losePlanting(planting);
+    },
     onRemove: (planting) => {
       editor.removePlanting(planting);
     },

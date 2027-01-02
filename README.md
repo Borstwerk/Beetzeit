@@ -69,6 +69,8 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
   Aufgaben wie „jeden Samstag gießen“ stehen in derselben Liste.
 - **Hilfe, wenn etwas nicht stimmt.** Gelbe Blätter, Löcher, weißer Belag? Du tippst an, was du siehst, und liest, woran
   es liegt und was jetzt hilft.
+- **Plan B.** Schnecken, Hitze oder Urlaub haben eine Pflanze geholt? Ein Tipp, und du siehst, was an der Stelle noch
+  wachsen kann.
 - **Pflege und Gießen.** Beetzeit sagt, wann Beeren und Kräuter geschnitten, gedüngt oder vor Frost geschützt werden und
   wie viele Kannen Wasser dein Beet braucht.
 - **Dünger ohne Rätselraten.** Tomaten und Kohl haben großen Hunger, Salat kaum. Beetzeit sagt, was du wann gibst, und
