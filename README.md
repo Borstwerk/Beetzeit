@@ -4,10 +4,12 @@
 
 ### Sieh deinen Garten wachsen, bevor du das erste Samenkorn säst.
 
+<p>
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/bilder/wachsen.jpg">
   <img src="docs/bilder/wachsen.webp" width="100%" alt="Ein Hochbeet wächst in sechs Sekunden von den ersten Keimlingen im März bis zu reifen Tomaten im August">
 </picture>
+</p>
 
 Sag, was du gern isst. Beetzeit plant dein Beet und sagt dir das ganze Jahr, was zu tun ist.
 
@@ -15,10 +17,12 @@ Sag, was du gern isst. Beetzeit plant dein Beet und sagt dir das ganze Jahr, was
 
 Entpacken, `Beetzeit.html` doppelklicken, losgärtnern.<br>Kein Konto, kein Abo, kein Internet nötig.
 
+<p>
 <picture>
   <source media="(max-width: 600px)" srcset="docs/bilder/einblicke-handy.webp">
   <img src="docs/bilder/einblicke.webp" width="100%" alt="Drei Einblicke. Zwei Fragen, fertiger Plan: Was isst du gern, und wie groß ist dein Beet? Wissen, was heute dran ist: mit Anleitung zu jeder Aufgabe, ohne Fachwörter. Das ist Karl: Kinder geben ihrer Pflanze einen Namen und besuchen sie.">
 </picture>
+</p>
 
 </div>
 
