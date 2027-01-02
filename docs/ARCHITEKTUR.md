@@ -205,7 +205,9 @@ damit der Film flüssig bleibt und überall gleich lang dauert. Steht die Seite
 fast still, sinkt sie sofort ganz. Das Schlussbild ist wieder scharf und steht still, auch die Insekten: Die
 Rechenzeit gehört dann der Schlusskarte und ihren Knöpfen.
 
-**Gezeichnet wird nur bei Bedarf.** Jede Pflanzung braucht höchstens vier Zeichenaufrufe, weil gleiche Pflanzen als
+**Gezeichnet wird nur bei Bedarf und ein Bild nach dem anderen.** `drawingQueue.ts` wartet, bis die Grafik das vorige
+Bild fertig hat. Sonst nähme der Browser weiter Aufträge an, sie stauten sich, und Klicks kämen sekundenlang nicht an.
+Jede Pflanzung braucht höchstens vier Zeichenaufrufe, weil gleiche Pflanzen als
 Instanzen gezeichnet werden. Bienen, Laub und Schnee (`scene/life`) brauchen dagegen laufend neue Bilder. Dafür genügen
 30 je Sekunde, und die Schatten werden dabei nicht neu gerechnet. Ruckelt es, bleibt das Leben für diesen Besuch aus.
 Dasselbe gilt im Bodengedächtnis, im Plan, auf Wunsch unter „Mein Garten“ und wenn das Gerät weniger Bewegung verlangt.
