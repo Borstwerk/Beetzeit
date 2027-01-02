@@ -1,4 +1,4 @@
-/* Anleitung zu einer Aufgabe und Hilfe bei Problemen. */
+/* Anleitung zu einer Aufgabe, Hilfe bei Problemen und die Küche. */
 
 .timing:focus {
   outline: none;
@@ -22,22 +22,22 @@
   margin-top: 8px;
 }
 
-.help-content {
+.dialog-pages {
   display: grid;
   gap: 14px;
 }
 
-.help-content h3:focus {
+.dialog-pages h3:focus {
   outline: none;
 }
 
-.help-content h4 {
+.dialog-pages h4 {
   margin-top: 14px;
   font: inherit;
   font-weight: 600;
 }
 
-.help-back {
+.page-back {
   justify-self: start;
 }
 
@@ -71,17 +71,17 @@
   height: 48px;
 }
 
-.cause {
+.fold-card {
   padding: 0 16px;
   border: 2px solid var(--line);
   border-radius: 14px;
 }
 
-.cause[open] {
+.fold-card[open] {
   padding-bottom: 14px;
 }
 
-.cause summary {
+.fold-card summary {
   display: grid;
   gap: 2px;
   margin: 0 -16px;
@@ -92,11 +92,11 @@
   list-style: none;
 }
 
-.cause summary::-webkit-details-marker {
+.fold-card summary::-webkit-details-marker {
   display: none;
 }
 
-.cause summary::after {
+.fold-card summary::after {
   content: '›';
   position: absolute;
   top: 50%;
@@ -106,12 +106,45 @@
   color: var(--ink-soft);
 }
 
-.cause[open] summary::after {
+.fold-card[open] summary::after {
   rotate: 90deg;
 }
 
-.cause .note,
-.cause .source,
-.cause > .quiet {
+.fold-card .note,
+.fold-card .source,
+.fold-card > .quiet {
   margin-top: 12px;
+}
+
+.crops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.crop-button {
+  min-height: 52px;
+  padding: 0 18px;
+  border: 2px solid var(--line);
+  border-radius: 99px;
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.crop-button:hover {
+  background: var(--surface-tint);
+}
+
+.keeping {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.keeping dt {
+  font-weight: 600;
+}
+
+.keeping dd {
+  margin: 2px 0 0;
 }

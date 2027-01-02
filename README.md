@@ -71,6 +71,8 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
   es liegt und was jetzt hilft.
 - **Plan B.** Schnecken, Hitze oder Urlaub haben eine Pflanze geholt? Ein Tipp, und du siehst, was an der Stelle noch
   wachsen kann.
+- **Was koche ich heute?** Beetzeit zeigt, was im ganzen Garten reif ist und was daraus wird. Zu viele Zucchini? Ein Tipp,
+  und du siehst, wie du sie lagerst, einfrierst oder trocknest, mit Quelle.
 - **Pflege und Gießen.** Beetzeit sagt, wann Beeren und Kräuter geschnitten, gedüngt oder vor Frost geschützt werden und
   wie viele Kannen Wasser dein Beet braucht.
 - **Dünger ohne Rätselraten.** Tomaten und Kohl haben großen Hunger, Salat kaum. Beetzeit sagt, was du wann gibst, und
@@ -81,6 +83,8 @@ entpacken, `Beetzeit.html` doppelklicken, fertig.
   Was dabei hinausgeht, steht vor dem Einschalten da.
 
 ![„Heute“ auf dem Handy: Aufgaben, Gießen und die Anleitung dazu](docs/bilder/heute.jpg)
+
+![„Was koche ich heute?“: was reif ist, ein Gericht daraus und wohin mit zu vielen Tomaten](docs/bilder/kueche.jpg)
 
 ![Anleitung: Stangenbohnen ernten](docs/bilder/anleitung.jpg)
 

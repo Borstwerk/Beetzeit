@@ -17,7 +17,7 @@ const SHOWN_AT_ONCE = 5;
 
 interface TodayActions extends Pick<
   PanelActions,
-  'onOpenTask' | 'onSetDone' | 'onExplainWatering' | 'onFindCause' | 'onWriteEntry' | 'onNewBed'
+  'onOpenTask' | 'onSetDone' | 'onExplainWatering' | 'onCook' | 'onFindCause' | 'onWriteEntry' | 'onNewBed'
 > {
   readonly onClose: () => void;
 }
@@ -253,10 +253,11 @@ function dateText(day: GardenDay, today: GardenDay): string {
   return day <= today + 6 ? weekdayName(day) : formatDayIn(day, yearOf(today));
 }
 
-function helpRow({ onFindCause, onWriteEntry }: TodayActions, hasOwnBed: boolean): HTMLElement {
+function helpRow({ onCook, onFindCause, onWriteEntry }: TodayActions, hasOwnBed: boolean): HTMLElement {
   return h(
     'div',
     { class: 'today-help' },
+    withFocusKey(button('Was koche ich heute?', 'plain-button', onCook), 'today-cook'),
     withFocusKey(
       button('Pflanze sieht krank aus', 'plain-button', () => {
         onFindCause();

@@ -3,6 +3,7 @@ import type { SeasonReport } from '../domain/seasonReports';
 import type { Area, Bed, Garden, GardenDay, Planting } from '../domain/types';
 import type { WeatherReport } from '../domain/weather';
 import type { View } from '../ui/viewSwitch';
+import { today } from './clock';
 
 interface FilmProgress {
   /** 0 am Anfang, 1 am Ende. */
@@ -77,4 +78,9 @@ export function currentBed({ garden, bedId }: Pick<AppState, 'garden' | 'bedId'>
   const bed = garden.beds.find((candidate) => candidate.id === bedId) ?? garden.beds[0];
   if (!bed) throw new Error('Ein Garten hat immer mindestens ein Beet.');
   return bed;
+}
+
+/** „Heute“ gilt immer für den wirklichen Tag, alles andere für den gezeigten. */
+export function shownDay({ isTodayOpen, day }: Pick<AppState, 'isTodayOpen' | 'day'>): GardenDay {
+  return isTodayOpen ? today() : Math.round(day);
 }

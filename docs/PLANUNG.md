@@ -145,7 +145,7 @@ aufgeht. Dazu gehören auch die, an die bisher niemand gedacht hat.
 - [x] Wer schlecht sieht oder nicht gern liest: Anleitungen und „Heute“ vorlesen lassen, ohne Internet
 - [ ] Das Vorlesen mit echten Stimmen anhören, unter Windows, auf dem Mac und auf dem Handy
 - [ ] Wer wenig Deutsch kann: erst mehr Bilder in den Anleitungen, dann weitere Sprachen
-- [ ] Der Koch: Was ist reif, was lässt sich daraus machen, und wohin mit zu viel davon? Nur mit Quelle
+- [x] Der Koch: Was ist reif, was lässt sich daraus machen, und wohin mit zu viel davon? Aufheben nur mit Quelle
 - [ ] Das Kind: eine eigene Pflanze mit Namen, die man besucht
 - [ ] Andere Klimazonen. Bisher stimmen die Termine nur für Deutschland
 

@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test';
+import { expectNothingCutOff } from './cutOff';
 import { test, type GardenPage } from './gardenPage';
 
 test('Ansichten passen auf das Handy', async ({ garden }) => {
@@ -33,6 +34,7 @@ test('Tagebuch, Drucken und Termine passen auf das Handy', async ({ garden }) =>
   await expectDialogFits(garden, 'Ins Tagebuch schreiben', 'Ernte oder Notiz eintragen');
   await garden.press('Alle Pflanzen');
   await expectDialogFits(garden, 'Neue Aufgabe', 'Eigene Aufgaben');
+  await expectDialogFits(garden, 'Was koche ich am 15. Juni?', 'Was kann ich kochen?');
   await expectDialogFits(garden, 'Einkaufen und Drucken 2027', 'Einkaufen und Drucken');
   await expectDialogFits(garden, 'Termine 2027 für deinen Kalender', 'Termine in den Kalender');
 });
@@ -50,27 +52,4 @@ async function expectDialogFits(
   await expectNothingCutOff(garden, title);
   await garden.page.keyboard.press('Escape');
   await expect(garden.dialog).toBeHidden();
-}
-
-async function expectNothingCutOff(garden: GardenPage, place: string): Promise<void> {
-  const width = garden.page.viewportSize()?.width ?? 0;
-  expect(await garden.page.evaluate(findCutOff, width), `Abgeschnitten bei „${place}“`).toEqual([]);
-}
-
-/** Läuft im Browser: Was ragt aus dem Bildschirm oder aus dem Feld, in dem es steht? */
-function findCutOff(screenWidth: number): readonly string[] {
-  const TOLERANCE = 1;
-  const describe = (element: Element): string =>
-    `${element.tagName.toLowerCase()} „${(element.closest('label') ?? element).textContent.trim().slice(0, 40)}“`;
-  const isOutside = (element: Element): boolean => {
-    const { left, right } = element.getBoundingClientRect();
-    const field = element.closest('.field')?.getBoundingClientRect();
-    return left < -TOLERANCE || right > Math.min(screenWidth, field?.right ?? screenWidth) + TOLERANCE;
-  };
-  const hasHiddenText = (element: Element): boolean =>
-    element.matches('button') && element.scrollWidth > element.clientWidth + TOLERANCE;
-  return [...document.querySelectorAll('button, input, select, textarea, label, h1, h2, h3, p')]
-    .filter((element) => element.checkVisibility({ visibilityProperty: true }))
-    .filter((element) => isOutside(element) || hasHiddenText(element))
-    .map(describe);
 }

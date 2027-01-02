@@ -3,7 +3,8 @@ import { germanVoice, onVoicesKnown, speak } from './speech';
 import { spokenText } from './spokenText';
 
 /** Überschriften, Sätze und Aufgaben. Quellen und Knöpfe will niemand vorgelesen bekommen. */
-const READABLE = 'h2, h3, p:not(.source), .needs > li, .steps > li, .note > strong, .agenda-task';
+const READABLE =
+  'h2, h3, h4, p:not(.source), .needs > li, .steps > li, .note > strong, .agenda-task, .fold-card > summary, .crop-button, .keeping > div';
 
 interface ReadAloud {
   /** Unsichtbar, solange das Gerät keine deutsche Stimme hat. */
@@ -49,9 +50,11 @@ function textsIn(container: HTMLElement): string[] {
     .filter((text) => text !== '');
 }
 
-/** Eine Aufgabe besteht aus Name und Hinweis. Ohne Pause dazwischen klänge das wie ein Wort. */
+/** Hier stehen Name und Hinweis nebeneinander. Ohne Pause dazwischen klänge das wie ein Wort. */
+const TWO_PARTS = '.agenda-task, .fold-card > summary, .keeping > div';
+
 function partsOf(element: HTMLElement): string[] {
-  const parts = element.matches('.agenda-task') ? [...element.children] : [element];
+  const parts = element.matches(TWO_PARTS) ? [...element.children] : [element];
   return parts.map(({ textContent }) => textContent);
 }
 

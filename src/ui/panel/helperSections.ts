@@ -36,6 +36,20 @@ export function helpSection(actions: PanelActions, hasOwnBed: boolean): HTMLElem
   );
 }
 
+export function kitchenSection(actions: PanelActions): HTMLElement {
+  return h(
+    'section',
+    {},
+    h('h2', {}, 'In der Küche'),
+    h('p', {}, 'Was reif ist, was du daraus kochst und wohin mit der vierzigsten Zucchini.'),
+    h(
+      'div',
+      { class: 'button-row' },
+      withFocusKey(button('Was kann ich kochen?', 'plain-button', actions.onCook), 'cook'),
+    ),
+  );
+}
+
 /** Zeigt den letzten Eintrag, damit man sieht, wie es weiterging. */
 export function journalSection(actions: PanelActions, garden: Garden): HTMLElement {
   const [latest] = latestFirst(journalOf(garden));

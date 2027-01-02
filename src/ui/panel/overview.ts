@@ -4,7 +4,14 @@ import { isLocal, type CurrentSeason } from '../../domain/region';
 import type { Planting } from '../../domain/types';
 import { onlyShown } from '../dom';
 import { whereText } from '../wording';
-import { filmSection, helpSection, journalSection, notesSection, printSection } from './helperSections';
+import {
+  filmSection,
+  helpSection,
+  journalSection,
+  kitchenSection,
+  notesSection,
+  printSection,
+} from './helperSections';
 import {
   backupSection,
   changePlanSection,
@@ -68,6 +75,7 @@ export function seasonOverview(
     presentSection(actions, group, present, `Gerade ${whereText(group)}`),
     notesSection(actions, notesOf(garden), bedYear.bed.id),
     canFillBed && !isUnplanned && changePlanSection(actions, { year, chosen, canReplan: canReplanBed }),
+    isPlanted && kitchenSection(actions),
     isPlanted && helpSection(actions, state.hasOwnBed),
     state.hasOwnBed && state.canWatchFilm && filmSection(actions, year),
     !isExample && journalSection(actions, garden),

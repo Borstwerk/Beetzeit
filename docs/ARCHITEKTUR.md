@@ -83,6 +83,12 @@ selbst teilt es sich mit der Naturuhr (`movePlanned.ts`).
 nicht nach Krankheiten. Ursachen, die keine der eigenen Pflanzen treffen, blendet `troubleshooting.ts` aus. Fachwörter
 stehen in einem eigenen Feld und erscheinen nur als Suchwort für den Laden. Ein Test hält sie aus allen anderen Texten.
 
+**Die Küche trennt Ideen von Belegtem.** `kitchen.ts` sagt, was an einem Tag reif ist, und sucht dazu Gerichte aus
+`dishes.ts`. Die sind Erfahrung, und so steht es auch da. Wie man etwas aufhebt, steht in `keeping.ts` nur mit Quelle,
+denn falsch Eingemachtes kann krank machen. Jedes Gericht zeigt die Warnungen seiner Zutaten aus `handling.ts`. Die
+Hauptzutat muss reif sein, alles andere darf fehlen. Sorten heißen wie ihre Pflanze, Eigenes behält seinen Namen. Aus
+„Heute“ heraus gilt der wirkliche Tag, aus der Seitenleiste der gezeigte.
+
 **Das nächste Jahr ist ein Umzug, kein neuer Plan.** `nextYear.ts` übernimmt Pflanzen, Größe und Termine und sucht nur
 den Platz neu (`findFixedSpot` in `placement.ts`), über alle Beete hinweg. Wer zuerst wählt, nimmt anderen etwas weg.
 Deshalb probiert es mehrere Reihenfolgen und behält die, bei der am wenigsten fehlt, gemessen in Platz mal Zeit. Erst

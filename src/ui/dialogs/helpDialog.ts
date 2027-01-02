@@ -5,6 +5,7 @@ import { button, h } from '../dom';
 import { signPicture } from '../signPictures';
 import { sourceList } from '../sources';
 import { openDialog } from './dialog';
+import { createDialogPages, pageHeading } from './dialogPages';
 import { closeButton, dialogActions } from './formParts';
 
 /** Um welche Pflanzen es geht: eine bestimmte oder alles, was dieses Jahr wächst. */
@@ -18,24 +19,20 @@ export function openHelpDialog({ plant, grown }: HelpTopic): Promise<void> {
   const plants = plant ? [plant] : grown;
   const title = plant ? `${plant.name}: Was siehst du?` : 'Was siehst du?';
   return openDialog<undefined>(title, (close) => {
-    const content = h('div', { class: 'help-content' });
-    const show = (...elements: readonly HTMLElement[]): void => {
-      content.replaceChildren(...elements);
-      content.closest('dialog')?.scrollTo({ top: 0 });
-    };
+    const pages = createDialogPages();
     const showSigns = (previous?: Sign): void => {
       const signs = signsFor(plants);
       const buttons = signs.map((sign) => signButton(sign, showCauses));
-      show(
+      pages.show(
         h('p', { class: 'quiet' }, 'Tippe an, was deiner Pflanze am ähnlichsten sieht.'),
         h('div', { class: 'signs' }, ...buttons),
       );
       if (previous) buttons[signs.findIndex(({ id }) => id === previous.id)]?.focus();
     };
     const showCauses = (sign: Sign): void => {
-      const heading = h('h3', { attributes: { tabindex: '-1' } }, sign.name);
-      show(
-        button('‹ Etwas anderes', 'plain-button help-back', () => {
+      const heading = pageHeading(sign.name);
+      pages.show(
+        button('‹ Etwas anderes', 'plain-button page-back', () => {
           showSigns(sign);
         }),
         heading,
@@ -49,7 +46,7 @@ export function openHelpDialog({ plant, grown }: HelpTopic): Promise<void> {
       heading.focus();
     };
     showSigns();
-    return [content, dialogActions(closeButton('Schließen', close))];
+    return [pages.element, dialogActions(closeButton('Schließen', close))];
   });
 }
 
@@ -66,7 +63,7 @@ function causeDetails(cause: Cause, grown: readonly Plant[] | undefined, isOpen:
   const affected = grown && affectedBy(cause, grown);
   const details = h(
     'details',
-    { class: 'cause' },
+    { class: 'fold-card' },
     h(
       'summary',
       {},

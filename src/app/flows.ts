@@ -2,6 +2,7 @@ import type { PanelActions } from '../ui/panel/panel';
 import { createArranging } from './arranging';
 import { createBackingUp, type BackingUp } from './backingUp';
 import { createBedManaging, type BedManaging } from './bedManaging';
+import { createCooking } from './cooking';
 import type { Announce, GardenEditor } from './gardenEditor';
 import { createGardenMenu } from './gardenMenu';
 import { createGuiding } from './guiding';
@@ -96,6 +97,7 @@ export function createFlows(
       onOpenJournal: journaling.open,
       onFindCause: helping.findCause,
       onExplainWatering: helping.explainWatering,
+      onCook: createCooking(store),
       onChooseRegion: createRegionChoice(store, announce),
       ...createWeatherSwitch(store),
       onConfirmSeason: reporting.confirm,

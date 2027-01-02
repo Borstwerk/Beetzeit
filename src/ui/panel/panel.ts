@@ -49,6 +49,8 @@ export interface PanelActions {
   readonly onFindCause: (planting?: Planting) => void;
   /** Ohne Angabe für das gewählte Beet. */
   readonly onExplainWatering: (bed?: Bed) => void;
+  /** Was reif ist, was daraus wird und wohin mit zu viel davon. */
+  readonly onCook: () => void;
   /** Übernimmt den Plan des Vorjahrs in dieses Jahr. */
   readonly onRepeatInto: (year: number) => void;
   readonly onChooseRegion: () => void;

@@ -83,3 +83,16 @@ test('ohne deutsche Stimme auf dem Gerät gibt es keinen Knopf', async ({ garden
   await expect(garden.page.getByText('Muss ich gießen?')).toBeVisible();
   await expect(garden.page.getByRole('button', { name: 'Vorlesen' })).toHaveCount(0);
 });
+
+test('in der Küche liest es vor, was reif ist und was daraus wird', async ({ garden }) => {
+  const { page } = garden;
+  await page.clock.setFixedTime(new Date('2027-08-20T10:00:00'));
+  await giveVoices(page, ['Stimme auf dem Gerät']);
+  await garden.press('Heute');
+  await garden.press('Was koche ich heute?');
+  await garden.pressInDialog('Vorlesen');
+  const spoken = (await spokenIn(page)).map(({ text }) => text);
+  expect(spoken).toContain('Tomate');
+  expect(spoken).toContain('Tomatensalat, Aus deinem Garten: Tomate, Basilikum');
+  expect(spoken).not.toContain('Schließen');
+});
