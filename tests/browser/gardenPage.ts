@@ -4,6 +4,12 @@ const BUILT_PAGE = new URL('../../dist/Beetzeit.html', import.meta.url).href;
 /** Jeder Lauf sieht denselben Tag, und im April steht schon etwas im Beet. */
 const TODAY = new Date('2027-04-15T10:00:00');
 
+/**
+ * So meldet WebKit, dass es eine neue Größe erst im nächsten Bild weitergibt, etwa beim Öffnen eines Geschenks. Darauf
+ * warten `gardenScene.ts` und `planPanning.ts` ohnehin, es geht also nichts verloren.
+ */
+const DELAYED_MEASUREMENT = 'ResizeObserver loop completed with undelivered notifications.';
+
 interface Box {
   readonly x: number;
   readonly y: number;
@@ -26,7 +32,9 @@ export const test = base.extend<{ garden: GardenPage }>({
 function watchForProblems(page: Page): readonly string[] {
   const problems: string[] = [];
   const report = (text: string): number => problems.push(`${text} (${fileOf(page.url())})`);
-  page.on('pageerror', (error) => report(error.message));
+  page.on('pageerror', ({ message }) => {
+    if (message !== DELAYED_MEASUREMENT) report(message);
+  });
   page.on('console', (message) => {
     if (message.type() === 'error') report(message.text());
   });

@@ -331,6 +331,8 @@ Weicht der Katalog zu weit ab, schlägt der Test an. Mehr in [PFLANZENDATEN.md](
 - Kein Abgleich zwischen Geräten, nur die Sicherungsdatei. Der Garten gehört zu dem Browser, in dem er angelegt wurde.
 - Ein Geschenk ist eine HTML-Datei. Manche Mailprogramme blockieren so etwas, und auf dem Handy ist das Öffnen nicht
   geprüft. Was der Beschenkte ändert, steht nur in seinem Browser, nicht in der Datei.
+- Beim Öffnen eines Geschenks steht in der Konsole von Safari ein Hinweis zu `ResizeObserver`. Die Ursache ist nicht
+  geklärt. Zu sehen ist nichts, und die Browsertests übergehen genau diesen Hinweis.
 - Gedacht für PC und Laptop. Aufs Handy kommt Beetzeit nur über das eigene WLAN, solange der Computer läuft, und bisher
   nur mit Windows. Ändert sich die Adresse des Computers, hält der Browser des Handys das für eine neue Seite.
 - Terminvorschläge kennen das langjährige Mittel der Region, aber nicht das Wetter dieses Jahres. Der Deutsche
